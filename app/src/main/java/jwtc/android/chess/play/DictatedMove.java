@@ -197,7 +197,7 @@ final class DictatedMove {
         return result;
     }
 
-    private static String normalize(String text) {
+    static String normalize(String text) {
         return normalize(text, SEPARATORS);
     }
 

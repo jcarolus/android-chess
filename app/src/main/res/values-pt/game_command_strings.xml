@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">tempo</string>
+    <string name="clock_unavailable">Nenhum relógio disponível.</string>
+    <string name="clock_players">O seu tempo: %1$s. Tempo do adversário: %2$s.</string>
+    <string name="clock_colors">Tempo das brancas: %1$s. Tempo das pretas: %2$s.</string>
+</resources>

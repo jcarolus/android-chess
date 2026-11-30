@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">الوقت</string>
+    <string name="clock_unavailable">لا توجد ساعة متاحة.</string>
+    <string name="clock_players">وقتك: %1$s. وقت خصمك: %2$s.</string>
+    <string name="clock_colors">وقت الأبيض: %1$s. وقت الأسود: %2$s.</string>
+</resources>

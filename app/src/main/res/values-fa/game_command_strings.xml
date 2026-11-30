@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">زمان</string>
+    <string name="clock_unavailable">ساعتی در دسترس نیست.</string>
+    <string name="clock_players">زمان شما: %1$s. زمان حریف: %2$s.</string>
+    <string name="clock_colors">زمان سفید: %1$s. زمان سیاه: %2$s.</string>
+</resources>

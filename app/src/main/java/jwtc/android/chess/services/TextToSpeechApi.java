@@ -20,6 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 
 public class TextToSpeechApi {
     private static final String TAG = "TextToSpeechApi";
@@ -31,6 +32,7 @@ public class TextToSpeechApi {
     private TextToSpeech textToSpeech;
     private final Object speechStateLock = new Object();
     private final LastMoveSpeechQueue lastMoveSpeechQueue = new LastMoveSpeechQueue();
+    private final SpeechQueue speechQueue = new SpeechQueue();
     private SharedPreferences prefs;
     private final InitStateListener initStateListener;
     private final LocaleList appLocales;
@@ -128,7 +130,7 @@ public class TextToSpeechApi {
                 lastMoveSpeechQueue.clear();
             }
             String id = "utt-" + System.nanoTime();
-            this.textToSpeech.speak(sMoveSpeech, queueMode, null, id);
+            submitSpeech(sMoveSpeech, queueMode, id);
         }
     }
 
@@ -148,10 +150,7 @@ public class TextToSpeechApi {
             String id = prefix + System.nanoTime();
             boolean append = lastMoveSpeechQueue.start(id, protectSpeech);
             int queueMode = append ? TextToSpeech.QUEUE_ADD : TextToSpeech.QUEUE_FLUSH;
-            int result = this.textToSpeech.speak(sMoveSpeech, queueMode, null, id);
-            if (result == TextToSpeech.ERROR) {
-                lastMoveSpeechQueue.finish(id);
-            }
+            submitSpeech(sMoveSpeech, queueMode, id);
         }
     }
 
@@ -162,8 +161,62 @@ public class TextToSpeechApi {
         if (textToSpeech == null) {
             return;
         }
-        String id = "utt-" + System.nanoTime();
-        this.textToSpeech.speak(sSpeech, TextToSpeech.QUEUE_ADD, null, id);
+        synchronized (speechStateLock) {
+            submitSpeech(sSpeech, TextToSpeech.QUEUE_ADD, "utt-" + System.nanoTime());
+        }
+    }
+
+    /** Explicit requests can initialize speech without enabling automatic announcements. */
+    public void requestSpeech(Supplier<String> request, SharedPreferences prefs) {
+        this.prefs = prefs;
+        synchronized (speechStateLock) {
+            speechQueue.request(request);
+        }
+        ensureInitialized();
+        if (!initializing && !ready) {
+            cancelRequestedSpeech();
+            return;
+        }
+        speakRequestedWhenIdle(initializationGeneration);
+    }
+
+    public void cancelRequestedSpeech() {
+        synchronized (speechStateLock) {
+            speechQueue.cancelRequest();
+        }
+    }
+
+    private void submitSpeech(String text, int queueMode, String id) {
+        speechQueue.start(id, queueMode == TextToSpeech.QUEUE_FLUSH);
+        if (textToSpeech.speak(text, queueMode, null, id) == TextToSpeech.ERROR) {
+            finishSpeech(initializationGeneration, id);
+        }
+    }
+
+    private void finishSpeech(int generation, String id) {
+        synchronized (speechStateLock) {
+            if (generation != initializationGeneration) {
+                return;
+            }
+            lastMoveSpeechQueue.finish(id);
+            speechQueue.finish(id);
+        }
+        mainHandler.post(() -> speakRequestedWhenIdle(generation));
+    }
+
+    private void speakRequestedWhenIdle(int generation) {
+        synchronized (speechStateLock) {
+            if (generation != initializationGeneration || !ready || textToSpeech == null) {
+                return;
+            }
+            Supplier<String> request = speechQueue.takeWhenIdle();
+            if (request != null) {
+                String text = request.get();
+                if (text != null) {
+                    submitSpeech(text, TextToSpeech.QUEUE_ADD, "request-" + System.nanoTime());
+                }
+            }
+        }
     }
 
     public List<Voice> getSupportedVoices() {
@@ -251,6 +304,7 @@ public class TextToSpeechApi {
         initializationGeneration++;
         synchronized (speechStateLock) {
             lastMoveSpeechQueue.clear();
+            speechQueue.clear();
         }
         localeAvailabilityCache.clear();
         initializing = false;
@@ -299,7 +353,7 @@ public class TextToSpeechApi {
         if (generation != initializationGeneration) {
             return;
         }
-        if (!enabled || textToSpeech == null) {
+        if (textToSpeech == null) {
             initializing = false;
             ready = false;
             return;
@@ -316,6 +370,11 @@ public class TextToSpeechApi {
             ready = false;
         }
 
+        if (ready) {
+            speakRequestedWhenIdle(generation);
+        } else {
+            cancelRequestedSpeech();
+        }
         if (initStateListener != null) {
             initStateListener.onTtsInitStateChanged(lastInitStatus, lastLanguageStatus);
         }
@@ -397,23 +456,17 @@ public class TextToSpeechApi {
 
                     @Override
                     public void onDone(String utteranceId) {
-                        synchronized (speechStateLock) {
-                            lastMoveSpeechQueue.finish(utteranceId);
-                        }
+                        finishSpeech(generation, utteranceId);
                     }
 
                     @Override
                     public void onError(String utteranceId) {
-                        synchronized (speechStateLock) {
-                            lastMoveSpeechQueue.finish(utteranceId);
-                        }
+                        finishSpeech(generation, utteranceId);
                     }
 
                     @Override
                     public void onStop(String utteranceId, boolean interrupted) {
-                        synchronized (speechStateLock) {
-                            lastMoveSpeechQueue.finish(utteranceId);
-                        }
+                        finishSpeech(generation, utteranceId);
                     }
                 });
     }

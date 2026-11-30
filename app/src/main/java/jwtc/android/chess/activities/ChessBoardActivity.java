@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.content.ClipData;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -273,6 +274,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     public void onNewGameStarted(Variant variant) {
         Log.d(TAG, "onNewGameStarted " + variant);
         clearPendingDraggedMove();
+        textToSpeech.cancelRequestedSpeech();
     }
 
     @Override
@@ -674,6 +676,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     protected void onPause() {
         Log.d(TAG, "onPause");
         super.onPause();
+        textToSpeech.cancelRequestedSpeech();
 
         SharedPreferences.Editor editor = this.getPrefs().edit();
 
@@ -701,6 +704,15 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         if (hapticFeedback.isEnabled()) {
             hapticFeedback.hapticFeedbackTick();
         }
+    }
+
+    public final void announceTime() {
+        textToSpeech.requestSpeech(
+                () -> timeAnnouncement(textToSpeech.getLocalizedResources()), getPrefs());
+    }
+
+    protected String timeAnnouncement(Resources resources) {
+        return resources.getString(R.string.clock_unavailable);
     }
 
     public void feedbackSelect() {

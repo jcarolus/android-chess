@@ -10,6 +10,7 @@ import android.widget.LinearLayout;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.stream.Stream;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
@@ -80,7 +81,20 @@ public final class MoveEntry {
     }
 
     private void submitMoveEntry(String text) {
-        if (reviewingMove || field.getVisibility() != View.VISIBLE) {
+        if (reviewingMove || !available || field.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        if (inputLocales()
+                .anyMatch(
+                        locale ->
+                                GameCommand.parse(
+                                                text,
+                                                inputResources(locale)
+                                                        .getString(R.string.game_command_time))
+                                        == GameCommand.TIME)) {
+            field.setError(null);
+            field.resetConnection(true);
+            activity.announceTime();
             return;
         }
         if (!canApplyMoveEntry()) {
@@ -205,6 +219,11 @@ public final class MoveEntry {
     }
 
     private DictatedMove parseMoveEntry(String text) {
+        return DictatedMove.parseUnambiguous(
+                text, inputLocales().map(this::moveEntryVocabulary).iterator());
+    }
+
+    private Stream<Locale> inputLocales() {
         InputMethodSubtype keyboard =
                 activity.getSystemService(InputMethodManager.class).getCurrentInputMethodSubtype();
         String languageTag = keyboard == null ? "" : keyboard.getLanguageTag();
@@ -213,22 +232,21 @@ public final class MoveEntry {
         }
         Locale locale = Locale.forLanguageTag(languageTag);
         if (!locale.getLanguage().isEmpty()) {
-            return DictatedMove.parse(text, moveEntryVocabulary(locale));
+            return Stream.of(locale);
         }
-
         // Some keyboards expose no subtype language in handwriting mode.
-        return DictatedMove.parseUnambiguous(
-                text,
-                Arrays.stream(activity.getResources().getStringArray(R.array.move_input_languages))
-                        .map(Locale::forLanguageTag)
-                        .map(this::moveEntryVocabulary)
-                        .iterator());
+        return Arrays.stream(activity.getResources().getStringArray(R.array.move_input_languages))
+                .map(Locale::forLanguageTag);
+    }
+
+    private Resources inputResources(Locale locale) {
+        Configuration configuration = new Configuration(activity.getResources().getConfiguration());
+        configuration.setLocale(locale);
+        return activity.createConfigurationContext(configuration).getResources();
     }
 
     private DictatedMove.Vocabulary moveEntryVocabulary(Locale locale) {
-        Configuration configuration = new Configuration(activity.getResources().getConfiguration());
-        configuration.setLocale(locale);
-        Resources vocabulary = activity.createConfigurationContext(configuration).getResources();
+        Resources vocabulary = inputResources(locale);
         return new DictatedMove.Vocabulary(
                 vocabulary.getStringArray(R.array.move_input_ranks),
                 vocabulary.getStringArray(R.array.move_input_promotions),

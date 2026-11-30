@@ -249,6 +249,10 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                         } else if (message.type == GameMessage.TYPE_SHARE_SNAPSHOT) {
                             isObserving = true;
                         }
+                        if (message.type == GameMessage.TYPE_SHARE_SNAPSHOT
+                                || message.type == GameMessage.TYPE_MOVE && message.lastMove == 0) {
+                            textToSpeech.cancelRequestedSpeech();
+                        }
                         ((HotspotBoardApi) gameApi).onGameUpdate(message);
 
                         switch (message.type) {

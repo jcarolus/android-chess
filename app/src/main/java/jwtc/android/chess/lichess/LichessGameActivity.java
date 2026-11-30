@@ -4,6 +4,7 @@ import static jwtc.android.chess.helpers.ActivityHelper.pulseAnimation;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -28,6 +29,7 @@ import jwtc.android.chess.moveintake.MoveOutcome;
 import jwtc.android.chess.play.MoveEntry;
 import jwtc.android.chess.play.SaveGameDialog;
 import jwtc.android.chess.services.ClockListener;
+import jwtc.android.chess.services.ClockSpeech;
 import jwtc.android.chess.services.LocalClockApi;
 import jwtc.chess.Move;
 import jwtc.chess.Pos;
@@ -52,6 +54,7 @@ public class LichessGameActivity extends ChessBoardActivity
     private final LichessSession session = new LichessSession(this);
     private LichessApi lichessApi;
     private LocalClockApi localClockApi;
+    private String clockGameId;
 
     private LinearLayout layoutConfirm, layoutResignDraw, layoutPuzzleControls;
     private FlexboxLayout layoutSave;
@@ -324,6 +327,8 @@ public class LichessGameActivity extends ChessBoardActivity
     protected void onPause() {
         moveEntryActive = false;
         moveEntry.reset();
+        textToSpeech.cancelRequestedSpeech();
+        clockGameId = null;
         if (hasPremoved()) {
             clearPremove();
             updateSelectedSquares();
@@ -387,6 +392,8 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     protected void displayPuzzle() {
+        textToSpeech.cancelRequestedSpeech();
+        clockGameId = null;
         moveEntry.reset();
         updateMoveEntry();
         clearPremove();
@@ -451,6 +458,7 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewRatingMe.setText(
                 String.valueOf(playAsWhite ? gameFull.white.rating : gameFull.black.rating));
 
+        clockGameId = gameFull.clock == null ? null : gameFull.id;
         if (gameFull.clock != null) {
             localClockApi.startClock(
                     gameFull.clock.increment,
@@ -798,6 +806,18 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     public void showExitConfirmationDialog() {
         finish();
+    }
+
+    @Override
+    protected String timeAnnouncement(Resources resources) {
+        if (lichessApi == null
+                || lichessApi.getViewMode() != LichessApi.VIEW_PLAY
+                || currentGameId == null
+                || !currentGameId.equals(clockGameId)
+                || !currentGameId.equals(lichessApi.getOngoingGameId())) {
+            return super.timeAnnouncement(resources);
+        }
+        return ClockSpeech.describe(resources, localClockApi, lichessApi.getMyTurn());
     }
 
     @Override

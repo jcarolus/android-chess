@@ -3,6 +3,7 @@ package jwtc.android.chess.play;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -43,6 +44,7 @@ import jwtc.android.chess.links.LinkSharing;
 import jwtc.android.chess.moveintake.MoveCandidate;
 import jwtc.android.chess.moveintake.MoveIntake;
 import jwtc.android.chess.services.ClockListener;
+import jwtc.android.chess.services.ClockSpeech;
 import jwtc.android.chess.services.EcoService;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.services.LocalClockApi;
@@ -555,6 +557,7 @@ public class PlayActivity extends ChessBoardActivity
     public void onGameLoaded() {
         enginePausedForHistory = false;
         super.onGameLoaded();
+        textToSpeech.cancelRequestedSpeech();
 
         updateLastMove();
     }
@@ -967,6 +970,14 @@ public class PlayActivity extends ChessBoardActivity
         //        } else {
         //            textViewMyClock.setBackgroundColor(Color.TRANSPARENT);
         //        }
+    }
+
+    @Override
+    protected String timeAnnouncement(Resources resources) {
+        return ClockSpeech.describe(
+                resources,
+                localClock != null && localClock.isClockConfigured() ? localClock : null,
+                vsCPU ? myTurn : null);
     }
 
     @Override
