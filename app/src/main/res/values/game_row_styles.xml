@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="GameRowText" parent="MyNormalTextStyle">
+        <item name="android:paddingLeft">0dp</item>
+        <item name="android:paddingRight">0dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="GameRowPlayerText" parent="GameRowText">
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="GameRowMetadataText" parent="GameRowText">
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+</resources>

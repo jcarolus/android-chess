@@ -1,92 +1,78 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    app:layout_optimizationLevel="none"
-    android:layout_width="fill_parent"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="@dimen/compact_row_padding">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/space_regular">
 
-    <TextView
-        android:id="@+id/text_id"
-        android:text="id"
-        android:singleLine="false"
-        style="@style/MyNormalTextStyle"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_percent="0.1" />
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/text_date"
-        android:text="date"
-        android:singleLine="false"
-        style="@style/MyNormalTextStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toEndOf="@id/text_id"
-        app:layout_constraintWidth_percent="0.3" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/text_event"
-        android:text="event"
-        android:singleLine="false"
-        style="@style/MyNormalTextStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toEndOf="@id/text_date"
-        app:layout_constraintWidth_percent="0.4" />
+            <TextView
+                android:id="@+id/text_result_white"
+                style="@style/GameRowText"
+                android:layout_width="20dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/control_gap" />
+
+            <TextView
+                android:id="@+id/text_name1"
+                style="@style/GameRowPlayerText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/control_gap"
+                android:layout_weight="3" />
+
+            <TextView
+                android:id="@+id/text_date"
+                style="@style/GameRowMetadataText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/compact_control_gap"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/text_result_black"
+                style="@style/GameRowText"
+                android:layout_width="20dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/control_gap" />
+
+            <TextView
+                android:id="@+id/text_name2"
+                style="@style/GameRowPlayerText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/control_gap"
+                android:layout_weight="3" />
+
+            <TextView
+                android:id="@+id/text_event"
+                style="@style/GameRowMetadataText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2" />
+        </LinearLayout>
+    </LinearLayout>
 
     <CheckBox
         android:id="@+id/CheckBoxGame"
-        android:layout_width="0dp"
+        android:layout_width="48dp"
         android:layout_height="48dp"
-        android:minWidth="48dp"
-        android:focusable="false"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toEndOf="@id/text_event"
-        app:layout_constraintEnd_toEndOf="parent" />
-
-    <androidx.constraintlayout.widget.Barrier
-        android:id="@+id/bottomBarrier"
-        android:layout_width="match_parent"
-        android:layout_height="2dp"
-        app:barrierDirection="bottom"
-        app:constraint_referenced_ids="text_id,text_date,text_event,CheckBoxGame" />
-
-    <TextView
-        android:id="@+id/text_result"
-        android:text="@string/pgn_unknown_result"
-        android:singleLine="false"
-        style="@style/MyNormalTextStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/bottomBarrier"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_percent="0.1" />
-
-    <TextView
-        android:id="@+id/text_name1"
-        android:text="white"
-        android:singleLine="false"
-        style="@style/MyNormalTextStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/bottomBarrier"
-        app:layout_constraintStart_toEndOf="@id/text_result"
-        app:layout_constraintWidth_percent="0.45" />
-
-    <TextView
-        android:id="@+id/text_name2"
-        android:text="black"
-        android:singleLine="false"
-        style="@style/MyNormalTextStyle"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/bottomBarrier"
-        app:layout_constraintStart_toEndOf="@id/text_name1"
-        app:layout_constraintWidth_percent="0.45" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:focusable="false" />
+</LinearLayout>

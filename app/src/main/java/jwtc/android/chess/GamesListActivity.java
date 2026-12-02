@@ -51,6 +51,7 @@ import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.tools.ExportActivity;
 import jwtc.android.chess.tools.ImportActivity;
 import jwtc.android.chess.tools.ImportService;
+import jwtc.android.chess.views.ChessPieceLabelView;
 import jwtc.android.chess.views.ChessSquareView;
 import jwtc.chess.GameFilter;
 import jwtc.chess.GameRecord;
@@ -275,20 +276,20 @@ public class GamesListActivity extends ChessBoardActivity {
                         R.layout.game_row,
                         null,
                         new String[] {
-                            PGNColumns._ID,
                             PGNColumns.WHITE,
                             PGNColumns.BLACK,
                             PGNColumns.DATE,
                             PGNColumns.EVENT,
+                            PGNColumns.RESULT,
                             PGNColumns.RESULT
                         },
                         new int[] {
-                            R.id.text_id,
                             R.id.text_name1,
                             R.id.text_name2,
                             R.id.text_date,
                             R.id.text_event,
-                            R.id.text_result
+                            R.id.text_result_white,
+                            R.id.text_result_black
                         }) {
                     @Override
                     public View getView(int position, View convertView, ViewGroup parent) {
@@ -351,7 +352,16 @@ public class GamesListActivity extends ChessBoardActivity {
                     int nResultIndex = cursor.getColumnIndex(PGNColumns.RESULT);
                     if (nResultIndex == columnIndex) {
                         String result = Utils.getColumnString(cursor, PGNColumns.RESULT);
-                        ((TextView) view).setText(result.equals("1/2-1/2") ? "½-½" : result);
+                        boolean white = view.getId() == R.id.text_result_white;
+                        String symbol = "";
+                        if ("1/2-1/2".equals(result)) {
+                            symbol = ChessPieceLabelView.DRAW;
+                        } else if ((white && "1-0".equals(result))
+                                || (!white && "0-1".equals(result))) {
+                            symbol = ChessPieceLabelView.MATE_WINNER;
+                        }
+                        ((TextView) view).setText(symbol);
+                        view.setContentDescription(symbol.isEmpty() ? null : result);
                         return true;
                     }
 
