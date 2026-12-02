@@ -19,21 +19,21 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ButtonToggleBoard"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="?attr/chessToggleButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/image_button_size"
             android:text="@string/gameslist_view_board" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ButtonTogglePgn"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="?attr/chessToggleButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/image_button_size"
             android:text="@string/gameslist_view_pgn" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ButtonToggleList"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="?attr/chessToggleButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/image_button_size"
             android:text="@string/gameslist_view_list" />

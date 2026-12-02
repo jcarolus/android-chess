@@ -119,14 +119,14 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonWhite"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="?attr/chessToggleButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/hotspot_white" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonBlack"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="?attr/chessToggleButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/hotspot_black" />
