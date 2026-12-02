@@ -58,10 +58,10 @@
         <item name="android:padding">0dip</item>
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">0dp</item>
-        <item name="android:insetLeft">0dp</item>
+        <!--<item name="android:insetLeft">0dp</item>
         <item name="android:insetRight">0dp</item>
         <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetBottom">0dp</item>-->
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="minWidth">0dp</item>
@@ -86,10 +86,6 @@
         <item name="rippleColor">@android:color/transparent</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="elevation">0dp</item>
-        <item name="android:insetLeft">0dp</item>
-        <item name="android:insetRight">0dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
         <item name="android:layout_height">@dimen/image_button_size</item>
         <item name="android:layout_margin">@dimen/compact_control_gap</item>
     </style>
@@ -110,10 +106,6 @@
         <item name="rippleColor">@android:color/transparent</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="elevation">0dp</item>
-        <item name="android:insetLeft">0dp</item>
-        <item name="android:insetRight">0dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
     </style>
 
     <style name="ChessImageButton" parent="Widget.Material3.Button.Icon">
@@ -128,10 +120,6 @@
         <item name="android:padding">0dip</item>
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">0dp</item>
-        <item name="android:insetLeft">0dp</item>
-        <item name="android:insetRight">0dp</item>
-        <item name="android:insetTop">0dp</item>
-        <item name="android:insetBottom">0dp</item>
         <item name="android:minWidth">0dp</item>
         <item name="android:minHeight">0dp</item>
         <item name="minWidth">0dp</item>
