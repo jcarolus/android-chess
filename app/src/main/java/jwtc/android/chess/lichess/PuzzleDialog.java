@@ -2,17 +2,16 @@ package jwtc.android.chess.lichess;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.widget.Button;
 import android.widget.CheckBox;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import jwtc.android.chess.R;
-import jwtc.android.chess.helpers.ResultDialog;
+import jwtc.android.chess.helpers.MaterialResultDialog;
 import jwtc.android.chess.helpers.ResultDialogListener;
 import jwtc.android.chess.views.FixedDropdownView;
 
-public class PuzzleDialog extends ResultDialog<Map<String, Object>> {
+public class PuzzleDialog extends MaterialResultDialog<Map<String, Object>> {
 
     public static final int REQUEST_PUZZLE = 3;
 
@@ -63,8 +62,8 @@ public class PuzzleDialog extends ResultDialog<Map<String, Object>> {
             }
         }
 
-        Button buttonOk = findViewById(R.id.ButtonPuzzleOk);
-        buttonOk.setOnClickListener(
+        setPositiveButton(
+                R.string.button_ok,
                 v -> {
                     SharedPreferences.Editor editor = prefs.edit();
                     Map<String, Object> data = new HashMap<>();
@@ -93,8 +92,8 @@ public class PuzzleDialog extends ResultDialog<Map<String, Object>> {
                     setResult(data);
                 });
 
-        Button buttonCancel = findViewById(R.id.ButtonPuzzleCancel);
-        buttonCancel.setOnClickListener(
+        setNegativeButton(
+                R.string.button_cancel,
                 v -> {
                     PuzzleDialog.this.dismiss();
                     setResult(null);

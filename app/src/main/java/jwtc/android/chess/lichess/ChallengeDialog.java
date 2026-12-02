@@ -3,7 +3,6 @@ package jwtc.android.chess.lichess;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -13,12 +12,12 @@ import com.google.android.material.card.MaterialCardView;
 import java.util.HashMap;
 import java.util.Map;
 import jwtc.android.chess.R;
-import jwtc.android.chess.helpers.ResultDialog;
+import jwtc.android.chess.helpers.MaterialResultDialog;
 import jwtc.android.chess.helpers.ResultDialogListener;
 import jwtc.android.chess.helpers.Utils;
 import jwtc.android.chess.links.AppLink;
 
-public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
+public class ChallengeDialog extends MaterialResultDialog<Map<String, Object>> {
 
     private static final String TAG = "Lichess.ChallengeDialog";
     public static final int REQUEST_CHALLENGE = 1;
@@ -112,8 +111,8 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                     }
                 });
 
-        final Button buttonOk = findViewById(R.id.ButtonChallengeOk);
-        buttonOk.setOnClickListener(
+        setPositiveButton(
+                R.string.button_ok,
                 v -> {
                     SharedPreferences.Editor editor = prefs.edit();
                     Map<String, Object> data = new HashMap<>();
@@ -195,8 +194,8 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                     ChallengeDialog.this.dismiss();
                     setResult(data);
                 });
-        final Button buttonCancel = findViewById(R.id.ButtonChallengeCancel);
-        buttonCancel.setOnClickListener(
+        setNegativeButton(
+                R.string.button_cancel,
                 v -> {
                     ChallengeDialog.this.dismiss();
                     setResult(null);

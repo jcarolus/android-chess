@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_margin="@dimen/control_gap"
+    android:padding="@dimen/panel_padding"
     android:layout_gravity="center">
 
     <com.google.android.material.card.MaterialCardView
-        android:layout_width="320dip"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="@dimen/panel_padding">
 
@@ -45,27 +45,6 @@
                     android:labelFor="@id/InputIncrement" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <TableLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <TableRow>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/ButtonCancel"
-                        android:text="@string/button_cancel"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_margin="@dimen/tiny_control_gap" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/ButtonOk"
-                        android:text="@string/button_ok"
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
-                        android:layout_margin="@dimen/tiny_control_gap" />
-                </TableRow>
-            </TableLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

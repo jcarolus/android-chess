@@ -6,11 +6,11 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import jwtc.android.chess.R;
-import jwtc.android.chess.helpers.ResultDialog;
+import jwtc.android.chess.helpers.MaterialResultDialog;
 import jwtc.android.chess.helpers.ResultDialogListener;
 import jwtc.chess.Variant;
 
-public class NewGameDialog extends ResultDialog<Bundle> {
+public class NewGameDialog extends MaterialResultDialog<Bundle> {
     /** The chosen {@link Variant}'s name. */
     public static final String EXTRA_VARIANT = "variant";
 
@@ -36,29 +36,27 @@ public class NewGameDialog extends ResultDialog<Bundle> {
         toggleColor.check(prefs.getBoolean("myTurn", true) ? R.id.radioWhite : R.id.radioBlack);
         toggleVariant.check(buttonFor(savedVariant(prefs)));
 
-        findViewById(R.id.ButtonOk)
-                .setOnClickListener(
-                        v -> {
-                            Variant variant = variantFor(toggleVariant.getCheckedButtonId());
-                            prefs.edit()
-                                    .putBoolean(
-                                            "opponent",
-                                            toggleOpponent.getCheckedButtonId()
-                                                    == R.id.radioAndroid)
-                                    .putBoolean(
-                                            "myTurn",
-                                            toggleColor.getCheckedButtonId() == R.id.radioWhite)
-                                    .putString(PREF_VARIANT, variant.name())
-                                    .remove(LEGACY_PREF_VARIANT)
-                                    .remove(LEGACY_PREF_CHESS960)
-                                    .apply();
+        setPositiveButton(
+                R.string.button_ok,
+                v -> {
+                    Variant variant = variantFor(toggleVariant.getCheckedButtonId());
+                    prefs.edit()
+                            .putBoolean(
+                                    "opponent",
+                                    toggleOpponent.getCheckedButtonId() == R.id.radioAndroid)
+                            .putBoolean(
+                                    "myTurn", toggleColor.getCheckedButtonId() == R.id.radioWhite)
+                            .putString(PREF_VARIANT, variant.name())
+                            .remove(LEGACY_PREF_VARIANT)
+                            .remove(LEGACY_PREF_CHESS960)
+                            .apply();
 
-                            Bundle result = new Bundle();
-                            result.putString(EXTRA_VARIANT, variant.name());
-                            setResult(result);
-                            dismiss();
-                        });
-        findViewById(R.id.ButtonCancel).setOnClickListener(v -> dismiss());
+                    Bundle result = new Bundle();
+                    result.putString(EXTRA_VARIANT, variant.name());
+                    setResult(result);
+                    dismiss();
+                });
+        setNegativeButton(R.string.button_cancel, v -> dismiss());
     }
 
     private static Variant savedVariant(SharedPreferences prefs) {
