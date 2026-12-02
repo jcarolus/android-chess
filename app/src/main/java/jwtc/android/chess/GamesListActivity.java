@@ -37,7 +37,6 @@ import java.util.concurrent.Executors;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.analyze.AnalyzeActivity;
 import jwtc.android.chess.gamedatabase.BulkGameEditModel;
-import jwtc.android.chess.gamedatabase.GameDetailsDialog;
 import jwtc.android.chess.gamedatabase.GameSelectionActivity;
 import jwtc.android.chess.gamedatabase.GameSelectionPreferences;
 import jwtc.android.chess.helpers.ActivityHelper;
@@ -54,6 +53,7 @@ import jwtc.android.chess.tools.ImportActivity;
 import jwtc.android.chess.tools.ImportService;
 import jwtc.android.chess.views.ChessPieceLabelView;
 import jwtc.android.chess.views.ChessSquareView;
+import jwtc.android.chess.views.PGNTagsView;
 import jwtc.chess.GameFilter;
 import jwtc.chess.GameRecord;
 import jwtc.chess.GameSelection;
@@ -69,16 +69,18 @@ public class GamesListActivity extends ChessBoardActivity {
     private static final int VIEW_BOARD = 1, VIEW_PGN = 2, VIEW_LIST = 3;
     private static final String EMPTY_BOARD_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
     private GameSelection selection;
-    private TextView textViewResult,
+    private TextView textViewResultWhite,
+            textViewResultBlack,
             textViewTotal,
             textViewPlayerWhite,
             textViewPlayerBlack,
             textViewEvent,
-            textViewDate,
-            textViewRating;
+            textViewDate;
     private MaterialButton buttonFilters, buttonOpen, buttonAnalyze, buttonEdit, buttonDelete;
     private MaterialButtonToggleGroup buttonToggleGroup;
     private GridView gridLayoutPgn;
+    private ScrollView scrollViewPgn;
+    private PGNTagsView pgnTagsView;
     private ListView listView;
     private ScrollView scrollView;
     private final ArrayList<MoveItem> mapMoves = new ArrayList<MoveItem>();
@@ -99,7 +101,7 @@ public class GamesListActivity extends ChessBoardActivity {
     private ActivityResultLauncher<String[]> pickImportFile;
     private BulkGameEditModel bulkEditModel;
     private AlertDialog bulkDialog;
-    private GameDetailsDialog gameDetailsDialog;
+    private AlertDialog gameActionsDialog;
     private String appliedFilterKey;
 
     @Override
@@ -135,10 +137,11 @@ public class GamesListActivity extends ChessBoardActivity {
         }
         bulkEditModel = new ViewModelProvider(this).get(BulkGameEditModel.class);
 
-        textViewPlayerWhite = findViewById(R.id.TextViewPlayerWhite);
-        textViewPlayerBlack = findViewById(R.id.TextViewPlayerBlack);
-        textViewRating = findViewById(R.id.TextViewRating);
-        textViewResult = findViewById(R.id.TextViewResult);
+        View currentGameRow = findViewById(R.id.CurrentGameRow);
+        textViewPlayerWhite = currentGameRow.findViewById(R.id.text_name1);
+        textViewPlayerBlack = currentGameRow.findViewById(R.id.text_name2);
+        textViewResultWhite = currentGameRow.findViewById(R.id.text_result_white);
+        textViewResultBlack = currentGameRow.findViewById(R.id.text_result_black);
         textViewTotal = findViewById(R.id.TextViewTotal);
         textViewWhitePieces = findViewById(R.id.TextViewWhitePieces);
         textViewBlackPieces = findViewById(R.id.TextViewBlackPieces);
@@ -190,7 +193,10 @@ public class GamesListActivity extends ChessBoardActivity {
         buttonDelete = findViewById(R.id.ButtonDelete);
         buttonDelete.setOnClickListener(v -> deleteGame());
 
-        checkBoxCurrentGame = findViewById(R.id.CheckBoxCurrentGame);
+        checkBoxCurrentGame = currentGameRow.findViewById(R.id.CheckBoxGame);
+        checkBoxCurrentGame.setEnabled(false);
+        checkBoxCurrentGame.setSaveEnabled(false);
+        checkBoxCurrentGame.setContentDescription(getString(R.string.gameslist_selection_actions));
         checkBoxCurrentGame.setOnClickListener(
                 v -> {
                     if (checkBoxCurrentGame.isChecked()) {
@@ -202,8 +208,8 @@ public class GamesListActivity extends ChessBoardActivity {
                     updateSelectionControls();
                 });
 
-        textViewDate = findViewById(R.id.TextViewDate);
-        textViewEvent = findViewById(R.id.TextViewEvent);
+        textViewDate = currentGameRow.findViewById(R.id.text_date);
+        textViewEvent = currentGameRow.findViewById(R.id.text_event);
 
         buttonFilters = findViewById(R.id.ButtonOpenFilters);
         ActivityResultLauncher<Intent> filters =
@@ -263,6 +269,8 @@ public class GamesListActivity extends ChessBoardActivity {
                     }
                 });
 
+        scrollViewPgn = findViewById(R.id.ScrollViewPgn);
+        pgnTagsView = findViewById(R.id.PGNTagsView);
         gridLayoutPgn = findViewById(R.id.GridLayoutPgn);
         gridLayoutPgn.setOnItemClickListener(null);
         gridLayoutPgn.setOnItemSelectedListener(null);
@@ -319,9 +327,9 @@ public class GamesListActivity extends ChessBoardActivity {
                         ViewCompat.replaceAccessibilityAction(
                                 row,
                                 AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-                                getString(R.string.gameslist_details),
+                                getString(R.string.gameslist_selection_actions),
                                 (view, arguments) -> {
-                                    showGameDetails(id);
+                                    showGameActions(id);
                                     return true;
                                 });
                         row.setLongClickable(false);
@@ -347,16 +355,7 @@ public class GamesListActivity extends ChessBoardActivity {
                     int nResultIndex = cursor.getColumnIndex(PGNColumns.RESULT);
                     if (nResultIndex == columnIndex) {
                         String result = Utils.getColumnString(cursor, PGNColumns.RESULT);
-                        boolean white = view.getId() == R.id.text_result_white;
-                        String symbol = "";
-                        if ("1/2-1/2".equals(result)) {
-                            symbol = ChessPieceLabelView.DRAW;
-                        } else if ((white && "1-0".equals(result))
-                                || (!white && "0-1".equals(result))) {
-                            symbol = ChessPieceLabelView.MATE_WINNER;
-                        }
-                        ((TextView) view).setText(symbol);
-                        view.setContentDescription(symbol.isEmpty() ? null : result);
+                        bindGameResult((TextView) view, result);
                         return true;
                     }
 
@@ -365,7 +364,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
         listView = findViewById(R.id.ListView);
         listView.setAdapter(adapterGames);
-        listView.setOnItemClickListener((parent, view, position, id) -> showGameDetails(id));
+        listView.setOnItemClickListener((parent, view, position, id) -> showGameActions(id));
         listView.setLongClickable(false);
 
         scrollView = findViewById(R.id.ScrollView);
@@ -485,8 +484,8 @@ public class GamesListActivity extends ChessBoardActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (gameDetailsDialog != null) {
-            gameDetailsDialog.dismiss();
+        if (gameActionsDialog != null) {
+            gameActionsDialog.dismiss();
         }
         if (bulkDialog != null) {
             bulkDialog.dismiss();
@@ -527,6 +526,18 @@ public class GamesListActivity extends ChessBoardActivity {
         loadGame();
     }
 
+    private void bindGameResult(TextView view, String result) {
+        boolean white = view.getId() == R.id.text_result_white;
+        String symbol = "";
+        if ("1/2-1/2".equals(result)) {
+            symbol = ChessPieceLabelView.DRAW;
+        } else if ((white && "1-0".equals(result)) || (!white && "0-1".equals(result))) {
+            symbol = ChessPieceLabelView.MATE_WINNER;
+        }
+        view.setText(symbol);
+        view.setContentDescription(symbol.isEmpty() ? null : result);
+    }
+
     private void loadGame() {
         int position = seekBarGames.getProgress();
         if (cursor == null || cursor.isClosed() || !cursor.moveToPosition(position)) {
@@ -539,6 +550,7 @@ public class GamesListActivity extends ChessBoardActivity {
         textViewTotal.setText(totalText);
 
         GameRecord record = GameStore.fromCursor(cursor);
+        pgnTagsView.setPgn(record.pgn);
         currentGameId = record.id;
         boolean loaded = gameApi.loadGame(record);
         if (!loaded) {
@@ -552,14 +564,12 @@ public class GamesListActivity extends ChessBoardActivity {
         buttonEdit.setEnabled(loaded);
         buttonDelete.setEnabled(true);
 
-        String rating = Float.toString(record.rating == null ? 0f : record.rating) + "★";
-
         textViewEvent.setText(record.event);
         textViewPlayerWhite.setText(record.white);
         textViewPlayerBlack.setText(record.black);
         textViewDate.setText(PgnDate.format(record.date));
-        textViewResult.setText(record.result.equals("1/2-1/2") ? "½-½" : record.result);
-        textViewRating.setText(rating);
+        bindGameResult(textViewResultWhite, record.result);
+        bindGameResult(textViewResultBlack, record.result);
 
         if (loaded) {
             gameApi.pgnTags.put("Result", record.result);
@@ -586,20 +596,22 @@ public class GamesListActivity extends ChessBoardActivity {
         }
 
         adapterMoves.notifyDataSetChanged();
-        gridLayoutPgn.smoothScrollToPosition(adapterMoves.getCount());
+        scrollViewPgn.scrollTo(0, 0);
         updateSelectionControls();
     }
 
     private void clearPreview() {
         previewLoaded = false;
+        pgnTagsView.removeAllViews();
+        scrollViewPgn.scrollTo(0, 0);
         gameApi.initFEN(EMPTY_BOARD_FEN, true);
         textViewTotal.setText(getString(R.string.gameslist_game_of_total, 0, 0));
         textViewPlayerWhite.setText("");
         textViewPlayerBlack.setText("");
         textViewEvent.setText("");
         textViewDate.setText("");
-        textViewResult.setText("");
-        textViewRating.setText("");
+        bindGameResult(textViewResultWhite, "");
+        bindGameResult(textViewResultBlack, "");
         textViewWhitePieces.setText("");
         textViewBlackPieces.setText("");
         mapMoves.clear();
@@ -638,36 +650,42 @@ public class GamesListActivity extends ChessBoardActivity {
         return true;
     }
 
-    private void showGameDetails(long id) {
+    private void showGameActions(long id) {
         if (!selectGame(id)) {
             return;
         }
-        if (gameDetailsDialog != null) {
-            gameDetailsDialog.dismiss();
+        if (gameActionsDialog != null) {
+            gameActionsDialog.dismiss();
         }
-        GameRecord record = GameStore.fromCursor(cursor);
-        gameDetailsDialog =
-                new GameDetailsDialog(
-                        this,
-                        record.pgn,
-                        previewLoaded,
-                        buttonId -> {
-                            if (!selectGame(id)) {
-                                return;
+        View buttons = getLayoutInflater().inflate(R.layout.game_actions_dialog, null);
+        AlertDialog dialog = new ChessAlertDialogBuilder(this).setView(buttons).create();
+        for (int buttonId :
+                new int[] {
+                    R.id.ButtonOpen, R.id.ButtonAnalyze, R.id.ButtonEdit, R.id.ButtonDelete
+                }) {
+            View button = buttons.findViewById(buttonId);
+            button.setEnabled(previewLoaded || buttonId == R.id.ButtonDelete);
+            button.setOnClickListener(
+                    view -> {
+                        dialog.dismiss();
+                        if (!selectGame(id)) {
+                            return;
+                        }
+                        if (buttonId == R.id.ButtonDelete) {
+                            deleteGame();
+                        } else if (previewLoaded) {
+                            if (buttonId == R.id.ButtonOpen) {
+                                openGame();
+                            } else if (buttonId == R.id.ButtonAnalyze) {
+                                analyzeGame();
+                            } else if (buttonId == R.id.ButtonEdit) {
+                                editGame();
                             }
-                            if (buttonId == R.id.ButtonDelete) {
-                                deleteGame();
-                            } else if (previewLoaded) {
-                                if (buttonId == R.id.ButtonOpen) {
-                                    openGame();
-                                } else if (buttonId == R.id.ButtonAnalyze) {
-                                    analyzeGame();
-                                } else if (buttonId == R.id.ButtonEdit) {
-                                    editGame();
-                                }
-                            }
-                        });
-        gameDetailsDialog.show();
+                        }
+                    });
+        }
+        gameActionsDialog = dialog;
+        dialog.show();
     }
 
     private void openGame() {
@@ -733,8 +751,8 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void doFilterSort() {
-        if (gameDetailsDialog != null) {
-            gameDetailsDialog.dismiss();
+        if (gameActionsDialog != null) {
+            gameActionsDialog.dismiss();
         }
         GameFilter filter = selection.filter();
         String filterKey =
@@ -1042,7 +1060,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
     private void showBoardView() {
         chessBoardView.setVisibility(View.VISIBLE);
-        gridLayoutPgn.setVisibility(View.INVISIBLE);
+        scrollViewPgn.setVisibility(View.INVISIBLE);
         listView.setVisibility(View.GONE);
         scrollView.setVisibility(View.VISIBLE);
         updateSelectionControls();
@@ -1050,7 +1068,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
     private void showPgnView() {
         chessBoardView.setVisibility(View.INVISIBLE);
-        gridLayoutPgn.setVisibility(View.VISIBLE);
+        scrollViewPgn.setVisibility(View.VISIBLE);
         listView.setVisibility(View.GONE);
         scrollView.setVisibility(View.VISIBLE);
         updateSelectionControls();
@@ -1058,7 +1076,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
     private void showListView() {
         chessBoardView.setVisibility(View.INVISIBLE);
-        gridLayoutPgn.setVisibility(View.INVISIBLE);
+        scrollViewPgn.setVisibility(View.INVISIBLE);
         listView.setVisibility(View.VISIBLE);
         scrollView.setVisibility(View.GONE);
         updateSelectionControls();
