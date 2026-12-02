@@ -257,14 +257,12 @@
                 android:text="@string/lichess_swiss_join"
                 android:id="@+id/ButtonSwissJoin"
                 android:layout_width="wrap_content"
-                android:layout_marginTop="@dimen/compact_control_gap"
                 style="?attr/chessButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_withdraw"
                 android:id="@+id/ButtonSwissWithdraw"
                 android:layout_width="wrap_content"
-                android:layout_marginTop="@dimen/compact_control_gap"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 

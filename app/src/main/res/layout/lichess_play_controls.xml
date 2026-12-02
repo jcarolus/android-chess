@@ -48,7 +48,6 @@
                 android:text="@string/lichess_play_button_resign"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
@@ -57,7 +56,6 @@
                 android:text="@string/lichess_play_button_draw"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
@@ -72,7 +70,6 @@
                 android:id="@+id/ButtonPuzzleShow"
                 android:text="@string/puzzle_show"
                 android:layout_width="wrap_content"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
 
             <View
@@ -84,14 +81,12 @@
                 android:id="@+id/ButtonPuzzleRetry"
                 app:icon="@drawable/ic_arrow_clockwise"
                 android:contentDescription="@string/button_reset_position"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessImageButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonPuzzleNext"
                 app:icon="@drawable/ic_chevron_right"
                 android:contentDescription="@string/button_next_position"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessImageButtonStyle" />
 
         </LinearLayout>
@@ -109,7 +104,6 @@
                 android:text="@string/lichess_game_cancel_move"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
@@ -118,7 +112,6 @@
                 android:text=""
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
@@ -136,7 +129,6 @@
                 app:icon="@drawable/ic_share_fill"
                 android:text="@string/share_chess_link"
                 android:layout_width="wrap_content"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
@@ -144,7 +136,6 @@
                 app:icon="@drawable/save"
                 android:text="@string/lichess_save_game_to_file"
                 android:layout_width="wrap_content"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
@@ -152,14 +143,12 @@
                 app:icon="@drawable/database"
                 android:text="@string/lichess_save_game_to_database"
                 android:layout_width="wrap_content"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonAnalyseGame"
                 app:icon="@drawable/ic_search"
                 android:text="@string/menu_analyse_game"
                 android:layout_width="wrap_content"
-                android:layout_margin="@dimen/board_row_gap"
                 style="?attr/chessButtonStyle" />
         </com.google.android.flexbox.FlexboxLayout>
 

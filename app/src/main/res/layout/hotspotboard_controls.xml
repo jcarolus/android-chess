@@ -39,7 +39,6 @@
                 android:id="@+id/ButtonConnect"
                 android:text="@string/hotspot_connect"
                 android:layout_width="wrap_content"
-                android:layout_margin="@dimen/control_gap"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
@@ -98,7 +97,6 @@
                 android:id="@+id/ButtonDraw"
                 android:text="@string/hotspot_draw"
                 android:layout_width="wrap_content"
-                android:layout_marginStart="@dimen/content_indent"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
