@@ -284,12 +284,19 @@ public class TopicImportTest {
     public void candidateCountDoesNotRequireValidMovetext() throws Exception {
         String broken = "[Event \"Broken\"]\n1. ??? *";
         assertThrows(jwtc.chess.PgnSyntaxError.class, () -> Pgn.parse(broken));
-        TopicImport source = new TopicImport("games.pgn", () -> pgn(broken + "\n\n" + TAGGED),
-                (filename, defaults) -> { throw new AssertionError("Excluded game needs no Topic"); },
-                (filename, count) -> {
-                    assertEquals(2, count);
-                    return new TopicImport.Range(2, 2);
-                }, temporary.getRoot(), false);
+        TopicImport source =
+                new TopicImport(
+                        "games.pgn",
+                        () -> pgn(broken + "\n\n" + TAGGED),
+                        (filename, defaults) -> {
+                            throw new AssertionError("Excluded game needs no Topic");
+                        },
+                        (filename, count) -> {
+                            assertEquals(2, count);
+                            return new TopicImport.Range(2, 2);
+                        },
+                        temporary.getRoot(),
+                        false);
         assertEquals(1, games(source).size());
     }
 
@@ -302,14 +309,20 @@ public class TopicImportTest {
             writeEntry(zip, "readme.txt", MOVES);
         }
         List<Integer> counts = new ArrayList<>();
-        TopicImport source = new TopicImport("empty.zip",
-                () -> PgnSource.zip(new ByteArrayInputStream(bytes.toByteArray())),
-                (filename, defaults) -> { throw new AssertionError("Empty input needs no Topic"); },
-                (filename, count) -> {
-                    assertEquals("empty.zip", filename);
-                    counts.add(count);
-                    return null;
-                }, temporary.getRoot(), false);
+        TopicImport source =
+                new TopicImport(
+                        "empty.zip",
+                        () -> PgnSource.zip(new ByteArrayInputStream(bytes.toByteArray())),
+                        (filename, defaults) -> {
+                            throw new AssertionError("Empty input needs no Topic");
+                        },
+                        (filename, count) -> {
+                            assertEquals("empty.zip", filename);
+                            counts.add(count);
+                            return null;
+                        },
+                        temporary.getRoot(),
+                        false);
         assertTrue(games(source).isEmpty());
         assertEquals(List.of(0), counts);
         assertEquals(0, temporary.getRoot().list().length);

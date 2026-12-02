@@ -47,9 +47,7 @@ public class PgnTest {
 
     @Test
     public void retainsValidTrailingCommentsAndStillValidatesTheGame() {
-        assertEquals(
-                "resigned",
-                Pgn.parse("1. e4 1-0 {resigned} Sent").mainLine.get(0).comment);
+        assertEquals("resigned", Pgn.parse("1. e4 1-0 {resigned} Sent").mainLine.get(0).comment);
         for (String invalid :
                 Arrays.asList(
                         "1. e4 * Sent",
@@ -294,9 +292,7 @@ public class PgnTest {
         assertTrue(syntaxError("1. e4 $256").getMessage().startsWith("Invalid NAG"));
         assertTrue(syntaxError("1. e4 $").getMessage().startsWith("Invalid NAG"));
         assertTrue(
-                syntaxError("1. e4 * e5")
-                        .getMessage()
-                        .startsWith("Unexpected token after result"));
+                syntaxError("1. e4 * e5").getMessage().startsWith("Unexpected token after result"));
         assertTrue(
                 syntaxError("1. e4 [Event \"late\"]").getMessage().startsWith("Unexpected token"));
         assertTrue(
@@ -330,8 +326,7 @@ public class PgnTest {
                                 + "[Result \"1/2-1/2\"]\n"
                                 + "1. Zz9 {[Event \"not a header\"]} *");
         assertEquals(
-                Arrays.asList("Custom", "Date", "White", "Result"),
-                new ArrayList<>(tags.keySet()));
+                Arrays.asList("Custom", "Date", "White", "Result"), new ArrayList<>(tags.keySet()));
         assertEquals("  original  ", tags.get("Custom"));
         assertEquals("2026.??.12", tags.get("Date"));
         assertEquals("x \"y\"", tags.get("White"));

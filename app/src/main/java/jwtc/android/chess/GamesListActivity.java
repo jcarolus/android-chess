@@ -965,13 +965,13 @@ public class GamesListActivity extends ChessBoardActivity {
                             return true;
                         });
         menu.getMenu()
-            .add(R.string.gameslist_delete_selected)
-            .setEnabled(hasSelection)
-            .setOnMenuItemClickListener(
-                item -> {
-                    confirmBulkDelete();
-                    return true;
-                });
+                .add(R.string.gameslist_delete_selected)
+                .setEnabled(hasSelection)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            confirmBulkDelete();
+                            return true;
+                        });
         menu.getMenu()
                 .add(R.string.menu_delete_game_database)
                 .setOnMenuItemClickListener(
