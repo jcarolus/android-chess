@@ -12,8 +12,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <com.google.android.material.button.MaterialButtonToggleGroup
@@ -43,10 +43,10 @@
                     style="?attr/chessToggleButtonStyle"
                 />
             </com.google.android.material.button.MaterialButtonToggleGroup>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <com.google.android.material.button.MaterialButtonToggleGroup
@@ -75,10 +75,10 @@
                     style="?attr/chessToggleButtonStyle"
                 />
             </com.google.android.material.button.MaterialButtonToggleGroup>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <LinearLayout
@@ -160,7 +160,7 @@
                     android:checked="true"
                     android:text="@string/options_quiescent_on" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
     </LinearLayout>
 </ScrollView>

@@ -5,7 +5,7 @@
     android:gravity="center"
     android:padding="@dimen/panel_padding">
 
-    <com.google.android.material.card.MaterialCardView
+    <FrameLayout
         android:layout_width="320dip"
         android:layout_height="wrap_content"
         android:padding="@dimen/panel_padding">
@@ -40,5 +40,5 @@
                 android:layout_width="fill_parent"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 </RelativeLayout>

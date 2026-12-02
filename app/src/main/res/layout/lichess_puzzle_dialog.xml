@@ -11,8 +11,8 @@
         android:orientation="vertical"
         android:gravity="center">
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <LinearLayout
@@ -40,7 +40,7 @@
                     android:text="@string/lichess_challenge_rated" />
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
     </LinearLayout>
 </ScrollView>

@@ -6,7 +6,7 @@
     android:padding="@dimen/panel_padding"
     android:layout_gravity="center">
 
-    <com.google.android.material.card.MaterialCardView
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="@dimen/panel_padding">
@@ -46,5 +46,5 @@
             </com.google.android.material.textfield.TextInputLayout>
 
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 </LinearLayout>

@@ -12,9 +12,9 @@
         android:orientation="vertical"
         android:gravity="center">
 
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout
             android:id="@+id/CardViewPlayer"
-            style="@style/MyFormCardView">
+            style="@style/MyFormContainer">
 
             <LinearLayout
                 android:orientation="horizontal"
@@ -35,10 +35,10 @@
                         android:labelFor="@id/InputMatchOpponent" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <LinearLayout
@@ -148,10 +148,10 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <LinearLayout
@@ -192,10 +192,10 @@
                     />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <LinearLayout
@@ -245,10 +245,10 @@
                     />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <LinearLayout
@@ -275,7 +275,7 @@
                         android:layout_weight="4" />
                 </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
     </LinearLayout>
 </ScrollView>

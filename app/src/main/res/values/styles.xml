@@ -231,7 +231,7 @@
         <item name="android:layout_height">wrap_content</item>
     </style>
 
-    <style name="MyFormCardView" parent="MyFormLayout">
+    <style name="MyFormContainer" parent="MyFormLayout">
         <item name="android:padding">@dimen/panel_padding</item>
         <item name="android:layout_marginTop">@dimen/compact_control_gap</item>
         <item name="android:layout_marginBottom">@dimen/compact_control_gap</item>

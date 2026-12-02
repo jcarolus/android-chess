@@ -8,7 +8,6 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.card.MaterialCardView;
 import java.util.HashMap;
 import java.util.Map;
 import jwtc.android.chess.R;
@@ -37,7 +36,7 @@ public class ChallengeDialog extends MaterialResultDialog<Map<String, Object>> {
                         ? R.string.lichess_create_challenge_title
                         : R.string.lichess_create_seek_title);
 
-        final MaterialCardView playerView = findViewById(R.id.CardViewPlayer);
+        final View playerView = findViewById(R.id.CardViewPlayer);
         playerView.setVisibility(requestCode == REQUEST_CHALLENGE ? View.VISIBLE : View.GONE);
 
         final EditText editTextPlayer = findViewById(R.id.EditTextMatchOpponent);

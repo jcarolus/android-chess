@@ -12,8 +12,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <com.google.android.material.button.MaterialButtonToggleGroup
@@ -43,10 +43,10 @@
                     style="?attr/chessToggleButtonStyle"
                 />
             </com.google.android.material.button.MaterialButtonToggleGroup>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <com.google.android.material.button.MaterialButtonToggleGroup
@@ -75,10 +75,10 @@
                     style="?attr/chessToggleButtonStyle"
                 />
             </com.google.android.material.button.MaterialButtonToggleGroup>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="@style/MyFormCardView"
+        <FrameLayout
+            style="@style/MyFormContainer"
             android:layout_width="match_parent">
 
             <com.google.android.material.button.MaterialButtonToggleGroup
@@ -127,7 +127,7 @@
                     android:insetBottom="0dp"
                     android:text="@string/new_game_variant_chess960" />
             </com.google.android.material.button.MaterialButtonToggleGroup>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
     </LinearLayout>
 </ScrollView>

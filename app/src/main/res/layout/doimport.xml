@@ -8,7 +8,7 @@
     android:gravity="center"
     android:padding="@dimen/screen_padding">
 
-    <com.google.android.material.card.MaterialCardView
+    <FrameLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:padding="@dimen/panel_padding">
@@ -89,7 +89,7 @@
                 android:visibility="invisible" />
 
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+    </FrameLayout>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/ButtonClose"
