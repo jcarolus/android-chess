@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">العب ضد المحرك أو شخص آخر على هذا الجهاز</string>
+    <string name="start_lichess_description">العب عبر الإنترنت على Lichess</string>
+    <string name="start_practice_description">تدرّب على إيجاد كش مات في وضعيات تدريب محلية</string>
+    <string name="start_puzzles_description">حل ألغاز محلية لكش مات في نقلتين</string>
+    <string name="start_wifiboard_description">العب أو شارك رقعة مع أجهزة قريبة عبر واي فاي</string>
+    <string name="start_studies_description">تصفح دراسات الشطرنج واستعرض نقلاتها</string>
+    <string name="start_database_description">تصفح المباريات المحفوظة واستوردها وأدرها</string>
+    <string name="start_boardpreferences_description">خصّص مظهر الرقعة وعناصر التحكم</string>
+    <string name="start_accessibility_preferences_description">اضبط النطق وأوصاف المربعات وإدخال النقلات الميسّر</string>
+    <string name="start_website_description">افتح موقع المطوّر في المتصفح</string>
+</resources>

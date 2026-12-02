@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Play against the engine or another person on this device</string>
+    <string name="start_lichess_description">Play online on Lichess</string>
+    <string name="start_practice_description">Practice finding checkmate in local practice positions</string>
+    <string name="start_puzzles_description">Solve local mate-in-two puzzles</string>
+    <string name="start_wifiboard_description">Play or share a board with nearby devices over WiFi</string>
+    <string name="start_studies_description">Browse and replay chess studies</string>
+    <string name="start_database_description">Browse, import and manage saved games</string>
+    <string name="start_boardpreferences_description">Customize the board appearance and controls</string>
+    <string name="start_accessibility_preferences_description">Configure speech, square descriptions and accessible move input</string>
+    <string name="start_website_description">Open the developer website in your browser</string>
+</resources>

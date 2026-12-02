@@ -116,37 +116,56 @@ public class StartBaseActivity extends AppCompatActivity {
         List<StartItem> startItemList =
                 List.of(
                         new StartItem(
-                                R.drawable.start_play, R.string.start_play, PlayActivity.class),
+                                R.drawable.start_play,
+                                R.string.start_play,
+                                R.string.start_play_description,
+                                PlayActivity.class),
                         new StartItem(
                                 R.drawable.lichess,
                                 R.string.start_lichess,
+                                R.string.start_lichess_description,
                                 LichessLobbyActivity.class),
                         new StartItem(R.drawable.fics, R.string.start_ics, ICSClient.class),
                         new StartItem(
                                 R.drawable.percent,
                                 R.string.start_practice,
+                                R.string.start_practice_description,
                                 PracticeActivity.class),
                         new StartItem(
-                                R.drawable.puzzle, R.string.start_puzzles, PuzzleActivity.class),
+                                R.drawable.puzzle,
+                                R.string.start_puzzles,
+                                R.string.start_puzzles_description,
+                                PuzzleActivity.class),
                         new StartItem(
                                 R.drawable.wifi,
                                 R.string.start_wifiboard,
+                                R.string.start_wifiboard_description,
                                 HotspotBoardActivity.class),
                         new StartItem(
-                                R.drawable.start_studies, R.string.studies, StudiesActivity.class),
+                                R.drawable.start_studies,
+                                R.string.studies,
+                                R.string.start_studies_description,
+                                StudiesActivity.class),
                         new StartItem(
                                 R.drawable.database,
                                 R.string.start_database,
+                                R.string.start_database_description,
                                 GameSelectionActivity.class),
                         new StartItem(
                                 R.drawable.sliders,
                                 R.string.start_boardpreferences,
+                                R.string.start_boardpreferences_description,
                                 BoardPreferencesActivity.class),
                         new StartItem(
                                 R.drawable.eye,
                                 R.string.start_accessibility_preferences,
+                                R.string.start_accessibility_preferences_description,
                                 AccessibilityPreferences.class),
-                        new StartItem(R.drawable.link, R.string.start_website, null));
+                        new StartItem(
+                                R.drawable.link,
+                                R.string.start_website,
+                                R.string.start_website_description,
+                                null));
         startItemAdapter =
                 new StartItemAdapter(
                         startItemList,

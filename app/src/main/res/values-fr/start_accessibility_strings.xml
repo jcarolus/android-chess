@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Jouez contre le moteur ou une autre personne sur cet appareil</string>
+    <string name="start_lichess_description">Jouez en ligne sur Lichess</string>
+    <string name="start_practice_description">Entraînez-vous à trouver le mat dans des positions locales</string>
+    <string name="start_puzzles_description">Résolvez des problèmes locaux de mat en deux coups</string>
+    <string name="start_wifiboard_description">Jouez ou partagez un échiquier avec des appareils à proximité via Wi-Fi</string>
+    <string name="start_studies_description">Parcourez et rejouez des études d’échecs</string>
+    <string name="start_database_description">Parcourez, importez et gérez les parties enregistrées</string>
+    <string name="start_boardpreferences_description">Personnalisez l’apparence et les commandes de l’échiquier</string>
+    <string name="start_accessibility_preferences_description">Configurez la parole, les descriptions des cases et la saisie accessible des coups</string>
+    <string name="start_website_description">Ouvrez le site du développeur dans votre navigateur</string>
+</resources>
