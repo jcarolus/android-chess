@@ -550,7 +550,7 @@ public class GamesListActivity extends ChessBoardActivity {
         textViewTotal.setText(totalText);
 
         GameRecord record = GameStore.fromCursor(cursor);
-        pgnTagsView.setPgn(record.pgn);
+        pgnTagsView.setPgn(record.pgn, "White", "Black", "Date", "Event", "Result");
         currentGameId = record.id;
         boolean loaded = gameApi.loadGame(record);
         if (!loaded) {
