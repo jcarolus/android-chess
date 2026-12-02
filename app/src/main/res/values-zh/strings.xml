@@ -654,4 +654,12 @@
     <string name="use_position_as_start_failed">无法更改起始局面。</string>
     <string name="gameslist_details">对局详情</string>
     <string name="pgn_tags_empty">无 PGN 标签</string>
+    <string name="gameslist_white_description">白方：%1$s</string>
+    <string name="gameslist_black_description">黑方：%1$s</string>
+    <string name="gameslist_date_description">日期：%1$s</string>
+    <string name="gameslist_event_description">赛事：%1$s</string>
+    <string name="gameslist_result_white_wins">结果：白方获胜</string>
+    <string name="gameslist_result_black_wins">结果：黑方获胜</string>
+    <string name="gameslist_result_draw">结果：和棋</string>
+    <string name="gameslist_result_unfinished">结果：未结束</string>
 </resources>

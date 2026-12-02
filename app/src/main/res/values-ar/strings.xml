@@ -661,4 +661,12 @@
     <string name="use_position_as_start_failed">تعذر تغيير وضع البداية.</string>
     <string name="gameslist_details">تفاصيل المباراة</string>
     <string name="pgn_tags_empty">لا توجد وسوم PGN</string>
+    <string name="gameslist_white_description">الأبيض: %1$s</string>
+    <string name="gameslist_black_description">الأسود: %1$s</string>
+    <string name="gameslist_date_description">التاريخ: %1$s</string>
+    <string name="gameslist_event_description">الحدث: %1$s</string>
+    <string name="gameslist_result_white_wins">النتيجة: فوز الأبيض</string>
+    <string name="gameslist_result_black_wins">النتيجة: فوز الأسود</string>
+    <string name="gameslist_result_draw">النتيجة: تعادل</string>
+    <string name="gameslist_result_unfinished">النتيجة: غير منتهية</string>
 </resources>

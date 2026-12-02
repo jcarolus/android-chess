@@ -138,6 +138,7 @@ public class GamesListActivity extends ChessBoardActivity {
         bulkEditModel = new ViewModelProvider(this).get(BulkGameEditModel.class);
 
         View currentGameRow = findViewById(R.id.CurrentGameRow);
+        ViewCompat.setScreenReaderFocusable(currentGameRow, true);
         textViewPlayerWhite = currentGameRow.findViewById(R.id.text_name1);
         textViewPlayerBlack = currentGameRow.findViewById(R.id.text_name2);
         textViewResultWhite = currentGameRow.findViewById(R.id.text_result_white);
@@ -304,6 +305,8 @@ public class GamesListActivity extends ChessBoardActivity {
                     @Override
                     public View getView(int position, View convertView, ViewGroup parent) {
                         View row = super.getView(position, convertView, parent);
+                        ViewCompat.setScreenReaderFocusable(row, true);
+                        bindGameRowLabels(row);
                         long id = adapterGames.getItemId(position);
                         CheckBox checkBox = row.findViewById(R.id.CheckBoxGame);
                         checkBox.setOnCheckedChangeListener(null);
@@ -535,7 +538,32 @@ public class GamesListActivity extends ChessBoardActivity {
             symbol = ChessPieceLabelView.MATE_WINNER;
         }
         view.setText(symbol);
-        view.setContentDescription(symbol.isEmpty() ? null : result);
+        String description = null;
+        if (white) {
+            if ("1-0".equals(result)) {
+                description = getString(R.string.gameslist_result_white_wins);
+            } else if ("0-1".equals(result)) {
+                description = getString(R.string.gameslist_result_black_wins);
+            } else if ("1/2-1/2".equals(result)) {
+                description = getString(R.string.gameslist_result_draw);
+            } else if ("*".equals(result)) {
+                description = getString(R.string.gameslist_result_unfinished);
+            }
+        }
+        view.setContentDescription(description);
+    }
+
+    private void bindGameRowLabels(View row) {
+        bindGameRowLabel(row, R.id.text_name1, R.string.gameslist_white_description);
+        bindGameRowLabel(row, R.id.text_name2, R.string.gameslist_black_description);
+        bindGameRowLabel(row, R.id.text_date, R.string.gameslist_date_description);
+        bindGameRowLabel(row, R.id.text_event, R.string.gameslist_event_description);
+    }
+
+    private void bindGameRowLabel(View row, int viewId, int descriptionId) {
+        TextView view = row.findViewById(viewId);
+        CharSequence text = view.getText();
+        view.setContentDescription(text.length() == 0 ? null : getString(descriptionId, text));
     }
 
     private void loadGame() {
@@ -570,6 +598,7 @@ public class GamesListActivity extends ChessBoardActivity {
         textViewDate.setText(PgnDate.format(record.date));
         bindGameResult(textViewResultWhite, record.result);
         bindGameResult(textViewResultBlack, record.result);
+        bindGameRowLabels(findViewById(R.id.CurrentGameRow));
 
         if (loaded) {
             gameApi.pgnTags.put("Result", record.result);
@@ -612,6 +641,7 @@ public class GamesListActivity extends ChessBoardActivity {
         textViewDate.setText("");
         bindGameResult(textViewResultWhite, "");
         bindGameResult(textViewResultBlack, "");
+        bindGameRowLabels(findViewById(R.id.CurrentGameRow));
         textViewWhitePieces.setText("");
         textViewBlackPieces.setText("");
         mapMoves.clear();

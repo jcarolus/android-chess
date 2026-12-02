@@ -654,4 +654,12 @@
     <string name="use_position_as_start_failed">Poziția inițială nu a putut fi schimbată.</string>
     <string name="gameslist_details">Detaliile partidei</string>
     <string name="pgn_tags_empty">Nu există etichete PGN</string>
+    <string name="gameslist_white_description">Albe: %1$s</string>
+    <string name="gameslist_black_description">Negre: %1$s</string>
+    <string name="gameslist_date_description">Data: %1$s</string>
+    <string name="gameslist_event_description">Eveniment: %1$s</string>
+    <string name="gameslist_result_white_wins">Rezultat: Câștigă albele</string>
+    <string name="gameslist_result_black_wins">Rezultat: Câștigă negrele</string>
+    <string name="gameslist_result_draw">Rezultat: Remiză</string>
+    <string name="gameslist_result_unfinished">Rezultat: Partidă neterminată</string>
 </resources>

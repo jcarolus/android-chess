@@ -661,4 +661,12 @@
     <string name="use_position_as_start_failed">No se pudo cambiar la posición inicial.</string>
     <string name="gameslist_details">Detalles de la partida</string>
     <string name="pgn_tags_empty">No hay etiquetas PGN</string>
+    <string name="gameslist_white_description">Blancas: %1$s</string>
+    <string name="gameslist_black_description">Negras: %1$s</string>
+    <string name="gameslist_date_description">Fecha: %1$s</string>
+    <string name="gameslist_event_description">Evento: %1$s</string>
+    <string name="gameslist_result_white_wins">Resultado: Ganan las blancas</string>
+    <string name="gameslist_result_black_wins">Resultado: Ganan las negras</string>
+    <string name="gameslist_result_draw">Resultado: Tablas</string>
+    <string name="gameslist_result_unfinished">Resultado: Sin terminar</string>
 </resources>

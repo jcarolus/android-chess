@@ -1,74 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="@dimen/space_regular">
 
-    <LinearLayout
+    <jwtc.android.chess.views.GameRowDetailsView
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_weight="1">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/text_name1"
+            style="@style/GameRowPlayerText"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_marginEnd="@dimen/control_gap"
+            android:focusable="false"
+            app:layout_constraintStart_toEndOf="@id/text_result_white"
+            app:layout_constraintEnd_toStartOf="@id/text_date"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintHorizontal_weight="3" />
 
-            <TextView
-                android:id="@+id/text_result_white"
-                style="@style/GameRowText"
-                android:layout_width="20dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/control_gap" />
-
-            <TextView
-                android:id="@+id/text_name1"
-                style="@style/GameRowPlayerText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/control_gap"
-                android:layout_weight="3" />
-
-            <TextView
-                android:id="@+id/text_date"
-                style="@style/GameRowMetadataText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="2" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/text_name2"
+            style="@style/GameRowPlayerText"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/compact_control_gap"
-            android:orientation="horizontal">
+            android:layout_marginEnd="@dimen/control_gap"
+            android:focusable="false"
+            app:layout_constraintStart_toEndOf="@id/text_result_black"
+            app:layout_constraintEnd_toStartOf="@id/text_event"
+            app:layout_constraintTop_toBottomOf="@id/game_row_first_line"
+            app:layout_constraintHorizontal_weight="3" />
 
-            <TextView
-                android:id="@+id/text_result_black"
-                style="@style/GameRowText"
-                android:layout_width="20dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/control_gap" />
+        <TextView
+            android:id="@+id/text_result_white"
+            style="@style/GameRowText"
+            android:layout_width="20dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/control_gap"
+            android:focusable="false"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/text_name1"
+            app:layout_constraintTop_toTopOf="parent" />
 
-            <TextView
-                android:id="@+id/text_name2"
-                style="@style/GameRowPlayerText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="@dimen/control_gap"
-                android:layout_weight="3" />
+        <TextView
+            android:id="@+id/text_result_black"
+            style="@style/GameRowText"
+            android:layout_width="20dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/compact_control_gap"
+            android:layout_marginEnd="@dimen/control_gap"
+            android:importantForAccessibility="no"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/text_name2"
+            app:layout_constraintTop_toBottomOf="@id/game_row_first_line" />
 
-            <TextView
-                android:id="@+id/text_event"
-                style="@style/GameRowMetadataText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="2" />
-        </LinearLayout>
-    </LinearLayout>
+        <TextView
+            android:id="@+id/text_date"
+            style="@style/GameRowMetadataText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:focusable="false"
+            app:layout_constraintStart_toEndOf="@id/text_name1"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintHorizontal_weight="2" />
+
+        <TextView
+            android:id="@+id/text_event"
+            style="@style/GameRowMetadataText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/compact_control_gap"
+            android:focusable="false"
+            app:layout_constraintStart_toEndOf="@id/text_name2"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/game_row_first_line"
+            app:layout_constraintHorizontal_weight="2" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/game_row_first_line"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="bottom"
+            app:constraint_referenced_ids="text_name1,text_result_white,text_date" />
+    </jwtc.android.chess.views.GameRowDetailsView>
 
     <CheckBox
         android:id="@+id/CheckBoxGame"

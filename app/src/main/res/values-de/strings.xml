@@ -661,4 +661,12 @@
     <string name="use_position_as_start_failed">Die Anfangsstellung konnte nicht geändert werden.</string>
     <string name="gameslist_details">Partiedetails</string>
     <string name="pgn_tags_empty">Keine PGN-Tags</string>
+    <string name="gameslist_white_description">Weiß: %1$s</string>
+    <string name="gameslist_black_description">Schwarz: %1$s</string>
+    <string name="gameslist_date_description">Datum: %1$s</string>
+    <string name="gameslist_event_description">Ereignis: %1$s</string>
+    <string name="gameslist_result_white_wins">Ergebnis: Weiß gewinnt</string>
+    <string name="gameslist_result_black_wins">Ergebnis: Schwarz gewinnt</string>
+    <string name="gameslist_result_draw">Ergebnis: Remis</string>
+    <string name="gameslist_result_unfinished">Ergebnis: Nicht beendet</string>
 </resources>

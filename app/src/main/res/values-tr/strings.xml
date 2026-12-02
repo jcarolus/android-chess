@@ -654,4 +654,12 @@
     <string name="use_position_as_start_failed">Başlangıç konumu değiştirilemedi.</string>
     <string name="gameslist_details">Oyun ayrıntıları</string>
     <string name="pgn_tags_empty">PGN etiketi yok</string>
+    <string name="gameslist_white_description">Beyaz: %1$s</string>
+    <string name="gameslist_black_description">Siyah: %1$s</string>
+    <string name="gameslist_date_description">Tarih: %1$s</string>
+    <string name="gameslist_event_description">Etkinlik: %1$s</string>
+    <string name="gameslist_result_white_wins">Sonuç: Beyaz kazandı</string>
+    <string name="gameslist_result_black_wins">Sonuç: Siyah kazandı</string>
+    <string name="gameslist_result_draw">Sonuç: Berabere</string>
+    <string name="gameslist_result_unfinished">Sonuç: Tamamlanmadı</string>
 </resources>

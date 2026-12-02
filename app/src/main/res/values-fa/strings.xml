@@ -664,4 +664,12 @@
     <string name="use_position_as_start_failed">تغییر وضعیت شروع ممکن نشد.</string>
     <string name="gameslist_details">جزئیات بازی</string>
     <string name="pgn_tags_empty">بدون برچسب PGN</string>
+    <string name="gameslist_white_description">سفید: %1$s</string>
+    <string name="gameslist_black_description">سیاه: %1$s</string>
+    <string name="gameslist_date_description">تاریخ: %1$s</string>
+    <string name="gameslist_event_description">رویداد: %1$s</string>
+    <string name="gameslist_result_white_wins">نتیجه: برد سفید</string>
+    <string name="gameslist_result_black_wins">نتیجه: برد سیاه</string>
+    <string name="gameslist_result_draw">نتیجه: مساوی</string>
+    <string name="gameslist_result_unfinished">نتیجه: ناتمام</string>
 </resources>

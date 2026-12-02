@@ -702,4 +702,12 @@
     <string name="use_position_as_start_failed">De beginpositie kon niet worden gewijzigd.</string>
     <string name="gameslist_details">Partijgegevens</string>
     <string name="pgn_tags_empty">Geen PGN-tags</string>
+    <string name="gameslist_white_description">Wit: %1$s</string>
+    <string name="gameslist_black_description">Zwart: %1$s</string>
+    <string name="gameslist_date_description">Datum: %1$s</string>
+    <string name="gameslist_event_description">Evenement: %1$s</string>
+    <string name="gameslist_result_white_wins">Resultaat: Wit wint</string>
+    <string name="gameslist_result_black_wins">Resultaat: Zwart wint</string>
+    <string name="gameslist_result_draw">Resultaat: Remise</string>
+    <string name="gameslist_result_unfinished">Resultaat: Niet beëindigd</string>
 </resources>

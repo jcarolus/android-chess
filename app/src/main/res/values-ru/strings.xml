@@ -654,4 +654,12 @@
     <string name="use_position_as_start_failed">Не удалось изменить начальную позицию.</string>
     <string name="gameslist_details">Сведения о партии</string>
     <string name="pgn_tags_empty">Нет тегов PGN</string>
+    <string name="gameslist_white_description">Белые: %1$s</string>
+    <string name="gameslist_black_description">Чёрные: %1$s</string>
+    <string name="gameslist_date_description">Дата: %1$s</string>
+    <string name="gameslist_event_description">Событие: %1$s</string>
+    <string name="gameslist_result_white_wins">Результат: Победа белых</string>
+    <string name="gameslist_result_black_wins">Результат: Победа чёрных</string>
+    <string name="gameslist_result_draw">Результат: Ничья</string>
+    <string name="gameslist_result_unfinished">Результат: Партия не завершена</string>
 </resources>

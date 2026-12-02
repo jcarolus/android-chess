@@ -684,4 +684,12 @@
     <string name="collection_restore_defaults">Restore default positions</string>
     <string name="collection_empty">No positions. Use the menu to import or restore positions.</string>
     <string name="collection_delete_failed">Could not delete positions. Please try again.</string>
+    <string name="gameslist_white_description">White: %1$s</string>
+    <string name="gameslist_black_description">Black: %1$s</string>
+    <string name="gameslist_date_description">Date: %1$s</string>
+    <string name="gameslist_event_description">Event: %1$s</string>
+    <string name="gameslist_result_white_wins">Result: White wins</string>
+    <string name="gameslist_result_black_wins">Result: Black wins</string>
+    <string name="gameslist_result_draw">Result: Draw</string>
+    <string name="gameslist_result_unfinished">Result: Unfinished</string>
 </resources>
