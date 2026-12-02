@@ -321,6 +321,24 @@ public class PgnTest {
     }
 
     @Test
+    public void readHeaderTagsPreservesSourceOrderAndValues() {
+        Map<String, String> tags =
+                Pgn.readHeaderTags(
+                        "\uFEFF[Custom \"  original  \"]\n"
+                                + "[Date \"2026.??.12\"]\n"
+                                + "[White \"x \\\"y\\\"\"]\n"
+                                + "[Result \"1/2-1/2\"]\n"
+                                + "1. Zz9 {[Event \"not a header\"]} *");
+        assertEquals(
+                Arrays.asList("Custom", "Date", "White", "Result"),
+                new ArrayList<>(tags.keySet()));
+        assertEquals("  original  ", tags.get("Custom"));
+        assertEquals("2026.??.12", tags.get("Date"));
+        assertEquals("x \"y\"", tags.get("White"));
+        assertEquals("1/2-1/2", tags.get("Result"));
+    }
+
+    @Test
     public void readTagsIsLenient() {
         Map<String, String> tags =
                 Pgn.readTags("[Event \"a]b\"]\n[White \"x \\\"y\\\"\"]\n[Broken\n1. e4 e5");

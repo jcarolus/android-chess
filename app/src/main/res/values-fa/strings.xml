@@ -662,4 +662,6 @@
     <string name="menu_use_position_as_start">استفاده از وضعیت فعلی به‌عنوان شروع</string>
     <string name="use_position_as_start_confirm">از این وضعیت به‌عنوان شروع استفاده شود؟ حرکت‌های قبلی، توضیحات آن‌ها و شاخه‌هایی که زودتر جدا شده‌اند حذف می‌شوند. ادامه‌ها از این وضعیت حفظ می‌شوند. این تغییر به‌طور خودکار ذخیره می‌شود و قابل بازگردانی نیست.</string>
     <string name="use_position_as_start_failed">تغییر وضعیت شروع ممکن نشد.</string>
+    <string name="gameslist_details">جزئیات بازی</string>
+    <string name="pgn_tags_empty">بدون برچسب PGN</string>
 </resources>

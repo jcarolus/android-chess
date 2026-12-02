@@ -652,4 +652,6 @@
     <string name="menu_use_position_as_start">将当前局面设为起始局面</string>
     <string name="use_position_as_start_confirm">将此局面设为起始局面？此前的着法、相关注释以及更早分出的变例将被删除。从此局面开始的后续着法将保留。此更改会自动保存，且无法撤销。</string>
     <string name="use_position_as_start_failed">无法更改起始局面。</string>
+    <string name="gameslist_details">对局详情</string>
+    <string name="pgn_tags_empty">无 PGN 标签</string>
 </resources>

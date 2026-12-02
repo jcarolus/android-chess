@@ -37,6 +37,7 @@ import java.util.concurrent.Executors;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.analyze.AnalyzeActivity;
 import jwtc.android.chess.gamedatabase.BulkGameEditModel;
+import jwtc.android.chess.gamedatabase.GameDetailsDialog;
 import jwtc.android.chess.gamedatabase.GameSelectionActivity;
 import jwtc.android.chess.gamedatabase.GameSelectionPreferences;
 import jwtc.android.chess.helpers.ActivityHelper;
@@ -98,6 +99,7 @@ public class GamesListActivity extends ChessBoardActivity {
     private ActivityResultLauncher<String[]> pickImportFile;
     private BulkGameEditModel bulkEditModel;
     private AlertDialog bulkDialog;
+    private GameDetailsDialog gameDetailsDialog;
     private String appliedFilterKey;
 
     @Override
@@ -314,27 +316,20 @@ public class GamesListActivity extends ChessBoardActivity {
                                     }
                                     updateSelectionControls();
                                 });
-                        // Accessibility services announce what a tap and a long press do on a
-                        // row, so the long-press delete is discoverable without sight.
                         ViewCompat.replaceAccessibilityAction(
                                 row,
                                 AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-                                getString(R.string.gameslist_open),
+                                getString(R.string.gameslist_details),
                                 (view, arguments) -> {
-                                    cursor.moveToPosition(position);
-                                    openGame();
+                                    showGameDetails(id);
                                     return true;
                                 });
-                        ViewCompat.replaceAccessibilityAction(
+                        row.setLongClickable(false);
+                        ViewCompat.removeAccessibilityAction(
                                 row,
                                 AccessibilityNodeInfoCompat.AccessibilityActionCompat
-                                        .ACTION_LONG_CLICK,
-                                getString(R.string.choice_delete),
-                                (view, arguments) -> {
-                                    cursor.moveToPosition(position);
-                                    deleteGame();
-                                    return true;
-                                });
+                                        .ACTION_LONG_CLICK
+                                        .getId());
                         return row;
                     }
                 };
@@ -370,17 +365,8 @@ public class GamesListActivity extends ChessBoardActivity {
 
         listView = findViewById(R.id.ListView);
         listView.setAdapter(adapterGames);
-        listView.setOnItemClickListener(
-                (parent, view, position, id) -> {
-                    cursor.moveToPosition(position);
-                    openGame();
-                });
-        listView.setOnItemLongClickListener(
-                (parent, view, position, id) -> {
-                    cursor.moveToPosition(position);
-                    deleteGame();
-                    return true;
-                });
+        listView.setOnItemClickListener((parent, view, position, id) -> showGameDetails(id));
+        listView.setLongClickable(false);
 
         scrollView = findViewById(R.id.ScrollView);
         bulkEditModel
@@ -499,6 +485,9 @@ public class GamesListActivity extends ChessBoardActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (gameDetailsDialog != null) {
+            gameDetailsDialog.dismiss();
+        }
         if (bulkDialog != null) {
             bulkDialog.dismiss();
         }
@@ -634,6 +623,53 @@ public class GamesListActivity extends ChessBoardActivity {
         return Utils.getColumnLong(cursor, PGNColumns._ID);
     }
 
+    private boolean selectGame(long id) {
+        if (queryPending || bulkEditModel.isRunning() || cursor == null || cursor.isClosed()) {
+            return false;
+        }
+        int position = findPositionById(cursor, id);
+        if (position < 0 || !Long.valueOf(id).equals(selectedGameId())) {
+            return false;
+        }
+        updatingSelection = true;
+        seekBarGames.setProgress(position);
+        updatingSelection = false;
+        loadGame();
+        return true;
+    }
+
+    private void showGameDetails(long id) {
+        if (!selectGame(id)) {
+            return;
+        }
+        if (gameDetailsDialog != null) {
+            gameDetailsDialog.dismiss();
+        }
+        GameRecord record = GameStore.fromCursor(cursor);
+        gameDetailsDialog =
+                new GameDetailsDialog(
+                        this,
+                        record.pgn,
+                        previewLoaded,
+                        buttonId -> {
+                            if (!selectGame(id)) {
+                                return;
+                            }
+                            if (buttonId == R.id.ButtonDelete) {
+                                deleteGame();
+                            } else if (previewLoaded) {
+                                if (buttonId == R.id.ButtonOpen) {
+                                    openGame();
+                                } else if (buttonId == R.id.ButtonAnalyze) {
+                                    analyzeGame();
+                                } else if (buttonId == R.id.ButtonEdit) {
+                                    editGame();
+                                }
+                            }
+                        });
+        gameDetailsDialog.show();
+    }
+
     private void openGame() {
         Long id = selectedGameId();
         if (id == null || bulkEditModel.isRunning()) {
@@ -697,6 +733,9 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void doFilterSort() {
+        if (gameDetailsDialog != null) {
+            gameDetailsDialog.dismiss();
+        }
         GameFilter filter = selection.filter();
         String filterKey =
                 filter.selection() + "|" + java.util.Arrays.toString(filter.selectionArgs());

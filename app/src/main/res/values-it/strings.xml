@@ -652,4 +652,6 @@
     <string name="menu_use_position_as_start">Usa la posizione attuale come inizio</string>
     <string name="use_position_as_start_confirm">Usare questa posizione come inizio? Le mosse precedenti, i loro commenti e le varianti che iniziano prima saranno rimossi. Le continuazioni da questa posizione saranno mantenute. Questa modifica viene salvata automaticamente e non può essere annullata.</string>
     <string name="use_position_as_start_failed">Impossibile modificare la posizione iniziale.</string>
+    <string name="gameslist_details">Dettagli della partita</string>
+    <string name="pgn_tags_empty">Nessun tag PGN</string>
 </resources>

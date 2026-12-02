@@ -652,4 +652,6 @@
     <string name="menu_use_position_as_start">Utiliser la position actuelle comme départ</string>
     <string name="use_position_as_start_confirm">Utiliser cette position comme départ ? Les coups précédents, leurs commentaires et les variantes qui commencent plus tôt seront supprimés. Les suites à partir de cette position seront conservées. Cette modification est enregistrée automatiquement et ne peut pas être annulée.</string>
     <string name="use_position_as_start_failed">Impossible de modifier la position de départ.</string>
+    <string name="gameslist_details">Détails de la partie</string>
+    <string name="pgn_tags_empty">Aucune balise PGN</string>
 </resources>

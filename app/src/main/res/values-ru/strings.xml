@@ -652,4 +652,6 @@
     <string name="menu_use_position_as_start">Начать с текущей позиции</string>
     <string name="use_position_as_start_confirm">Использовать эту позицию как начальную? Предыдущие ходы, комментарии к ним и варианты, начинающиеся раньше, будут удалены. Продолжения из этой позиции сохранятся. Изменение сохраняется автоматически, его нельзя отменить.</string>
     <string name="use_position_as_start_failed">Не удалось изменить начальную позицию.</string>
+    <string name="gameslist_details">Сведения о партии</string>
+    <string name="pgn_tags_empty">Нет тегов PGN</string>
 </resources>

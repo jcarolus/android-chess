@@ -14,6 +14,8 @@
     <string name="defended_by_pieces">Defended by %1$s</string>
     <string name="button_cancel">Cancel</string>
     <string name="button_close">Close</string>
+    <string name="gameslist_details">Game details</string>
+    <string name="pgn_tags_empty">No PGN tags</string>
     <string name="button_engine_play_description">Engine play</string>
     <string name="button_login">Login</string>
     <string name="button_menu_description">Menu</string>

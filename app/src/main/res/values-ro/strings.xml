@@ -652,4 +652,6 @@
     <string name="menu_use_position_as_start">Folosește poziția curentă ca început</string>
     <string name="use_position_as_start_confirm">Folosești această poziție ca început? Mutările anterioare, comentariile lor și variantele care încep mai devreme vor fi eliminate. Continuările din această poziție vor fi păstrate. Modificarea se salvează automat și nu poate fi anulată.</string>
     <string name="use_position_as_start_failed">Poziția inițială nu a putut fi schimbată.</string>
+    <string name="gameslist_details">Detaliile partidei</string>
+    <string name="pgn_tags_empty">Nu există etichete PGN</string>
 </resources>

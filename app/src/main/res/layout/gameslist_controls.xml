@@ -77,29 +77,8 @@
             app:justifyContent="flex_start"
             app:alignItems="center">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonOpen"
-                android:text="@string/gameslist_open"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
+            <include layout="@layout/game_action_buttons" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonAnalyze"
-                android:text="@string/gameslist_analyze"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonEdit"
-                android:text="@string/choice_edit"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonDelete"
-                android:text="@string/choice_delete"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
             <CheckBox
                 android:id="@+id/CheckBoxCurrentGame"
                 android:layout_width="wrap_content"

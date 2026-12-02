@@ -659,4 +659,6 @@
     <string name="menu_use_position_as_start">Usar la posición actual como inicio</string>
     <string name="use_position_as_start_confirm">¿Usar esta posición como inicio? Se eliminarán las jugadas anteriores, sus comentarios y las variantes que comiencen antes. Se conservarán las continuaciones desde esta posición. Este cambio se guarda automáticamente y no se puede deshacer.</string>
     <string name="use_position_as_start_failed">No se pudo cambiar la posición inicial.</string>
+    <string name="gameslist_details">Detalles de la partida</string>
+    <string name="pgn_tags_empty">No hay etiquetas PGN</string>
 </resources>

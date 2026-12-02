@@ -659,4 +659,6 @@
     <string name="menu_use_position_as_start">استخدام الوضع الحالي كبداية</string>
     <string name="use_position_as_start_confirm">هل تريد استخدام هذا الوضع كبداية؟ ستُحذف النقلات السابقة وتعليقاتها والتفرعات التي تبدأ قبل هذا الوضع. ستُحفظ التتمات من هذا الوضع. يُحفظ هذا التغيير تلقائيًا ولا يمكن التراجع عنه.</string>
     <string name="use_position_as_start_failed">تعذر تغيير وضع البداية.</string>
+    <string name="gameslist_details">تفاصيل المباراة</string>
+    <string name="pgn_tags_empty">لا توجد وسوم PGN</string>
 </resources>
