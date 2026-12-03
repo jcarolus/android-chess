@@ -672,4 +672,7 @@
     <string name="gameslist_result_black_wins">نتیجه: برد سیاه</string>
     <string name="gameslist_result_draw">نتیجه: مساوی</string>
     <string name="gameslist_result_unfinished">نتیجه: ناتمام</string>
+    <string name="engine_player_description">موتور</string>
+    <string name="engine_thinking_description">موتور در حال فکر کردن است</string>
+    <string name="resume_engine_description">ادامهٔ موتور</string>
 </resources>

@@ -662,4 +662,7 @@
     <string name="gameslist_result_black_wins">Résultat : Les noirs gagnent</string>
     <string name="gameslist_result_draw">Résultat : Partie nulle</string>
     <string name="gameslist_result_unfinished">Résultat : Partie inachevée</string>
+    <string name="engine_player_description">Moteur</string>
+    <string name="engine_thinking_description">Le moteur réfléchit</string>
+    <string name="resume_engine_description">Reprendre le moteur</string>
 </resources>

@@ -669,4 +669,7 @@
     <string name="gameslist_result_black_wins">النتيجة: فوز الأسود</string>
     <string name="gameslist_result_draw">النتيجة: تعادل</string>
     <string name="gameslist_result_unfinished">النتيجة: غير منتهية</string>
+    <string name="engine_player_description">المحرك</string>
+    <string name="engine_thinking_description">المحرك يفكر</string>
+    <string name="resume_engine_description">استئناف المحرك</string>
 </resources>

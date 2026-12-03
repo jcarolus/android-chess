@@ -710,4 +710,7 @@
     <string name="gameslist_result_black_wins">Resultaat: Zwart wint</string>
     <string name="gameslist_result_draw">Resultaat: Remise</string>
     <string name="gameslist_result_unfinished">Resultaat: Niet beëindigd</string>
+    <string name="engine_player_description">Engine</string>
+    <string name="engine_thinking_description">Engine denkt na</string>
+    <string name="resume_engine_description">Engine hervatten</string>
 </resources>

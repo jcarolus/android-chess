@@ -662,4 +662,7 @@
     <string name="gameslist_result_black_wins">结果：黑方获胜</string>
     <string name="gameslist_result_draw">结果：和棋</string>
     <string name="gameslist_result_unfinished">结果：未结束</string>
+    <string name="engine_player_description">引擎</string>
+    <string name="engine_thinking_description">引擎正在思考</string>
+    <string name="resume_engine_description">恢复引擎</string>
 </resources>

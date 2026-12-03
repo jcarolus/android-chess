@@ -662,4 +662,7 @@
     <string name="gameslist_result_black_wins">Результат: Победа чёрных</string>
     <string name="gameslist_result_draw">Результат: Ничья</string>
     <string name="gameslist_result_unfinished">Результат: Партия не завершена</string>
+    <string name="engine_player_description">Движок</string>
+    <string name="engine_thinking_description">Движок думает</string>
+    <string name="resume_engine_description">Возобновить движок</string>
 </resources>

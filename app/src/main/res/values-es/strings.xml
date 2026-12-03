@@ -669,4 +669,7 @@
     <string name="gameslist_result_black_wins">Resultado: Ganan las negras</string>
     <string name="gameslist_result_draw">Resultado: Tablas</string>
     <string name="gameslist_result_unfinished">Resultado: Sin terminar</string>
+    <string name="engine_player_description">Motor</string>
+    <string name="engine_thinking_description">El motor está pensando</string>
+    <string name="resume_engine_description">Reanudar el motor</string>
 </resources>

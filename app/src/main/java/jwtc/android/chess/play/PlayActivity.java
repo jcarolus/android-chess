@@ -17,11 +17,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.PopupWindow;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -85,8 +85,8 @@ public class PlayActivity extends ChessBoardActivity
     private EcoService ecoService;
     private long lGameID;
     private boolean externalImportHandled;
-    private LinearProgressIndicator progressBarEngine;
-    private MaterialButton playButton;
+    private ProgressBar spinnerTop, spinnerBottom;
+    private boolean engineThinking;
     private boolean vsCPU = true;
     private boolean flipBoard = false;
     private int myTurn = 1;
@@ -102,7 +102,7 @@ public class PlayActivity extends ChessBoardActivity
             textViewWhiteClockTIme,
             textViewBlackClockTime;
     private TextView textViewLastMove, textViewEco;
-    private TextView textViewInfoBalloon, textViewEngineValue;
+    private TextView textViewInfoBalloon;
     private MaterialButton buttonEco;
     private SwitchMaterial switchBlindfold, switchFlip, switchMinimal;
     private MoveRecyclerAdapter moveAdapter;
@@ -121,21 +121,6 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     protected MoveIntake moveIntake() {
         return new PlayMoveIntake(gameApi, vsCPU, myTurn);
-    }
-
-    /** Opening lines may write castling with zeros and leave out check marks. */
-    /** Asks before the Engine plays from earlier in the Game and replaces the moves that follow. */
-    private void confirmOverwrite(Runnable action) {
-        if (gameApi.hasContinuationToOverwrite()) {
-            openConfirmDialog(
-                    getString(R.string.title_overwrite_main_line),
-                    getString(R.string.alert_yes),
-                    getString(R.string.alert_no),
-                    action,
-                    this::rebuildBoard);
-        } else {
-            action.run();
-        }
     }
 
     @Override
@@ -177,19 +162,7 @@ public class PlayActivity extends ChessBoardActivity
         initBoardLayoutSizing(
                 rootLayout, boardAreaLayout, controlsLayout, boardTopLayout, boardBottomLayout);
 
-        playButton = findViewById(R.id.ButtonPlay);
-        playButton.setOnClickListener(
-                arg0 -> {
-                    if (!gameApi.isEnded()) {
-                        if (engineSession.isReady()) {
-                            confirmOverwrite(this::resumeEnginePlay);
-                        } else {
-                            engineSession.abort(() -> {});
-                        }
-                    }
-                });
-
-        progressBarEngine = findViewById(R.id.ProgressBarPlay);
+        chessBoardView.setNextFocusRightId(R.id.ButtonMenu);
 
         final MenuDialog menuDialog = new MenuDialog(this, this, REQUEST_MENU, R.array.play_menu);
 
@@ -221,6 +194,16 @@ public class PlayActivity extends ChessBoardActivity
 
         imageBottomTurn = findViewById(R.id.ImageBottomTurn);
         imageTopTurn = findViewById(R.id.ImageTopTurn);
+        spinnerTop = findViewById(R.id.SpinnerTopTurn);
+        spinnerBottom = findViewById(R.id.SpinnerBottomTurn);
+        View.OnClickListener resumeEngine =
+                v -> {
+                    if (canResumeEngine()) {
+                        resumeEnginePlay();
+                    }
+                };
+        imageTopTurn.setOnClickListener(resumeEngine);
+        imageBottomTurn.setOnClickListener(resumeEngine);
         textViewTopPlayer = findViewById(R.id.TextViewTopPlayer);
         textViewBottomPlayer = findViewById(R.id.TextViewBottomPlayer);
         textViewTopClockTime = findViewById(R.id.TextViewTopClockTime);
@@ -241,17 +224,6 @@ public class PlayActivity extends ChessBoardActivity
         textViewEco = findViewById(R.id.TextViewEco);
         textViewWhitePieces = findViewById(R.id.TextViewWhitePieces);
         textViewBlackPieces = findViewById(R.id.TextViewBlackPieces);
-        textViewEngineValue = findViewById(R.id.TextViewEngineValue);
-        if (EinkMode.isThemeEnabled()) {
-            // The evaluation is a bare number; a box around it just adds edges for
-            // the panel to render and reads as a control you can press. It carries
-            // no textColor of its own, so it also has to be pinned to black rather
-            // than inheriting a mid-grey default.
-            textViewEngineValue.setBackground(null);
-            textViewEngineValue.setTextColor(
-                    getResources().getColor(R.color.einkForeground, getTheme()));
-        }
-
         switchBlindfold = findViewById(R.id.SwitchBlindfold);
         switchBlindfold.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> {
@@ -428,6 +400,7 @@ public class PlayActivity extends ChessBoardActivity
             engineSession.close();
             engineSession = null;
         }
+        toggleEngineProgress(false);
 
         final long pauseTime = System.currentTimeMillis();
         localClock.stopClock();
@@ -550,6 +523,7 @@ public class PlayActivity extends ChessBoardActivity
     public void onHistoryPositionChanged(int boardNumber) {
         super.onHistoryPositionChanged(boardNumber);
 
+        updateTurnSwitchers();
         updateLastMove();
     }
 
@@ -575,13 +549,6 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     public void OnEngineInfo(String message, float value) {
-        // Engine updates often leave the score unchanged at one decimal, so only
-        // redraw it when the text actually changes.
-        final String scoreText =
-                String.format(Locale.getDefault(Locale.Category.FORMAT), "%.1f", value);
-        if (!scoreText.contentEquals(textViewEngineValue.getText())) {
-            textViewEngineValue.setText(scoreText);
-        }
         // With reduced animations the balloon is left alone: a principal
         // variation rewritten mid-search is a steady stream of e-ink panel
         // updates for text that is obsolete before it has finished rendering.
@@ -596,7 +563,6 @@ public class PlayActivity extends ChessBoardActivity
     public void OnEngineStarted() {
         toggleEngineProgress(true);
         Log.d(TAG, "on engine started");
-        // showInfoBalloon(textViewEngineValue);
     }
 
     @Override
@@ -609,9 +575,9 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     public void OnEngineError() {
         Log.d(TAG, "on engine error");
+        enginePausedForHistory = true;
         toggleEngineProgress(false);
         // hideInfoBalloon();
-        // textViewEngineValue.setText("Engine error!");
     }
 
     @Override
@@ -668,11 +634,19 @@ public class PlayActivity extends ChessBoardActivity
         toggleEngineProgress(false);
         hideInfoBalloon();
         navigation.run();
+        updateTurnSwitchers();
     }
 
     private void resumeEnginePlay() {
-        enginePausedForHistory = false;
-        playIfEngineCanMove();
+        EngineSession session = engineSession;
+        session.abort(
+                () -> {
+                    if (engineSession == session && canResumeEngine()) {
+                        enginePausedForHistory = false;
+                        playIfEngineMove();
+                        updateTurnSwitchers();
+                    }
+                });
     }
 
     protected void updateGUI() {
@@ -795,31 +769,71 @@ public class PlayActivity extends ChessBoardActivity
         }
     }
 
+    private boolean canResumeEngine() {
+        return vsCPU
+                && engineSession != null
+                && enginePausedForHistory
+                && !engineThinking
+                && gameApi.isAtLineEnd()
+                && !gameApi.isEnded()
+                && gameApi.getTurn() != myTurn;
+    }
+
     protected void updateTurnSwitchers() {
-        final int currentTurn = gameApi.getTurn();
+        updateTurnIndicator(imageTurnWhite, BoardConstants.WHITE);
+        updateTurnIndicator(imageTurnBlack, BoardConstants.BLACK);
+    }
 
-        imageTurnWhite.setImageResource(
-                currentTurn == BoardConstants.WHITE ? R.drawable.turnwhite : R.drawable.turnempty);
-
-        imageTurnBlack.setImageResource(
-                currentTurn == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnempty);
+    private void updateTurnIndicator(ImageView indicator, int color) {
+        if (indicator == null) {
+            return;
+        }
+        boolean engine = vsCPU && color != myTurn;
+        boolean thinking = engine && engineThinking;
+        boolean resume = engine && canResumeEngine();
+        boolean animate = thinking && !EinkMode.isReduceAnimations();
+        ProgressBar spinner = indicator == imageTopTurn ? spinnerTop : spinnerBottom;
+        spinner.setVisibility(animate ? View.VISIBLE : View.INVISIBLE);
+        indicator.setVisibility(animate ? View.INVISIBLE : View.VISIBLE);
+        int padding = Math.round((engine ? 2 : 6) * getResources().getDisplayMetrics().density);
+        indicator.setPadding(padding, padding, padding, padding);
+        indicator.setClickable(resume);
+        indicator.setFocusable(resume);
+        indicator.setImportantForAccessibility(
+                engine
+                        ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                        : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        indicator.setContentDescription(
+                engine
+                        ? getString(
+                                thinking
+                                        ? R.string.engine_thinking_description
+                                        : resume
+                                                ? R.string.resume_engine_description
+                                                : R.string.engine_player_description)
+                        : null);
+        if (thinking) {
+            indicator.setImageResource(R.drawable.ic_engine_busy);
+        } else if (resume) {
+            indicator.setImageResource(R.drawable.ic_icon_play);
+        } else if (engine) {
+            indicator.setImageResource(
+                    color == BoardConstants.WHITE
+                            ? R.drawable.ic_robot_white
+                            : R.drawable.ic_robot_black);
+        } else {
+            indicator.setImageResource(
+                    gameApi.getTurn() == color
+                            ? (color == BoardConstants.WHITE
+                                    ? R.drawable.turnwhite
+                                    : R.drawable.turnblack)
+                            : R.drawable.turnempty);
+        }
     }
 
     protected void toggleEngineProgress(boolean showProgress) {
-        Log.d(TAG, "toggleEngineProgress " + showProgress);
-        if (showProgress) {
-            playButton.setIconResource(R.drawable.box_arrow_up_right);
-            // playButton.setVisibility(View.GONE);
-            // The indeterminate bar loops for as long as the engine thinks, which
-            // on e-ink is an unbroken refresh cycle. The button icon above
-            // already says the engine is busy, so leave the bar hidden.
-            progressBarEngine.setVisibility(
-                    EinkMode.isReduceAnimations() ? View.INVISIBLE : View.VISIBLE);
-        } else {
-            playButton.setIconResource(R.drawable.ic_robot);
-            progressBarEngine.setVisibility(View.INVISIBLE);
-            // playButton.setVisibility(View.VISIBLE);
-        }
+        engineThinking = showProgress;
+        updateTurnSwitchers();
     }
 
     @Override
@@ -1057,7 +1071,7 @@ public class PlayActivity extends ChessBoardActivity
         switchBlindfold.setVisibility(minimal ? View.GONE : View.VISIBLE);
         switchFlip.setVisibility(minimal ? View.GONE : View.VISIBLE);
         // INVISIBLE, not GONE: this is the stretched column of the controls row
-        // (stretchColumns="2"), so removing it collapses the row and drags the
+        // (stretchColumns="0"), so removing it collapses the row and drags the
         // menu button in from the right edge. It costs no height either way, the
         // row is already as tall as the buttons.
         textViewLastMove.setVisibility(minimal ? View.INVISIBLE : View.VISIBLE);
@@ -1157,7 +1171,6 @@ public class PlayActivity extends ChessBoardActivity
                 int r = (int) (Math.random() * moves.size());
                 Log.d(TAG, "Eco moves " + moves.size() + ", " + r);
                 gameApi.move(moves.get(r), -1);
-                // textViewEngineValue.setText("From opening book");
             } else {
                 engineSession.play(searchLimit);
             }

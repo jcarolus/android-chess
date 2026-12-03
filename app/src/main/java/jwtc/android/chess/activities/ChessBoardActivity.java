@@ -329,7 +329,6 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         }
 
         chessBoardView = findViewById(R.id.includeboard);
-        chessBoardView.setNextFocusRightId(R.id.ButtonPlay);
 
         if (switchSound != null) {
             switchSound.setOnCheckedChangeListener(

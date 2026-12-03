@@ -662,4 +662,7 @@
     <string name="gameslist_result_black_wins">Risultato: Vincono i neri</string>
     <string name="gameslist_result_draw">Risultato: Patta</string>
     <string name="gameslist_result_unfinished">Risultato: Partita non terminata</string>
+    <string name="engine_player_description">Motore</string>
+    <string name="engine_thinking_description">Il motore sta pensando</string>
+    <string name="resume_engine_description">Riprendi il motore</string>
 </resources>

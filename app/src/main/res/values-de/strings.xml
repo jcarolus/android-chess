@@ -669,4 +669,7 @@
     <string name="gameslist_result_black_wins">Ergebnis: Schwarz gewinnt</string>
     <string name="gameslist_result_draw">Ergebnis: Remis</string>
     <string name="gameslist_result_unfinished">Ergebnis: Nicht beendet</string>
+    <string name="engine_player_description">Engine</string>
+    <string name="engine_thinking_description">Engine denkt nach</string>
+    <string name="resume_engine_description">Engine fortsetzen</string>
 </resources>

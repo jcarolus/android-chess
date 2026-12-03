@@ -662,4 +662,7 @@
     <string name="gameslist_result_black_wins">Sonuç: Siyah kazandı</string>
     <string name="gameslist_result_draw">Sonuç: Berabere</string>
     <string name="gameslist_result_unfinished">Sonuç: Tamamlanmadı</string>
+    <string name="engine_player_description">Motor</string>
+    <string name="engine_thinking_description">Motor düşünüyor</string>
+    <string name="resume_engine_description">Motoru devam ettir</string>
 </resources>

@@ -662,4 +662,7 @@
     <string name="gameslist_result_black_wins">Rezultat: Câștigă negrele</string>
     <string name="gameslist_result_draw">Rezultat: Remiză</string>
     <string name="gameslist_result_unfinished">Rezultat: Partidă neterminată</string>
+    <string name="engine_player_description">Motor</string>
+    <string name="engine_thinking_description">Motorul gândește</string>
+    <string name="resume_engine_description">Reia motorul</string>
 </resources>
