@@ -196,14 +196,18 @@ public class PlayActivity extends ChessBoardActivity
         imageTopTurn = findViewById(R.id.ImageTopTurn);
         spinnerTop = findViewById(R.id.SpinnerTopTurn);
         spinnerBottom = findViewById(R.id.SpinnerBottomTurn);
-        View.OnClickListener resumeEngine =
+        View.OnClickListener playEngine =
                 v -> {
-                    if (canResumeEngine()) {
-                        resumeEnginePlay();
+                    ImageView turnIndicator =
+                            gameApi.getTurn() == BoardConstants.WHITE
+                                    ? imageTurnWhite
+                                    : imageTurnBlack;
+                    if (v == turnIndicator && canRequestEngineMove()) {
+                        requestEngineMove();
                     }
                 };
-        imageTopTurn.setOnClickListener(resumeEngine);
-        imageBottomTurn.setOnClickListener(resumeEngine);
+        imageTopTurn.setOnClickListener(playEngine);
+        imageBottomTurn.setOnClickListener(playEngine);
         textViewTopPlayer = findViewById(R.id.TextViewTopPlayer);
         textViewBottomPlayer = findViewById(R.id.TextViewBottomPlayer);
         textViewTopClockTime = findViewById(R.id.TextViewTopClockTime);
@@ -637,16 +641,37 @@ public class PlayActivity extends ChessBoardActivity
         updateTurnSwitchers();
     }
 
-    private void resumeEnginePlay() {
+    private void requestEngineMove() {
         EngineSession session = engineSession;
-        session.abort(
+        jwtc.chess.GameTree.Node position = gameApi.getCurrentNode();
+        Runnable play =
                 () -> {
-                    if (engineSession == session && canResumeEngine()) {
-                        enginePausedForHistory = false;
-                        playIfEngineMove();
-                        updateTurnSwitchers();
+                    if (engineSession != session
+                            || gameApi.getCurrentNode() != position
+                            || !canRequestEngineMove()) {
+                        return;
                     }
-                });
+                    session.abort(
+                            () -> {
+                                if (engineSession == session
+                                        && gameApi.getCurrentNode() == position
+                                        && canRequestEngineMove()) {
+                                    enginePausedForHistory = false;
+                                    playIfEngineCanMove();
+                                    updateTurnSwitchers();
+                                }
+                            });
+                };
+        if (gameApi.hasContinuationToOverwrite()) {
+            openConfirmDialog(
+                    getString(R.string.title_overwrite_main_line),
+                    getString(R.string.alert_yes),
+                    getString(R.string.alert_no),
+                    play,
+                    this::rebuildBoard);
+        } else {
+            play.run();
+        }
     }
 
     protected void updateGUI() {
@@ -769,14 +794,11 @@ public class PlayActivity extends ChessBoardActivity
         }
     }
 
-    private boolean canResumeEngine() {
-        return vsCPU
-                && engineSession != null
-                && enginePausedForHistory
+    private boolean canRequestEngineMove() {
+        return engineSession != null
                 && !engineThinking
-                && gameApi.isAtLineEnd()
-                && !gameApi.isEnded()
-                && gameApi.getTurn() != myTurn;
+                && !gameApi.hasPendingDuckMove()
+                && !gameApi.isEnded();
     }
 
     protected void updateTurnSwitchers() {
@@ -789,45 +811,46 @@ public class PlayActivity extends ChessBoardActivity
             return;
         }
         boolean engine = vsCPU && color != myTurn;
-        boolean thinking = engine && engineThinking;
-        boolean resume = engine && canResumeEngine();
+        boolean onTurn = gameApi.getTurn() == color;
+        boolean thinking = onTurn && engineThinking;
+        boolean play = onTurn && canRequestEngineMove();
         boolean animate = thinking && !EinkMode.isReduceAnimations();
         ProgressBar spinner = indicator == imageTopTurn ? spinnerTop : spinnerBottom;
         spinner.setVisibility(animate ? View.VISIBLE : View.INVISIBLE);
         indicator.setVisibility(animate ? View.INVISIBLE : View.VISIBLE);
-        int padding = Math.round((engine ? 2 : 6) * getResources().getDisplayMetrics().density);
+        int padding = Math.round(2 * getResources().getDisplayMetrics().density);
         indicator.setPadding(padding, padding, padding, padding);
-        indicator.setClickable(resume);
-        indicator.setFocusable(resume);
+        indicator.setClickable(play);
+        indicator.setFocusable(play);
         indicator.setImportantForAccessibility(
-                engine
+                engine || onTurn
                         ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
                         : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         indicator.setContentDescription(
-                engine
+                engine || onTurn
                         ? getString(
                                 thinking
                                         ? R.string.engine_thinking_description
-                                        : resume
-                                                ? R.string.resume_engine_description
+                                        : play
+                                                ? (engine && enginePausedForHistory
+                                                        ? R.string.resume_engine_description
+                                                        : R.string.button_engine_play_description)
                                                 : R.string.engine_player_description)
                         : null);
         if (thinking) {
             indicator.setImageResource(R.drawable.ic_engine_busy);
-        } else if (resume) {
-            indicator.setImageResource(R.drawable.ic_icon_play);
+        } else if (onTurn) {
+            indicator.setImageResource(
+                    color == BoardConstants.WHITE
+                            ? R.drawable.ic_play_white
+                            : R.drawable.ic_play_black);
         } else if (engine) {
             indicator.setImageResource(
                     color == BoardConstants.WHITE
                             ? R.drawable.ic_robot_white
                             : R.drawable.ic_robot_black);
         } else {
-            indicator.setImageResource(
-                    gameApi.getTurn() == color
-                            ? (color == BoardConstants.WHITE
-                                    ? R.drawable.turnwhite
-                                    : R.drawable.turnblack)
-                            : R.drawable.turnempty);
+            indicator.setImageResource(R.drawable.turnempty);
         }
     }
 
