@@ -22,6 +22,14 @@ public class ChessPiecesStackView extends ViewGroup {
         }
     }
 
+    @Override
+    public void onViewAdded(View child) {
+        super.onViewAdded(child);
+        if (child instanceof ChessSquareView) {
+            ((ChessSquareView) child).setDrawBoardBackground(false);
+        }
+    }
+
     public void invalidatePieces() {
         final int count = getChildCount();
         for (int i = 0; i < count; i++) {

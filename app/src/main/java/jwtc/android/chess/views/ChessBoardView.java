@@ -17,6 +17,7 @@ public class ChessBoardView extends ViewGroup {
 
     private boolean rotated = false;
     private Variant variant = Variant.STANDARD;
+    private final Paint boardBorderPaint = new Paint();
     private final Paint hillBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public ChessBoardView(Context context) {
@@ -30,6 +31,9 @@ public class ChessBoardView extends ViewGroup {
     }
 
     public void init() {
+        boardBorderPaint.setColor(Color.BLACK);
+        boardBorderPaint.setStyle(Paint.Style.STROKE);
+        boardBorderPaint.setStrokeWidth(1);
         this.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);
         this.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
 
@@ -110,12 +114,17 @@ public class ChessBoardView extends ViewGroup {
     @Override
     protected void dispatchDraw(Canvas canvas) {
         super.dispatchDraw(canvas);
+        final int squareSize = Math.min(getWidth(), getHeight()) / 8;
+        final int boardSize = squareSize * 8;
+        if (boardSize > 0) {
+            // Inset half a pixel to keep the one-pixel border inside the board bounds.
+            canvas.drawRect(0.5f, 0.5f, boardSize - 0.5f, boardSize - 0.5f, boardBorderPaint);
+        }
         if (variant != Variant.KING_OF_THE_HILL) {
             return;
         }
 
         // The central four squares occupy the same area in either board orientation.
-        final int squareSize = Math.min(getWidth(), getHeight()) / 8;
         final float density = getResources().getDisplayMetrics().density;
         final float inset = 2 * density;
         final float start = 3 * squareSize + inset;

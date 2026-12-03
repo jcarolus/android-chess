@@ -2,24 +2,20 @@
 <TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/LayoutBoardBottom"
     android:layout_width="fill_parent"
-    android:layout_height="wrap_content"
-    android:paddingTop="@dimen/compact_row_padding"
-    android:paddingBottom="@dimen/compact_row_padding">
+    android:layout_height="wrap_content">
 
     <TableRow android:gravity="center_vertical">
 
         <FrameLayout
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_marginStart="@dimen/control_gap"
-            android:layout_marginEnd="@dimen/control_gap">
+            android:layout_width="48dp"
+            android:layout_height="48dp">
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/ImageBottomTurn"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="6dp"
+                android:padding="14dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/turnempty" />
 
@@ -38,7 +34,10 @@
         <TextView
             android:id="@+id/TextViewBottomClockTime"
             android:layout_height="wrap_content"
-            android:layout_width="60dip"
+            android:layout_marginTop="@dimen/compact_row_padding"
+            android:layout_marginBottom="@dimen/compact_row_padding"
+            android:layout_width="52dp"
+            android:paddingStart="0dp"
             android:text="@string/placeholder_clock_time"
             android:importantForAccessibility="no"
             style="@style/MyHeaderTextStyle" />
@@ -48,6 +47,8 @@
             android:layout_width="0dp"
             android:layout_weight="2"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/compact_row_padding"
+            android:layout_marginBottom="@dimen/compact_row_padding"
             android:maxLines="1"
             android:ellipsize="end"
             style="@style/MyHeaderTextStyle"
@@ -57,6 +58,8 @@
         <jwtc.android.chess.views.ChessPiecesStackView
             android:layout_width="wrap_content"
             android:layout_height="24dip"
+            android:layout_marginTop="@dimen/compact_row_padding"
+            android:layout_marginBottom="@dimen/compact_row_padding"
             android:id="@+id/bottomPieces" />
     </TableRow>
 </TableLayout>

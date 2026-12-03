@@ -51,7 +51,6 @@ import jwtc.android.chess.services.LocalClockApi;
 import jwtc.android.chess.views.CapturedCountView;
 import jwtc.android.chess.views.ChessPieceView;
 import jwtc.android.chess.views.ChessPiecesStackView;
-import jwtc.android.chess.views.ChessSquareView;
 import jwtc.chess.GameRecord;
 import jwtc.chess.MoveResolver;
 import jwtc.chess.Variant;
@@ -756,21 +755,6 @@ public class PlayActivity extends ChessBoardActivity
             for (piece = 0; piece < 5; piece++) {
                 int numCaptured = gameApi.getNumCaptured(turnAt, piece);
 
-                // The empty slots are placeholders painted in the board colours,
-                // which on a greyscale panel read as a row of unexplained blocks
-                // rather than as "nothing captured yet". Only show a slot once it
-                // actually holds a piece.
-                if (numCaptured > 0 || !EinkMode.isThemeEnabled()) {
-                    ChessSquareView square = new ChessSquareView(this, piece);
-                    if (turnAt == BoardConstants.WHITE) {
-                        capturedWhitePieces.addView(square);
-                    } else {
-                        capturedBlackPieces.addView(square);
-                    }
-                }
-
-                //                Log.d(TAG, "numCaptured for " + turnAt + " " + piece + " " +
-                // numCaptured);
                 if (numCaptured > 0) {
                     ChessPieceView capturedPiece = new ChessPieceView(this, turnAt, piece, piece);
                     CapturedCountView capturedCountView =
@@ -818,8 +802,6 @@ public class PlayActivity extends ChessBoardActivity
         ProgressBar spinner = indicator == imageTopTurn ? spinnerTop : spinnerBottom;
         spinner.setVisibility(animate ? View.VISIBLE : View.INVISIBLE);
         indicator.setVisibility(animate ? View.INVISIBLE : View.VISIBLE);
-        int padding = Math.round(2 * getResources().getDisplayMetrics().density);
-        indicator.setPadding(padding, padding, padding, padding);
         indicator.setClickable(play);
         indicator.setFocusable(play);
         indicator.setImportantForAccessibility(

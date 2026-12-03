@@ -19,6 +19,7 @@ public class ChessSquareView extends View {
     private boolean focussed;
     private boolean move;
     private boolean belowPiece;
+    private boolean drawBoardBackground = true;
 
     private static Paint paint = new Paint();
     private static Paint highlightPaint = new Paint();
@@ -91,30 +92,40 @@ public class ChessSquareView extends View {
         }
     }
 
+    public void setDrawBoardBackground(boolean drawBoardBackground) {
+        if (this.drawBoardBackground != drawBoardBackground) {
+            this.drawBoardBackground = drawBoardBackground;
+            invalidate();
+        }
+    }
+
     public void onDraw(Canvas canvas) {
         final int fieldColor = Pos.getFieldColor(pos);
 
-        if (this.selected) {
-            paint.setColor(ColorSchemes.getSelectedColor());
-        } else {
-            paint.setColor(
-                    fieldColor == BoardConstants.WHITE
-                            ? ColorSchemes.getLight()
-                            : ColorSchemes.getDark());
-        }
-        canvas.drawRect(new Rect(0, 0, getWidth(), getHeight()), paint);
-
-        int patternDrawable = ColorSchemes.getSelectedPatternDrawable();
-        if (patternDrawable > 0) {
-            if (fieldColor == BoardConstants.BLACK && patternDrawable == R.drawable.diagonal_stripes
-                    || patternDrawable != R.drawable.diagonal_stripes) {
-                Drawable d = getResources().getDrawable(patternDrawable, null);
-                d.setTint(
-                        patternDrawable == R.drawable.diagonal_stripes
+        if (drawBoardBackground) {
+            if (this.selected) {
+                paint.setColor(ColorSchemes.getSelectedColor());
+            } else {
+                paint.setColor(
+                        fieldColor == BoardConstants.WHITE
                                 ? ColorSchemes.getLight()
-                                : ColorSchemes.getSelectedColor());
-                d.setBounds(0, 0, getWidth(), getHeight());
-                d.draw(canvas);
+                                : ColorSchemes.getDark());
+            }
+            canvas.drawRect(new Rect(0, 0, getWidth(), getHeight()), paint);
+
+            int patternDrawable = ColorSchemes.getSelectedPatternDrawable();
+            if (patternDrawable > 0) {
+                if (fieldColor == BoardConstants.BLACK
+                                && patternDrawable == R.drawable.diagonal_stripes
+                        || patternDrawable != R.drawable.diagonal_stripes) {
+                    Drawable d = getResources().getDrawable(patternDrawable, null);
+                    d.setTint(
+                            patternDrawable == R.drawable.diagonal_stripes
+                                    ? ColorSchemes.getLight()
+                                    : ColorSchemes.getSelectedColor());
+                    d.setBounds(0, 0, getWidth(), getHeight());
+                    d.draw(canvas);
+                }
             }
         }
 
@@ -124,7 +135,7 @@ public class ChessSquareView extends View {
             d.draw(canvas);
         }
 
-        if (ColorSchemes.showCoords) {
+        if (drawBoardBackground && ColorSchemes.showCoords) {
             String coord = "";
             if (pos > 55) {
                 coord = Pos.colToString(pos).toUpperCase(Locale.getDefault());
