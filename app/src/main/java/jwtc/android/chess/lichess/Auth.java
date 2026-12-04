@@ -510,7 +510,14 @@ public class Auth {
             String gameId,
             String move,
             OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
-        post("/api/board/game/" + gameId + "/move/" + move, null, callback);
+        Request request =
+                new Request.Builder()
+                        .url(LICHESS_HOST + "/api/board/game/" + gameId + "/move/" + move)
+                        .addHeader("Accept", "*/*")
+                        .addHeader("Authorization", "Bearer " + accessToken)
+                        .post(RequestBody.create(new byte[0]))
+                        .build();
+        enqueueJsonResponse(request, callback, true);
     }
 
     public void resign(
@@ -662,6 +669,19 @@ public class Auth {
 
     private void enqueueJsonResponse(
             Request request, OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        enqueueJsonResponse(request, callback, false);
+    }
+
+    private void reportUncertainMove(OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        JsonObject error = new JsonObject();
+        error.addProperty("uncertain", true);
+        mainHandler.post(() -> callback.onError(error));
+    }
+
+    private void enqueueJsonResponse(
+            Request request,
+            OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback,
+            boolean moveRequest) {
         httpClient
                 .newCall(request)
                 .enqueue(
@@ -669,16 +689,19 @@ public class Auth {
                             @Override
                             public void onFailure(Call call, IOException e) {
                                 Log.d(TAG, "onFailure " + e);
-                                mainHandler.post(
-                                        () -> {
-                                            // callback.onError(e);
-                                            // @TODO general error
-                                        });
+                                if (moveRequest) {
+                                    reportUncertainMove(callback);
+                                }
                             }
 
                             @Override
                             public void onResponse(Call call, Response response)
                                     throws IOException {
+                                if (moveRequest && response.code() >= 500) {
+                                    response.close();
+                                    reportUncertainMove(callback);
+                                    return;
+                                }
                                 if (!response.isSuccessful()) {
                                     String responseBody = response.body().string();
                                     try {
@@ -690,6 +713,9 @@ public class Auth {
                                                     callback.onError(jsonObject);
                                                 });
                                     } catch (Exception ex) {
+                                        if (moveRequest) {
+                                            reportUncertainMove(callback);
+                                        }
                                         Log.d(
                                                 TAG,
                                                 "could not parse "
@@ -718,11 +744,9 @@ public class Auth {
                                     }
                                 } catch (Exception ex) {
                                     Log.d(TAG, "Caught " + ex);
-                                    mainHandler.post(
-                                            () -> {
-                                                // callback.onError(ex);
-                                                // @TODO another general error
-                                            });
+                                    if (moveRequest) {
+                                        reportUncertainMove(callback);
+                                    }
                                 }
                             }
                         });

@@ -16,6 +16,9 @@ public interface GameListener {
 
     default void onMoveApplied(int move) {}
 
+    /** Only the inspected board changed; no move, Clock or game-result event occurred. */
+    default void onPreviewPositionChanged() {}
+
     default void onDuckMoveApplied(int duckMove) {}
 
     default void OnState() {}

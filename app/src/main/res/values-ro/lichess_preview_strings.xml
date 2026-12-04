@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_preview_move">Previzualizare: %1$s</string>
+    <string name="lichess_game_preview_pending">Previzualizare: %1$s. Mutarea nu a fost trimisă. Confirmă sau anulează.</string>
+    <string name="lichess_game_preview_clock_running">Previzualizare: %1$s. Mutarea nu a fost trimisă. Ceasul tău merge. Confirmă sau anulează.</string>
+    <string name="lichess_game_move_sending">Se trimite mutarea…</string>
+    <string name="lichess_game_move_resync">Se verifică mutarea cu Lichess…</string>
+    <string name="lichess_game_move_not_confirmed">Lichess nu a confirmat mutarea. Alege din nou mutarea.</string>
+</resources>

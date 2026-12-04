@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_preview_move">معاينة: %1$s</string>
+    <string name="lichess_game_preview_pending">معاينة: %1$s. لم تُرسل النقلة. أكّد أو ألغِ.</string>
+    <string name="lichess_game_preview_clock_running">معاينة: %1$s. لم تُرسل النقلة. ساعتك تعمل. أكّد أو ألغِ.</string>
+    <string name="lichess_game_move_sending">جارٍ إرسال النقلة…</string>
+    <string name="lichess_game_move_resync">جارٍ التحقق من النقلة مع Lichess…</string>
+    <string name="lichess_game_move_not_confirmed">لم يؤكّد Lichess النقلة. اختر نقلتك مجددًا.</string>
+</resources>

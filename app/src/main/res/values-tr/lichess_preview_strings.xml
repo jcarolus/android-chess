@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_preview_move">Önizleme: %1$s</string>
+    <string name="lichess_game_preview_pending">Önizleme: %1$s. Hamle gönderilmedi. Onaylayın veya iptal edin.</string>
+    <string name="lichess_game_preview_clock_running">Önizleme: %1$s. Hamle gönderilmedi. Saatiniz işliyor. Onaylayın veya iptal edin.</string>
+    <string name="lichess_game_move_sending">Hamle gönderiliyor…</string>
+    <string name="lichess_game_move_resync">Hamle Lichess üzerinden kontrol ediliyor…</string>
+    <string name="lichess_game_move_not_confirmed">Lichess hamleyi onaylamadı. Hamlenizi yeniden seçin.</string>
+</resources>

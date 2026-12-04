@@ -20,7 +20,8 @@ public final class DisplayedPosition {
     private DisplayedPosition() {}
 
     public static void publish(GameApi game) {
-        current = new Snapshot(game.getFEN(), game.variant());
+        GameApi.DisplayPosition position = game.getDisplayedPosition();
+        current = new Snapshot(position.getFEN(), position.variant());
     }
 
     public static String currentFen() {

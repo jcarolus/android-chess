@@ -168,6 +168,11 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         return outcome;
     }
 
+    /** Whether this Mode offers board inspection as its move confirmation. */
+    public boolean previewsMoveConfirmation() {
+        return false;
+    }
+
     /**
      * Asks the user to confirm a move before it is played; confirming offers {@code
      * candidate.withMoveConfirmed()}. Modes whose Move intake asks for confirmation override this.
@@ -241,6 +246,19 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         selectPosition(-1);
 
         rebuildBoard();
+    }
+
+    @Override
+    public void onPreviewPositionChanged() {
+        selectedPosition = -1;
+        moveToPositions.clear();
+        highlightedPositions.clear();
+        clearPendingDraggedMove();
+        resetAccessibilityDragState();
+        keyboardBuffer = "";
+        chessBoardView.cancelActiveDrag();
+        rebuildBoard();
+        updatePieceDescriptions();
     }
 
     @Override
@@ -872,7 +890,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     public void rebuildBoard() {
-        chessBoardView.setVariant(gameApi.variant());
+        chessBoardView.setVariant(gameApi.getDisplayedPosition().variant());
         boolean reusePieces = reusesPieceViews();
         cancelMoveAnimation();
         if (!reusePieces) {
@@ -881,9 +899,13 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         chessBoardView.removeLabels();
         ChessPieceView[] existingPieces = reusePieces ? chessBoardView.piecesBySquare() : null;
 
-        final int state = gameApi.getState();
-        final int turn = gameApi.getTurn();
-        final int duckPos = gameApi.getDuckPos();
+        final int displayState = gameApi.getDisplayedPosition().getState();
+        final int state =
+                gameApi.hasMovePreview() && displayState != BoardConstants.CHECK
+                        ? BoardConstants.PLAY
+                        : displayState;
+        final int turn = gameApi.getDisplayedPosition().getTurn();
+        final int duckPos = gameApi.getDisplayedPosition().getDuckPos();
 
         Log.d(TAG, "state " + state);
 
@@ -943,10 +965,13 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
 
         for (int i = 0; i < 64; i++) {
             int color = turn == BoardConstants.BLACK ? BoardConstants.WHITE : BoardConstants.BLACK;
-            int piece = i == duckPos ? BoardConstants.DUCK : gameApi.pieceAt(color, i);
+            int piece =
+                    i == duckPos
+                            ? BoardConstants.DUCK
+                            : gameApi.getDisplayedPosition().pieceAt(color, i);
             if (piece == BoardConstants.FIELD) {
                 color = turn;
-                piece = gameApi.pieceAt(color, i);
+                piece = gameApi.getDisplayedPosition().pieceAt(color, i);
             }
 
             ChessPieceView existing = existingPieces == null ? null : existingPieces[i];
@@ -1086,7 +1111,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     public void updateSelectedSquares() {
-        int move = gameApi.getMyMove();
+        int move = gameApi.getDisplayedPosition().getMyMove();
         int lastMoveFrom = -1, lastMoveTo = -1;
         if (move != 0) {
             lastMoveFrom = Move.getFrom(move);
@@ -1108,11 +1133,12 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                                 || highlightedPositions.contains(pos));
                 squareView.setMove(moveToPositions.contains(i));
                 int piece =
-                        gameApi.pieceAt(
-                                gameApi.getTurn() == BoardConstants.WHITE
-                                        ? BoardConstants.BLACK
-                                        : BoardConstants.WHITE,
-                                pos);
+                        gameApi.getDisplayedPosition()
+                                .pieceAt(
+                                        gameApi.getTurn() == BoardConstants.WHITE
+                                                ? BoardConstants.BLACK
+                                                : BoardConstants.WHITE,
+                                        pos);
                 squareView.setBelowPiece(piece != BoardConstants.FIELD);
                 String nextDescription = getFieldDescription(pos);
                 // Log.d(TAG, "next " + nextDescription);
@@ -1265,13 +1291,17 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         return premoveFrom != -1;
     }
 
+    protected boolean canEnterBoardMove() {
+        return gameApi != null && !gameApi.hasMovePreview();
+    }
+
     protected void setMoveToPositions(int from) {
         // Log.d(TAG, "setMoveToPositions " + from);
         moveToPositions.clear();
         // The legal-move array only describes the side whose turn it currently is. Activities that
         // allow selecting the other side (for example, while preparing a pre-move) must not show
         // those destinations as if they applied to the selected piece.
-        if (showMoves && getSelectableColor() == gameApi.getTurn()) {
+        if (canEnterBoardMove() && showMoves && getSelectableColor() == gameApi.getTurn()) {
             int size = gameApi.getMoveArraySize();
             int move;
             for (int i = 0; i < size; i++) {
@@ -1316,9 +1346,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     protected String getFieldDescription(int pos) {
         String sPos = Pos.toString(pos).toUpperCase(Locale.getDefault());
         if (PieceSets.selectedBlindfoldMode != PieceSets.BLINDFOLD_HIDE_PIECES) {
-            int whitePiece = gameApi.pieceAt(BoardConstants.WHITE, pos);
-            int blackPiece = gameApi.pieceAt(BoardConstants.BLACK, pos);
-            int duckPos = gameApi.getDuckPos();
+            int whitePiece = gameApi.getDisplayedPosition().pieceAt(BoardConstants.WHITE, pos);
+            int blackPiece = gameApi.getDisplayedPosition().pieceAt(BoardConstants.BLACK, pos);
+            int duckPos = gameApi.getDisplayedPosition().getDuckPos();
 
             if (whitePiece != BoardConstants.FIELD) {
                 if (selectedPosition == pos) {
@@ -1413,16 +1443,19 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     protected int[] attackersForDescription(int square, int color) {
-        return gameApi.getAttackerPositionsTo(square, color);
+        return gameApi.getDisplayedPosition().getAttackerPositionsTo(square, color);
     }
 
     protected String getPieceDescriptionsForPosition(int[] positions) {
         if (positions.length > 0) {
             StringBuilder pieceDescriptions = new StringBuilder();
             for (int i = 0; i < positions.length; i++) {
-                int piece = gameApi.pieceAt(BoardConstants.WHITE, positions[i]);
+                int piece =
+                        gameApi.getDisplayedPosition().pieceAt(BoardConstants.WHITE, positions[i]);
                 if (piece == BoardConstants.FIELD) {
-                    piece = gameApi.pieceAt(BoardConstants.BLACK, positions[i]);
+                    piece =
+                            gameApi.getDisplayedPosition()
+                                    .pieceAt(BoardConstants.BLACK, positions[i]);
                 }
                 if (piece != BoardConstants.FIELD) {
                     String sPos = Pos.toString(positions[i]).toUpperCase(Locale.getDefault());
@@ -1454,7 +1487,8 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     protected String getLastMoveDescription(boolean forTTS) {
-        return getMoveDescription(forTTS, gameApi.getMyMoveToString(), gameApi.getMyMove());
+        GameApi.DisplayPosition position = gameApi.getDisplayedPosition();
+        return getMoveDescription(forTTS, position.getMyMoveToString(), position.getMyMove());
     }
 
     protected String getLastMoveAndTurnDescription(boolean forTTS) {
@@ -1486,7 +1520,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
             for (int col = 0; col < 8; col++) {
                 for (int row = 0; row < 8; row++) {
                     int pos = Pos.fromColAndRow(col, row);
-                    if (gameApi.pieceAt(turn, pos) == piece) {
+                    if (gameApi.getDisplayedPosition().pieceAt(turn, pos) == piece) {
                         positions.add(pos);
                     }
                 }
@@ -1628,7 +1662,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     private void scheduleAccessibilityDwellSelection(final int pos) {
-        if (accessibilityDragFromPos != -1) {
+        if (!canEnterBoardMove() || accessibilityDragFromPos != -1) {
             return;
         }
         if (accessibilityDragDwellRunnable != null) {
@@ -1639,7 +1673,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                     if (accessibilityDragFromPos != -1 || accessibilityDragHoverPos != pos) {
                         return;
                     }
-                    if (gameApi.isEnded()) {
+                    if (!canEnterBoardMove() || gameApi.isEnded()) {
                         return;
                     }
                     int piece = gameApi.pieceAt(getSelectableColor(), pos);
@@ -1667,7 +1701,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                     if (!announceLastMoveWhenOverEmptySquare || accessibilityDragHoverPos != pos) {
                         return;
                     }
-                    boolean hasPiece = gameApi.hasAnyPieceOnPosition(pos);
+                    boolean hasPiece = gameApi.getDisplayedPosition().hasAnyPieceOnPosition(pos);
                     if (hasPiece || !textToSpeech.isEnabled()) {
                         return;
                     }
@@ -1688,19 +1722,22 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                 accessibilityDragDwellRunnable = null;
             }
             if (emitCrossingHaptic) {
-                boolean hasPiece = gameApi.hasAnyPieceOnPosition(pos);
+                boolean hasPiece = gameApi.getDisplayedPosition().hasAnyPieceOnPosition(pos);
                 boolean isDarkSquare = Pos.getFieldColor(pos) == BoardConstants.BLACK;
                 boolean isBlackPiece =
-                        gameApi.pieceAt(BoardConstants.BLACK, pos) != BoardConstants.FIELD;
+                        gameApi.getDisplayedPosition().pieceAt(BoardConstants.BLACK, pos)
+                                != BoardConstants.FIELD;
                 hapticFeedbackTick(hasPiece, isDarkSquare, isBlackPiece);
             }
             if (textToSpeech.isEnabled()) {
                 textToSpeech.doSpeak(getFieldDescription(pos));
             }
             boolean hasPiece =
-                    pos == gameApi.getDuckPos()
-                            || gameApi.pieceAt(BoardConstants.WHITE, pos) != BoardConstants.FIELD
-                            || gameApi.pieceAt(BoardConstants.BLACK, pos) != BoardConstants.FIELD;
+                    pos == gameApi.getDisplayedPosition().getDuckPos()
+                            || gameApi.getDisplayedPosition().pieceAt(BoardConstants.WHITE, pos)
+                                    != BoardConstants.FIELD
+                            || gameApi.getDisplayedPosition().pieceAt(BoardConstants.BLACK, pos)
+                                    != BoardConstants.FIELD;
             if (hasPiece) {
                 scheduleAccessibilityDwellSelection(pos);
             } else {
@@ -1771,6 +1808,8 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                 } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
                     return true;
                 }
+            } else if (!canEnterBoardMove()) {
+                return true;
             } else if (EinkMode.isDragDisabled() && view instanceof ChessPieceView) {
                 // Tap to move, no drag: the drag shadow is a translucent surface
                 // the compositor slides at touch frame rate, which smears across
@@ -1918,6 +1957,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     protected void selectPosition(int pos) {
+        if (pos != -1 && !canEnterBoardMove()) {
+            return;
+        }
         Log.d(TAG, "selectPosition " + pos + ", " + selectedPosition);
         moveToPositions.clear();
         if (gameApi.isEnded()) {

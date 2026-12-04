@@ -168,7 +168,8 @@ public final class MoveEntry {
     private void confirmMoveEntry(DictatedMove coordinates, LegalMove move) {
         field.setError(null);
         MoveCandidate candidate = MoveCandidate.resolved(move.packed);
-        if (!activity.getPrefs().getBoolean(PREF_CONFIRM_MOVE_ENTRY, false)) {
+        if (activity.previewsMoveConfirmation()
+                || !activity.getPrefs().getBoolean(PREF_CONFIRM_MOVE_ENTRY, false)) {
             offer(candidate);
             return;
         }

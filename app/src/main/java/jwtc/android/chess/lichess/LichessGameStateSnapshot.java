@@ -32,6 +32,10 @@ final class LichessGameStateSnapshot {
                 gameFull.id, moveList, gameFull.state.status, gameFull.state.winner);
     }
 
+    boolean samePositionAs(LichessGameStateSnapshot other) {
+        return other != null && Objects.equals(gameId, other.gameId) && moves.equals(other.moves);
+    }
+
     Transition transitionFrom(LichessGameStateSnapshot previous) {
         // A new baseline can belong to a game that is already in progress.
         boolean gameLoaded = previous == null || !Objects.equals(gameId, previous.gameId);

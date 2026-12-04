@@ -31,6 +31,7 @@ import jwtc.android.chess.play.SaveGameDialog;
 import jwtc.android.chess.services.ClockListener;
 import jwtc.android.chess.services.ClockSpeech;
 import jwtc.android.chess.services.LocalClockApi;
+import jwtc.chess.LegalMove;
 import jwtc.chess.Move;
 import jwtc.chess.Pos;
 import jwtc.chess.board.BoardConstants;
@@ -63,7 +64,9 @@ public class LichessGameActivity extends ChessBoardActivity
     private TextView textViewClockOpp, textViewPlayerOpp, textViewRatingOpp;
     private TextView textViewClockMe, textViewPlayerMe, textViewRatingMe;
     private TextView textViewLastMove, textViewStatus, textViewOfferDraw;
-    private MaterialButton buttonDraw, buttonResign, buttonConfirmMove;
+    private MaterialButton buttonDraw, buttonResign, buttonConfirmMove, buttonCancelMove;
+    private MoveCandidate pendingMove;
+    private LichessGameStateSnapshot pendingMoveOrigin;
     private MaterialButton buttonPuzzleShow, buttonPuzzleNext, buttonPuzzleRetry;
     private MoveEntry moveEntry;
     private boolean moveEntryActive;
@@ -109,10 +112,10 @@ public class LichessGameActivity extends ChessBoardActivity
                                 () -> lichessApi.resign(),
                                 null));
 
-        MaterialButton buttonCancelMove = findViewById(R.id.ButtonCancelMove);
+        buttonCancelMove = findViewById(R.id.ButtonCancelMove);
         buttonCancelMove.setOnClickListener(
                 v -> {
-                    hideMoveConfirmation();
+                    cancelMoveConfirmation();
                     rebuildBoard();
                 });
 
@@ -200,6 +203,7 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onLichessApiReady(LichessApi api) {
         gameApi = api;
         lichessApi = api;
+        cancelMoveConfirmation();
         onGameApiReady();
         lichessApi.setApiListener(this);
         // The shared api is (re)created unauthenticated when the service starts (e.g. this screen
@@ -325,6 +329,7 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     protected void onPause() {
         moveEntryActive = false;
+        cancelMoveConfirmation();
         moveEntry.reset();
         textToSpeech.cancelRequestedSpeech();
         clockGameId = null;
@@ -367,6 +372,7 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     protected void openGame(String gameId) {
+        cancelMoveConfirmation();
         reconnectGameOnResume = false;
         moveEntry.reset();
         if (hasPremoved() && (premoveGameId == null || !premoveGameId.equals(gameId))) {
@@ -391,6 +397,7 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     protected void displayPuzzle() {
+        cancelMoveConfirmation();
         textToSpeech.cancelRequestedSpeech();
         clockGameId = null;
         moveEntry.reset();
@@ -510,6 +517,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onGameFinish() {
+        cancelMoveConfirmation();
         textViewOfferDraw.setText("");
         clearPremove();
         updateSelectedSquares();
@@ -518,6 +526,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onGameDisconnected() {
+        cancelMoveConfirmation();
         moveEntry.reset();
         clearPremove();
         Toast.makeText(this, R.string.lichess_game_disconnected, Toast.LENGTH_SHORT).show();
@@ -526,9 +535,13 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onInvalidMove(String reason) {
+        cancelMoveConfirmation();
+        updateMoveEntry();
         clearPremove();
         updateSelectedSquares();
-        feedbackIllegalMove();
+        if (reason != null && !reason.isEmpty()) {
+            Toast.makeText(this, reason, Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -599,6 +612,13 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     @Override
+    public boolean previewsMoveConfirmation() {
+        return lichessApi != null
+                && lichessApi.getViewMode() == LichessApi.VIEW_PLAY
+                && switchConfirmMoves.isChecked();
+    }
+
+    @Override
     protected MoveIntake moveIntake() {
         if (lichessApi == null) {
             return candidate -> MoveOutcome.rejected(MoveOutcome.Reason.NOT_READY);
@@ -616,9 +636,15 @@ public class LichessGameActivity extends ChessBoardActivity
         }
     }
 
-    /** A new offer replaces a move still waiting for confirmation. */
     @Override
     public MoveOutcome offerMove(MoveCandidate candidate) {
+        if (lichessApi != null
+                && lichessApi.getViewMode() == LichessApi.VIEW_PLAY
+                && (pendingMove != null
+                        || lichessApi.hasMovePreview()
+                        || lichessApi.isMoveSubmissionPending())) {
+            return MoveOutcome.rejected(MoveOutcome.Reason.NOT_READY);
+        }
         if (layoutConfirm.getVisibility() == View.VISIBLE) {
             hideMoveConfirmation();
         }
@@ -626,15 +652,78 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     private void hideMoveConfirmation() {
+        pendingMove = null;
+        pendingMoveOrigin = null;
         layoutConfirm.setVisibility(View.GONE);
+        buttonConfirmMove.setEnabled(true);
+        buttonCancelMove.setEnabled(true);
+        buttonConfirmMove.setOnClickListener(null);
         layoutResignDraw.setVisibility(
                 lichessApi != null && lichessApi.getViewMode() == LichessApi.VIEW_PLAY
                         ? View.VISIBLE
                         : View.GONE);
     }
 
+    private void cancelMoveConfirmation() {
+        hideMoveConfirmation();
+        if (lichessApi != null) {
+            lichessApi.clearMovePreview();
+        }
+    }
+
+    @Override
+    public void onPreviewPositionChanged() {
+        if (!gameApi.hasMovePreview()) {
+            hideMoveConfirmation();
+        }
+        super.onPreviewPositionChanged();
+        if (!gameApi.hasMovePreview()) {
+            textViewLastMove.setText(getLastMoveAndTurnDescription(true));
+        }
+        updateMoveEntry();
+    }
+
+    @Override
+    protected boolean canEnterBoardMove() {
+        return super.canEnterBoardMove() && !lichessApi.isMoveSubmissionPending();
+    }
+
+    @Override
+    protected String getLastMoveDescription(boolean forTTS) {
+        String move = super.getLastMoveDescription(forTTS);
+        return gameApi.hasMovePreview()
+                ? getString(R.string.lichess_game_preview_move, move)
+                : move;
+    }
+
     @Override
     protected void confirmMove(MoveCandidate candidate) {
+        if (lichessApi.getViewMode() == LichessApi.VIEW_PLAY) {
+            LegalMove move =
+                    LichessGameMoveIntake.resolvePreviewMove(
+                            lichessApi.legalMoves(), lichessApi.variant(), candidate);
+            if (move == null) {
+                onIllegalMoveAttempted();
+                return;
+            }
+            pendingMove = MoveCandidate.resolved(move.packed);
+            pendingMoveOrigin = lichessApi.currentGameSnapshot();
+            if (!lichessApi.previewMove(move.packed)) {
+                hideMoveConfirmation();
+                return;
+            }
+            String description = getMoveDescription(true, move.san, move.packed);
+            String message =
+                    getString(
+                            clockGameId == null
+                                    ? R.string.lichess_game_preview_pending
+                                    : R.string.lichess_game_preview_clock_running,
+                            description);
+            updateTextViewOrSpeech(textViewLastMove, message, protectLastMoveSpeech);
+            buttonConfirmMove.setOnClickListener(v -> submitPendingMove());
+        } else {
+            buttonConfirmMove.setOnClickListener(v -> offerMove(candidate.withMoveConfirmed()));
+        }
         layoutConfirm.setVisibility(View.VISIBLE);
         layoutResignDraw.setVisibility(View.GONE);
         buttonConfirmMove.setText(
@@ -642,7 +731,44 @@ public class LichessGameActivity extends ChessBoardActivity
                         R.string.lichess_game_confirm_move,
                         Pos.toString(candidate.from) + " " + Pos.toString(candidate.to)));
         pulseAnimation(buttonConfirmMove, 1.05f, 1);
-        buttonConfirmMove.setOnClickListener(v -> offerMove(candidate.withMoveConfirmed()));
+    }
+
+    private void submitPendingMove() {
+        if (pendingMove == null || lichessApi.isMoveSubmissionPending()) {
+            return;
+        }
+        LichessGameStateSnapshot current = lichessApi.currentGameSnapshot();
+        if (current == null
+                || !current.samePositionAs(pendingMoveOrigin)
+                || !current.isStarted()
+                || !lichessApi.hasMovePreview()) {
+            cancelMoveConfirmation();
+            return;
+        }
+        MoveOutcome outcome = super.offerMove(pendingMove.withMoveConfirmed());
+        if (outcome != MoveOutcome.PLAYED) {
+            cancelMoveConfirmation();
+            return;
+        }
+        buttonConfirmMove.setEnabled(false);
+        buttonCancelMove.setEnabled(false);
+        buttonConfirmMove.setText(R.string.lichess_game_move_sending);
+        updateMoveEntry();
+    }
+
+    @Override
+    public void onMoveSubmissionUncertain() {
+        if (layoutConfirm.getVisibility() == View.VISIBLE) {
+            buttonConfirmMove.setText(R.string.lichess_game_move_resync);
+        }
+    }
+
+    @Override
+    public void onMoveSubmissionNotConfirmed() {
+        updateTextViewOrSpeech(
+                textViewLastMove,
+                getString(R.string.lichess_game_move_not_confirmed),
+                protectLastMoveSpeech);
     }
 
     @Override
@@ -653,6 +779,8 @@ public class LichessGameActivity extends ChessBoardActivity
     private void updateMoveEntry() {
         if (!moveEntryActive
                 || lichessApi == null
+                || pendingMove != null
+                || lichessApi.isMoveSubmissionPending()
                 || !getPrefs().getBoolean(MoveEntry.PREF_MOVE_ENTRY, false)) {
             moveEntry.update(null, null);
             return;

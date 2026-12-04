@@ -1,10 +1,15 @@
 package jwtc.android.chess.lichess;
 
+import java.util.List;
 import jwtc.android.chess.moveintake.BoardFacts;
 import jwtc.android.chess.moveintake.DefaultMoveIntake;
 import jwtc.android.chess.moveintake.MoveCandidate;
 import jwtc.android.chess.moveintake.MoveIntake;
 import jwtc.android.chess.moveintake.MoveOutcome;
+import jwtc.chess.LegalMove;
+import jwtc.chess.Move;
+import jwtc.chess.MoveResolver;
+import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
 
 /**
@@ -26,6 +31,9 @@ final class LichessGameMoveIntake implements MoveIntake {
 
     @Override
     public MoveOutcome offer(MoveCandidate candidate) {
+        if (lichess.isMoveSubmissionPending()) {
+            return MoveOutcome.rejected(MoveOutcome.Reason.NOT_READY);
+        }
         int userSide = lichess.getMyTurn();
         boolean userPiece = lichess.pieceAt(userSide, candidate.from) != BoardConstants.FIELD;
         MoveOutcome outcome =
@@ -64,6 +72,38 @@ final class LichessGameMoveIntake implements MoveIntake {
         return outcome == MoveOutcome.PLAYED && confirmMoves && !candidate.moveConfirmed
                 ? MoveOutcome.CONFIRM_MOVE
                 : outcome;
+    }
+
+    /** Uses the same promotion and ordinary-versus-castle choice as move submission. */
+    static LegalMove resolvePreviewMove(
+            List<LegalMove> moves, Variant variant, MoveCandidate candidate) {
+        LegalMove castle = null;
+        for (LegalMove move : moves) {
+            if (Move.getFrom(move.packed) != candidate.from
+                    || Move.getTo(move.packed) != candidate.to
+                    || (Move.isPromotionMove(move.packed)
+                            && Move.getPromotionPiece(move.packed) != candidate.promotion)) {
+                continue;
+            }
+            boolean castles = Move.isOO(move.packed) || Move.isOOO(move.packed);
+            if (candidate.castle == MoveCandidate.Castle.CASTLE) {
+                if (castles) {
+                    return move;
+                }
+            } else if (!castles) {
+                return move;
+            } else if (candidate.castle == MoveCandidate.Castle.UNASKED) {
+                castle = move;
+            }
+        }
+        if (castle != null || candidate.castle == MoveCandidate.Castle.ORDINARY_MOVE) {
+            return castle;
+        }
+        // Board gestures may target the rook rather than the king's final castling square.
+        MoveResolver.Resolution resolved =
+                MoveResolver.coordinates(
+                        moves, variant, candidate.from, candidate.to, candidate.promotion);
+        return resolved.kind == MoveResolver.Resolution.Kind.MOVE ? resolved.move : null;
     }
 
     /**

@@ -133,6 +133,21 @@ public final class RustBoard {
         initFEN(START);
     }
 
+    /**
+     * Copies immutable frames and legal moves, without sharing a native replay or mutable history.
+     */
+    public synchronized RustBoard copyPosition() {
+        return new RustBoard(this);
+    }
+
+    private RustBoard(RustBoard source) {
+        frames.addAll(source.frames);
+        variant = source.variant;
+        initialFen = source.initialFen;
+        promotion = source.promotion;
+        legal = source.legal;
+    }
+
     private Frame current() {
         return frames.get(frames.size() - 1);
     }

@@ -1,14 +1,21 @@
 package jwtc.android.chess.lichess;
 
 import static jwtc.chess.board.BoardConstants.BLACK;
+import static jwtc.chess.board.BoardConstants.KNIGHT;
 import static jwtc.chess.board.BoardConstants.QUEEN;
 import static jwtc.chess.board.BoardConstants.WHITE;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 
+import java.util.Arrays;
 import jwtc.android.chess.moveintake.BoardFacts;
 import jwtc.android.chess.moveintake.MoveCandidate;
 import jwtc.android.chess.moveintake.MoveOutcome;
 import jwtc.android.chess.moveintake.MoveOutcome.Reason;
+import jwtc.chess.LegalMove;
+import jwtc.chess.Move;
+import jwtc.chess.Variant;
 import org.junit.Test;
 
 public class LichessMoveIntakeTest {
@@ -93,5 +100,70 @@ public class LichessMoveIntakeTest {
         assertEquals(MoveOutcome.CONFIRM_MOVE, puzzle(PAWN, WHITE_TO_MOVE, true, true));
         assertEquals(
                 MoveOutcome.PLAYED, puzzle(PAWN.withMoveConfirmed(), WHITE_TO_MOVE, true, true));
+    }
+
+    @Test
+    public void previewRespectsTheCastleChoiceWhenTheKingCanAlsoMoveNormally() {
+        LegalMove ordinary = new LegalMove(Move.makeMove(61, 62), "f1g1", "Kg1");
+        LegalMove castle = new LegalMove(Move.makeMoveOO(61, 62), "f1h1", "O-O");
+        assertSame(
+                ordinary,
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(castle, ordinary),
+                        Variant.CHESS_960,
+                        MoveCandidate.of(61, 62).withCastle(false)));
+        assertSame(
+                castle,
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(ordinary, castle),
+                        Variant.CHESS_960,
+                        MoveCandidate.of(61, 62).withCastle(true)));
+        assertSame(
+                ordinary,
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(castle, ordinary),
+                        Variant.CHESS_960,
+                        MoveCandidate.of(61, 62)));
+        assertNull(
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(castle),
+                        Variant.CHESS_960,
+                        MoveCandidate.of(61, 62).withCastle(false)));
+    }
+
+    @Test
+    public void previewUsesTheSelectedPromotionPiece() {
+        LegalMove queen =
+                new LegalMove(Move.makeMovePromotion(E7, E8, QUEEN, false), "e7e8q", "e8=Q+");
+        LegalMove knight =
+                new LegalMove(Move.makeMovePromotion(E7, E8, KNIGHT, false), "e7e8n", "e8=N");
+        assertSame(
+                knight,
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(queen, knight),
+                        Variant.STANDARD,
+                        MoveCandidate.of(E7, E8).withPromotion(KNIGHT)));
+        assertNull(
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(queen, knight), Variant.STANDARD, MoveCandidate.of(E7, E8)));
+    }
+
+    @Test
+    public void previewResolvesCastlingGesturesOntoTheRook() {
+        LegalMove standard = new LegalMove(Move.makeMoveOO(60, 62), "e1g1", "O-O");
+        LegalMove chess960 = new LegalMove(Move.makeMoveOO(60, 62), "e1f1", "O-O");
+        LegalMove stationary = new LegalMove(Move.makeMoveOO(62, 62), "g1h1", "O-O");
+        assertSame(
+                standard,
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(standard), Variant.STANDARD, MoveCandidate.of(60, 63)));
+        assertSame(
+                chess960,
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(chess960), Variant.CHESS_960, MoveCandidate.of(60, 61)));
+        assertSame(
+                stationary,
+                LichessGameMoveIntake.resolvePreviewMove(
+                        Arrays.asList(stationary), Variant.CHESS_960, MoveCandidate.of(62, 63)));
     }
 }

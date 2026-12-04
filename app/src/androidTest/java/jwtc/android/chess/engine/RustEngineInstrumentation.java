@@ -35,6 +35,7 @@ public final class RustEngineInstrumentation extends Instrumentation {
     private boolean textMoveOnly;
     private boolean hotspotOnly;
     private boolean startingPositionOnly;
+    private boolean previewOnly;
 
     @Override
     public void onCreate(Bundle arguments) {
@@ -48,6 +49,7 @@ public final class RustEngineInstrumentation extends Instrumentation {
         hotspotOnly = arguments != null && "hotspot".equals(arguments.getString("suite"));
         startingPositionOnly =
                 arguments != null && "starting-position".equals(arguments.getString("suite"));
+        previewOnly = arguments != null && "preview".equals(arguments.getString("suite"));
         start();
     }
 
@@ -55,6 +57,14 @@ public final class RustEngineInstrumentation extends Instrumentation {
     public void onStart() {
         Bundle report = new Bundle();
         try {
+            if (previewOnly) {
+                runOnMainSync(jwtc.android.chess.services.MovePreviewInstrumentation::verify);
+                report.putString(
+                        "stream",
+                        "Move previews, accessibility queries and Clock isolation passed\n");
+                finish(-1, report);
+                return;
+            }
             if (bulkEditOnly) {
                 jwtc.chess.BulkGameEditInstrumentation.verify(getTargetContext());
                 report.putString("stream", "Bulk Game edits and transaction rollback passed\n");
@@ -117,6 +127,7 @@ public final class RustEngineInstrumentation extends Instrumentation {
             jwtc.android.chess.tools.ImportPipelineInstrumentation.verify(this);
             jwtc.android.chess.matecollection.PracticePositionSelectionInstrumentation.verify(this);
             jwtc.chess.ImportFingerprintInstrumentation.verify(getTargetContext());
+            runOnMainSync(jwtc.android.chess.services.MovePreviewInstrumentation::verify);
             boardSnapshots();
             boardOwnership();
             HotspotVariantInstrumentation.verify();

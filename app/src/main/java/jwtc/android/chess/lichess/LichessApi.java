@@ -40,6 +40,37 @@ import jwtc.chess.board.BoardConstants;
 
 public class LichessApi extends GameApi {
     private static final String TAG = "LichessApi";
+    private final Handler moveSubmissionHandler = new Handler(Looper.getMainLooper());
+    private Object moveSubmission;
+    private LichessGameStateSnapshot submittedPosition;
+    private boolean resyncingMove;
+
+    public boolean isMoveSubmissionPending() {
+        return moveSubmission != null;
+    }
+
+    LichessGameStateSnapshot currentGameSnapshot() {
+        return ongoingGameFull == null ? null : LichessGameStateSnapshot.from(ongoingGameFull);
+    }
+
+    private void finishMoveSubmission() {
+        moveSubmission = null;
+        submittedPosition = null;
+        resyncingMove = false;
+        moveSubmissionHandler.removeCallbacksAndMessages(null);
+    }
+
+    private void resyncSubmittedMove(Object submission) {
+        if (moveSubmission != submission || resyncingMove) {
+            return;
+        }
+        resyncingMove = true;
+        if (apiListener != null) {
+            apiListener.onMoveSubmissionUncertain();
+        }
+        openGameStream(submittedPosition.gameId);
+    }
+
     private static final String PUZZLE_ANGLE_DEFAULT = "mix";
     public static final int VIEW_NONE = 0, VIEW_PLAY = 1, VIEW_PUZZLE = 2;
 
@@ -58,6 +89,10 @@ public class LichessApi extends GameApi {
         default void onGameDisconnected() {}
 
         default void onInvalidMove(String reason) {}
+
+        default void onMoveSubmissionUncertain() {}
+
+        default void onMoveSubmissionNotConfirmed() {}
 
         default void onNowPlaying(List<Game> games, String me) {}
 
@@ -167,7 +202,16 @@ public class LichessApi extends GameApi {
         this.auth.login(activity);
     }
 
+    void destroy() {
+        apiListener = null;
+        finishMoveSubmission();
+        clearMovePreview();
+        puzzleHandler.removeCallbacksAndMessages(null);
+    }
+
     public void logout() {
+        finishMoveSubmission();
+        clearMovePreview();
         this.auth.logout();
     }
 
@@ -833,8 +877,17 @@ public class LichessApi extends GameApi {
 
     void sendMove(String uciMove) {
         if (ongoingGameFull != null) {
+            if (isMoveSubmissionPending()) {
+                return;
+            }
+            final Object submission = new Object();
+            moveSubmission = submission;
+            submittedPosition = currentGameSnapshot();
+            final String gameId = submittedPosition.gameId;
+            // HTTP success is not a board update; wait for the authoritative stream.
+            moveSubmissionHandler.postDelayed(() -> resyncSubmittedMove(submission), 15000);
             this.auth.move(
-                    ongoingGameFull.id,
+                    gameId,
                     uciMove,
                     new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
                         @Override
@@ -844,10 +897,18 @@ public class LichessApi extends GameApi {
 
                         @Override
                         public void onError(JsonObject result) {
-                            Log.d(TAG, "moved " + result);
+                            if (moveSubmission != submission) {
+                                return;
+                            }
+                            if (result.has("uncertain") && result.get("uncertain").getAsBoolean()) {
+                                resyncSubmittedMove(submission);
+                                return;
+                            }
+                            finishMoveSubmission();
+                            clearMovePreview();
                             dispatchIllegalMove();
                             if (apiListener != null) {
-                                apiListener.onInvalidMove(result.get("error").getAsString());
+                                apiListener.onInvalidMove(LichessJsonError.message(result));
                             }
                         }
                     });
@@ -926,6 +987,8 @@ public class LichessApi extends GameApi {
     }
 
     public void game(String gameId) {
+        finishMoveSubmission();
+        clearMovePreview();
         puzzleHandler.removeCallbacksAndMessages(null);
         ongoingPuzzle = null;
         reset();
@@ -953,12 +1016,16 @@ public class LichessApi extends GameApi {
                         } else {
                             return;
                         }
-                        processGameState();
+                        processGameState(type.equals("gameFull"));
                     }
 
                     @Override
                     public void onClose(boolean success) {
                         Log.d(TAG, "game closed " + success);
+                        if (!success) {
+                            finishMoveSubmission();
+                            clearMovePreview();
+                        }
                         if (apiListener != null && !success) {
                             apiListener.onGameDisconnected();
                         }
@@ -1109,7 +1176,7 @@ public class LichessApi extends GameApi {
         }
     }
 
-    private void processGameState() {
+    private void processGameState(boolean baseline) {
         Log.d(TAG, "processGameState");
         if (ongoingGameFull != null) {
             LichessGameStateSnapshot snapshot = LichessGameStateSnapshot.from(ongoingGameFull);
@@ -1125,8 +1192,25 @@ public class LichessApi extends GameApi {
             }
             resetForPGN();
             boolean replayedEntireSnapshot = processMoves(snapshot.moves);
+            boolean moveNotConfirmed =
+                    replayedEntireSnapshot
+                            && baseline
+                            && resyncingMove
+                            && snapshot.samePositionAs(submittedPosition)
+                            && snapshot.isStarted();
 
             if (replayedEntireSnapshot) {
+                boolean positionChanged = !snapshot.samePositionAs(lastGameStateSnapshot);
+                boolean resynced = baseline && resyncingMove;
+                if (isMoveSubmissionPending()
+                        && (!snapshot.samePositionAs(submittedPosition)
+                                || !snapshot.isStarted()
+                                || resynced)) {
+                    finishMoveSubmission();
+                }
+                if (positionChanged || !snapshot.isStarted() || resynced) {
+                    clearMovePreview();
+                }
                 int finalState = snapshot.finalState();
                 if (finalState != -1
                         && (finalState != BoardConstants.DRAW_AGREEMENT
@@ -1145,11 +1229,16 @@ public class LichessApi extends GameApi {
 
             if (apiListener != null) {
                 apiListener.onGameUpdate(ongoingGameFull);
+                if (moveNotConfirmed) {
+                    apiListener.onMoveSubmissionNotConfirmed();
+                }
             }
         }
     }
 
     private void processPuzzle() {
+        finishMoveSubmission();
+        clearMovePreview();
         Log.d(TAG, "ProcessPuzzle " + ongoingPuzzle);
         if (ongoingPuzzle != null) {
             auth.closeGameStream();

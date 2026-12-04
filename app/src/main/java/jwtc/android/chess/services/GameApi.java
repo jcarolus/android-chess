@@ -39,6 +39,105 @@ public class GameApi {
     private static final String TAG = "GameApi";
     protected ArrayList<GameListener> listeners = new ArrayList<>();
     private final RustBoard board;
+    private final DisplayPosition authoritativePosition;
+    private DisplayPosition previewPosition;
+    private PositionSnapshot previewOrigin;
+
+    /** Read-only board queries for rendering and exploration; gameplay uses GameApi directly. */
+    public final class DisplayPosition {
+        private final RustBoard source;
+
+        private DisplayPosition(RustBoard source) {
+            this.source = source;
+        }
+
+        public Variant variant() {
+            return source.variant();
+        }
+
+        public String getFEN() {
+            return source.toFEN();
+        }
+
+        public int getTurn() {
+            return source == board ? GameApi.this.getTurn() : source.getTurn();
+        }
+
+        public int getState() {
+            return source == board ? GameApi.this.getState() : source.getState();
+        }
+
+        public int getDuckPos() {
+            return source.getDuckPos();
+        }
+
+        public int pieceAt(int color, int square) {
+            return source.pieceAt(color, square);
+        }
+
+        public boolean hasAnyPieceOnPosition(int square) {
+            return square == getDuckPos()
+                    || pieceAt(BoardConstants.WHITE, square) != BoardConstants.FIELD
+                    || pieceAt(BoardConstants.BLACK, square) != BoardConstants.FIELD;
+        }
+
+        public int getMyMove() {
+            return source.getMyMove();
+        }
+
+        public String getMyMoveToString() {
+            return source == board ? GameApi.this.getMyMoveToString() : source.getMySan();
+        }
+
+        public int[] getAttackerPositionsTo(int square, int color) {
+            return source.getAttackerPositionsTo(square, color);
+        }
+    }
+
+    public DisplayPosition getDisplayedPosition() {
+        return previewPosition == null ? authoritativePosition : previewPosition;
+    }
+
+    public boolean hasMovePreview() {
+        return previewPosition != null;
+    }
+
+    /** Applies a resolved legal move on a detached board, preserving repetition history. */
+    public boolean previewMove(int move) {
+        if (hasPendingDuckMove() || isEnded()) {
+            return false;
+        }
+        RustBoard preview = board.copyPosition();
+        if (preview.move(move) == 0) {
+            return false;
+        }
+        previewOrigin = getPositionSnapshot(currentNode);
+        previewPosition = new DisplayPosition(preview);
+        dispatchPreviewPositionChanged();
+        return true;
+    }
+
+    public void clearMovePreview() {
+        if (previewPosition == null) {
+            return;
+        }
+        previewPosition = null;
+        previewOrigin = null;
+        dispatchPreviewPositionChanged();
+    }
+
+    private void reconcileMovePreview() {
+        if (previewPosition != null && (!isCurrentPosition(previewOrigin) || isEnded())) {
+            clearMovePreview();
+        }
+    }
+
+    private void dispatchPreviewPositionChanged() {
+        for (GameListener listener : listeners) {
+            listener.onPreviewPositionChanged();
+        }
+    }
+
     private final Map<Node, RustBoard.Snapshot> recordedPositions;
     public static final int MAX_PGN_SIZE = Pgn.MAX_GAME_SIZE;
 
@@ -319,6 +418,7 @@ public class GameApi {
 
     private GameApi(boolean retainRecordedPositions) {
         this.board = new RustBoard();
+        authoritativePosition = new DisplayPosition(board);
         // Positions remain available while their nodes are part of the game.
         recordedPositions = retainRecordedPositions ? new WeakHashMap<>() : null;
         pgnTags = new HashMap<String, String>();
@@ -1208,6 +1308,7 @@ public class GameApi {
     }
 
     private void dispatchTreeChanged() {
+        reconcileMovePreview();
         if (!treeChanged || loadingPgn) {
             return;
         }
