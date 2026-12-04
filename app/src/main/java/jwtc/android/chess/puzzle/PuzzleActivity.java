@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -35,10 +36,12 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     private MateCollectionDefaults collectionDefaults;
     private boolean emptyCollection;
     private MoveEntry moveEntry;
-    private TextView textViewPuzzleText, textViewSolution;
+    private TextView textViewPuzzleText, textViewSolution, textViewPuzzlePosition;
     private ImageView imageTurn;
     private MaterialButton butPrev, butNext, butRetry, butShow;
     private ImageView imgStatus;
+    private SeekBar seekBarPuzzles;
+    private boolean seeking;
 
     @Override
     protected MoveIntake moveIntake() {
@@ -71,6 +74,7 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
 
         textViewPuzzleText = findViewById(R.id.TextViewPuzzleText);
         textViewSolution = findViewById(R.id.TextViewSolution);
+        textViewPuzzlePosition = findViewById(R.id.TextViewPuzzlePosition);
         textViewWhitePieces = findViewById(R.id.TextViewWhitePieces);
         textViewBlackPieces = findViewById(R.id.TextViewBlackPieces);
         imageTurn = findViewById(R.id.ImageTurn);
@@ -82,6 +86,29 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
 
         butNext = findViewById(R.id.ButtonPuzzleNext);
         butNext.setOnClickListener(arg0 -> mateCollection.next());
+
+        seekBarPuzzles = findViewById(R.id.SeekBarPuzzles);
+        seekBarPuzzles.setOnSeekBarChangeListener(
+                new SeekBar.OnSeekBarChangeListener() {
+                    @Override
+                    public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                        updatePuzzlePosition(progress);
+                        if (fromUser && !seeking) {
+                            mateCollection.selectPosition(progress);
+                        }
+                    }
+
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {
+                        seeking = true;
+                    }
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {
+                        seeking = false;
+                        mateCollection.selectPosition(seekBar.getProgress());
+                    }
+                });
 
         butRetry = findViewById(R.id.ButtonPuzzleRetry);
         butRetry.setOnClickListener(arg0 -> mateCollection.retry());
@@ -186,6 +213,10 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     @Override
     public void onPositionStarted(int position, int total, int usersColor) {
         showCollection(true);
+        seekBarPuzzles.setMax(total - 1);
+        seekBarPuzzles.setProgress(position);
+        updatePuzzlePosition(position);
+        seekBarPuzzles.setEnabled(total > 1);
         chessBoardView.setRotated(usersColor == BoardConstants.BLACK);
         imgStatus.setImageResource(R.drawable.ic_check_none);
         butShow.setEnabled(true);
@@ -203,6 +234,11 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
         textViewPuzzleText.setText("# " + (position + 1) + " - " + sWhite);
         textViewSolution.setText("");
         updateMoveEntry();
+    }
+
+    private void updatePuzzlePosition(int position) {
+        textViewPuzzlePosition.setText(
+                getString(R.string.puzzle_position, position + 1, seekBarPuzzles.getMax() + 1));
     }
 
     @Override
@@ -228,6 +264,7 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
         butNext.setEnabled(hasPositions);
         butRetry.setEnabled(hasPositions);
         butShow.setEnabled(hasPositions);
+        seekBarPuzzles.setEnabled(hasPositions);
     }
 
     @Override

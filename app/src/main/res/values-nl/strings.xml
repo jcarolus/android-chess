@@ -414,7 +414,7 @@
     <string name="prefs_icsnotificationsummary">Toon een pictogram wanneer een partij begint</string>
     <string name="puzzle_already_solved">(stelling al opgelost)</string>
     <string name="puzzle_correct_move">Dat is de juiste zet</string>
-    <string name="puzzle_help">Vind mat in twee.\nBron: EL ARTE DEL MATE EN DOS van Eduardo Sadier</string>
+    <string name="puzzle_help">Vind mat in twee.</string>
     <string name="puzzle_not_correct_move">is niet de verwachte zet</string>
     <string name="puzzle_show">Tonen</string>
     <string name="savegame_black">Zwart</string>

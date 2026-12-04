@@ -397,7 +397,7 @@
     <string name="prefs_icsnotificationsummary">شروع بازی را با یک نماد به شما اطلاع می‌دهد</string>
     <string name="puzzle_already_solved">(این موقعیت قبلاً حل شده است)</string>
     <string name="puzzle_correct_move">این حرکت درست است</string>
-    <string name="puzzle_help">مات در دو حرکت را بیابید.\nمنبع: EL ARTE DEL MATE EN DOS اثر Eduardo Sadier</string>
+    <string name="puzzle_help">مات در دو حرکت را بیابید.</string>
     <string name="puzzle_not_correct_move"> حرکت موردانتظار نیست</string>
     <string name="puzzle_show">نمایش</string>
     <string name="savegame_black">سیاه</string>

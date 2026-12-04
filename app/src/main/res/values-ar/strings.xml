@@ -381,7 +381,7 @@
     <string name="prefs_icsnotificationsummary">يخطرك ببدء اللعبة بأيقونة</string>
     <string name="puzzle_already_solved">(تم حل الوضع مسبقًا)</string>
     <string name="puzzle_correct_move">هذه هي النقلة الصحيحة</string>
-    <string name="puzzle_help">هذه ألغاز كش مات صعبة في نقلتين.\nالهدف هو العثور على النقلة الأولى التي تضمن كش مات خلال نقلتين.\nأي إنه بعد لعب النقلة الأولى الصحيحة، لا يستطيع الخصم تفادي كش مات في النقلة التالية.\nبعد ذلك يُعد اللغز محلولًا.\nاضغط على &quot;إظهار&quot; لرؤية الحل.\nالمصدر: Eduardo Sadier, EL ARTE DEL MATE EN DOS</string>
+    <string name="puzzle_help">اعثر على كش مات في نقلتين.</string>
     <string name="puzzle_not_correct_move"> ليست النقلة المتوقعة</string>
     <string name="puzzle_show">إظهار</string>
     <string name="savegame_black">أسود</string>

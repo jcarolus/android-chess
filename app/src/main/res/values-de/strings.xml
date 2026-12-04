@@ -373,7 +373,7 @@
     <string name="prefs_icsnotificationsummary">Zeigt den Beginn einer Partie mit einem Symbol an</string>
     <string name="puzzle_already_solved">(Stellung bereits gelöst)</string>
     <string name="puzzle_correct_move">Das ist der richtige Zug</string>
-    <string name="puzzle_help">Dies sind schwierige Matt-in-zwei-Rätsel.\nDas Ziel ist, den ersten Zug zu finden, der innerhalb von zwei Zügen zwingend zum Matt führt.\nDas heißt, nach deinem richtigen Zug kann der Gegner ein Matt im nächsten Zug nicht verhindern.\nNach diesem ersten Zug ist das Rätsel gelöst.\nDrücke den „Anzeigen“-Button für die Lösung.\nQuelle: EL ARTE DEL MATE EN DOS von Eduardo Sadier</string>
+    <string name="puzzle_help">Finde das Matt in zwei Zügen.</string>
     <string name="puzzle_not_correct_move"> ist nicht der erwartete Zug</string>
     <string name="puzzle_show">Anzeigen</string>
     <string name="savegame_black">Schwarz</string>

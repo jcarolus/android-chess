@@ -211,6 +211,15 @@ public final class MateCollection {
         startPosition();
     }
 
+    /** Starts a Position by its zero-based index in the open collection. */
+    public void selectPosition(int target) {
+        if (cursor == null || target < 0 || target >= total || target == position) {
+            return;
+        }
+        position = target;
+        startPosition();
+    }
+
     /** Starts the current Position again; a wrong reply already counted in the score. */
     public void retry() {
         if (total == 0) {

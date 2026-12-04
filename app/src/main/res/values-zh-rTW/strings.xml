@@ -386,7 +386,7 @@
     <string name="prefs_icsnotificationsummary">棋局開始時以圖示通知你</string>
     <string name="puzzle_already_solved">（此局面已解開）</string>
     <string name="puzzle_correct_move">這步棋正確</string>
-    <string name="puzzle_help">找出兩步將死的棋步。\n來源：Eduardo Sadier 的《EL ARTE DEL MATE EN DOS》</string>
+    <string name="puzzle_help">找出兩步將死的棋步。</string>
     <string name="puzzle_not_correct_move"> 不是預期的棋步</string>
     <string name="puzzle_show">顯示</string>
     <string name="savegame_black">黑方</string>

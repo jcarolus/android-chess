@@ -366,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">通过图标提示新对局开始</string>
     <string name="puzzle_already_solved">(局面已解决)</string>
     <string name="puzzle_correct_move">这是正确的走法</string>
-    <string name="puzzle_help">这些是困难的“两步将死”习题。\n目标是找到第一步，保证在两步之内必然将死。\n即在你走出正确的第一步后，对手无法避免下一步将死。\n之后习题即算解决。\n点击“显示”查看答案。\n来源: Eduardo Sadier 《EL ARTE DEL MATE EN DOS》</string>
+    <string name="puzzle_help">找出两步将死的走法。</string>
     <string name="puzzle_not_correct_move"> 不是预期的走法</string>
     <string name="puzzle_show">显示</string>
     <string name="savegame_black">黑方</string>

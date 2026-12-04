@@ -366,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Mostra o início de uma partida com um ícone</string>
     <string name="puzzle_already_solved">(posição já resolvida)</string>
     <string name="puzzle_correct_move">Esse é o lance correto</string>
-    <string name="puzzle_help">Estes são problemas difíceis de mate em dois.\nO objetivo é encontrar o primeiro lance que leva a um mate forçado em dois lances.\nOu seja, após sua jogada correta, o adversário não pode evitar o mate seguinte.\nDepois dessa primeira jogada, o problema está resolvido.\nPressione “Mostrar” para a solução.\nFonte: EL ARTE DEL MATE EN DOS de Eduardo Sadier</string>
+    <string name="puzzle_help">Encontre o mate em dois lances.</string>
     <string name="puzzle_not_correct_move"> não é a jogada esperada</string>
     <string name="puzzle_show">Mostrar</string>
     <string name="savegame_black">Negras</string>

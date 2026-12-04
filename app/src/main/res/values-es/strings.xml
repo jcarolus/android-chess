@@ -373,7 +373,7 @@
     <string name="prefs_icsnotificationsummary">Te avisa del inicio de una partida con un icono</string>
     <string name="puzzle_already_solved">(posición ya resuelta)</string>
     <string name="puzzle_correct_move">Ese es el movimiento correcto</string>
-    <string name="puzzle_help">Estos son problemas difíciles de mate en dos.\nEl objetivo es encontrar el primer movimiento que lleva a un mate forzado en dos movimientos.\nEs decir, después de tu jugada correcta, el oponente no puede evitar el mate en tu siguiente movimiento.\nTras este primer movimiento, el problema está resuelto.\nPulsa el botón “Mostrar” para ver la solución.\nFuente: EL ARTE DEL MATE EN DOS de Eduardo Sadier</string>
+    <string name="puzzle_help">Encuentra el mate en dos.</string>
     <string name="puzzle_not_correct_move"> no es el movimiento esperado</string>
     <string name="puzzle_show">Mostrar</string>
     <string name="savegame_black">Negras</string>

@@ -366,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Vous informe du début d’une partie avec une icône</string>
     <string name="puzzle_already_solved">(position déjà résolue)</string>
     <string name="puzzle_correct_move">C\'est le bon coup</string>
-    <string name="puzzle_help">Ce sont des problèmes difficiles de mat en deux.\nLe but est de trouver le premier coup menant à un mat forcé en deux coups.\nAutrement dit, après votre bon coup, l’adversaire ne peut pas éviter le mat suivant.\nAprès ce premier coup, le problème est résolu.\nAppuyez sur « Montrer » pour la solution.\nSource : EL ARTE DEL MATE EN DOS par Eduardo Sadier</string>
+    <string name="puzzle_help">Trouvez le mat en deux coups.</string>
     <string name="puzzle_not_correct_move"> n’est pas le coup attendu</string>
     <string name="puzzle_show">Montrer</string>
     <string name="savegame_black">Noirs</string>

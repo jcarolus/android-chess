@@ -418,9 +418,10 @@
     <string name="prefs_icsnotificationsummary">Lets you know the start of a game with an icon</string>
     <string name="puzzle_already_solved">(position already solved)</string>
     <string name="puzzle_correct_move">That is the correct move</string>
-    <string name="puzzle_help">Find the mate in two.\nSource: EL ARTE DEL MATE EN DOS by Eduardo Sadier</string>
+    <string name="puzzle_help">Find the mate in two.</string>
     <string name="puzzle_not_correct_move"> is not the expected move</string>
     <string name="puzzle_show">Show</string>
+    <string name="puzzle_position" translatable="false">%1$d / %2$d</string>
     <string name="savegame_black">Black</string>
     <string name="savegame_event">Event</string>
     <string name="gameslist_load_failed">This game could not be loaded.</string>

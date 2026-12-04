@@ -366,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Te anunță începutul unui joc cu o pictogramă</string>
     <string name="puzzle_already_solved">(poziția deja rezolvată)</string>
     <string name="puzzle_correct_move">Aceasta este mutarea corectă</string>
-    <string name="puzzle_help">Acestea sunt probleme dificile de mat în două.\nScopul este să găsești prima mutare care duce la un mat forțat în două mutări.\nAdică, după mutarea corectă, adversarul nu mai poate evita matul la următoarea ta mutare.\nDupă acest prim pas, problema e rezolvată.\nApasă „Arată” pentru soluție.\nSursă: EL ARTE DEL MATE EN DOS de Eduardo Sadier</string>
+    <string name="puzzle_help">Găsește matul în două mutări.</string>
     <string name="puzzle_not_correct_move"> nu este mutarea așteptată</string>
     <string name="puzzle_show">Arată</string>
     <string name="savegame_black">Negre</string>

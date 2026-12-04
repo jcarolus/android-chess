@@ -366,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Сообщает о начале партии значком</string>
     <string name="puzzle_already_solved">(позиция уже решена)</string>
     <string name="puzzle_correct_move">Это правильный ход</string>
-    <string name="puzzle_help">Это сложные задачи мат в два.\nЦель — найти первый ход, ведущий к форсированному мату за два хода.\nПосле правильного хода соперник не сможет избежать мата.\nПосле этого задача считается решённой.\nНажмите «Показать» для решения.\nИсточник: EL ARTE DEL MATE EN DOS, Eduardo Sadier</string>
+    <string name="puzzle_help">Найди мат в два хода.</string>
     <string name="puzzle_not_correct_move"> не является ожидаемым ходом</string>
     <string name="puzzle_show">Показать</string>
     <string name="savegame_black">Чёрные</string>

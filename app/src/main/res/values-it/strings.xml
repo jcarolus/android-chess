@@ -366,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Ti avvisa dell’inizio con un’icona</string>
     <string name="puzzle_already_solved">(posizione già risolta)</string>
     <string name="puzzle_correct_move">Quella è la mossa corretta</string>
-    <string name="puzzle_help">Questi sono problemi difficili di matto in due.\nL’obiettivo è trovare la prima mossa che porta a un matto forzato entro due mosse.\nCioè, dopo la tua mossa corretta, l’avversario non può evitare il matto successivo.\nDopo questa prima mossa, il problema è risolto.\nPremi “Mostra” per la soluzione.\nFonte: EL ARTE DEL MATE EN DOS di Eduardo Sadier</string>
+    <string name="puzzle_help">Trova il matto in due mosse.</string>
     <string name="puzzle_not_correct_move"> non è la mossa attesa</string>
     <string name="puzzle_show">Mostra</string>
     <string name="savegame_black">Neri</string>

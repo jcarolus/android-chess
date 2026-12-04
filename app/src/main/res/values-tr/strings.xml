@@ -366,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Oyunun başladığını simgeyle bildirir</string>
     <string name="puzzle_already_solved">(pozisyon zaten çözüldü)</string>
     <string name="puzzle_correct_move">Bu doğru hamle</string>
-    <string name="puzzle_help">Bunlar zor iki hamlede mat problemleridir.\nAmaç, iki hamlede zorunlu mata götüren ilk hamleyi bulmaktır.\nDoğru hamleden sonra rakip, bir sonraki hamlede matı engelleyemez.\nBu ilk hamleden sonra problem çözülmüş olur.\nÇözüm için “Göster” düğmesine bas.\nKaynak: EL ARTE DEL MATE EN DOS - Eduardo Sadier</string>
+    <string name="puzzle_help">İki hamlede matı bul.</string>
     <string name="puzzle_not_correct_move"> beklenen hamle değil</string>
     <string name="puzzle_show">Göster</string>
     <string name="savegame_black">Siyah</string>
