@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lichess_game_preview_move">پیش‌نمایش: %1$s</string>
-    <string name="lichess_game_preview_pending">پیش‌نمایش: %1$s. حرکت ارسال نشده است. تأیید یا لغو کنید.</string>
-    <string name="lichess_game_preview_clock_running">پیش‌نمایش: %1$s. حرکت ارسال نشده است. ساعت شما در حال کار است. تأیید یا لغو کنید.</string>
+    <string name="lichess_game_preview_pending">پیش‌نمایش: %1$s. تأیید یا لغو کنید.</string>
     <string name="lichess_game_move_sending">در حال ارسال حرکت…</string>
     <string name="lichess_game_move_resync">در حال بررسی حرکت با Lichess…</string>
     <string name="lichess_game_move_not_confirmed">Lichess حرکت را تأیید نکرده است. حرکت خود را دوباره انتخاب کنید.</string>

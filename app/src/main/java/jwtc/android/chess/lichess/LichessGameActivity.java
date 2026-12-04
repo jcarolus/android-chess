@@ -713,12 +713,7 @@ public class LichessGameActivity extends ChessBoardActivity
                 return;
             }
             String description = getMoveDescription(true, move.san, move.packed);
-            String message =
-                    getString(
-                            clockGameId == null
-                                    ? R.string.lichess_game_preview_pending
-                                    : R.string.lichess_game_preview_clock_running,
-                            description);
+            String message = getString(R.string.lichess_game_preview_pending, description);
             updateTextViewOrSpeech(textViewLastMove, message, protectLastMoveSpeech);
             buttonConfirmMove.setOnClickListener(v -> submitPendingMove());
         } else {

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lichess_game_preview_move">Voorbeeld: %1$s</string>
-    <string name="lichess_game_preview_pending">Voorbeeld: %1$s. Zet niet verstuurd. Bevestig of annuleer.</string>
-    <string name="lichess_game_preview_clock_running">Voorbeeld: %1$s. Zet niet verstuurd. Je klok loopt. Bevestig of annuleer.</string>
+    <string name="lichess_game_preview_pending">Voorbeeld: %1$s. Bevestig of annuleer.</string>
     <string name="lichess_game_move_sending">Zet versturen…</string>
     <string name="lichess_game_move_resync">Zet controleren bij Lichess…</string>
     <string name="lichess_game_move_not_confirmed">Lichess heeft de zet niet bevestigd. Kies je zet opnieuw.</string>

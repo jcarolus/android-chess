@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lichess_game_preview_move">Pré-visualização: %1$s</string>
-    <string name="lichess_game_preview_pending">Pré-visualização: %1$s. Jogada não enviada. Confirme ou cancele.</string>
-    <string name="lichess_game_preview_clock_running">Pré-visualização: %1$s. Jogada não enviada. O seu relógio está a contar. Confirme ou cancele.</string>
+    <string name="lichess_game_preview_pending">Pré-visualização: %1$s. Confirme ou cancele.</string>
     <string name="lichess_game_move_sending">A enviar jogada…</string>
     <string name="lichess_game_move_resync">A verificar jogada com o Lichess…</string>
     <string name="lichess_game_move_not_confirmed">O Lichess não confirmou a jogada. Escolha a sua jogada novamente.</string>

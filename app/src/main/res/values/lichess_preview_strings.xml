@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lichess_game_preview_move">Preview: %1$s</string>
-    <string name="lichess_game_preview_pending">Preview: %1$s. Move not sent. Confirm or cancel.</string>
-    <string name="lichess_game_preview_clock_running">Preview: %1$s. Move not sent. Your clock is running. Confirm or cancel.</string>
+    <string name="lichess_game_preview_pending">Preview: %1$s. Confirm or cancel.</string>
     <string name="lichess_game_move_sending">Sending move…</string>
     <string name="lichess_game_move_resync">Checking move with Lichess…</string>
     <string name="lichess_game_move_not_confirmed">Lichess has not confirmed the move. Choose your move again.</string>

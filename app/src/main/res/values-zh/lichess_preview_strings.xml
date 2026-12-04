@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="lichess_game_preview_move">预览：%1$s</string>
-    <string name="lichess_game_preview_pending">预览：%1$s。走棋尚未发送。请确认或取消。</string>
-    <string name="lichess_game_preview_clock_running">预览：%1$s。走棋尚未发送。您的棋钟仍在计时。请确认或取消。</string>
+    <string name="lichess_game_preview_pending">预览：%1$s。请确认或取消。</string>
     <string name="lichess_game_move_sending">正在发送走棋…</string>
     <string name="lichess_game_move_resync">正在向 Lichess 核实走棋…</string>
     <string name="lichess_game_move_not_confirmed">Lichess 尚未确认走棋。请重新选择走棋。</string>
