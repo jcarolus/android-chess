@@ -60,7 +60,8 @@ public class LichessGameActivity extends ChessBoardActivity
     private LocalClockApi localClockApi;
     private String clockGameId;
 
-    private LinearLayout layoutConfirm, layoutResignDraw, layoutPuzzleControls;
+    private LinearLayout layoutGameActions, layoutPuzzleControls;
+    private boolean moveConfirmationVisible;
     private FlexboxLayout layoutSave;
     private SwitchMaterial switchConfirmMoves;
     private ImageView imageTurnOpp, imageTurnMe;
@@ -160,8 +161,7 @@ public class LichessGameActivity extends ChessBoardActivity
         switchMoveToSpeech = findViewById(R.id.SwitchSpeech);
         switchAccessibilityDrag = findViewById(R.id.SwitchAccessibilityDrag);
 
-        layoutResignDraw = findViewById(R.id.LayoutResignDraw);
-        layoutConfirm = findViewById(R.id.LayoutConfirm);
+        layoutGameActions = findViewById(R.id.LayoutGameActions);
         layoutSave = findViewById(R.id.LayoutSave);
         layoutPuzzleControls = findViewById(R.id.LayoutPuzzleControls);
 
@@ -318,7 +318,7 @@ public class LichessGameActivity extends ChessBoardActivity
     protected void onResume() {
         super.onResume();
         SharedPreferences prefs = getPrefs();
-        layoutConfirm.setVisibility(View.GONE);
+        hideMoveConfirmation();
         layoutSave.setVisibility(View.GONE);
         boolean puzzleActive = false;
         if (lichessApi != null) {
@@ -333,7 +333,7 @@ public class LichessGameActivity extends ChessBoardActivity
             }
         }
         reconnectGameOnResume = false;
-        layoutResignDraw.setVisibility(puzzleActive ? View.GONE : View.VISIBLE);
+        updateGameActions();
         layoutPuzzleControls.setVisibility(puzzleActive ? View.VISIBLE : View.GONE);
         switchConfirmMoves.setChecked(prefs.getBoolean("lichess_confirm_moves", false));
         moveEntryActive = true;
@@ -388,7 +388,7 @@ public class LichessGameActivity extends ChessBoardActivity
         moveEntry.reset();
         clearPremove();
         currentGameId = gameId;
-        layoutResignDraw.setVisibility(View.VISIBLE);
+        updateGameActions();
         layoutPuzzleControls.setVisibility(View.GONE);
         lichessApi.game(gameId);
         displayPlay();
@@ -401,7 +401,7 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewOfferDraw.setVisibility(View.VISIBLE);
         textViewClockOpp.setVisibility(View.VISIBLE);
         textViewClockMe.setVisibility(View.VISIBLE);
-        layoutResignDraw.setVisibility(View.VISIBLE);
+        updateGameActions();
         layoutPuzzleControls.setVisibility(View.GONE);
     }
 
@@ -421,7 +421,7 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewRatingOpp.setText(lichessApi.getPuzzleId());
         textViewClockOpp.setVisibility(View.GONE);
         textViewClockMe.setVisibility(View.GONE);
-        layoutResignDraw.setVisibility(View.GONE);
+        updateGameActions();
         layoutSave.setVisibility(View.GONE);
         layoutPuzzleControls.setVisibility(View.VISIBLE);
         buttonPuzzleShow.setEnabled(true);
@@ -696,7 +696,7 @@ public class LichessGameActivity extends ChessBoardActivity
             }
             return outcome;
         }
-        if (layoutConfirm.getVisibility() == View.VISIBLE) {
+        if (moveConfirmationVisible) {
             hideMoveConfirmation();
         }
         return super.offerMove(candidate);
@@ -705,14 +705,11 @@ public class LichessGameActivity extends ChessBoardActivity
     private void hideMoveConfirmation() {
         pendingMove = null;
         pendingMoveOrigin = null;
-        layoutConfirm.setVisibility(View.GONE);
+        moveConfirmationVisible = false;
         buttonConfirmMove.setEnabled(true);
         buttonCancelMove.setEnabled(true);
         buttonConfirmMove.setOnClickListener(null);
-        layoutResignDraw.setVisibility(
-                lichessApi != null && lichessApi.getViewMode() == LichessApi.VIEW_PLAY
-                        ? View.VISIBLE
-                        : View.GONE);
+        updateGameActions();
     }
 
     private void cancelMoveConfirmation() {
@@ -781,8 +778,8 @@ public class LichessGameActivity extends ChessBoardActivity
         } else {
             buttonConfirmMove.setOnClickListener(v -> offerMove(candidate.withMoveConfirmed()));
         }
-        layoutConfirm.setVisibility(View.VISIBLE);
-        layoutResignDraw.setVisibility(View.GONE);
+        moveConfirmationVisible = true;
+        updateGameActions();
         buttonConfirmMove.setText(
                 getString(
                         R.string.lichess_game_confirm_move,
@@ -816,7 +813,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onMoveSubmissionUncertain() {
-        if (layoutConfirm.getVisibility() == View.VISIBLE) {
+        if (moveConfirmationVisible) {
             buttonConfirmMove.setText(R.string.lichess_game_move_resync);
         }
     }
@@ -863,18 +860,30 @@ public class LichessGameActivity extends ChessBoardActivity
         return lichessApi != null && lichessApi.isCollectingPremoves();
     }
 
-    @Override
-    public void onPremovesChanged() {
-        int count = lichessApi.premoveCount();
-        buttonCancelPremoves.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
-        if (count > 0) {
+    private void updateGameActions() {
+        int count = lichessApi == null ? 0 : lichessApi.premoveCount();
+        boolean hasPremoves = count > 0;
+        boolean play = lichessApi == null || lichessApi.getViewMode() != LichessApi.VIEW_PUZZLE;
+        boolean normalActions = play && !moveConfirmationVisible && !hasPremoves;
+        layoutGameActions.setVisibility(play || moveConfirmationVisible ? View.VISIBLE : View.GONE);
+        buttonResign.setVisibility(normalActions ? View.VISIBLE : View.GONE);
+        buttonDraw.setVisibility(normalActions ? View.VISIBLE : View.GONE);
+        buttonCancelMove.setVisibility(
+                moveConfirmationVisible && !hasPremoves ? View.VISIBLE : View.GONE);
+        buttonCancelPremoves.setVisibility(hasPremoves ? View.VISIBLE : View.GONE);
+        buttonConfirmMove.setVisibility(moveConfirmationVisible ? View.VISIBLE : View.GONE);
+        if (hasPremoves) {
             String label =
                     getResources()
                             .getQuantityString(R.plurals.lichess_cancel_premoves, count, count);
             buttonCancelPremoves.setText(label);
             buttonCancelPremoves.setContentDescription(label);
         }
-        buttonCancelMove.setVisibility(count > 0 && pendingMove != null ? View.GONE : View.VISIBLE);
+    }
+
+    @Override
+    public void onPremovesChanged() {
+        updateGameActions();
         updateMoveEntry();
     }
 

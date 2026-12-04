@@ -36,7 +36,7 @@
             android:accessibilityLiveRegion="assertive" />
 
         <LinearLayout
-            android:id="@+id/LayoutResignDraw"
+            android:id="@+id/LayoutGameActions"
             android:orientation="horizontal"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
@@ -56,6 +56,31 @@
                 android:text="@string/lichess_play_button_draw"
                 android:layout_width="0dp"
                 android:layout_weight="1"
+                style="?attr/chessButtonStyle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonCancelMove"
+                app:icon="@drawable/x"
+                android:text="@string/lichess_game_cancel_move"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:visibility="gone"
+                style="?attr/chessButtonStyle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonCancelPremoves"
+                app:icon="@drawable/x"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:visibility="gone"
+                style="?attr/chessButtonStyle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonConfirmMove"
+                app:icon="@drawable/ic_check"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:visibility="gone"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
@@ -89,39 +114,6 @@
                 android:contentDescription="@string/button_next_position"
                 style="?attr/chessImageButtonStyle" />
 
-        </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/ButtonCancelPremoves"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/board_row_gap"
-            android:visibility="gone"
-            app:icon="@drawable/x"
-            style="?attr/chessButtonStyle" />
-
-        <LinearLayout
-            android:id="@+id/LayoutConfirm"
-            android:orientation="horizontal"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/board_row_gap">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonCancelMove"
-                app:icon="@drawable/x"
-                android:text="@string/lichess_game_cancel_move"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonConfirmMove"
-                app:icon="@drawable/ic_check"
-                android:text=""
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                style="?attr/chessButtonStyle" />
         </LinearLayout>
 
         <com.google.android.flexbox.FlexboxLayout
