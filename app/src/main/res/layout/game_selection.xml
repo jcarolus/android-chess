@@ -12,12 +12,13 @@
         android:orientation="vertical"
         android:padding="@dimen/panel_padding">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/ButtonMenu"
-            app:icon="@drawable/ic_three_dots_vertical"
-            android:contentDescription="@string/button_menu_description"
-            android:layout_gravity="end"
-            style="?attr/chessImageButtonStyle" />
+        <TextView
+            android:id="@+id/TextViewFilterInfo"
+            style="@style/MyTitleTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:accessibilityLiveRegion="polite" />
 
         <include layout="@layout/gameslist_filters" />
 
@@ -29,24 +30,34 @@
             android:textColor="?attr/colorError"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/TextViewFilterInfo"
-            style="@style/MyPaneTextStyle"
+        <com.google.android.flexbox.FlexboxLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite" />
+            app:flexDirection="row"
+            app:flexWrap="nowrap"
+            app:alignItems="center">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/SelectionOpen"
-            style="?attr/chessButtonStyle"
-            android:layout_width="match_parent"
-            android:text="@string/gameslist_show_games" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/SelectionOpen"
+                style="?attr/chessButtonStyle"
+                android:layout_width="0dp"
+                android:text="@string/gameslist_show_games"
+                app:layout_flexGrow="1" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/SelectionSurprise"
-            style="?attr/chessButtonStyle"
-            android:layout_width="match_parent"
-            android:text="@string/study_surprise"
-            android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/SelectionSurprise"
+                style="?attr/chessButtonStyle"
+                android:layout_width="0dp"
+                android:text="@string/study_surprise"
+                android:visibility="gone"
+                app:layout_flexGrow="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonMenu"
+                style="?attr/chessImageButtonStyle"
+                android:contentDescription="@string/button_menu_description"
+                app:icon="@drawable/ic_three_dots_vertical"
+                app:layout_flexShrink="0" />
+        </com.google.android.flexbox.FlexboxLayout>
     </LinearLayout>
 </ScrollView>

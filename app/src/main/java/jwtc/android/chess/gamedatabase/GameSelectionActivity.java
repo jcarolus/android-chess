@@ -137,7 +137,11 @@ public class GameSelectionActivity extends BaseActivity {
                                     matchingCount = matches;
                                     ready = !isStudySelection() || matches > 0;
                                     count.setText(
-                                            getString(R.string.gameslist_result_count, matches));
+                                            getString(
+                                                    selection.filter().isEmpty()
+                                                            ? R.string.gameslist_total_count
+                                                            : R.string.gameslist_filtered_count,
+                                                    matches));
                                     open.setEnabled(canSubmit());
                                     surprise.setEnabled(canSubmit());
                                 });
