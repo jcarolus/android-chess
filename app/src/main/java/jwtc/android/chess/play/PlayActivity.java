@@ -680,6 +680,7 @@ public class PlayActivity extends ChessBoardActivity
         updateSeekBar();
         updateTurnSwitchers();
         updatePlayers();
+        updateClockViews();
         updateEco();
     }
 
@@ -704,8 +705,17 @@ public class PlayActivity extends ChessBoardActivity
     }
 
     protected void updatePlayers() {
-        textViewWhitePlayer.setText(gameApi.getWhite());
-        textViewBlackPlayer.setText(gameApi.getBlack());
+        updatePlayerView(textViewWhitePlayer, gameApi.getWhite());
+        updatePlayerView(textViewBlackPlayer, gameApi.getBlack());
+    }
+
+    private void updatePlayerView(TextView view, String name) {
+        String player = name == null ? "" : name.trim();
+        view.setText(player);
+        view.setVisibility(
+                player.isEmpty() || "?".equals(player) || "unknown".equalsIgnoreCase(player)
+                        ? View.INVISIBLE
+                        : View.VISIBLE);
     }
 
     protected void updateEco() {
@@ -983,17 +993,7 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     public void OnClockTime() {
-        // The clock thread ticks every 500 ms, the displayed time only changes once
-        // a second, and the clock of the side not to move does not change at all,
-        // so most of these setText calls redrew an unchanged string.
-        final String whiteTime = localClock.getWhiteRemainingTime();
-        final String blackTime = localClock.getBlackRemainingTime();
-        if (!whiteTime.contentEquals(textViewWhiteClockTIme.getText())) {
-            textViewWhiteClockTIme.setText(whiteTime);
-        }
-        if (!blackTime.contentEquals(textViewBlackClockTime.getText())) {
-            textViewBlackClockTime.setText(blackTime);
-        }
+        updateClockViews();
 
         if (localClock.isClockConfigured() && !gameApi.isEnded()) {
             long white = localClock.getWhiteRemaining();
@@ -1006,6 +1006,23 @@ public class PlayActivity extends ChessBoardActivity
                     gameApi.setFinalState(BoardConstants.BLACK_FORFEIT_TIME);
                 }
             }
+        }
+    }
+
+    private void updateClockViews() {
+        int visibility = localClock.isClockConfigured() ? View.VISIBLE : View.GONE;
+        textViewWhiteClockTIme.setVisibility(visibility);
+        textViewBlackClockTime.setVisibility(visibility);
+        // The clock thread ticks every 500 ms, the displayed time only changes once
+        // a second, and the clock of the side not to move does not change at all,
+        // so most of these setText calls redrew an unchanged string.
+        final String whiteTime = localClock.getWhiteRemainingTime();
+        final String blackTime = localClock.getBlackRemainingTime();
+        if (!whiteTime.contentEquals(textViewWhiteClockTIme.getText())) {
+            textViewWhiteClockTIme.setText(whiteTime);
+        }
+        if (!blackTime.contentEquals(textViewBlackClockTime.getText())) {
+            textViewBlackClockTime.setText(blackTime);
         }
 
         //        long remaining = myTurn == BoardConstants.WHITE ? localClock.getWhiteRemaining() :
@@ -1048,6 +1065,7 @@ public class PlayActivity extends ChessBoardActivity
             startTime = System.currentTimeMillis();
         }
         localClock.startClock(increment, whiteRemaining, blackRemaining, activePlayer, startTime);
+        updateClockViews();
     }
 
     protected void updateForNewGame() {
