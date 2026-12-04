@@ -21,6 +21,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.widget.TextView;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import jwtc.android.chess.R;
@@ -49,7 +50,9 @@ import jwtc.android.chess.views.ChessBoardView;
 import jwtc.android.chess.views.ChessPieceLabelView;
 import jwtc.android.chess.views.ChessPieceView;
 import jwtc.android.chess.views.ChessSquareView;
+import jwtc.chess.LegalMove;
 import jwtc.chess.Move;
+import jwtc.chess.MoveResolver;
 import jwtc.chess.Pos;
 import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
@@ -166,6 +169,23 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                 break;
         }
         return outcome;
+    }
+
+    /** Candidate moves for the displayed input Position; each still goes through Move intake. */
+    public List<LegalMove> moveEntryMoves() {
+        return gameApi.legalMoves();
+    }
+
+    public MoveResolver.Resolution resolveSpokenMoveEntry(String san) {
+        return MoveResolver.spokenSan(moveEntryMoves(), san);
+    }
+
+    protected boolean canCastleByStaying(int square) {
+        return gameApi.isAmbiguousCastle(square, square) != 0;
+    }
+
+    protected boolean isPremoveInput() {
+        return false;
     }
 
     /** Whether this Mode offers board inspection as its move confirmation. */
@@ -1301,7 +1321,13 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         // The legal-move array only describes the side whose turn it currently is. Activities that
         // allow selecting the other side (for example, while preparing a pre-move) must not show
         // those destinations as if they applied to the selected piece.
-        if (canEnterBoardMove() && showMoves && getSelectableColor() == gameApi.getTurn()) {
+        if (canEnterBoardMove() && showMoves && isPremoveInput()) {
+            for (LegalMove move : moveEntryMoves()) {
+                if (Move.getFrom(move.packed) == from) {
+                    moveToPositions.add(Move.getTo(move.packed));
+                }
+            }
+        } else if (canEnterBoardMove() && showMoves && getSelectableColor() == gameApi.getTurn()) {
             int size = gameApi.getMoveArraySize();
             int move;
             for (int i = 0; i < size; i++) {
@@ -1676,7 +1702,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                     if (!canEnterBoardMove() || gameApi.isEnded()) {
                         return;
                     }
-                    int piece = gameApi.pieceAt(getSelectableColor(), pos);
+                    int piece = gameApi.getDisplayedPosition().pieceAt(getSelectableColor(), pos);
                     if (piece != BoardConstants.FIELD) {
                         accessibilityDragFromPos = pos;
                         selectedPosition = pos;
@@ -1978,7 +2004,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
             if (selectedPosition == -1) {
                 boolean isStartMove =
                         pos == gameApi.getDuckPos()
-                                || gameApi.pieceAt(getSelectableColor(), pos)
+                                || gameApi.getDisplayedPosition().pieceAt(getSelectableColor(), pos)
                                         != BoardConstants.FIELD;
 
                 if (isStartMove) {
@@ -2004,7 +2030,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                     handleMove(pos);
                 }
             } else {
-                if (gameApi.isAmbiguousCastle(selectedPosition, pos) != 0) {
+                if (canCastleByStaying(pos)) {
                     handleAmbiguousCastle(selectedPosition, pos);
                 }
                 selectedPosition = -1;
@@ -2026,6 +2052,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
      * castling square can itself hold that rook.
      */
     private boolean isReselectTap(int pos) {
+        if (isPremoveInput()) {
+            return false;
+        }
         final int color = getSelectableColor();
         if (pos == gameApi.getDuckPos() || gameApi.pieceAt(color, pos) == BoardConstants.FIELD) {
             return false;

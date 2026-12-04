@@ -36,6 +36,7 @@ public final class RustEngineInstrumentation extends Instrumentation {
     private boolean hotspotOnly;
     private boolean startingPositionOnly;
     private boolean previewOnly;
+    private boolean premoveOnly;
 
     @Override
     public void onCreate(Bundle arguments) {
@@ -50,6 +51,7 @@ public final class RustEngineInstrumentation extends Instrumentation {
         startingPositionOnly =
                 arguments != null && "starting-position".equals(arguments.getString("suite"));
         previewOnly = arguments != null && "preview".equals(arguments.getString("suite"));
+        premoveOnly = arguments != null && "premove".equals(arguments.getString("suite"));
         start();
     }
 
@@ -57,6 +59,14 @@ public final class RustEngineInstrumentation extends Instrumentation {
     public void onStart() {
         Bundle report = new Bundle();
         try {
+            if (premoveOnly) {
+                runOnMainSync(jwtc.android.chess.lichess.PremoveInstrumentation::verify);
+                report.putString(
+                        "stream",
+                        "Multiple premoves, speculative Positions, execution legality and Clock isolation passed\n");
+                finish(-1, report);
+                return;
+            }
             if (previewOnly) {
                 runOnMainSync(jwtc.android.chess.services.MovePreviewInstrumentation::verify);
                 report.putString(
@@ -128,6 +138,7 @@ public final class RustEngineInstrumentation extends Instrumentation {
             jwtc.android.chess.matecollection.PracticePositionSelectionInstrumentation.verify(this);
             jwtc.chess.ImportFingerprintInstrumentation.verify(getTargetContext());
             runOnMainSync(jwtc.android.chess.services.MovePreviewInstrumentation::verify);
+            runOnMainSync(jwtc.android.chess.lichess.PremoveInstrumentation::verify);
             boardSnapshots();
             boardOwnership();
             HotspotVariantInstrumentation.verify();

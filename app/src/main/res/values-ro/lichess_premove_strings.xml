@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">Anulează %1$d premutare</item>
+        <item quantity="few">Anulează %1$d premutări</item>
+        <item quantity="other">Anulează %1$d de premutări</item>
+    </plurals>
+    <string name="lichess_premove_description">Premutarea %1$d: %2$s.</string>
+    <string name="lichess_premoves_cancelled">Premutări anulate.</string>
+</resources>

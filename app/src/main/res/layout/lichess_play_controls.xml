@@ -91,6 +91,15 @@
 
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonCancelPremoves"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/board_row_gap"
+            android:visibility="gone"
+            app:icon="@drawable/x"
+            style="?attr/chessButtonStyle" />
+
         <LinearLayout
             android:id="@+id/LayoutConfirm"
             android:orientation="horizontal"

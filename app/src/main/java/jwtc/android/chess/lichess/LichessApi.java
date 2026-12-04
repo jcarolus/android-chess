@@ -32,7 +32,9 @@ import jwtc.android.chess.lichess.models.SwissStanding;
 import jwtc.android.chess.lichess.models.SwissTournament;
 import jwtc.android.chess.lichess.models.Team;
 import jwtc.android.chess.lichess.models.TeamPaginator;
+import jwtc.android.chess.moveintake.MoveCandidate;
 import jwtc.android.chess.services.GameApi;
+import jwtc.chess.LegalMove;
 import jwtc.chess.Move;
 import jwtc.chess.Pos;
 import jwtc.chess.Variant;
@@ -44,6 +46,108 @@ public class LichessApi extends GameApi {
     private Object moveSubmission;
     private LichessGameStateSnapshot submittedPosition;
     private boolean resyncingMove;
+    private final PremoveQueue premoves = new PremoveQueue();
+    private boolean showPremoves;
+    private String preparedPremove;
+    private boolean processingGameUpdate;
+    private boolean cancelledPremoves;
+
+    private void reportPremovesCancelled() {
+        if (processingGameUpdate) {
+            cancelledPremoves = true;
+        } else if (apiListener != null) {
+            apiListener.onPremovesCancelled();
+        }
+    }
+
+    public int premoveCount() {
+        return premoves.count();
+    }
+
+    public boolean hasPremoves() {
+        return premoves.hasAny();
+    }
+
+    public boolean isCollectingPremoves() {
+        return getViewMode() == VIEW_PLAY
+                && isOngoingGameInProgress()
+                && !hasMovePreview()
+                && !resyncingMove
+                && (!isMoveSubmissionPending() || (premoves.hasAny() && showPremoves))
+                && (getTurn() != getMyTurn() || premoves.hasAny() || isMoveSubmissionPending());
+    }
+
+    public List<LegalMove> premoveEntryMoves() {
+        return PremoveRules.moves(getDisplayedPosition().getFEN(), variant(), getMyTurn());
+    }
+
+    PremoveRules.Choice premoveChoice(MoveCandidate candidate) {
+        return PremoveRules.choose(
+                getDisplayedPosition().getFEN(), variant(), getMyTurn(), candidate);
+    }
+
+    boolean appendPremove(MoveCandidate candidate) {
+        if (!isCollectingPremoves()
+                || !premoves.append(currentGameSnapshot(), premoveChoice(candidate).intent)) {
+            return false;
+        }
+        showPremoves = true;
+        refreshPremovePosition();
+        return true;
+    }
+
+    public void cancelPremoves() {
+        premoves.cancel();
+        preparedPremove = null;
+        showPremoves = false;
+        refreshPremovePosition();
+    }
+
+    private void discardPremoves() {
+        premoves.clear();
+        preparedPremove = null;
+        showPremoves = false;
+        refreshPremovePosition();
+    }
+
+    private void refreshPremovePosition() {
+        String fen = premoves.hasAny() && showPremoves ? premoves.project(getFEN()) : null;
+        if (fen == null && premoves.hasAny() && showPremoves) {
+            premoves.clear();
+            preparedPremove = null;
+            showPremoves = false;
+            reportPremovesCancelled();
+        }
+        PremoveRules.Intent last = premoves.last();
+        showPremovePosition(fen, last == null ? 0 : last.packed, last == null ? "" : last.san);
+        if (apiListener != null) {
+            apiListener.onPremovesChanged();
+        }
+    }
+
+    /** Full legality is consulted only when the head can actually be played. */
+    LegalMove preparePremove() {
+        if (!premoves.hasAny()
+                || premoves.inFlight()
+                || isMoveSubmissionPending()
+                || hasMovePreview()
+                || !isOngoingGameInProgress()
+                || getTurn() != getMyTurn()) {
+            return null;
+        }
+        LegalMove move =
+                premoves.sourceMatches(getFEN())
+                        ? LichessGameMoveIntake.resolvePreviewMove(
+                                legalMoves(), variant(), premoves.head().candidate)
+                        : null;
+        if (move == null) {
+            discardPremoves();
+            reportPremovesCancelled();
+            return null;
+        }
+        preparedPremove = move.coordinate;
+        return move;
+    }
 
     public boolean isMoveSubmissionPending() {
         return moveSubmission != null;
@@ -93,6 +197,10 @@ public class LichessApi extends GameApi {
         default void onMoveSubmissionUncertain() {}
 
         default void onMoveSubmissionNotConfirmed() {}
+
+        default void onPremovesChanged() {}
+
+        default void onPremovesCancelled() {}
 
         default void onNowPlaying(List<Game> games, String me) {}
 
@@ -205,12 +313,14 @@ public class LichessApi extends GameApi {
     void destroy() {
         apiListener = null;
         finishMoveSubmission();
+        discardPremoves();
         clearMovePreview();
         puzzleHandler.removeCallbacksAndMessages(null);
     }
 
     public void logout() {
         finishMoveSubmission();
+        discardPremoves();
         clearMovePreview();
         this.auth.logout();
     }
@@ -880,6 +990,15 @@ public class LichessApi extends GameApi {
             if (isMoveSubmissionPending()) {
                 return;
             }
+            if (premoves.hasAny()) {
+                if (uciMove.equals(preparedPremove)) {
+                    premoves.submitted(uciMove);
+                } else {
+                    discardPremoves();
+                }
+                preparedPremove = null;
+                refreshPremovePosition();
+            }
             final Object submission = new Object();
             moveSubmission = submission;
             submittedPosition = currentGameSnapshot();
@@ -905,6 +1024,7 @@ public class LichessApi extends GameApi {
                                 return;
                             }
                             finishMoveSubmission();
+                            discardPremoves();
                             clearMovePreview();
                             dispatchIllegalMove();
                             if (apiListener != null) {
@@ -988,6 +1108,7 @@ public class LichessApi extends GameApi {
 
     public void game(String gameId) {
         finishMoveSubmission();
+        discardPremoves();
         clearMovePreview();
         puzzleHandler.removeCallbacksAndMessages(null);
         ongoingPuzzle = null;
@@ -1024,6 +1145,7 @@ public class LichessApi extends GameApi {
                         Log.d(TAG, "game closed " + success);
                         if (!success) {
                             finishMoveSubmission();
+                            discardPremoves();
                             clearMovePreview();
                         }
                         if (apiListener != null && !success) {
@@ -1177,6 +1299,19 @@ public class LichessApi extends GameApi {
     }
 
     private void processGameState(boolean baseline) {
+        processingGameUpdate = true;
+        try {
+            processGameStateUpdate(baseline);
+        } finally {
+            processingGameUpdate = false;
+            if (cancelledPremoves) {
+                cancelledPremoves = false;
+                reportPremovesCancelled();
+            }
+        }
+    }
+
+    private void processGameStateUpdate(boolean baseline) {
         Log.d(TAG, "processGameState");
         if (ongoingGameFull != null) {
             LichessGameStateSnapshot snapshot = LichessGameStateSnapshot.from(ongoingGameFull);
@@ -1202,6 +1337,13 @@ public class LichessApi extends GameApi {
             if (replayedEntireSnapshot) {
                 boolean positionChanged = !snapshot.samePositionAs(lastGameStateSnapshot);
                 boolean resynced = baseline && resyncingMove;
+                boolean premovesValid = premoves.reconcile(snapshot, getTurn());
+                if (resynced && premoves.inFlight()) {
+                    discardPremoves();
+                }
+                if (!premovesValid && snapshot.isStarted()) {
+                    reportPremovesCancelled();
+                }
                 if (isMoveSubmissionPending()
                         && (!snapshot.samePositionAs(submittedPosition)
                                 || !snapshot.isStarted()
@@ -1217,6 +1359,7 @@ public class LichessApi extends GameApi {
                                 || !isBoardDetectedDraw())) {
                     setFinalState(finalState);
                 }
+                refreshPremovePosition();
                 dispatchGameStateTransition(snapshot, transition);
                 lastGameStateSnapshot = snapshot;
             }
@@ -1238,6 +1381,7 @@ public class LichessApi extends GameApi {
 
     private void processPuzzle() {
         finishMoveSubmission();
+        discardPremoves();
         clearMovePreview();
         Log.d(TAG, "ProcessPuzzle " + ongoingPuzzle);
         if (ongoingPuzzle != null) {

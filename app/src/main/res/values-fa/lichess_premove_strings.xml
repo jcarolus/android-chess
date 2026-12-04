@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">لغو %1$d پیش‌حرکت</item>
+        <item quantity="other">لغو %1$d پیش‌حرکت</item>
+    </plurals>
+    <string name="lichess_premove_description">پیش‌حرکت %1$d: %2$s.</string>
+    <string name="lichess_premoves_cancelled">پیش‌حرکت‌ها لغو شدند.</string>
+</resources>

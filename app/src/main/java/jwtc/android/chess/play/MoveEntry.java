@@ -109,12 +109,12 @@ public final class MoveEntry {
         MoveResolver.Resolution resolution =
                 coordinates.san == null
                         ? MoveResolver.coordinates(
-                                gameApi.legalMoves(),
+                                activity.moveEntryMoves(),
                                 gameApi.variant(),
                                 coordinates.from,
                                 coordinates.to,
                                 coordinates.promotion)
-                        : MoveResolver.spokenSan(gameApi.legalMoves(), coordinates.san);
+                        : activity.resolveSpokenMoveEntry(coordinates.san);
         switch (resolution.kind) {
             case MOVE:
                 confirmMoveEntry(coordinates, resolution.move);
@@ -143,7 +143,7 @@ public final class MoveEntry {
                                     && textRevision == field.textRevision()) {
                                 MoveResolver.Resolution selected =
                                         MoveResolver.coordinates(
-                                                gameApi.legalMoves(),
+                                                activity.moveEntryMoves(),
                                                 gameApi.variant(),
                                                 from,
                                                 to,

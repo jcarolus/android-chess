@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">إلغاء %1$d نقلة مسبقة</item>
+        <item quantity="zero">إلغاء %1$d نقلة مسبقة</item>
+        <item quantity="two">إلغاء النقلتين المسبقتين (%1$d)</item>
+        <item quantity="few">إلغاء %1$d نقلات مسبقة</item>
+        <item quantity="many">إلغاء %1$d نقلة مسبقة</item>
+        <item quantity="other">إلغاء %1$d نقلات مسبقة</item>
+    </plurals>
+    <string name="lichess_premove_description">النقلة المسبقة %1$d: %2$s.</string>
+    <string name="lichess_premoves_cancelled">أُلغيت النقلات المسبقة.</string>
+</resources>

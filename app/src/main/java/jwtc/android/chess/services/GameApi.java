@@ -29,6 +29,7 @@ import jwtc.chess.Pos;
 import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
 import jwtc.chess.board.BoardPosition;
+import jwtc.chess.board.PositionAttacks;
 
 /*
 Owns game history and coordinates Rust-backed board operations
@@ -41,38 +42,61 @@ public class GameApi {
     private final RustBoard board;
     private final DisplayPosition authoritativePosition;
     private DisplayPosition previewPosition;
+    private DisplayPosition premovePosition;
     private PositionSnapshot previewOrigin;
 
     /** Read-only board queries for rendering and exploration; gameplay uses GameApi directly. */
     public final class DisplayPosition {
         private final RustBoard source;
+        private final BoardPosition placement;
+        private final Variant displayVariant;
+        private final int displayedMove;
+        private final String notation;
 
         private DisplayPosition(RustBoard source) {
             this.source = source;
+            placement = null;
+            displayVariant = null;
+            displayedMove = 0;
+            notation = null;
+        }
+
+        private DisplayPosition(String fen, int move, String notation) {
+            source = null;
+            placement = new BoardPosition(fen);
+            displayVariant = GameApi.this.variant();
+            displayedMove = move;
+            this.notation = notation;
         }
 
         public Variant variant() {
-            return source.variant();
+            return placement == null ? source.variant() : displayVariant;
         }
 
         public String getFEN() {
-            return source.toFEN();
+            return placement == null ? source.toFEN() : placement.fen();
         }
 
         public int getTurn() {
-            return source == board ? GameApi.this.getTurn() : source.getTurn();
+            return placement != null
+                    ? GameApi.this.getTurn()
+                    : source == board ? GameApi.this.getTurn() : source.getTurn();
         }
 
         public int getState() {
-            return source == board ? GameApi.this.getState() : source.getState();
+            return placement != null
+                    ? BoardConstants.PLAY
+                    : source == board ? GameApi.this.getState() : source.getState();
         }
 
         public int getDuckPos() {
-            return source.getDuckPos();
+            return placement == null ? source.getDuckPos() : placement.duck();
         }
 
         public int pieceAt(int color, int square) {
-            return source.pieceAt(color, square);
+            return placement == null
+                    ? source.pieceAt(color, square)
+                    : BoardPosition.pieceType(placement.squares[square], color);
         }
 
         public boolean hasAnyPieceOnPosition(int square) {
@@ -82,20 +106,45 @@ public class GameApi {
         }
 
         public int getMyMove() {
-            return source.getMyMove();
+            return placement == null ? source.getMyMove() : displayedMove;
         }
 
         public String getMyMoveToString() {
-            return source == board ? GameApi.this.getMyMoveToString() : source.getMySan();
+            return placement != null
+                    ? notation
+                    : source == board ? GameApi.this.getMyMoveToString() : source.getMySan();
         }
 
         public int[] getAttackerPositionsTo(int square, int color) {
-            return source.getAttackerPositionsTo(square, color);
+            return placement == null
+                    ? source.getAttackerPositionsTo(square, color)
+                    : PositionAttacks.attackers(placement, square, color);
         }
     }
 
     public DisplayPosition getDisplayedPosition() {
-        return previewPosition == null ? authoritativePosition : previewPosition;
+        return previewPosition != null
+                ? previewPosition
+                : premovePosition != null ? premovePosition : authoritativePosition;
+    }
+
+    public boolean hasPremovePosition() {
+        return premovePosition != null;
+    }
+
+    /** Displays editable FEN data without asking the engine to accept a legal Position. */
+    protected void showPremovePosition(String fen, int move, String notation) {
+        if (fen == null && premovePosition == null) {
+            return;
+        }
+        if (fen != null
+                && premovePosition != null
+                && fen.equals(premovePosition.getFEN())
+                && move == premovePosition.getMyMove()) {
+            return;
+        }
+        premovePosition = fen == null ? null : new DisplayPosition(fen, move, notation);
+        dispatchPreviewPositionChanged();
     }
 
     public boolean hasMovePreview() {

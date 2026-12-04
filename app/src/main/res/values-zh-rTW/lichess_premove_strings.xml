@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="other">取消 %1$d 個預走</item>
+    </plurals>
+    <string name="lichess_premove_description">預走 %1$d：%2$s。</string>
+    <string name="lichess_premoves_cancelled">預走已取消。</string>
+</resources>

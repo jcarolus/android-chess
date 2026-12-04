@@ -22,15 +22,25 @@ final class LichessGameMoveIntake implements MoveIntake {
     private final LichessApi lichess;
     private final boolean inProgress;
     private final boolean confirmMoves;
+    private final boolean collectPremoves;
 
     LichessGameMoveIntake(LichessApi lichess, boolean inProgress, boolean confirmMoves) {
+        this(lichess, inProgress, confirmMoves, true);
+    }
+
+    LichessGameMoveIntake(
+            LichessApi lichess, boolean inProgress, boolean confirmMoves, boolean collectPremoves) {
         this.lichess = lichess;
         this.inProgress = inProgress;
         this.confirmMoves = confirmMoves;
+        this.collectPremoves = collectPremoves;
     }
 
     @Override
     public MoveOutcome offer(MoveCandidate candidate) {
+        if (collectPremoves && lichess.isCollectingPremoves()) {
+            return lichess.premoveChoice(candidate).outcome;
+        }
         if (lichess.isMoveSubmissionPending()) {
             return MoveOutcome.rejected(MoveOutcome.Reason.NOT_READY);
         }
