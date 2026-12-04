@@ -183,6 +183,7 @@
 
                 <TextView
                     android:id="@+id/StudyPosition"
+                    android:importantForAccessibility="no"
                     style="@style/MyDescriptionTextStyle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

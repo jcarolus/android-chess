@@ -33,6 +33,7 @@
 
     <TextView
         android:id="@+id/TextViewTotal"
+        android:importantForAccessibility="no"
         android:text="@string/placeholder_game_count"
         style="@style/MyDescriptionTextStyle"
         android:layout_width="match_parent"

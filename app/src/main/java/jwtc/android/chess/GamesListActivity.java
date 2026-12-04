@@ -576,6 +576,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
         String totalText = getString(R.string.gameslist_game_of_total, position + 1, count);
         textViewTotal.setText(totalText);
+        ViewCompat.setStateDescription(seekBarGames, totalText);
 
         GameRecord record = GameStore.fromCursor(cursor);
         pgnTagsView.setPgn(record.pgn, "White", "Black", "Date", "Event", "Result");
@@ -635,6 +636,7 @@ public class GamesListActivity extends ChessBoardActivity {
         scrollViewPgn.scrollTo(0, 0);
         gameApi.initFEN(EMPTY_BOARD_FEN, true);
         textViewTotal.setText(getString(R.string.gameslist_game_of_total, 0, 0));
+        ViewCompat.setStateDescription(seekBarGames, textViewTotal.getText());
         textViewPlayerWhite.setText("");
         textViewPlayerBlack.setText("");
         textViewEvent.setText("");

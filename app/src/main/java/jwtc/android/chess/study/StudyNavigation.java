@@ -3,6 +3,7 @@ package jwtc.android.chess.study;
 import android.view.View;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import androidx.core.view.ViewCompat;
 import java.util.function.IntConsumer;
 import jwtc.android.chess.R;
 
@@ -83,5 +84,6 @@ public final class StudyNavigation {
     private void showPosition(int target) {
         position.setText(
                 position.getContext().getString(R.string.study_position, target + 1, count));
+        ViewCompat.setStateDescription(seek, position.getText());
     }
 }

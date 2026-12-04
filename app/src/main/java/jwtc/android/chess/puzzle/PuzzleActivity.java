@@ -11,6 +11,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.view.ViewCompat;
 import com.google.android.material.button.MaterialButton;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
@@ -239,6 +240,9 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     private void updatePuzzlePosition(int position) {
         textViewPuzzlePosition.setText(
                 getString(R.string.puzzle_position, position + 1, seekBarPuzzles.getMax() + 1));
+        ViewCompat.setStateDescription(
+                seekBarPuzzles,
+                getString(R.string.study_position, position + 1, seekBarPuzzles.getMax() + 1));
     }
 
     @Override
