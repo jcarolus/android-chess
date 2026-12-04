@@ -68,11 +68,6 @@
             android:layout_marginTop="@dimen/board_control_gap"
             android:accessibilityLiveRegion="assertive" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/control_gap"
-            android:text="@string/practice_help" />
 
         <com.google.android.flexbox.FlexboxLayout
             android:layout_width="match_parent"

@@ -301,7 +301,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Configuración en línea</string>
-    <string name="practice_help">Encuentra el jaque mate (puede ser en más de un movimiento).</string>
+    <string name="practice_help">Encuentra el jaque mate.</string>
     <string name="practice_set_reset">El conjunto de práctica se ha reiniciado</string>
     <string name="pref_field_color_descriptions">Agregar claro/oscuro a la descripción de la casilla</string>
     <string name="pref_include_attackers_defenders_descriptions">Incluir atacantes y defensores en la descripción de la casilla</string>

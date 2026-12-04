@@ -294,7 +294,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Setări online</string>
-    <string name="practice_help">Găsește șah-matul (poate dura mai multe mutări).</string>
+    <string name="practice_help">Găsește șah-matul.</string>
     <string name="practice_set_reset">Setul de antrenament a fost resetat</string>
     <string name="pref_field_color_descriptions">Adaugă deschis/închis la descrierea pătratului</string>
     <string name="pref_include_attackers_defenders_descriptions">Include atacatorii și apărătorii în descrierea pătratului</string>

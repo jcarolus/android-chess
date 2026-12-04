@@ -322,7 +322,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">تنظیمات بازی آنلاین</string>
-    <string name="practice_help">کیش و مات را بیابید (ممکن است بیش از یک حرکت باشد).</string>
+    <string name="practice_help">کیش و مات را بیابید.</string>
     <string name="practice_set_reset">مجموعه‌ی تمرین بازنشانی شد</string>
     <string name="pref_field_color_descriptions">افزودن تیره/روشن به توضیح خانه</string>
     <string name="pref_include_attackers_defenders_descriptions">درج مهاجمان و مدافعان در توضیح خانه</string>

@@ -294,7 +294,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Configurações online</string>
-    <string name="practice_help">Encontre o xeque-mate (pode precisar de mais de um lance).</string>
+    <string name="practice_help">Encontre o xeque-mate.</string>
     <string name="practice_set_reset">O conjunto de treino foi reiniciado</string>
     <string name="pref_field_color_descriptions">Adicionar claro/escuro à descrição da casa</string>
     <string name="pref_include_attackers_defenders_descriptions">Incluir atacantes e defensores na descrição da casa</string>

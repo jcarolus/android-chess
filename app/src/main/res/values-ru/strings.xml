@@ -294,7 +294,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Настройки онлайн-игры</string>
-    <string name="practice_help">Найди мат (может требоваться несколько ходов).</string>
+    <string name="practice_help">Найди мат.</string>
     <string name="practice_set_reset">Тренировочный набор сброшен</string>
     <string name="pref_field_color_descriptions">Добавлять светлое/тёмное к описанию поля</string>
     <string name="pref_include_attackers_defenders_descriptions">Включать атакующие и защищающие фигуры в описание поля</string>

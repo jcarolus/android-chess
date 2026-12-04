@@ -294,7 +294,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Çevrimiçi oyun ayarları</string>
-    <string name="practice_help">Mati bul (birden fazla hamle olabilir).</string>
+    <string name="practice_help">Mati bul.</string>
     <string name="practice_set_reset">Alıştırma seti sıfırlandı</string>
     <string name="pref_field_color_descriptions">Kare açıklamasına açık/koyu ekle</string>
     <string name="pref_include_attackers_defenders_descriptions">Saldıranları ve savunanları kare açıklamasına dahil et</string>

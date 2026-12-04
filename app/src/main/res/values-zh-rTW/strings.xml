@@ -314,7 +314,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">線上下棋設定</string>
-    <string name="practice_help">找出將死的棋步（可能不只一步）。</string>
+    <string name="practice_help">找出將死的棋步。</string>
     <string name="practice_set_reset">已重設練習集</string>
     <string name="pref_field_color_descriptions">在棋格描述中加入深淺色</string>
     <string name="pref_include_attackers_defenders_descriptions">在棋格描述中加入攻擊與防守的棋子</string>

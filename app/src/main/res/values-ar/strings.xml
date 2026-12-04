@@ -306,7 +306,7 @@
     <string name="pieceset_merida">ميريدا</string>
     <string name="pieceset_staunty">ستاونتي</string>
     <string name="playonlinepreferences">إعدادات اللعب عبر الإنترنت</string>
-    <string name="practice_help">ابحث عن كش مات (يمكن أن يكون أكثر من نقلة).</string>
+    <string name="practice_help">ابحث عن كش مات.</string>
     <string name="practice_set_reset">تمت إعادة تعيين مجموعة التمارين</string>
     <string name="pref_field_color_descriptions">إضافة فاتح/غامق إلى وصف المربع</string>
     <string name="pref_include_attackers_defenders_descriptions">تضمين المهاجمين والمدافعين في وصف المربع</string>

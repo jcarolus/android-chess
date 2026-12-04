@@ -338,7 +338,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Instellingen voor online spelen</string>
-    <string name="practice_help">Vind het schaakmat. Daar kunnen meerdere zetten voor nodig zijn.</string>
+    <string name="practice_help">Vind het schaakmat.</string>
     <string name="practice_set_reset">De oefenset is hersteld</string>
     <string name="pref_field_color_descriptions">Licht of donker opnemen in veldbeschrijvingen</string>
     <string name="pref_include_attackers_defenders_descriptions">Aanvallers en verdedigers opnemen in veldbeschrijvingen</string>

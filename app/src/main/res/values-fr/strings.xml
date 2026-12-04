@@ -294,7 +294,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Paramètres en ligne</string>
-    <string name="practice_help">Trouver le mat (peut nécessiter plusieurs coups).</string>
+    <string name="practice_help">Trouver le mat.</string>
     <string name="practice_set_reset">Ensemble d’entraînement réinitialisé</string>
     <string name="pref_field_color_descriptions">Ajouter clair/sombre à la description de la case</string>
     <string name="pref_include_attackers_defenders_descriptions">Inclure les attaquants et les défenseurs dans la description de la case</string>

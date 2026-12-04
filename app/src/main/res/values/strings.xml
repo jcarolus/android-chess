@@ -342,7 +342,7 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Play online settings</string>
-    <string name="practice_help">Find the Check-Mate (can be more than one move).</string>
+    <string name="practice_help">Find the Check-Mate.</string>
     <string name="practice_set_reset">Practice set has been reset</string>
     <string name="pref_field_color_descriptions">Add dark/light to square description</string>
     <string name="pref_include_attackers_defenders_descriptions">Include attackers and defenders in field description</string>
