@@ -672,4 +672,9 @@
     <string name="engine_player_description">Motor</string>
     <string name="engine_thinking_description">El motor está pensando</string>
     <string name="resume_engine_description">Reanudar el motor</string>
+    <string name="captured_white_pieces">Piezas blancas capturadas: %1$s</string>
+    <string name="captured_black_pieces">Piezas negras capturadas: %1$s</string>
+    <string name="no_captured_white_pieces">No hay piezas blancas capturadas</string>
+    <string name="no_captured_black_pieces">No hay piezas negras capturadas</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

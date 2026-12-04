@@ -665,4 +665,9 @@
     <string name="engine_player_description">Moteur</string>
     <string name="engine_thinking_description">Le moteur réfléchit</string>
     <string name="resume_engine_description">Reprendre le moteur</string>
+    <string name="captured_white_pieces">Pièces blanches capturées : %1$s</string>
+    <string name="captured_black_pieces">Pièces noires capturées : %1$s</string>
+    <string name="no_captured_white_pieces">Aucune pièce blanche capturée</string>
+    <string name="no_captured_black_pieces">Aucune pièce noire capturée</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

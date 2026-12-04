@@ -12,10 +12,12 @@ public class ChessPiecesStackView extends ViewGroup {
 
     public ChessPiecesStackView(Context context) {
         super(context);
+        setBackgroundResource(R.color.pieceStackBackground);
     }
 
     public ChessPiecesStackView(Context context, AttributeSet attributeSet) {
         super(context, attributeSet);
+        setBackgroundResource(R.color.pieceStackBackground);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             setDefaultFocusHighlightEnabled(false);

@@ -56,6 +56,8 @@
             android:importantForAccessibility="no" />
 
         <jwtc.android.chess.views.ChessPiecesStackView
+            android:importantForAccessibility="yes"
+            android:focusable="true"
             android:layout_width="wrap_content"
             android:layout_height="24dip"
             android:layout_marginTop="@dimen/compact_row_padding"

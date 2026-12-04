@@ -695,4 +695,9 @@
     <string name="gameslist_result_black_wins">Result: Black wins</string>
     <string name="gameslist_result_draw">Result: Draw</string>
     <string name="gameslist_result_unfinished">Result: Unfinished</string>
+    <string name="captured_white_pieces">Captured white pieces: %1$s</string>
+    <string name="captured_black_pieces">Captured black pieces: %1$s</string>
+    <string name="no_captured_white_pieces">No captured white pieces</string>
+    <string name="no_captured_black_pieces">No captured black pieces</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

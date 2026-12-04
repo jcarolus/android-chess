@@ -25,4 +25,5 @@
         step. Currently not referenced by any drawable or colour state list.
     -->
     <color name="einkBoardDark">#bbbbbb</color>
+    <color name="pieceStackBackground">@android:color/transparent</color>
 </resources>

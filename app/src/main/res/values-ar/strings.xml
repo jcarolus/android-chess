@@ -672,4 +672,9 @@
     <string name="engine_player_description">المحرك</string>
     <string name="engine_thinking_description">المحرك يفكر</string>
     <string name="resume_engine_description">استئناف المحرك</string>
+    <string name="captured_white_pieces">القطع البيضاء المأسورة: %1$s</string>
+    <string name="captured_black_pieces">القطع السوداء المأسورة: %1$s</string>
+    <string name="no_captured_white_pieces">لا توجد قطع بيضاء مأسورة</string>
+    <string name="no_captured_black_pieces">لا توجد قطع سوداء مأسورة</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

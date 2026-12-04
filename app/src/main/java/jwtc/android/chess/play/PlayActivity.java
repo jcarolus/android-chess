@@ -750,12 +750,28 @@ public class PlayActivity extends ChessBoardActivity
         capturedWhitePieces.removeAllViews();
         capturedBlackPieces.removeAllViews();
 
+        int[] pieceNames = {
+            R.string.piece_pawn,
+            R.string.piece_knight,
+            R.string.piece_bishop,
+            R.string.piece_rook,
+            R.string.piece_queen
+        };
         int piece, turnAt;
         for (turnAt = 0; turnAt < 2; turnAt++) {
+            StringBuilder description = new StringBuilder();
             for (piece = 0; piece < 5; piece++) {
                 int numCaptured = gameApi.getNumCaptured(turnAt, piece);
 
                 if (numCaptured > 0) {
+                    if (description.length() > 0) {
+                        description.append(". ");
+                    }
+                    description.append(
+                            getString(
+                                    R.string.captured_piece_count,
+                                    getString(pieceNames[piece]),
+                                    numCaptured));
                     ChessPieceView capturedPiece = new ChessPieceView(this, turnAt, piece, piece);
                     CapturedCountView capturedCountView =
                             numCaptured > 1
@@ -775,6 +791,17 @@ public class PlayActivity extends ChessBoardActivity
                     }
                 }
             }
+            ChessPiecesStackView stack =
+                    turnAt == BoardConstants.WHITE ? capturedWhitePieces : capturedBlackPieces;
+            int descriptionResource =
+                    description.length() == 0
+                            ? (turnAt == BoardConstants.WHITE
+                                    ? R.string.no_captured_white_pieces
+                                    : R.string.no_captured_black_pieces)
+                            : (turnAt == BoardConstants.WHITE
+                                    ? R.string.captured_white_pieces
+                                    : R.string.captured_black_pieces);
+            stack.setContentDescription(getString(descriptionResource, description.toString()));
         }
     }
 

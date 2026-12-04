@@ -672,4 +672,9 @@
     <string name="engine_player_description">Engine</string>
     <string name="engine_thinking_description">Engine denkt nach</string>
     <string name="resume_engine_description">Engine fortsetzen</string>
+    <string name="captured_white_pieces">Geschlagene weiße Figuren: %1$s</string>
+    <string name="captured_black_pieces">Geschlagene schwarze Figuren: %1$s</string>
+    <string name="no_captured_white_pieces">Keine geschlagenen weißen Figuren</string>
+    <string name="no_captured_black_pieces">Keine geschlagenen schwarzen Figuren</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

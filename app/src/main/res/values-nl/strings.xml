@@ -713,4 +713,9 @@
     <string name="engine_player_description">Engine</string>
     <string name="engine_thinking_description">Engine denkt na</string>
     <string name="resume_engine_description">Engine hervatten</string>
+    <string name="captured_white_pieces">Geslagen witte stukken: %1$s</string>
+    <string name="captured_black_pieces">Geslagen zwarte stukken: %1$s</string>
+    <string name="no_captured_white_pieces">Geen geslagen witte stukken</string>
+    <string name="no_captured_black_pieces">Geen geslagen zwarte stukken</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>
