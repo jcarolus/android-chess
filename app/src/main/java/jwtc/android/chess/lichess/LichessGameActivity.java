@@ -112,8 +112,7 @@ public class LichessGameActivity extends ChessBoardActivity
         MaterialButton buttonCancelMove = findViewById(R.id.ButtonCancelMove);
         buttonCancelMove.setOnClickListener(
                 v -> {
-                    layoutConfirm.setVisibility(View.GONE);
-                    layoutResignDraw.setVisibility(View.VISIBLE);
+                    hideMoveConfirmation();
                     rebuildBoard();
                 });
 
@@ -621,10 +620,17 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     public MoveOutcome offerMove(MoveCandidate candidate) {
         if (layoutConfirm.getVisibility() == View.VISIBLE) {
-            layoutConfirm.setVisibility(View.GONE);
-            layoutResignDraw.setVisibility(View.VISIBLE);
+            hideMoveConfirmation();
         }
         return super.offerMove(candidate);
+    }
+
+    private void hideMoveConfirmation() {
+        layoutConfirm.setVisibility(View.GONE);
+        layoutResignDraw.setVisibility(
+                lichessApi != null && lichessApi.getViewMode() == LichessApi.VIEW_PLAY
+                        ? View.VISIBLE
+                        : View.GONE);
     }
 
     @Override

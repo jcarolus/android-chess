@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.os.Build;
 import android.util.AttributeSet;
+import android.view.DragEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import jwtc.android.chess.constants.ColorSchemes;
@@ -17,6 +18,7 @@ public class ChessBoardView extends ViewGroup {
 
     private boolean rotated = false;
     private Variant variant = Variant.STANDARD;
+    private View activeDragSource = null;
     private final Paint boardBorderPaint = new Paint();
     private final Paint hillBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -40,6 +42,30 @@ public class ChessBoardView extends ViewGroup {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             setDefaultFocusHighlightEnabled(false);
         }
+    }
+
+    @Override
+    public boolean dispatchDragEvent(DragEvent event) {
+        if (event.getAction() == DragEvent.ACTION_DRAG_ENDED) {
+            activeDragSource = null;
+        }
+        boolean handled = super.dispatchDragEvent(event);
+        if (event.getAction() == DragEvent.ACTION_DRAG_STARTED) {
+            Object source = event.getLocalState();
+            activeDragSource = handled && source instanceof View ? (View) source : null;
+        }
+        return handled;
+    }
+
+    /** Cancels an ongoing local board drag, leaving subsequent Back presses to navigate. */
+    public boolean cancelActiveDrag() {
+        if (activeDragSource == null) {
+            return false;
+        }
+        View source = activeDragSource;
+        activeDragSource = null;
+        source.cancelDragAndDrop();
+        return true;
     }
 
     public void removePieces() {

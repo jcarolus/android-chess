@@ -74,10 +74,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     protected ArrayList<Integer> highlightedPositions = new ArrayList<Integer>();
     protected ArrayList<Integer> moveToPositions = new ArrayList<Integer>();
 
-    protected boolean skipReturn = true,
-            showMoves = false,
-            isBackGestureBlocked = false,
-            minimalControls = false;
+    protected boolean skipReturn = true, showMoves = false, minimalControls = false;
     protected boolean useAccessibilityDrag = false, protectLastMoveSpeech = false;
     protected int accessibilityDragDwellMs = 300;
     protected int accessibilityDragLastMoveDelayMs = 1000;
@@ -420,8 +417,8 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         boardLayoutRoot = rootLayout;
         boardLayoutListener =
                 new ViewTreeObserver.OnGlobalLayoutListener() {
-                    private int lastRootWidth = -1;
-                    private int lastRootHeight = -1;
+                    private int lastAvailableWidth = -1;
+                    private int lastAvailableHeight = -1;
                     private int lastOrientation = -1;
                     private int lastBoardSide = -1;
                     private int lastTopHeight = -1;
@@ -495,8 +492,8 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                                                         - sidePanelWidth),
                                         Math.max(0, rootAvailableHeight - reservedVerticalHeight));
 
-                        if (lastRootWidth == rootWidth
-                                && lastRootHeight == rootHeight
+                        if (lastAvailableWidth == rootAvailableWidth
+                                && lastAvailableHeight == rootAvailableHeight
                                 && lastOrientation == orientation
                                 && lastBoardSide + sidePanelWidth == boardAreaLayout.getWidth()
                                 && lastTopHeight == boardTopHeight
@@ -506,8 +503,8 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                                         : true)) {
                             return;
                         }
-                        lastRootWidth = rootWidth;
-                        lastRootHeight = rootHeight;
+                        lastAvailableWidth = rootAvailableWidth;
+                        lastAvailableHeight = rootAvailableHeight;
                         lastOrientation = orientation;
                         lastTopHeight = boardTopHeight;
                         lastBottomHeight = boardBottomHeight;
@@ -675,6 +672,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     protected void onPause() {
         Log.d(TAG, "onPause");
         super.onPause();
+        if (chessBoardView != null) {
+            chessBoardView.cancelActiveDrag();
+        }
         textToSpeech.cancelRequestedSpeech();
 
         SharedPreferences.Editor editor = this.getPrefs().edit();
@@ -869,22 +869,6 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         textToSpeech.shutdown();
 
         super.onDestroy();
-    }
-
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent ev) {
-        int action = ev.getActionMasked();
-
-        switch (action) {
-            case MotionEvent.ACTION_DOWN:
-                isBackGestureBlocked =
-                        chessBoardView.findPieceViewAt(
-                                        ev.getX() - chessBoardView.getX(),
-                                        ev.getY() - chessBoardView.getY())
-                                != null;
-                break;
-        }
-        return super.dispatchTouchEvent(ev);
     }
 
     public void rebuildBoard() {
@@ -1170,10 +1154,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         }
 
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            if (!isBackGestureBlocked) {
+            if (chessBoardView == null || !chessBoardView.cancelActiveDrag()) {
                 showExitConfirmationDialog();
             }
-            isBackGestureBlocked = false;
             return true;
         }
 
