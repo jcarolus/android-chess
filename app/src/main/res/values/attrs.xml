@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <declare-styleable name="ChessPiecesStackView">
+        <attr name="fixedSlotCount" format="integer" />
+    </declare-styleable>
+
     <!--
         Background for the informational panes (engine evaluation, move history,
         last move, ECO, game rows). A theme attribute rather than a direct colour

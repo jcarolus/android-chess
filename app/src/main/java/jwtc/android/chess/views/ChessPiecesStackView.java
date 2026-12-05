@@ -1,23 +1,29 @@
 package jwtc.android.chess.views;
 
 import android.content.Context;
+import android.content.res.TypedArray;
 import android.os.Build;
 import android.util.AttributeSet;
+import android.util.SparseIntArray;
 import android.view.View;
 import android.view.ViewGroup;
 import jwtc.android.chess.R;
 
 public class ChessPiecesStackView extends ViewGroup {
-    private static final String TAG = "ChessPiecesStackView";
+    private final int fixedSlotCount;
+    private final SparseIntArray pieceSlots = new SparseIntArray();
 
     public ChessPiecesStackView(Context context) {
-        super(context);
-        setBackgroundResource(R.color.pieceStackBackground);
+        this(context, null);
     }
 
     public ChessPiecesStackView(Context context, AttributeSet attributeSet) {
         super(context, attributeSet);
         setBackgroundResource(R.color.pieceStackBackground);
+        TypedArray attributes =
+                context.obtainStyledAttributes(attributeSet, R.styleable.ChessPiecesStackView);
+        fixedSlotCount = attributes.getInt(R.styleable.ChessPiecesStackView_fixedSlotCount, 0);
+        attributes.recycle();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             setDefaultFocusHighlightEnabled(false);
@@ -63,19 +69,30 @@ public class ChessPiecesStackView extends ViewGroup {
                                 : (child instanceof ChessPieceView
                                         ? ((ChessPieceView) child).getPos()
                                         : ((CapturedCountView) child).getPiece());
-                layoutChild(child, pos, height);
+                int slot = fixedSlotCount > 0 ? pos : pieceSlots.get(pos, -1);
+                if (slot >= 0) {
+                    layoutChild(child, slot, height);
+                }
             }
         }
     }
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-        int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
-        int numChilds = getId() == R.id.duckStack ? 1 : 5; // hack, an attr is another solution
+        pieceSlots.clear();
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child instanceof ChessPieceView && child.getVisibility() != GONE) {
+                int pos = ((ChessPieceView) child).getPos();
+                if (pieceSlots.indexOfKey(pos) < 0) {
+                    pieceSlots.put(pos, pieceSlots.size());
+                }
+            }
+        }
+        int slotCount = fixedSlotCount > 0 ? fixedSlotCount : pieceSlots.size();
 
-        setMeasuredDimension(height * numChilds, height);
+        setMeasuredDimension(resolveSize(height * slotCount, widthMeasureSpec), height);
     }
 
     public void layoutChild(View child, int index, int height) {

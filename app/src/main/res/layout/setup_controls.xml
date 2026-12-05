@@ -18,12 +18,14 @@
             <jwtc.android.chess.views.ChessPiecesStackView
                 android:layout_width="wrap_content"
                 android:layout_height="48dip"
+                app:fixedSlotCount="5"
                 android:layout_marginTop="@dimen/board_control_gap"
                 android:id="@+id/blackPieces" />
 
             <jwtc.android.chess.views.ChessPiecesStackView
                 android:layout_width="wrap_content"
                 android:layout_height="48dip"
+                app:fixedSlotCount="1"
                 android:layout_marginTop="@dimen/board_control_gap"
                 android:layout_marginStart="@dimen/content_indent"
                 android:layout_marginEnd="@dimen/board_control_gap"
@@ -33,6 +35,7 @@
         <jwtc.android.chess.views.ChessPiecesStackView
             android:layout_width="wrap_content"
             android:layout_height="48dip"
+            app:fixedSlotCount="5"
             android:layout_marginTop="@dimen/board_control_gap"
             android:id="@+id/whitePieces" />
 

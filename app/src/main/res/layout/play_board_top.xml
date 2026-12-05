@@ -1,51 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/LayoutBoardTop"
     android:layout_width="fill_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
 
-    <TableRow android:gravity="center_vertical">
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp">
 
-        <FrameLayout
-            android:layout_width="48dp"
-            android:layout_height="48dp">
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/ImageTopTurn"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/turnempty" />
 
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/ImageTopTurn"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:padding="14dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/turnempty" />
+        <ProgressBar
+            android:id="@+id/SpinnerTopTurn"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/surfaceTextColor"
+            android:contentDescription="@string/engine_thinking_description"
+            android:visibility="invisible" />
+    </FrameLayout>
 
-            <ProgressBar
-                android:id="@+id/SpinnerTopTurn"
-                style="?android:attr/progressBarStyleSmall"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:indeterminate="true"
-                android:indeterminateTint="@color/surfaceTextColor"
-                android:contentDescription="@string/engine_thinking_description"
-                android:visibility="invisible" />
-        </FrameLayout>
+    <TextView
+        android:id="@+id/TextViewTopClockTime"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/compact_row_padding"
+        android:layout_marginBottom="@dimen/compact_row_padding"
+        android:layout_width="52dp"
+        android:paddingStart="0dp"
+        android:text="@string/placeholder_clock_time"
+        android:importantForAccessibility="no"
+        style="@style/MyHeaderTextStyle" />
 
-        <TextView
-            android:id="@+id/TextViewTopClockTime"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/compact_row_padding"
-            android:layout_marginBottom="@dimen/compact_row_padding"
-            android:layout_width="52dp"
-            android:paddingStart="0dp"
-            android:text="@string/placeholder_clock_time"
-            android:importantForAccessibility="no"
-            style="@style/MyHeaderTextStyle" />
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1">
 
         <TextView
             android:id="@+id/TextViewTopPlayer"
-            android:layout_width="0dp"
-            android:layout_weight="2"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/compact_row_padding"
             android:layout_marginBottom="@dimen/compact_row_padding"
@@ -54,14 +58,14 @@
             style="@style/MyHeaderTextStyle"
             android:text="Title..."
             android:importantForAccessibility="no" />
+    </FrameLayout>
 
-        <jwtc.android.chess.views.ChessPiecesStackView
-            android:importantForAccessibility="yes"
-            android:focusable="true"
-            android:layout_width="wrap_content"
-            android:layout_height="24dip"
-            android:layout_marginTop="@dimen/compact_row_padding"
-            android:layout_marginBottom="@dimen/compact_row_padding"
-            android:id="@+id/topPieces" />
-    </TableRow>
-</TableLayout>
+    <jwtc.android.chess.views.ChessPiecesStackView
+        android:importantForAccessibility="yes"
+        android:focusable="true"
+        android:layout_width="wrap_content"
+        android:layout_height="24dip"
+        android:layout_marginTop="@dimen/compact_row_padding"
+        android:layout_marginBottom="@dimen/compact_row_padding"
+        android:id="@+id/topPieces" />
+</LinearLayout>
