@@ -11,12 +11,27 @@
         android:orientation="vertical"
         android:padding="@dimen/panel_padding">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/ButtonMenu"
-            app:icon="@drawable/ic_three_dots_vertical"
-            android:contentDescription="@string/button_menu_description"
-            android:layout_gravity="end"
-            style="?attr/chessImageButtonStyle" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/TextViewSolution"
+                style="@style/MyPaneTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="@dimen/board_control_gap"
+                android:accessibilityLiveRegion="assertive" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonMenu"
+                app:icon="@drawable/ic_three_dots_vertical"
+                android:contentDescription="@string/button_menu_description"
+                style="?attr/chessImageButtonStyle" />
+        </LinearLayout>
 
         <RelativeLayout
             android:layout_width="fill_parent"
@@ -59,15 +74,6 @@
                 android:layout_centerVertical="true"
                 style="@style/MyHeaderTextStyle" />
         </RelativeLayout>
-
-        <TextView
-            android:id="@+id/TextViewSolution"
-            style="@style/MyPaneTextStyle"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/board_control_gap"
-            android:accessibilityLiveRegion="assertive" />
-
 
         <com.google.android.flexbox.FlexboxLayout
             android:layout_width="match_parent"
