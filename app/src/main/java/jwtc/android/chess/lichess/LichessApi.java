@@ -45,6 +45,7 @@ public class LichessApi extends GameApi {
 
     /** Longer than {@link Auth#MOVE_REQUEST_TIMEOUT_MS}, so the request has ended when it fires. */
     private static final long MOVE_CONFIRMATION_TIMEOUT_MS = 15000;
+
     private final Handler moveSubmissionHandler = new Handler(Looper.getMainLooper());
     private Object moveSubmission;
     private LichessGameStateSnapshot submittedPosition;
@@ -527,7 +528,7 @@ public class LichessApi extends GameApi {
                                 ongoingPuzzle = response.puzzles.get(0);
                                 apiListener.onPuzzle(ongoingPuzzle);
                                 ongoingGameFull = null;
-                                processPuzzle();
+                                processPuzzle(true);
                             }
                         } catch (Exception ex) {
                             Log.d(TAG, "fetchPuzzleBatch parse error " + ex);
@@ -585,7 +586,7 @@ public class LichessApi extends GameApi {
                             if (!response.puzzles.isEmpty() && !response.rounds.isEmpty()) {
                                 ongoingPuzzle = response.puzzles.get(0);
                                 ongoingGameFull = null;
-                                processPuzzle();
+                                processPuzzle(true);
                                 if (apiListener != null) {
                                     apiListener.onPuzzleSolve(
                                             ongoingPuzzle, response.rounds.get(0), response.glicko);
@@ -637,7 +638,7 @@ public class LichessApi extends GameApi {
             return;
         }
         if (hasPendingWrongMove) {
-            retryWrongPuzzleMove();
+            undoWrongPuzzleMove();
             if (puzzleMoveFailed) {
                 return;
             }
@@ -1217,6 +1218,13 @@ public class LichessApi extends GameApi {
         return ongoingPuzzle != null && puzzleMoveFailed;
     }
 
+    boolean canRetryPuzzle() {
+        return ongoingPuzzle != null
+                && (hasPendingWrongMove
+                        || (!puzzleSolvedCleanly && puzzleMoveIndex > 0)
+                        || puzzleMoveFailed);
+    }
+
     boolean isPuzzleComplete() {
         return ongoingPuzzle != null
                 && !puzzleMoveFailed
@@ -1399,7 +1407,7 @@ public class LichessApi extends GameApi {
         }
     }
 
-    private void processPuzzle() {
+    private void processPuzzle(boolean solvedCleanly) {
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
@@ -1407,7 +1415,7 @@ public class LichessApi extends GameApi {
         if (ongoingPuzzle != null) {
             auth.closeGameStream();
             puzzleMoveIndex = 0;
-            puzzleSolvedCleanly = true;
+            puzzleSolvedCleanly = solvedCleanly;
             puzzleComputerMovePending = false;
             puzzleMoveFailed = false;
             hasPendingWrongMove = false;
@@ -1500,7 +1508,17 @@ public class LichessApi extends GameApi {
                 || state == BoardConstants.DRAW_REPEAT;
     }
 
-    public void retryWrongPuzzleMove() {
+    public void retryPuzzle() {
+        if (ongoingPuzzle == null) {
+            return;
+        }
+        processPuzzle(puzzleSolvedCleanly);
+        if (apiListener != null) {
+            apiListener.onPuzzleRetried();
+        }
+    }
+
+    private void undoWrongPuzzleMove() {
         if (ongoingPuzzle == null || !hasPendingWrongMove || puzzleMoveFailed) {
             return;
         }
@@ -1510,9 +1528,6 @@ public class LichessApi extends GameApi {
         }
         hasPendingWrongMove = false;
         dispatchState();
-        if (apiListener != null) {
-            apiListener.onPuzzleRetried();
-        }
     }
 
     private void resetForPGN() {

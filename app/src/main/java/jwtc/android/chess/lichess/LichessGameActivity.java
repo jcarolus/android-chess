@@ -171,7 +171,7 @@ public class LichessGameActivity extends ChessBoardActivity
         buttonPuzzleNext.setOnClickListener(v -> lichessApi.nextPuzzle());
         buttonPuzzleRetry = findViewById(R.id.ButtonPuzzleRetry);
         buttonPuzzleRetry.setVisibility(View.GONE);
-        buttonPuzzleRetry.setOnClickListener(v -> lichessApi.retryWrongPuzzleMove());
+        buttonPuzzleRetry.setOnClickListener(v -> lichessApi.retryPuzzle());
 
         imageTurnOpp = findViewById(R.id.ImageTopTurn);
         textViewClockOpp = findViewById(R.id.TextViewClockOpp);
@@ -580,13 +580,16 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onPuzzleMoveCorrect() {
+        wrongPosition = -1;
+        buttonPuzzleRetry.setVisibility(lichessApi.canRetryPuzzle() ? View.VISIBLE : View.GONE);
+        rebuildBoard();
         updateGameStateMessage(getString(R.string.puzzle_correct_move));
     }
 
     @Override
     public void onPuzzleMoveFailed() {
         buttonPuzzleShow.setEnabled(false);
-        buttonPuzzleRetry.setVisibility(View.GONE);
+        buttonPuzzleRetry.setVisibility(View.VISIBLE);
         buttonPuzzleNext.setEnabled(true);
         updateGameStateMessage(getString(R.string.lichess_puzzle_move_failed));
     }
@@ -602,8 +605,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onPuzzleRetried() {
-        wrongPosition = -1;
-        buttonPuzzleRetry.setVisibility(View.GONE);
+        displayPuzzle();
         rebuildBoard();
     }
 
@@ -615,6 +617,7 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     private void restorePuzzleProgress() {
+        buttonPuzzleRetry.setVisibility(lichessApi.canRetryPuzzle() ? View.VISIBLE : View.GONE);
         if (lichessApi.hasPuzzleMoveFailed()) {
             onPuzzleMoveFailed();
         } else if (lichessApi.isPuzzleComplete()) {
