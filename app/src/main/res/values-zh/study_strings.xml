@@ -25,4 +25,8 @@
     <string name="study_import">导入 PGN 或 ZIP</string>
     <string name="study_import_value_required">请输入一个值</string>
     <string name="importing_studies">正在导入研习…</string>
+    <string name="study_practice_mode">练习模式</string>
+    <string name="study_make_expected_move">请走出预期的着法</string>
+    <string name="study_unexpected_move">这不是预期的着法。是否以此着法创建新线路？</string>
+    <string name="study_create_line">创建新线路</string>
 </resources>

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="studies">Studies</string>
+    <string name="study_practice_mode">Practice mode</string>
+    <string name="study_make_expected_move">Make the expected move</string>
+    <string name="study_unexpected_move">This was not the expected move. Create a new line with this move?</string>
+    <string name="study_create_line">Create new line</string>
     <string name="study_topic">Topic</string>
     <string name="study_load_failed">Could not load studies.</string>
     <string name="study_surprise">Surprise me</string>

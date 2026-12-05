@@ -27,4 +27,8 @@
     <string name="study_import">Importar PGN ou ZIP</string>
     <string name="study_import_value_required">Introduza um valor</string>
     <string name="importing_studies">A importar estudos…</string>
+    <string name="study_practice_mode">Modo de treino</string>
+    <string name="study_make_expected_move">Faça o lance esperado</string>
+    <string name="study_unexpected_move">Este não era o lance esperado. Criar uma nova linha com este lance?</string>
+    <string name="study_create_line">Criar nova linha</string>
 </resources>

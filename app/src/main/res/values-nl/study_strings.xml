@@ -26,4 +26,8 @@
     <string name="study_import">PGN of ZIP importeren</string>
     <string name="study_import_value_required">Voer een waarde in</string>
     <string name="importing_studies">Studies importeren…</string>
+    <string name="study_practice_mode">Oefenmodus</string>
+    <string name="study_make_expected_move">Doe de verwachte zet</string>
+    <string name="study_unexpected_move">Dit was niet de verwachte zet. Een nieuwe lijn maken met deze zet?</string>
+    <string name="study_create_line">Nieuwe lijn maken</string>
 </resources>

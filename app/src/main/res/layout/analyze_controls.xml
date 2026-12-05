@@ -73,6 +73,19 @@
                     android:fadeScrollbars="false"
                     android:scrollbarAlwaysDrawHorizontalTrack="true" />
 
+                <TextView
+                    android:id="@+id/TextViewExpectedMove"
+                    style="@style/MyPaneTextStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_gravity="center_vertical"
+                    android:layout_marginStart="@dimen/control_gap"
+                    android:layout_marginEnd="@dimen/control_gap"
+                    android:text="@string/study_make_expected_move"
+                    android:accessibilityLiveRegion="polite"
+                    android:visibility="gone" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/ButtonNext"
                     app:icon="@drawable/ic_chevron_right"
@@ -202,6 +215,15 @@
             app:flexWrap="wrap"
             app:justifyContent="flex_start"
             app:alignItems="center">
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/SwitchPracticeMode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/ChessFlexItem"
+                android:text="@string/study_practice_mode"
+                android:saveEnabled="false"
+                android:visibility="gone" />
 
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/SwitchEngine"

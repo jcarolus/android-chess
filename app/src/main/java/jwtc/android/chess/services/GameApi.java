@@ -565,6 +565,21 @@ public class GameApi {
         return board.legalMoves();
     }
 
+    /** Resolves a user's move without changing the position or selected promotion piece. */
+    public LegalMove resolveUserMove(int from, int to, int promotion, boolean castle) {
+        if (castle) {
+            for (LegalMove move : board.legalMoves()) {
+                if (Move.getFrom(move.packed) == from
+                        && Move.getTo(move.packed) == to
+                        && (Move.isOO(move.packed) || Move.isOOO(move.packed))) {
+                    return move;
+                }
+            }
+            return null;
+        }
+        return board.resolveMove(from, to, promotion < 0 ? promotionPiece : promotion);
+    }
+
     public boolean requestMove(int from, int to) {
         Log.i(TAG, "requestMove");
         if (pendingDuckMove != null || isEnded()) {

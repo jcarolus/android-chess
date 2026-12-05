@@ -33,12 +33,15 @@ import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.helpers.MoveRecyclerAdapter;
 import jwtc.android.chess.links.LinkActivity;
 import jwtc.android.chess.links.LinkSharing;
+import jwtc.android.chess.moveintake.MoveCandidate;
+import jwtc.android.chess.moveintake.MoveIntake;
 import jwtc.android.chess.play.MenuDialog;
 import jwtc.android.chess.play.SaveGameDialog;
 import jwtc.android.chess.services.EcoService;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.services.GameApi.PositionMove;
 import jwtc.android.chess.services.GameApi.PositionSnapshot;
+import jwtc.android.chess.study.StudyMoveIntake;
 import jwtc.android.chess.study.StudyNavigation;
 import jwtc.android.chess.study.StudyStore;
 import jwtc.android.chess.views.EngineEvaluationView;
@@ -59,6 +62,7 @@ public class AnalyzeActivity extends ChessBoardActivity {
     private static final String EXTRA_STUDY_SURPRISE = "analysisStudySurprise";
     private static final String PREF_HIDE_ENGINE_WARNING = "analysisHideBuiltinWarning";
     private static final String PREF_ENGINE_ENABLED = "analysisEngineEnabled";
+    private static final String PREF_STUDY_PRACTICE_MODE = "studyPracticeMode";
     private static final int REQUEST_MENU = 1;
     private boolean engineWarningAcknowledged;
     private AlertDialog analysisDialog;
@@ -95,6 +99,9 @@ public class AnalyzeActivity extends ChessBoardActivity {
     private List<Long> studyIds;
     private int studyIndex;
     private String studySavedPgn;
+    private boolean practiceMode;
+    private SwitchMaterial switchPracticeMode;
+    private AlertDialog practiceMoveDialog;
 
     public static Intent studyIntent(Context context, GameSelection selection, boolean surprise) {
         return new Intent(context, AnalyzeActivity.class)
@@ -177,6 +184,19 @@ public class AnalyzeActivity extends ChessBoardActivity {
                         });
         historyRecyclerView.setAdapter(moveAdapter);
         EinkMode.applyTo(historyRecyclerView);
+        practiceMode = isStudy() && getPrefs().getBoolean(PREF_STUDY_PRACTICE_MODE, false);
+        switchPracticeMode = findViewById(R.id.SwitchPracticeMode);
+        switchPracticeMode.setVisibility(isStudy() ? View.VISIBLE : View.GONE);
+        switchPracticeMode.setChecked(practiceMode);
+        switchPracticeMode.setOnCheckedChangeListener(
+                (button, checked) -> {
+                    practiceMode = isStudy() && checked;
+                    if (isStudy()) {
+                        getPrefs().edit().putBoolean(PREF_STUDY_PRACTICE_MODE, practiceMode).apply();
+                    }
+                    updatePracticeMode();
+                });
+        updatePracticeMode();
         buttonBackToMain = findViewById(R.id.ButtonBackToMain);
         buttonBackToMain.setOnClickListener(
                 v -> {
@@ -261,6 +281,41 @@ public class AnalyzeActivity extends ChessBoardActivity {
                                             items.toArray(new String[0]))
                                     .show();
                         });
+    }
+
+    private void updatePracticeMode() {
+        historyRecyclerView.setVisibility(practiceMode ? View.GONE : View.VISIBLE);
+        findViewById(R.id.TextViewExpectedMove)
+                .setVisibility(practiceMode ? View.VISIBLE : View.GONE);
+    }
+
+    @Override
+    protected MoveIntake moveIntake() {
+        return practiceMode ? new StudyMoveIntake(gameApi) : super.moveIntake();
+    }
+
+    @Override
+    protected void confirmMove(MoveCandidate candidate) {
+        Node position = gameApi.getCurrentNode();
+        String fen = gameApi.getFEN();
+        rebuildBoard();
+        if (practiceMoveDialog != null) {
+            practiceMoveDialog.dismiss();
+        }
+        practiceMoveDialog =
+                new ChessAlertDialogBuilder(this)
+                        .setMessage(R.string.study_unexpected_move)
+                        .setPositiveButton(
+                                R.string.study_create_line,
+                                (dialog, which) -> {
+                                    if (position == gameApi.getCurrentNode()
+                                            && fen.equals(gameApi.getFEN())) {
+                                        offerMove(candidate.withMoveConfirmed());
+                                    }
+                                })
+                        .setNegativeButton(R.string.button_cancel, null)
+                        .setOnDismissListener(dialog -> practiceMoveDialog = null)
+                        .show();
     }
 
     private void onMenuSelected(int requestCode, Bundle data) {
@@ -488,6 +543,10 @@ public class AnalyzeActivity extends ChessBoardActivity {
             analysisDialog = null;
         }
         restoredSession = null;
+        practiceMode = isStudy() && getPrefs().getBoolean(PREF_STUDY_PRACTICE_MODE, false);
+        switchPracticeMode.setChecked(practiceMode);
+        switchPracticeMode.setVisibility(isStudy() ? View.VISIBLE : View.GONE);
+        updatePracticeMode();
         dismissReport();
         analysis.reset();
         engineEnabled = !isStudy() && getPrefs().getBoolean(PREF_ENGINE_ENABLED, true);
@@ -1050,7 +1109,13 @@ public class AnalyzeActivity extends ChessBoardActivity {
         buttonEngineMove.setVisibility(View.VISIBLE);
         buttonEngineMove.setText(recommendation.san);
         buttonEngineMove.setOnClickListener(
-                v -> gameApi.createVariation(branchPoint, recommendation.san));
+                v -> {
+                    if (practiceMode) {
+                        offerMove(MoveCandidate.resolved(recommendation.move));
+                    } else {
+                        gameApi.createVariation(branchPoint, recommendation.san);
+                    }
+                });
     }
 
     static int feedbackText(MoveClassifier.Feedback feedback) {
@@ -1076,6 +1141,9 @@ public class AnalyzeActivity extends ChessBoardActivity {
 
     @Override
     protected void onPause() {
+        if (practiceMoveDialog != null) {
+            practiceMoveDialog.dismiss();
+        }
         dismissReport();
         boardDescriptions.clear();
         analysis.pause();
