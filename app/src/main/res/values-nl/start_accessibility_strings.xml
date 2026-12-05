@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Speel tegen de engine of iemand anders op dit apparaat</string>
+    <string name="start_lichess_description">Speel online op Lichess</string>
+    <string name="start_practice_description">Oefen het vinden van schaakmat in lokale oefenstellingen</string>
+    <string name="start_puzzles_description">Los lokale mat-in-twee-puzzels op</string>
+    <string name="start_wifiboard_description">Speel of deel een bord met apparaten in de buurt via wifi</string>
+    <string name="start_studies_description">Blader door schaakstudies en speel ze na</string>
+    <string name="start_database_description">Bekijk, importeer en beheer opgeslagen partijen</string>
+    <string name="start_boardpreferences_description">Pas het uiterlijk en de bediening van het bord aan</string>
+    <string name="start_accessibility_preferences_description">Stel spraak, veldbeschrijvingen en toegankelijke zetinvoer in</string>
+    <string name="start_website_description">Open de website van de ontwikkelaar in je browser</string>
+</resources>

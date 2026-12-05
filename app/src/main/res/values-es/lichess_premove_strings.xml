@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">Cancelar %1$d premovimiento</item>
+        <item quantity="many">Cancelar %1$d premovimientos</item>
+        <item quantity="other">Cancelar %1$d premovimientos</item>
+    </plurals>
+    <string name="lichess_premove_description">Premovimiento %1$d: %2$s.</string>
+    <string name="lichess_premoves_cancelled">Premovimientos cancelados.</string>
+</resources>

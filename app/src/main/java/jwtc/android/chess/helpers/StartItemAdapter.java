@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
@@ -60,11 +61,21 @@ public class StartItemAdapter extends RecyclerView.Adapter<StartItemAdapter.Tile
             super(itemView);
             title = itemView.findViewById(R.id.start_item_title);
             icon = itemView.findViewById(R.id.start_item_icon);
+            ViewCompat.setScreenReaderFocusable(itemView, true);
         }
 
         void bind(StartItem startItem, int position, OnTileClickListener listener) {
             title.setText(startItem.textResourceId);
             icon.setImageResource(startItem.iconResourceId);
+            itemView.setContentDescription(
+                    startItem.descriptionResourceId == 0
+                            ? title.getText()
+                            : itemView.getContext()
+                                    .getString(
+                                            R.string.start_tile_description,
+                                            title.getText(),
+                                            itemView.getContext()
+                                                    .getString(startItem.descriptionResourceId)));
 
             itemView.setOnClickListener(
                     v -> {

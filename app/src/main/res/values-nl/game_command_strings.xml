@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">tijd</string>
+    <string name="clock_unavailable">Geen klok beschikbaar.</string>
+    <string name="clock_players">Jouw tijd: %1$s. Tijd van je tegenstander: %2$s.</string>
+    <string name="clock_colors">Tijd van wit: %1$s. Tijd van zwart: %2$s.</string>
+</resources>

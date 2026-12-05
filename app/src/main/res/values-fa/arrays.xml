@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 نیم‌حرکت</item>
+        <item>2 نیم‌حرکت</item>
+        <item>3 نیم‌حرکت</item>
+        <item>4 نیم‌حرکت</item>
+        <item>5 نیم‌حرکت</item>
+        <item>6 نیم‌حرکت</item>
+        <item>7 نیم‌حرکت</item>
+        <item>8 نیم‌حرکت</item>
+        <item>9 نیم‌حرکت</item>
+        <item>10 نیم‌حرکت</item>
+    </string-array>
+</resources>

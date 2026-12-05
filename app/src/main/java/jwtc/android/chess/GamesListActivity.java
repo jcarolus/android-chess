@@ -1,7 +1,5 @@
 package jwtc.android.chess;
 
-import android.app.Dialog;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
@@ -13,29 +11,36 @@ import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.EditText;
 import android.widget.GridView;
 import android.widget.ListView;
-import android.widget.RatingBar;
+import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.SimpleCursorAdapter;
 import android.widget.TextView;
-import androidx.annotation.NonNull;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.lifecycle.ViewModelProvider;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.switchmaterial.SwitchMaterial;
-import com.google.android.material.textfield.TextInputEditText;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.analyze.AnalyzeActivity;
+import jwtc.android.chess.gamedatabase.BulkGameEditModel;
+import jwtc.android.chess.gamedatabase.GameSelectionActivity;
+import jwtc.android.chess.gamedatabase.GameSelectionPreferences;
 import jwtc.android.chess.helpers.ActivityHelper;
-import jwtc.android.chess.helpers.EinkMode;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.helpers.Utils;
 import jwtc.android.chess.play.MoveItem;
@@ -43,13 +48,18 @@ import jwtc.android.chess.play.MoveItemAdapter;
 import jwtc.android.chess.play.PlayActivity;
 import jwtc.android.chess.play.SaveGameDialog;
 import jwtc.android.chess.services.GameApi;
+import jwtc.android.chess.tools.ExportActivity;
+import jwtc.android.chess.tools.ImportActivity;
+import jwtc.android.chess.tools.ImportService;
+import jwtc.android.chess.views.ChessPieceLabelView;
 import jwtc.android.chess.views.ChessSquareView;
-import jwtc.android.chess.views.FixedDropdownView;
-import jwtc.android.chess.views.PGNDateView;
+import jwtc.android.chess.views.PGNTagsView;
 import jwtc.chess.GameFilter;
 import jwtc.chess.GameRecord;
+import jwtc.chess.GameSelection;
 import jwtc.chess.PGNColumns;
 import jwtc.chess.PGNEntry;
+import jwtc.chess.Pgn;
 import jwtc.chess.PgnDate;
 import jwtc.chess.Pos;
 import jwtc.chess.board.BoardConstants;
@@ -58,33 +68,24 @@ public class GamesListActivity extends ChessBoardActivity {
     private static final String TAG = "GamesListActivity";
     private static final int VIEW_BOARD = 1, VIEW_PGN = 2, VIEW_LIST = 3;
     private static final String EMPTY_BOARD_FEN = "8/8/8/8/8/8/8/8 w - - 0 1";
-    private String sortOrder, sortBy;
-    private TextView textViewResult,
+    private GameSelection selection;
+    private TextView textViewResultWhite,
+            textViewResultBlack,
             textViewTotal,
             textViewPlayerWhite,
             textViewPlayerBlack,
             textViewEvent,
-            textViewDate,
-            textViewFilterInfo,
-            textViewRating;
-    private TextInputEditText editTextFilterWhite, editTextFilterBlack, editTextFilterEvent;
+            textViewDate;
     private MaterialButton buttonFilters, buttonOpen, buttonAnalyze, buttonEdit, buttonDelete;
-    private PGNDateView pgnDateAfter, pgnDateBefore;
-    private SwitchMaterial switchFilterWhite,
-            switchFilterBlack,
-            switchFilterDateAfter,
-            switchFilterDateBefore,
-            switchFilterEvent,
-            switchFilterResult;
-    private FixedDropdownView dropDownResult, dropDownOrderBy, dropDownOrderDirection;
     private MaterialButtonToggleGroup buttonToggleGroup;
     private GridView gridLayoutPgn;
+    private ScrollView scrollViewPgn;
+    private PGNTagsView pgnTagsView;
     private ListView listView;
     private ScrollView scrollView;
     private final ArrayList<MoveItem> mapMoves = new ArrayList<MoveItem>();
     private MoveItemAdapter adapterMoves;
     private SimpleCursorAdapter adapterGames;
-    private FilterDialog filterDialog;
     private SeekBar seekBarGames;
     private Cursor cursor;
     private long currentGameId;
@@ -92,6 +93,16 @@ public class GamesListActivity extends ChessBoardActivity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private int queryGeneration = 0;
     private boolean updatingSelection;
+    private boolean previewLoaded;
+    private boolean queryPending;
+    private final Set<Long> checkedGameIds = new HashSet<>();
+    private MaterialButton buttonBulkGames;
+    private CheckBox checkBoxCurrentGame;
+    private ActivityResultLauncher<String[]> pickImportFile;
+    private BulkGameEditModel bulkEditModel;
+    private AlertDialog bulkDialog;
+    private AlertDialog gameActionsDialog;
+    private String appliedFilterKey;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -103,13 +114,35 @@ public class GamesListActivity extends ChessBoardActivity {
 
         gameApi = new GameApi();
 
-        sortBy = PGNColumns.DATE;
-        sortOrder = "ASC";
+        selection =
+                savedInstanceState == null
+                        ? null
+                        : (GameSelection) savedInstanceState.getSerializable(GameSelection.EXTRA);
+        if (selection == null) {
+            selection = (GameSelection) getIntent().getSerializableExtra(GameSelection.EXTRA);
+        }
+        if (selection == null) {
+            selection =
+                    GameSelectionPreferences.load(getPrefs(), GameSelectionPreferences.DATABASE);
+        }
 
-        textViewPlayerWhite = findViewById(R.id.TextViewPlayerWhite);
-        textViewPlayerBlack = findViewById(R.id.TextViewPlayerBlack);
-        textViewRating = findViewById(R.id.TextViewRating);
-        textViewResult = findViewById(R.id.TextViewResult);
+        if (savedInstanceState != null) {
+            long[] checked = savedInstanceState.getLongArray("checkedGameIds");
+            if (checked != null) {
+                for (long id : checked) {
+                    checkedGameIds.add(id);
+                }
+            }
+            appliedFilterKey = savedInstanceState.getString("checkedFilterKey");
+        }
+        bulkEditModel = new ViewModelProvider(this).get(BulkGameEditModel.class);
+
+        View currentGameRow = findViewById(R.id.CurrentGameRow);
+        ViewCompat.setScreenReaderFocusable(currentGameRow, true);
+        textViewPlayerWhite = currentGameRow.findViewById(R.id.text_name1);
+        textViewPlayerBlack = currentGameRow.findViewById(R.id.text_name2);
+        textViewResultWhite = currentGameRow.findViewById(R.id.text_result_white);
+        textViewResultBlack = currentGameRow.findViewById(R.id.text_result_black);
         textViewTotal = findViewById(R.id.TextViewTotal);
         textViewWhitePieces = findViewById(R.id.TextViewWhitePieces);
         textViewBlackPieces = findViewById(R.id.TextViewBlackPieces);
@@ -161,13 +194,66 @@ public class GamesListActivity extends ChessBoardActivity {
         buttonDelete = findViewById(R.id.ButtonDelete);
         buttonDelete.setOnClickListener(v -> deleteGame());
 
-        textViewDate = findViewById(R.id.TextViewDate);
-        textViewEvent = findViewById(R.id.TextViewEvent);
+        checkBoxCurrentGame = currentGameRow.findViewById(R.id.CheckBoxGame);
+        checkBoxCurrentGame.setEnabled(false);
+        checkBoxCurrentGame.setSaveEnabled(false);
+        checkBoxCurrentGame.setContentDescription(getString(R.string.gameslist_selection_actions));
+        checkBoxCurrentGame.setOnClickListener(
+                v -> {
+                    if (checkBoxCurrentGame.isChecked()) {
+                        checkedGameIds.add(currentGameId);
+                    } else {
+                        checkedGameIds.remove(currentGameId);
+                    }
+                    adapterGames.notifyDataSetChanged();
+                    updateSelectionControls();
+                });
 
-        filterDialog = new FilterDialog(this);
+        textViewDate = currentGameRow.findViewById(R.id.text_date);
+        textViewEvent = currentGameRow.findViewById(R.id.text_event);
 
         buttonFilters = findViewById(R.id.ButtonOpenFilters);
-        buttonFilters.setOnClickListener(v -> filterDialog.show());
+        ActivityResultLauncher<Intent> filters =
+                registerForActivityResult(
+                        new ActivityResultContracts.StartActivityForResult(),
+                        result -> {
+                            if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                                GameSelection updated =
+                                        (GameSelection)
+                                                result.getData()
+                                                        .getSerializableExtra(GameSelection.EXTRA);
+                                if (updated != null) {
+                                    selection = updated;
+                                    doFilterSort();
+                                }
+                            }
+                        });
+        buttonFilters.setOnClickListener(
+                v ->
+                        filters.launch(
+                                new Intent(this, GameSelectionActivity.class)
+                                        .putExtra(
+                                                GameSelectionActivity.EXTRA_RETURN_SELECTION, true)
+                                        .putExtra(GameSelection.EXTRA, selection)));
+
+        pickImportFile =
+                registerForActivityResult(
+                        new ActivityResultContracts.OpenDocument(),
+                        uri -> {
+                            if (uri != null) {
+                                startActivity(
+                                        new Intent(this, ImportActivity.class)
+                                                .setData(uri)
+                                                .addFlags(
+                                                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                                                                | Intent
+                                                                        .FLAG_GRANT_WRITE_URI_PERMISSION)
+                                                .putExtra("mode", ImportService.IMPORT_GAMES));
+                            }
+                        });
+
+        buttonBulkGames = findViewById(R.id.ButtonBulkGames);
+        buttonBulkGames.setOnClickListener(v -> showSelectionMenu());
 
         buttonToggleGroup = findViewById(R.id.ButtonToggleGroupView);
 
@@ -184,6 +270,8 @@ public class GamesListActivity extends ChessBoardActivity {
                     }
                 });
 
+        scrollViewPgn = findViewById(R.id.ScrollViewPgn);
+        pgnTagsView = findViewById(R.id.PGNTagsView);
         gridLayoutPgn = findViewById(R.id.GridLayoutPgn);
         gridLayoutPgn.setOnItemClickListener(null);
         gridLayoutPgn.setOnItemSelectedListener(null);
@@ -199,60 +287,66 @@ public class GamesListActivity extends ChessBoardActivity {
                         R.layout.game_row,
                         null,
                         new String[] {
-                            PGNColumns._ID,
                             PGNColumns.WHITE,
                             PGNColumns.BLACK,
                             PGNColumns.DATE,
                             PGNColumns.EVENT,
-                            PGNColumns.RATING,
+                            PGNColumns.RESULT,
                             PGNColumns.RESULT
                         },
                         new int[] {
-                            R.id.text_id,
                             R.id.text_name1,
                             R.id.text_name2,
                             R.id.text_date,
                             R.id.text_event,
-                            R.id.rating,
-                            R.id.text_result
+                            R.id.text_result_white,
+                            R.id.text_result_black
                         }) {
                     @Override
                     public View getView(int position, View convertView, ViewGroup parent) {
                         View row = super.getView(position, convertView, parent);
-                        // Accessibility services announce what a tap and a long press do on a
-                        // row, so the long-press delete is discoverable without sight.
+                        ViewCompat.setScreenReaderFocusable(row, true);
+                        bindGameRowLabels(row);
+                        long id = adapterGames.getItemId(position);
+                        CheckBox checkBox = row.findViewById(R.id.CheckBoxGame);
+                        checkBox.setOnCheckedChangeListener(null);
+                        checkBox.setChecked(checkedGameIds.contains(id));
+                        checkBox.setEnabled(!bulkEditModel.isRunning() && !queryPending);
+                        checkBox.setContentDescription(
+                                getString(
+                                        R.string.gameslist_check_game,
+                                        Utils.getColumnString(cursor, PGNColumns.WHITE),
+                                        Utils.getColumnString(cursor, PGNColumns.BLACK),
+                                        id));
+                        checkBox.setOnCheckedChangeListener(
+                                (button, checked) -> {
+                                    if (checked) {
+                                        checkedGameIds.add(id);
+                                    } else {
+                                        checkedGameIds.remove(id);
+                                    }
+                                    updateSelectionControls();
+                                });
                         ViewCompat.replaceAccessibilityAction(
                                 row,
                                 AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-                                getString(R.string.gameslist_open),
+                                getString(R.string.gameslist_selection_actions),
                                 (view, arguments) -> {
-                                    cursor.moveToPosition(position);
-                                    openGame();
+                                    showGameActions(id);
                                     return true;
                                 });
-                        ViewCompat.replaceAccessibilityAction(
+                        row.setLongClickable(false);
+                        ViewCompat.removeAccessibilityAction(
                                 row,
                                 AccessibilityNodeInfoCompat.AccessibilityActionCompat
-                                        .ACTION_LONG_CLICK,
-                                getString(R.string.choice_delete),
-                                (view, arguments) -> {
-                                    cursor.moveToPosition(position);
-                                    deleteGame();
-                                    return true;
-                                });
+                                        .ACTION_LONG_CLICK
+                                        .getId());
                         return row;
                     }
                 };
 
         adapterGames.setViewBinder(
                 (view, cursor, columnIndex) -> {
-                    int nImageIndex = cursor.getColumnIndex(PGNColumns.RATING);
-                    if (nImageIndex == columnIndex) {
-                        float fR = Utils.getColumnFloat(cursor, PGNColumns.RATING);
-                        ((RatingBar) view).setRating(fR);
-                        // ((RatingBar)view).setRating(0.4F);
-                        return true;
-                    }
                     int nDateIndex = cursor.getColumnIndex(PGNColumns.DATE);
                     if (nDateIndex == columnIndex) {
                         ((TextView) view)
@@ -264,7 +358,7 @@ public class GamesListActivity extends ChessBoardActivity {
                     int nResultIndex = cursor.getColumnIndex(PGNColumns.RESULT);
                     if (nResultIndex == columnIndex) {
                         String result = Utils.getColumnString(cursor, PGNColumns.RESULT);
-                        ((TextView) view).setText(result.equals("1/2-1/2") ? "½-½" : result);
+                        bindGameResult((TextView) view, result);
                         return true;
                     }
 
@@ -273,19 +367,41 @@ public class GamesListActivity extends ChessBoardActivity {
 
         listView = findViewById(R.id.ListView);
         listView.setAdapter(adapterGames);
-        listView.setOnItemClickListener(
-                (parent, view, position, id) -> {
-                    cursor.moveToPosition(position);
-                    openGame();
-                });
-        listView.setOnItemLongClickListener(
-                (parent, view, position, id) -> {
-                    cursor.moveToPosition(position);
-                    deleteGame();
-                    return true;
-                });
+        listView.setOnItemClickListener((parent, view, position, id) -> showGameActions(id));
+        listView.setLongClickable(false);
 
         scrollView = findViewById(R.id.ScrollView);
+        bulkEditModel
+                .state()
+                .observe(
+                        this,
+                        state -> {
+                            if (state == BulkGameEditModel.State.SUCCEEDED) {
+                                if (bulkDialog != null) {
+                                    bulkDialog.dismiss();
+                                }
+                                checkedGameIds.clear();
+                                bulkEditModel.acknowledgeResult();
+                                doFilterSort();
+                            } else if (state == BulkGameEditModel.State.FAILED) {
+                                doToast(getString(R.string.gameslist_bulk_failed));
+                                bulkEditModel.acknowledgeResult();
+                            }
+                            if (bulkDialog != null && bulkDialog.isShowing()) {
+                                boolean enabled = !bulkEditModel.isRunning();
+                                bulkDialog.setCancelable(enabled);
+                                for (int which :
+                                        new int[] {
+                                            AlertDialog.BUTTON_POSITIVE,
+                                            AlertDialog.BUTTON_NEGATIVE,
+                                            AlertDialog.BUTTON_NEUTRAL
+                                        }) {
+                                    bulkDialog.getButton(which).setEnabled(enabled);
+                                }
+                            }
+                            adapterGames.notifyDataSetChanged();
+                            updateSelectionControls();
+                        });
 
         afterCreate();
         View boardAreaLayout = findViewById(R.id.board_area);
@@ -320,8 +436,6 @@ public class GamesListActivity extends ChessBoardActivity {
         SharedPreferences prefs = getPrefs();
         currentGameId = prefs.getLong("gameslist_current_game_id", 0);
 
-        filterDialog.init();
-
         int view = prefs.getInt("gameslist_current_view", VIEW_BOARD);
         Log.d(TAG, "View " + view);
         switch (view) {
@@ -343,40 +457,18 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putSerializable(GameSelection.EXTRA, selection);
+        state.putLongArray("checkedGameIds", checkedIds());
+        state.putString("checkedFilterKey", appliedFilterKey);
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
 
         SharedPreferences.Editor editor = this.getPrefs().edit();
-
-        editor.putString(
-                "gameslist_filter_event",
-                Utils.getTrimmedOrDefault(editTextFilterEvent.getText(), ""));
-        editor.putString(
-                "gameslist_filter_white",
-                Utils.getTrimmedOrDefault(editTextFilterWhite.getText(), ""));
-        editor.putString(
-                "gameslist_filter_black",
-                Utils.getTrimmedOrDefault(editTextFilterBlack.getText(), ""));
-        editor.putString(
-                "gameslist_filter_result",
-                Utils.getTrimmedOrDefault(dropDownResult.getSelectionText(), ""));
-        editor.putLong("gameslist_filter_date_after", pgnDateAfter.getDate().getTime());
-        editor.putLong("gameslist_filter_date_before", pgnDateBefore.getDate().getTime());
-
-        editor.putBoolean("gameslist_filter_switch_event", switchFilterEvent.isChecked());
-        editor.putBoolean("gameslist_filter_switch_white", switchFilterWhite.isChecked());
-        editor.putBoolean("gameslist_filter_switch_black", switchFilterBlack.isChecked());
-        editor.putBoolean(
-                "gameslist_filter_switch_date_before", switchFilterDateBefore.isChecked());
-        editor.putBoolean("gameslist_filter_switch_date_after", switchFilterDateAfter.isChecked());
-        editor.putBoolean("gameslist_filter_switch_result", switchFilterResult.isChecked());
-
-        editor.putString(
-                "gameslist_filter_order_by",
-                Utils.getTrimmedOrDefault(dropDownOrderBy.getSelectionText(), ""));
-        editor.putString(
-                "gameslist_filter_order_direction",
-                Utils.getTrimmedOrDefault(dropDownOrderDirection.getSelectionText(), ""));
 
         editor.putLong("gameslist_current_game_id", currentGameId);
 
@@ -395,7 +487,18 @@ public class GamesListActivity extends ChessBoardActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (gameActionsDialog != null) {
+            gameActionsDialog.dismiss();
+        }
+        if (bulkDialog != null) {
+            bulkDialog.dismiss();
+        }
+        ++queryGeneration;
         queryExecutor.shutdownNow();
+        adapterGames.swapCursor(null);
+        if (cursor != null && !cursor.isClosed()) {
+            cursor.close();
+        }
     }
 
     @Override
@@ -405,9 +508,12 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void onQueryUpdated() {
+        queryPending = false;
         int count = cursor == null ? 0 : cursor.getCount();
-        textViewFilterInfo.setText(getString(R.string.gameslist_result_count, count));
+        Set<Long> matching = matchingIds();
+        checkedGameIds.retainAll(matching);
         adapterGames.swapCursor(cursor);
+        updateSelectionControls();
         if (count == 0) {
             seekBarGames.setVisibility(View.INVISIBLE);
             clearPreview();
@@ -423,6 +529,43 @@ public class GamesListActivity extends ChessBoardActivity {
         loadGame();
     }
 
+    private void bindGameResult(TextView view, String result) {
+        boolean white = view.getId() == R.id.text_result_white;
+        String symbol = "";
+        if ("1/2-1/2".equals(result)) {
+            symbol = ChessPieceLabelView.DRAW;
+        } else if ((white && "1-0".equals(result)) || (!white && "0-1".equals(result))) {
+            symbol = ChessPieceLabelView.MATE_WINNER;
+        }
+        view.setText(symbol);
+        String description = null;
+        if (white) {
+            if ("1-0".equals(result)) {
+                description = getString(R.string.gameslist_result_white_wins);
+            } else if ("0-1".equals(result)) {
+                description = getString(R.string.gameslist_result_black_wins);
+            } else if ("1/2-1/2".equals(result)) {
+                description = getString(R.string.gameslist_result_draw);
+            } else if ("*".equals(result)) {
+                description = getString(R.string.gameslist_result_unfinished);
+            }
+        }
+        view.setContentDescription(description);
+    }
+
+    private void bindGameRowLabels(View row) {
+        bindGameRowLabel(row, R.id.text_name1, R.string.gameslist_white_description);
+        bindGameRowLabel(row, R.id.text_name2, R.string.gameslist_black_description);
+        bindGameRowLabel(row, R.id.text_date, R.string.gameslist_date_description);
+        bindGameRowLabel(row, R.id.text_event, R.string.gameslist_event_description);
+    }
+
+    private void bindGameRowLabel(View row, int viewId, int descriptionId) {
+        TextView view = row.findViewById(viewId);
+        CharSequence text = view.getText();
+        view.setContentDescription(text.length() == 0 ? null : getString(descriptionId, text));
+    }
+
     private void loadGame() {
         int position = seekBarGames.getProgress();
         if (cursor == null || cursor.isClosed() || !cursor.moveToPosition(position)) {
@@ -431,11 +574,12 @@ public class GamesListActivity extends ChessBoardActivity {
         }
         int count = cursor.getCount();
 
-        String totalText =
-                getString(R.string.gameslist_game_of_total, position + 1, count);
+        String totalText = getString(R.string.gameslist_game_of_total, position + 1, count);
         textViewTotal.setText(totalText);
+        ViewCompat.setStateDescription(seekBarGames, totalText);
 
         GameRecord record = GameStore.fromCursor(cursor);
+        pgnTagsView.setPgn(record.pgn, "White", "Black", "Date", "Event", "Result");
         currentGameId = record.id;
         boolean loaded = gameApi.loadGame(record);
         if (!loaded) {
@@ -443,19 +587,19 @@ public class GamesListActivity extends ChessBoardActivity {
             gameApi.initFEN(EMPTY_BOARD_FEN, true);
             doToast(getString(R.string.gameslist_load_failed));
         }
+        previewLoaded = loaded;
         buttonOpen.setEnabled(loaded);
         buttonAnalyze.setEnabled(loaded);
         buttonEdit.setEnabled(loaded);
         buttonDelete.setEnabled(true);
 
-        String rating = Float.toString(record.rating == null ? 0f : record.rating) + "★";
-
         textViewEvent.setText(record.event);
         textViewPlayerWhite.setText(record.white);
         textViewPlayerBlack.setText(record.black);
         textViewDate.setText(PgnDate.format(record.date));
-        textViewResult.setText(record.result.equals("1/2-1/2") ? "½-½" : record.result);
-        textViewRating.setText(rating);
+        bindGameResult(textViewResultWhite, record.result);
+        bindGameResult(textViewResultBlack, record.result);
+        bindGameRowLabels(findViewById(R.id.CurrentGameRow));
 
         if (loaded) {
             gameApi.pgnTags.put("Result", record.result);
@@ -482,18 +626,24 @@ public class GamesListActivity extends ChessBoardActivity {
         }
 
         adapterMoves.notifyDataSetChanged();
-        gridLayoutPgn.smoothScrollToPosition(adapterMoves.getCount());
+        scrollViewPgn.scrollTo(0, 0);
+        updateSelectionControls();
     }
 
     private void clearPreview() {
+        previewLoaded = false;
+        pgnTagsView.removeAllViews();
+        scrollViewPgn.scrollTo(0, 0);
         gameApi.initFEN(EMPTY_BOARD_FEN, true);
         textViewTotal.setText(getString(R.string.gameslist_game_of_total, 0, 0));
+        ViewCompat.setStateDescription(seekBarGames, textViewTotal.getText());
         textViewPlayerWhite.setText("");
         textViewPlayerBlack.setText("");
         textViewEvent.setText("");
         textViewDate.setText("");
-        textViewResult.setText("");
-        textViewRating.setText("");
+        bindGameResult(textViewResultWhite, "");
+        bindGameResult(textViewResultBlack, "");
+        bindGameRowLabels(findViewById(R.id.CurrentGameRow));
         textViewWhitePieces.setText("");
         textViewBlackPieces.setText("");
         mapMoves.clear();
@@ -502,6 +652,9 @@ public class GamesListActivity extends ChessBoardActivity {
         buttonAnalyze.setEnabled(false);
         buttonEdit.setEnabled(false);
         buttonDelete.setEnabled(false);
+        checkBoxCurrentGame.setChecked(false);
+        checkBoxCurrentGame.setEnabled(false);
+        checkBoxCurrentGame.setContentDescription(getString(R.string.gameslist_selection_actions));
     }
 
     private Long selectedGameId() {
@@ -514,9 +667,62 @@ public class GamesListActivity extends ChessBoardActivity {
         return Utils.getColumnLong(cursor, PGNColumns._ID);
     }
 
+    private boolean selectGame(long id) {
+        if (queryPending || bulkEditModel.isRunning() || cursor == null || cursor.isClosed()) {
+            return false;
+        }
+        int position = findPositionById(cursor, id);
+        if (position < 0 || !Long.valueOf(id).equals(selectedGameId())) {
+            return false;
+        }
+        updatingSelection = true;
+        seekBarGames.setProgress(position);
+        updatingSelection = false;
+        loadGame();
+        return true;
+    }
+
+    private void showGameActions(long id) {
+        if (!selectGame(id)) {
+            return;
+        }
+        if (gameActionsDialog != null) {
+            gameActionsDialog.dismiss();
+        }
+        View buttons = getLayoutInflater().inflate(R.layout.game_actions_dialog, null);
+        AlertDialog dialog = new ChessAlertDialogBuilder(this).setView(buttons).create();
+        for (int buttonId :
+                new int[] {
+                    R.id.ButtonOpen, R.id.ButtonAnalyze, R.id.ButtonEdit, R.id.ButtonDelete
+                }) {
+            View button = buttons.findViewById(buttonId);
+            button.setEnabled(previewLoaded || buttonId == R.id.ButtonDelete);
+            button.setOnClickListener(
+                    view -> {
+                        dialog.dismiss();
+                        if (!selectGame(id)) {
+                            return;
+                        }
+                        if (buttonId == R.id.ButtonDelete) {
+                            deleteGame();
+                        } else if (previewLoaded) {
+                            if (buttonId == R.id.ButtonOpen) {
+                                openGame();
+                            } else if (buttonId == R.id.ButtonAnalyze) {
+                                analyzeGame();
+                            } else if (buttonId == R.id.ButtonEdit) {
+                                editGame();
+                            }
+                        }
+                    });
+        }
+        gameActionsDialog = dialog;
+        dialog.show();
+    }
+
     private void openGame() {
         Long id = selectedGameId();
-        if (id == null) {
+        if (id == null || bulkEditModel.isRunning()) {
             return;
         }
 
@@ -535,7 +741,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
     private void analyzeGame() {
         Long id = selectedGameId();
-        if (id == null) {
+        if (id == null || bulkEditModel.isRunning()) {
             return;
         }
 
@@ -551,7 +757,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
     private void deleteGame() {
         Long id = selectedGameId();
-        if (id == null || id < 0) {
+        if (id == null || id < 0 || bulkEditModel.isRunning()) {
             return;
         }
 
@@ -568,7 +774,7 @@ public class GamesListActivity extends ChessBoardActivity {
 
     private void editGame() {
         Long id = selectedGameId();
-        if (id == null) {
+        if (id == null || bulkEditModel.isRunning()) {
             return;
         }
         // the game is loaded via the GameApi
@@ -576,35 +782,20 @@ public class GamesListActivity extends ChessBoardActivity {
         saveDialog.show();
     }
 
-    private void updateParams() {
-        doFilterSort();
-    }
-
     private void doFilterSort() {
-        GameFilter filter = new GameFilter();
-
-        if (switchFilterWhite.isChecked()) {
-            filter.white(Utils.getTrimmedOrNull(editTextFilterWhite.getText()));
+        if (gameActionsDialog != null) {
+            gameActionsDialog.dismiss();
         }
-        if (switchFilterBlack.isChecked()) {
-            filter.black(Utils.getTrimmedOrNull(editTextFilterBlack.getText()));
+        GameFilter filter = selection.filter();
+        String filterKey =
+                filter.selection() + "|" + java.util.Arrays.toString(filter.selectionArgs());
+        if (appliedFilterKey != null && !appliedFilterKey.equals(filterKey)) {
+            checkedGameIds.clear();
         }
-        if (switchFilterEvent.isChecked()) {
-            filter.event(Utils.getTrimmedOrNull(editTextFilterEvent.getText()));
-        }
-        if (switchFilterDateAfter.isChecked()) {
-            filter.after(pgnDateAfter.getDate());
-        }
-        if (switchFilterDateBefore.isChecked()) {
-            filter.before(pgnDateBefore.getDate());
-        }
-        if (switchFilterResult.isChecked()) {
-            filter.result(dropDownResult.getSelectionText());
-        }
-
-        sortBy = Utils.getTrimmedOrDefault(dropDownOrderBy.getSelectionText(), PGNColumns.DATE);
-        sortOrder = Utils.getTrimmedOrDefault(dropDownOrderDirection.getSelectionText(), "DESC");
-        filter.orderBy(sortBy, sortOrder);
+        appliedFilterKey = filterKey;
+        queryPending = true;
+        adapterGames.notifyDataSetChanged();
+        updateSelectionControls();
 
         Log.i(TAG, "runQuery " + filter.selection() + " BY " + filter.orderBy());
 
@@ -645,144 +836,281 @@ public class GamesListActivity extends ChessBoardActivity {
         return 0;
     }
 
+    private long[] checkedIds() {
+        long[] ids = new long[checkedGameIds.size()];
+        int i = 0;
+        for (long id : checkedGameIds) {
+            ids[i++] = id;
+        }
+        return ids;
+    }
+
+    private Set<Long> matchingIds() {
+        Set<Long> ids = new LinkedHashSet<>();
+        if (cursor != null && !cursor.isClosed()) {
+            int position = cursor.getPosition();
+            cursor.moveToPosition(-1);
+            while (cursor.moveToNext()) {
+                ids.add(Utils.getColumnLong(cursor, PGNColumns._ID));
+            }
+            cursor.moveToPosition(position);
+        }
+        return ids;
+    }
+
+    private void updateSelectionControls() {
+        boolean busy = bulkEditModel.isRunning() || queryPending;
+        boolean hasGame =
+                cursor != null && !cursor.isClosed() && cursor.getCount() > 0 && currentGameId > 0;
+        checkBoxCurrentGame.setEnabled(!busy && hasGame);
+        checkBoxCurrentGame.setChecked(hasGame && checkedGameIds.contains(currentGameId));
+        checkBoxCurrentGame.setContentDescription(
+                hasGame
+                        ? getString(
+                                R.string.gameslist_check_game,
+                                textViewPlayerWhite.getText(),
+                                textViewPlayerBlack.getText(),
+                                currentGameId)
+                        : getString(R.string.gameslist_selection_actions));
+        buttonBulkGames.setContentDescription(
+                getString(R.string.button_menu_description)
+                        + ". "
+                        + selectedTitle(checkedGameIds.size()));
+        buttonBulkGames.setEnabled(!busy);
+        buttonFilters.setEnabled(!busy);
+        buttonDelete.setEnabled(!busy && cursor != null && cursor.getCount() > 0);
+        buttonEdit.setEnabled(!busy && previewLoaded);
+        buttonOpen.setEnabled(!busy && previewLoaded);
+        buttonAnalyze.setEnabled(!busy && previewLoaded);
+    }
+
+    private void selectAllGames() {
+        if (queryPending || bulkEditModel.isRunning()) {
+            return;
+        }
+        checkedGameIds.addAll(matchingIds());
+        adapterGames.notifyDataSetChanged();
+        updateSelectionControls();
+    }
+
+    private void showSelectionMenu() {
+        if (queryPending || bulkEditModel.isRunning()) {
+            return;
+        }
+        boolean hasSelection = !checkedGameIds.isEmpty();
+        boolean hasGames = cursor != null && cursor.getCount() > 0;
+        PopupMenu menu = new PopupMenu(this, buttonBulkGames);
+        menu.getMenu()
+                .add(R.string.gameslist_multi_edit)
+                .setEnabled(hasSelection)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            editSelectedTopic();
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.gameslist_invert_checked)
+                .setEnabled(hasGames)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            Set<Long> inverted = matchingIds();
+                            inverted.removeAll(checkedGameIds);
+                            checkedGameIds.clear();
+                            checkedGameIds.addAll(inverted);
+                            adapterGames.notifyDataSetChanged();
+                            updateSelectionControls();
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.gameslist_select_all)
+                .setEnabled(hasGames && checkedGameIds.size() < cursor.getCount())
+                .setOnMenuItemClickListener(
+                        item -> {
+                            selectAllGames();
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.gameslist_clear_selection)
+                .setEnabled(hasSelection)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            checkedGameIds.clear();
+                            adapterGames.notifyDataSetChanged();
+                            updateSelectionControls();
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.pgntool_import_explanation)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            pickImportFile.launch(new String[] {"*/*"});
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.pgntool_export_explanation)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            ExportActivity.exportDatabase(this, selection.withoutFilters());
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.gameslist_export_selected)
+                .setEnabled(hasSelection)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            long[] ids =
+                                    matchingIds().stream()
+                                            .filter(checkedGameIds::contains)
+                                            .mapToLong(Long::longValue)
+                                            .toArray();
+                            ExportActivity.exportSelectedGames(this, ids);
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.gameslist_delete_selected)
+                .setEnabled(hasSelection)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            confirmBulkDelete();
+                            return true;
+                        });
+        menu.getMenu()
+                .add(R.string.menu_delete_game_database)
+                .setOnMenuItemClickListener(
+                        item -> {
+                            confirmDeleteDatabase();
+                            return true;
+                        });
+        menu.show();
+    }
+
+    private void confirmDeleteDatabase() {
+        GameStore store = new GameStore(getContentResolver());
+        openConfirmDialog(
+                getString(R.string.pgntool_confirm_delete_games)
+                        + "\n\n"
+                        + getString(R.string.pgntool_delete_item_count, store.count()),
+                getString(R.string.choice_delete),
+                getString(R.string.button_cancel),
+                () -> {
+                    try {
+                        store.deleteAll();
+                        checkedGameIds.clear();
+                        currentGameId = 0;
+                        getPrefs()
+                                .edit()
+                                .putLong("game_id", 0)
+                                .putLong("gameslist_current_game_id", 0)
+                                .apply();
+                        doFilterSort();
+                        doToast(getString(R.string.pgntool_games_deleted));
+                    } catch (Exception failure) {
+                        Log.e(TAG, "Could not delete Game Database", failure);
+                        doToast(getString(R.string.gameslist_delete_failed));
+                    }
+                },
+                null);
+    }
+
+    private String selectedTitle(int count) {
+        return getResources().getQuantityString(R.plurals.gameslist_selected_count, count, count);
+    }
+
+    private void confirmBulkDelete() {
+        long[] ids = checkedIds();
+        if (ids.length == 0 || bulkEditModel.isRunning() || queryPending) {
+            return;
+        }
+        bulkDialog =
+                new ChessAlertDialogBuilder(this)
+                        .setTitle(R.string.gameslist_delete_selected)
+                        .setMessage(
+                                getResources()
+                                        .getQuantityString(
+                                                R.plurals.gameslist_delete_count,
+                                                ids.length,
+                                                ids.length))
+                        .setPositiveButton(R.string.choice_delete, null)
+                        .setNegativeButton(R.string.button_cancel, null)
+                        .create();
+        bulkDialog.setOnShowListener(
+                dialog ->
+                        bulkDialog
+                                .getButton(AlertDialog.BUTTON_POSITIVE)
+                                .setOnClickListener(v -> bulkEditModel.delete(ids)));
+        bulkDialog.show();
+    }
+
+    private void editSelectedTopic() {
+        long[] ids = checkedIds();
+        if (ids.length == 0 || bulkEditModel.isRunning() || queryPending) {
+            return;
+        }
+        EditText input = new EditText(this);
+        input.setSingleLine(true);
+        input.setHint(R.string.gameslist_topic_hint);
+        input.setContentDescription(getString(R.string.gameslist_edit_topic));
+        bulkDialog =
+                new ChessAlertDialogBuilder(this)
+                        .setTitle(selectedTitle(ids.length))
+                        .setMessage(R.string.gameslist_topic_explanation)
+                        .setView(input)
+                        .setPositiveButton(R.string.gameslist_clear_topic, null)
+                        .setNegativeButton(R.string.button_cancel, null)
+                        .create();
+        input.addTextChangedListener(
+                new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(
+                            CharSequence s, int start, int count, int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before, int count) {
+                        bulkDialog
+                                .getButton(AlertDialog.BUTTON_POSITIVE)
+                                .setText(
+                                        Pgn.optionalTagValue(s.toString()) == null
+                                                ? R.string.gameslist_clear_topic
+                                                : R.string.gameslist_set_topic);
+                    }
+
+                    @Override
+                    public void afterTextChanged(Editable text) {}
+                });
+        bulkDialog.setOnShowListener(
+                dialog ->
+                        bulkDialog
+                                .getButton(AlertDialog.BUTTON_POSITIVE)
+                                .setOnClickListener(
+                                        v ->
+                                                bulkEditModel.setTopic(
+                                                        ids,
+                                                        Pgn.optionalTagValue(
+                                                                input.getText().toString()))));
+        bulkDialog.show();
+    }
+
     private void showBoardView() {
         chessBoardView.setVisibility(View.VISIBLE);
-        gridLayoutPgn.setVisibility(View.INVISIBLE);
+        scrollViewPgn.setVisibility(View.INVISIBLE);
         listView.setVisibility(View.GONE);
         scrollView.setVisibility(View.VISIBLE);
+        updateSelectionControls();
     }
 
     private void showPgnView() {
         chessBoardView.setVisibility(View.INVISIBLE);
-        gridLayoutPgn.setVisibility(View.VISIBLE);
+        scrollViewPgn.setVisibility(View.VISIBLE);
         listView.setVisibility(View.GONE);
         scrollView.setVisibility(View.VISIBLE);
+        updateSelectionControls();
     }
 
     private void showListView() {
         chessBoardView.setVisibility(View.INVISIBLE);
-        gridLayoutPgn.setVisibility(View.INVISIBLE);
+        scrollViewPgn.setVisibility(View.INVISIBLE);
         listView.setVisibility(View.VISIBLE);
         scrollView.setVisibility(View.GONE);
-    }
-
-    private class FilterDialog extends Dialog {
-        public FilterDialog(@NonNull Context context) {
-            super(
-                    context,
-                    EinkMode.isThemeEnabled()
-                            ? R.style.ChessDialogThemeEink
-                            : R.style.ChessDialogTheme);
-
-            setContentView(R.layout.gameslist_filters);
-            ActivityHelper.constrainDialogToTvSafeArea(this);
-        }
-
-        public void init() {
-            SharedPreferences prefs = getPrefs();
-
-            final TextWatcher textWatcher =
-                    new TextWatcher() {
-                        @Override
-                        public void afterTextChanged(Editable s) {
-                            updateParams();
-                        }
-
-                        @Override
-                        public void beforeTextChanged(
-                                CharSequence s, int start, int count, int after) {}
-
-                        @Override
-                        public void onTextChanged(
-                                CharSequence s, int start, int before, int count) {}
-                    };
-
-            MaterialButton buttonFilterClose = findViewById(R.id.ButtonFilterClose);
-            buttonFilterClose.setOnClickListener(v -> dismiss());
-
-            textViewFilterInfo = findViewById(R.id.TextViewFilterInfo);
-
-            editTextFilterWhite = findViewById(R.id.EditTextFilterWhite);
-            editTextFilterWhite.setText(prefs.getString("gameslist_filter_white", ""));
-            editTextFilterWhite.addTextChangedListener(textWatcher);
-
-            editTextFilterBlack = findViewById(R.id.EditTextFilterBlack);
-            editTextFilterBlack.setText(prefs.getString("gameslist_filter_black", ""));
-            editTextFilterBlack.addTextChangedListener(textWatcher);
-
-            editTextFilterEvent = findViewById(R.id.EditTextFilterEvent);
-            editTextFilterEvent.setText(prefs.getString("gameslist_filter_event", ""));
-            editTextFilterEvent.addTextChangedListener(textWatcher);
-
-            pgnDateAfter = findViewById(R.id.PGNDateAfter);
-            pgnDateAfter.setDate(
-                    new Date(
-                            prefs.getLong(
-                                    "gameslist_filter_date_after",
-                                    Calendar.getInstance().getTime().getTime())));
-            pgnDateAfter.addOnTextChangedListener(textWatcher);
-
-            pgnDateBefore = findViewById(R.id.PGNDateBefore);
-            pgnDateBefore.setDate(
-                    new Date(
-                            prefs.getLong(
-                                    "gameslist_filter_date_before",
-                                    Calendar.getInstance().getTime().getTime())));
-            pgnDateBefore.addOnTextChangedListener(textWatcher);
-
-            switchFilterWhite = findViewById(R.id.SwitchFilterWhite);
-            switchFilterWhite.setChecked(prefs.getBoolean("gameslist_filter_switch_white", false));
-            switchFilterWhite.setOnCheckedChangeListener((v, isChecked) -> updateParams());
-
-            switchFilterBlack = findViewById(R.id.SwitchFilterBlack);
-            switchFilterBlack.setChecked(prefs.getBoolean("gameslist_filter_switch_black", false));
-            switchFilterBlack.setOnCheckedChangeListener((v, isChecked) -> updateParams());
-
-            switchFilterEvent = findViewById(R.id.SwitchFilterEvent);
-            switchFilterEvent.setChecked(prefs.getBoolean("gameslist_filter_switch_event", false));
-            switchFilterEvent.setOnCheckedChangeListener((v, isChecked) -> updateParams());
-
-            switchFilterDateAfter = findViewById(R.id.SwitchFilterDateAfter);
-            switchFilterDateAfter.setChecked(
-                    prefs.getBoolean("gameslist_filter_switch_date_after", false));
-            switchFilterDateAfter.setOnCheckedChangeListener((v, isChecked) -> updateParams());
-
-            switchFilterDateBefore = findViewById(R.id.SwitchFilterDateBefore);
-            switchFilterDateBefore.setChecked(
-                    prefs.getBoolean("gameslist_filter_switch_date_before", false));
-            switchFilterDateBefore.setOnCheckedChangeListener((v, isChecked) -> updateParams());
-
-            switchFilterResult = findViewById(R.id.SwitchFilterResult);
-            switchFilterResult.setChecked(
-                    prefs.getBoolean("gameslist_filter_switch_result", false));
-            switchFilterResult.setOnCheckedChangeListener((v, isChecked) -> updateParams());
-
-            String[] resultOptions = {"1-0", "0-1", "1/2-1/2", "*"};
-            dropDownResult = findViewById(R.id.DropdownResult);
-            dropDownResult.setSelectionText(prefs.getString("gameslist_filter_result", "1-0"));
-            dropDownResult.setItems(resultOptions);
-            dropDownResult.addOnTextChangedListener(textWatcher);
-
-            String[] orderByOptions = {
-                PGNColumns.DATE,
-                PGNColumns.WHITE,
-                PGNColumns.BLACK,
-                PGNColumns.EVENT,
-                PGNColumns.RESULT
-            };
-            dropDownOrderBy = findViewById(R.id.DropdownOrderBy);
-            dropDownOrderBy.setSelectionText(PGNColumns.DATE);
-            dropDownOrderBy.setItems(orderByOptions);
-            dropDownOrderBy.setSelectionText(
-                    prefs.getString("gameslist_filter_order_by", PGNColumns.DATE));
-            dropDownOrderBy.addOnTextChangedListener(textWatcher);
-
-            String[] orderDirectionOptions = {"ASC", "DESC"};
-            dropDownOrderDirection = findViewById(R.id.DropdownOrderDirection);
-            dropDownOrderDirection.setItems(orderDirectionOptions);
-            dropDownOrderDirection.setSelectionText(
-                    prefs.getString("gameslist_filter_order_direction", "DESC"));
-            dropDownOrderDirection.addOnTextChangedListener(textWatcher);
-        }
+        updateSelectionControls();
     }
 }

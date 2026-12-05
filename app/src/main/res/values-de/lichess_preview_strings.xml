@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_preview_move">Vorschau: %1$s</string>
+    <string name="lichess_game_preview_pending">Vorschau: %1$s. Bestätigen oder abbrechen.</string>
+    <string name="lichess_game_move_sending">Zug wird gesendet…</string>
+    <string name="lichess_game_move_resync">Zug wird bei Lichess überprüft…</string>
+    <string name="lichess_game_move_not_confirmed">Lichess hat den Zug nicht bestätigt. Wähle deinen Zug erneut.</string>
+</resources>

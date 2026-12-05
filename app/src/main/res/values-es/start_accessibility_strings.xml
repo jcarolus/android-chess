@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Juega contra el motor u otra persona en este dispositivo</string>
+    <string name="start_lichess_description">Juega en línea en Lichess</string>
+    <string name="start_practice_description">Practica cómo encontrar el jaque mate en posiciones locales</string>
+    <string name="start_puzzles_description">Resuelve problemas locales de mate en dos jugadas</string>
+    <string name="start_wifiboard_description">Juega o comparte un tablero con dispositivos cercanos por wifi</string>
+    <string name="start_studies_description">Explora y reproduce estudios de ajedrez</string>
+    <string name="start_database_description">Explora, importa y administra partidas guardadas</string>
+    <string name="start_boardpreferences_description">Personaliza el aspecto y los controles del tablero</string>
+    <string name="start_accessibility_preferences_description">Configura la voz, las descripciones de casillas y la entrada accesible de jugadas</string>
+    <string name="start_website_description">Abre el sitio web del desarrollador en tu navegador</string>
+</resources>

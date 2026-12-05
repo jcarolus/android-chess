@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">время</string>
+    <string name="clock_unavailable">Часы недоступны.</string>
+    <string name="clock_players">Ваше время: %1$s. Время соперника: %2$s.</string>
+    <string name="clock_colors">Время белых: %1$s. Время чёрных: %2$s.</string>
+</resources>

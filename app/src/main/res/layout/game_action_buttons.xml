@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/ButtonOpen"
+        android:text="@string/gameslist_open"
+        android:layout_width="wrap_content"
+        style="?attr/chessButtonStyle" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/ButtonAnalyze"
+        android:text="@string/gameslist_analyze"
+        android:layout_width="wrap_content"
+        style="?attr/chessButtonStyle" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/ButtonEdit"
+        android:text="@string/choice_edit"
+        android:layout_width="wrap_content"
+        style="?attr/chessButtonStyle" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/ButtonDelete"
+        android:text="@string/choice_delete"
+        android:layout_width="wrap_content"
+        style="?attr/chessButtonStyle" />
+</merge>

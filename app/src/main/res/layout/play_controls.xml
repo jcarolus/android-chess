@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="false"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:paddingStart="@dimen/control_padding"
-    android:paddingEnd="@dimen/control_padding">
+    android:padding="@dimen/panel_padding">
 
     <LinearLayout
+        android:id="@+id/play_controls_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
@@ -15,43 +15,12 @@
         <TableLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:stretchColumns="2">
+            android:stretchColumns="0">
 
             <TableRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/MyRowStyle">
-
-                <RelativeLayout
-                    android:id="@+id/LayoutPlayButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/ButtonPlay"
-                        app:icon="@drawable/ic_robot"
-                        android:contentDescription="@string/button_engine_play_description"
-                        android:layout_alignParentTop="true"
-                        style="?attr/chessImageButtonStyle" />
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/ProgressBarPlay"
-                        android:layout_width="@dimen/image_button_size"
-                        android:layout_height="4dip"
-                        app:trackColor="@color/primaryColor"
-                        android:indeterminate="true"
-                        android:visibility="invisible"
-                        android:layout_alignParentBottom="true" />
-                </RelativeLayout>
-
-                <TextView
-                    android:id="@+id/TextViewEngineValue"
-                    style="@style/MyPaneTextStyle"
-                    android:layout_width="40dip"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:accessibilityLiveRegion="none"
-                    android:layout_marginStart="@dimen/control_gap"/>
 
                 <TextView
                     android:id="@+id/TextViewLastMove"
@@ -119,13 +88,13 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonEco"
                 app:icon="@drawable/ic_signpost_split"
-                android:contentDescription="ECO openings"
+                android:contentDescription="@string/eco_openings_description"
                 style="?attr/chessImageButtonStyle" />
 
             <TextView
                 android:id="@+id/TextViewEco"
                 style="@style/MyPaneTextStyle2Lines"
-                android:text="--"
+                android:text="@string/placeholder_engine_value"
                 android:layout_width="match_parent"
                 android:layout_height="38dip"
                 android:layout_marginStart="@dimen/control_gap"

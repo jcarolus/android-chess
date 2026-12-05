@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Играйте против движка или другого человека на этом устройстве</string>
+    <string name="start_lichess_description">Играйте онлайн на Lichess</string>
+    <string name="start_practice_description">Тренируйтесь находить мат в локальных учебных позициях</string>
+    <string name="start_puzzles_description">Решайте локальные задачи на мат в два хода</string>
+    <string name="start_wifiboard_description">Играйте или делитесь доской с устройствами поблизости по Wi-Fi</string>
+    <string name="start_studies_description">Просматривайте и разыгрывайте шахматные этюды</string>
+    <string name="start_database_description">Просматривайте, импортируйте и управляйте сохранёнными партиями</string>
+    <string name="start_boardpreferences_description">Настройте внешний вид доски и управление</string>
+    <string name="start_accessibility_preferences_description">Настройте речь, описания полей и доступный ввод ходов</string>
+    <string name="start_website_description">Откройте сайт разработчика в браузере</string>
+</resources>

@@ -3,22 +3,20 @@ package jwtc.android.chess.lichess;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.view.View;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
-import com.google.android.material.card.MaterialCardView;
 import java.util.HashMap;
 import java.util.Map;
 import jwtc.android.chess.R;
-import jwtc.android.chess.helpers.ResultDialog;
+import jwtc.android.chess.helpers.MaterialResultDialog;
 import jwtc.android.chess.helpers.ResultDialogListener;
 import jwtc.android.chess.helpers.Utils;
 import jwtc.android.chess.links.AppLink;
 
-public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
+public class ChallengeDialog extends MaterialResultDialog<Map<String, Object>> {
 
     private static final String TAG = "Lichess.ChallengeDialog";
     public static final int REQUEST_CHALLENGE = 1;
@@ -38,7 +36,7 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                         ? R.string.lichess_create_challenge_title
                         : R.string.lichess_create_seek_title);
 
-        final MaterialCardView playerView = findViewById(R.id.CardViewPlayer);
+        final View playerView = findViewById(R.id.CardViewPlayer);
         playerView.setVisibility(requestCode == REQUEST_CHALLENGE ? View.VISIBLE : View.GONE);
 
         final EditText editTextPlayer = findViewById(R.id.EditTextMatchOpponent);
@@ -61,14 +59,13 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
 
         final CheckBox checkBoxRated = findViewById(R.id.CheckBoxSeekRated);
 
-        // initial values
         editTextPlayer.setText(prefs.getString("lichess_challenge_name", ""));
         boolean withTimeControl = prefs.getBoolean("lichess_challenge_timetcontrol", true);
         int days = prefs.getInt("lichess_challenge_days", 1);
-        editTextDays.setText("" + days);
+        editTextDays.setText(String.valueOf(days));
         int minutes = prefs.getInt("lichess_challenge_minutes", 5);
-        editTextTime.setText("" + minutes);
-        editTextIncrement.setText("" + prefs.getInt("lichess_challenge_increment", 10));
+        editTextTime.setText(String.valueOf(minutes));
+        editTextIncrement.setText(String.valueOf(prefs.getInt("lichess_challenge_increment", 10)));
 
         if (withTimeControl) {
             layoutDays.setVisibility(View.GONE);
@@ -97,7 +94,6 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
 
         checkBoxRated.setChecked(prefs.getBoolean("lichess_challenge_rated", false));
 
-        // toggle group behaviour
         toggleTimeControl.addOnButtonCheckedListener(
                 (group, checkedId, isChecked) -> {
                     if (!isChecked) {
@@ -114,13 +110,12 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                     }
                 });
 
-        final Button buttonOk = findViewById(R.id.ButtonChallengeOk);
-        buttonOk.setOnClickListener(
+        setPositiveButton(
+                R.string.button_ok,
                 v -> {
                     SharedPreferences.Editor editor = prefs.edit();
                     Map<String, Object> data = new HashMap<>();
 
-                    // username
                     if (requestCode == REQUEST_CHALLENGE) {
                         String username = Utils.getTrimmedOrNull(editTextPlayer.getText());
                         if (username == null) {
@@ -144,7 +139,6 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                         editor.putString("lichess_challenge_name", username);
                     }
 
-                    // timecontrol
                     if (toggleTimeControl.getCheckedButtonId() == R.id.RadioButtonTimeControl) {
 
                         int editMinutes = Utils.parseInt(editTextTime.getText().toString(), 5);
@@ -175,7 +169,6 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                         data.put("days", editDays);
                     }
 
-                    // variant
                     String editVariant =
                             toggleVariant.getCheckedButtonId() == R.id.RadioButtonStandard
                                     ? "standard"
@@ -183,7 +176,6 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                     editor.putString("lichess_challenge_variant", editVariant);
                     data.put("variant", editVariant);
 
-                    // color
                     int selectedColor = toggleColor.getCheckedButtonId();
                     String editColor =
                             selectedColor == R.id.RadioButtonWhite
@@ -201,8 +193,8 @@ public class ChallengeDialog extends ResultDialog<Map<String, Object>> {
                     ChallengeDialog.this.dismiss();
                     setResult(data);
                 });
-        final Button buttonCancel = findViewById(R.id.ButtonChallengeCancel);
-        buttonCancel.setOnClickListener(
+        setNegativeButton(
+                R.string.button_cancel,
                 v -> {
                     ChallengeDialog.this.dismiss();
                     setResult(null);

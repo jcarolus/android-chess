@@ -45,6 +45,15 @@ public class Auth {
     private final Context context;
     private final OAuth2AuthCodePKCE oauth;
     private final OkHttpClient httpClient = new OkHttpClient();
+
+    /** A move request that has not answered within this time ends as an uncertain submission. */
+    static final long MOVE_REQUEST_TIMEOUT_MS = 10000;
+
+    private final OkHttpClient httpMoveClient =
+            httpClient
+                    .newBuilder()
+                    .callTimeout(MOVE_REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                    .build();
     private final OkHttpClient httpStreamClient =
             new OkHttpClient.Builder()
                     .connectTimeout(30, TimeUnit.SECONDS)
@@ -461,12 +470,8 @@ public class Auth {
     }
 
     public void game(String gameId, AuthResponseHandler responseHandler) {
-        if (gameStream != null) {
-            gameStream.close();
-        }
-        // Track this stream's identity so that when it is deliberately replaced by a later game()
-        // call, the resulting (cancelled) onClose is ignored instead of being reported as a
-        // disconnect that would bounce the user back to the lobby.
+        closeGameStream();
+        // Check stream identity on the main thread because callbacks can outlive a canceled call.
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
@@ -479,13 +484,15 @@ public class Auth {
                                 if (type.equals("gameFull") || type.equals("gameState")) {
                                     mainHandler.post(
                                             () -> {
-                                                responseHandler.onResponse(jsonObject);
+                                                if (gameStream == self[0]) {
+                                                    responseHandler.onResponse(jsonObject);
+                                                }
                                             });
                                 }
                             }
 
                             @Override
-                            public void onClose(boolean sucess) {
+                            public void onClose(boolean success) {
                                 mainHandler.post(
                                         () -> {
                                             if (gameStream != self[0]) {
@@ -493,19 +500,33 @@ public class Auth {
                                                 // intentional.
                                                 return;
                                             }
-                                            responseHandler.onClose(sucess);
                                             gameStream = null;
+                                            responseHandler.onClose(success);
                                         });
                             }
                         });
         gameStream = self[0];
     }
 
+    void closeGameStream() {
+        if (gameStream != null) {
+            gameStream.close();
+            gameStream = null;
+        }
+    }
+
     public void move(
             String gameId,
             String move,
             OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
-        post("/api/board/game/" + gameId + "/move/" + move, null, callback);
+        Request request =
+                new Request.Builder()
+                        .url(LICHESS_HOST + "/api/board/game/" + gameId + "/move/" + move)
+                        .addHeader("Accept", "*/*")
+                        .addHeader("Authorization", "Bearer " + accessToken)
+                        .post(RequestBody.create(new byte[0]))
+                        .build();
+        enqueueJsonResponse(request, callback, true);
     }
 
     public void resign(
@@ -595,10 +616,7 @@ public class Auth {
 
     public void closeStreams() {
         Log.d(TAG, "closeStreams");
-        if (gameStream != null) {
-            gameStream.close();
-            gameStream = null;
-        }
+        closeGameStream();
         if (eventStream != null) {
             eventStream.close();
             eventStream = null;
@@ -660,23 +678,39 @@ public class Auth {
 
     private void enqueueJsonResponse(
             Request request, OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
-        httpClient
+        enqueueJsonResponse(request, callback, false);
+    }
+
+    private void reportUncertainMove(OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        JsonObject error = new JsonObject();
+        error.addProperty("uncertain", true);
+        mainHandler.post(() -> callback.onError(error));
+    }
+
+    private void enqueueJsonResponse(
+            Request request,
+            OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback,
+            boolean moveRequest) {
+        (moveRequest ? httpMoveClient : httpClient)
                 .newCall(request)
                 .enqueue(
                         new Callback() {
                             @Override
                             public void onFailure(Call call, IOException e) {
                                 Log.d(TAG, "onFailure " + e);
-                                mainHandler.post(
-                                        () -> {
-                                            // callback.onError(e);
-                                            // @TODO general error
-                                        });
+                                if (moveRequest) {
+                                    reportUncertainMove(callback);
+                                }
                             }
 
                             @Override
                             public void onResponse(Call call, Response response)
                                     throws IOException {
+                                if (moveRequest && response.code() >= 500) {
+                                    response.close();
+                                    reportUncertainMove(callback);
+                                    return;
+                                }
                                 if (!response.isSuccessful()) {
                                     String responseBody = response.body().string();
                                     try {
@@ -688,6 +722,9 @@ public class Auth {
                                                     callback.onError(jsonObject);
                                                 });
                                     } catch (Exception ex) {
+                                        if (moveRequest) {
+                                            reportUncertainMove(callback);
+                                        }
                                         Log.d(
                                                 TAG,
                                                 "could not parse "
@@ -716,11 +753,9 @@ public class Auth {
                                     }
                                 } catch (Exception ex) {
                                     Log.d(TAG, "Caught " + ex);
-                                    mainHandler.post(
-                                            () -> {
-                                                // callback.onError(ex);
-                                                // @TODO another general error
-                                            });
+                                    if (moveRequest) {
+                                        reportUncertainMove(callback);
+                                    }
                                 }
                             }
                         });

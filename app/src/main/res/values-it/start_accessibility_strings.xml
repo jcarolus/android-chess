@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Gioca contro il motore o un’altra persona su questo dispositivo</string>
+    <string name="start_lichess_description">Gioca online su Lichess</string>
+    <string name="start_practice_description">Esercitati a trovare lo scacco matto in posizioni locali</string>
+    <string name="start_puzzles_description">Risolvi problemi locali di matto in due mosse</string>
+    <string name="start_wifiboard_description">Gioca o condividi una scacchiera con dispositivi vicini tramite Wi-Fi</string>
+    <string name="start_studies_description">Sfoglia e riproduci studi di scacchi</string>
+    <string name="start_database_description">Sfoglia, importa e gestisci le partite salvate</string>
+    <string name="start_boardpreferences_description">Personalizza l’aspetto e i controlli della scacchiera</string>
+    <string name="start_accessibility_preferences_description">Configura la voce, le descrizioni delle case e l’inserimento accessibile delle mosse</string>
+    <string name="start_website_description">Apri il sito dello sviluppatore nel browser</string>
+</resources>

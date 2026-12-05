@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
-    android:layout_height="fill_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="@dimen/screen_padding">
 
@@ -11,7 +11,9 @@
         android:orientation="vertical"
         android:gravity="center">
 
-        <com.google.android.material.card.MaterialCardView style="@style/MyFormCardView">
+        <FrameLayout
+            style="@style/MyFormContainer"
+            android:layout_width="match_parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -38,27 +40,7 @@
                     android:text="@string/lichess_challenge_rated" />
 
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
-        <LinearLayout
-            android:orientation="horizontal"
-            style="@style/MyFormLayout">
-
-            <com.google.android.material.button.MaterialButton
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/button_cancel"
-                android:id="@+id/ButtonPuzzleCancel"
-                android:layout_margin="@dimen/tiny_control_gap" />
-
-            <com.google.android.material.button.MaterialButton
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/button_ok"
-                android:id="@+id/ButtonPuzzleOk"
-                android:layout_margin="@dimen/tiny_control_gap" />
-        </LinearLayout>
     </LinearLayout>
 </ScrollView>

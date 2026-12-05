@@ -1,35 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="advanced_help">
-                 <![CDATA[
-        <h3>Erweitert</h3>
-        <p>Erstellen oder importieren Sie hier Ihre eigenen Inhalte.</p>
-
-        <h4>Spieldatenbank auf SD-Karte exportieren</h4>
-        <p>Alle Partien in der Spieldatenbank können in eine einzige PGN-Datei auf die SD-Karte exportiert werden. Diese Datei heißt chess.pgn; eine vorhandene Datei wird überschrieben.</p>
-
-        <h4>Partien in die Spieldatenbank importieren</h4>
-        <p>Verwenden Sie diese Option, um Partien zur Spieldatenbank hinzuzufügen. Sie können zu einer PGN-Datei navigieren, sie auswählen und importieren.</p>
-
-        <h4>Alle Partien in der Spieldatenbank löschen</h4>
-        <p>Verwenden Sie diese Option, wenn Sie die Spieldatenbank bereinigen möchten. Erstellen Sie vorher unbedingt ein Backup auf die SD-Karte; dieser Vorgang kann nicht rückgängig gemacht werden.</p>
-
-        <h4>Übungssatz erstellen</h4>
-        <p>Erstellt Übungsstellungen aus Partien, die mit Schachmatt enden. Navigieren Sie zur zu verarbeitenden Datei. Fehlgeschlagene Einträge sind normalerweise Partien, die nicht mit Schachmatt endeten oder Duplikate sind.</p>
-
-        <h4>Übungssatz zurücksetzen</h4>
-        <p>Möchten Sie das Üben von vorne beginnen? Dadurch wird auch Ihr durchschnittlicher Zeitmesser zurückgesetzt.</p>
-
-
-                ]]>
-            </string>
     <string name="alert_no">Nein</string>
     <string name="alert_ok">OK</string>
     <string name="alert_yes">Ja</string>
     <string name="app_name">Schach</string>
     <string name="app_name_help">Hilfe</string>
     <string name="app_name_import">Importieren</string>
-    <string name="app_name_pgntools">Erweitert</string>
     <string name="app_name_play">Spielen</string>
     <string name="app_name_playonline">Online spielen</string>
     <string name="app_name_save_games">Gespeicherte Partien</string>
@@ -38,16 +14,16 @@
     <string name="defended_by_pieces">Verteidigt von %1$s</string>
     <string name="button_cancel">Abbrechen</string>
     <string name="button_close">Schließen</string>
-    <string name="button_engine_play_description">Engine spielen</string>
+    <string name="button_engine_play_description">Engine ziehen lassen</string>
     <string name="button_login">Anmelden</string>
     <string name="button_menu_description">Menü</string>
     <string name="button_next_move_description">Nächster Zug</string>
-    <string name="button_next_position">Nächste Position</string>
+    <string name="button_next_position">Nächste Stellung</string>
     <string name="button_ok">OK</string>
     <string name="button_previous_move_description">Vorheriger Zug</string>
-    <string name="button_previous_position">Vorherige Position</string>
+    <string name="button_previous_position">Vorherige Stellung</string>
     <string name="button_register">Registrieren</string>
-    <string name="button_reset_position">Position zurücksetzen</string>
+    <string name="button_reset_position">Stellung zurücksetzen</string>
     <string name="button_save">Speichern</string>
     <string name="button_save_copy">Kopie speichern</string>
     <string name="chessboard_hint_color_scheme">Farbschema</string>
@@ -84,7 +60,7 @@
     <string name="color_hue">Farbton</string>
     <string name="color_saturation">Sättigung</string>
     <string name="color_lightness">Helligkeit</string>
-    <string name="copied_clipboard_success">Partie erfolgreich in Zwischenablage kopiert</string>
+    <string name="copied_clipboard_success">Partie erfolgreich in Zwischenablage kopiert.</string>
     <string name="gamepreferences">Partie-Einstellungen</string>
     <string name="globalpreferences">Globale Einstellungen</string>
     <string name="hotspot_black">♚ Schwarz</string>
@@ -177,8 +153,8 @@
     <string name="lichess_challenge_dialog_message_unrated">Ungewertet</string>
     <string name="lichess_challenge_dialog_message_variant">Variante: %1$s</string>
     <string name="lichess_challenge_posted">Herausforderung erstellt</string>
-    <string name="lichess_confirm_offer_draw">Bestätige, dass du Remis anbieten möchtest</string>
-    <string name="lichess_confirm_resign">Bestätige, dass du aufgeben möchtest</string>
+    <string name="lichess_confirm_offer_draw">Bestätige, dass du Remis anbieten möchtest.</string>
+    <string name="lichess_confirm_resign">Bestätige, dass du aufgeben möchtest.</string>
     <string name="lichess_create_challenge_color">Farbe</string>
     <string name="lichess_create_challenge_color_black">Schwarz</string>
     <string name="lichess_create_challenge_color_random">Zufällig</string>
@@ -188,44 +164,44 @@
     <string name="lichess_create_challenge_rated">Gewertet</string>
     <string name="lichess_create_challenge_time">Zeit</string>
     <string name="lichess_create_challenge_time_control">Zeitkontrolle</string>
-    <string name="lichess_create_challenge_time_correspondence">Korrespondenz</string>
+    <string name="lichess_create_challenge_time_correspondence">Fernschach</string>
     <string name="lichess_create_challenge_time_days">Tage pro Zug</string>
     <string name="lichess_create_challenge_time_increment">Inkrement (s)</string>
     <string name="lichess_create_challenge_time_minutes">Minuten</string>
     <string name="lichess_create_challenge_title">Herausforderung erstellen</string>
     <string name="lichess_create_challenge_variant">Variante</string>
-    <string name="lichess_create_challenge_variant_chess960">Schach 960</string>
+    <string name="lichess_create_challenge_variant_chess960">Fischer-Zufallsschach / 960</string>
     <string name="lichess_create_challenge_variant_standard">Standard</string>
     <string name="lichess_create_seek_title">Suche erstellen</string>
     <string name="lichess_game_cancel_move">Zug abbrechen</string>
     <string name="lichess_game_confirm_move">%1$s bestätigen</string>
     <string name="lichess_game_confirm_moves">Züge bestätigen</string>
-    <string name="lichess_game_disconnected">Spiel getrennt. Prüfe deine Internetverbindung und versuche es erneut</string>
+    <string name="lichess_game_disconnected">Verbindung zur Partie getrennt. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="lichess_game_not_board_compatible">Diese Partie kann hier nicht gespielt werden. Die Lichess Board API erlaubt nur die Zeitkontrollen Schnellschach, Klassisch und Fernschach, nicht Blitz oder Bullet. Spiele sie auf lichess.org.</string>
     <string name="lichess_swiss_not_playable">hier nicht spielbar</string>
-    <string name="lichess_swiss_not_board_compatible">Dieses Turnier kann hier nicht gespielt werden. Nur Schweizer Turniere mit Schnellschach oder Klassisch in Standard/Chess960 funktionieren mit der Board API. Tritt bei und spiele auf lichess.org.</string>
-    <string name="lichess_game_state_aborted">Spiel abgebrochen</string>
-    <string name="lichess_game_state_created">Spiel erstellt</string>
-    <string name="lichess_game_state_mate">Spiel endete mit Schachmatt</string>
-    <string name="lichess_game_state_resigned">Spiel endete durch Aufgabe</string>
+    <string name="lichess_swiss_not_board_compatible">Dieses Turnier kann hier nicht gespielt werden. Nur Schweizer Turniere mit Schnellschach oder Klassisch in Standard oder Fischer-Zufallsschach / 960 funktionieren mit der Board API. Tritt bei und spiele auf lichess.org.</string>
+    <string name="lichess_game_state_aborted">Partie abgebrochen</string>
+    <string name="lichess_game_state_created">Partie erstellt</string>
+    <string name="lichess_game_state_mate">Partie endete mit Schachmatt</string>
+    <string name="lichess_game_state_resigned">Partie endete durch Aufgabe</string>
     <string name="lichess_game_winner">Sieger: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Konnte deine Spiele nicht abrufen. Versuche in 5 Sekunden erneut zu verbinden</string>
+    <string name="lichess_games_connection_error_retry">Deine Partien konnten nicht abgerufen werden. In 5 Sekunden wird erneut versucht, eine Verbindung herzustellen.</string>
     <string name="lichess_lobby_button_challenge">Herausforderung</string>
     <string name="lichess_lobby_button_logout">Abmelden</string>
     <string name="lichess_lobby_button_seek">Suche</string>
     <string name="lichess_lobby_connected">Du bist mit Lichess verbunden</string>
-    <string name="lichess_lobby_handle">Handle</string>
-    <string name="lichess_lobby_ongoing_games">Laufende Spiele</string>
-    <string name="lichess_login_intro">Wenn du Login wählst, wirst du zu Lichess zum Anmelden weitergeleitet</string>
+    <string name="lichess_lobby_handle">Benutzername</string>
+    <string name="lichess_lobby_ongoing_games">Laufende Partien</string>
+    <string name="lichess_login_intro">Wenn du Anmelden wählst, wirst du zu Lichess zum Anmelden weitergeleitet.</string>
     <string name="lichess_my_challenge_closed">Herausforderung geschlossen</string>
     <string name="lichess_my_seek_closed">Suche geschlossen</string>
-    <string name="lichess_opponent_offers_draw">Dein Gegner bietet Remis. Tippe auf Remis, um anzunehmen</string>
+    <string name="lichess_opponent_offers_draw">Dein Gegner bietet Remis. Tippe auf Remis, um anzunehmen.</string>
     <string name="lichess_play_button_draw">Remis</string>
     <string name="lichess_play_button_resign">Aufgeben</string>
     <string name="lichess_seek_posted">Suche erstellt</string>
     <string name="lichess_save_game_to_file">In Datei speichern</string>
     <string name="lichess_save_game_to_database">In Datenbank speichern</string>
-    <string name="lichess_starting">Startet...</string>
+    <string name="lichess_starting">Startet…</string>
     <string name="match_option_color_black">Schwarz</string>
     <string name="match_option_color_random">Zufällig</string>
     <string name="match_option_color_white">Weiß</string>
@@ -237,16 +213,16 @@
     <string name="menu_help">Hilfe</string>
     <string name="menu_load_game">Partie laden</string>
     <string name="menu_new">Neue Partie</string>
-    <string name="menu_new_960">Neue Zufalls-Fischer / 960</string>
+    <string name="menu_new_960">Neue Fischer-Zufallsschach-Partie / 960</string>
     <string name="menu_new_command">Neuer Befehl</string>
     <string name="menu_new_command_message">tippe \u003cNR\u003e am Ende des Befehls für keine Rückgabe\nBeispiel: tell ChessMaster \u003cNR\u003e\n</string>
-    <string name="menu_new_duck">Neue Duck</string>
-    <string name="menu_open_game">Spieldatei öffnen</string>
-    <string name="menu_open_position_file">Positionsdatei öffnen</string>
+    <string name="menu_new_duck">Neue Entenschach-Partie</string>
+    <string name="menu_open_game">Partiedatei öffnen</string>
+    <string name="menu_open_position_file">Stellungsdatei öffnen</string>
     <string name="menu_prefs">Einstellungen</string>
-    <string name="menu_save_game">Partie speichern</string>
-    <string name="menu_save_game_to_file">Spiel in Datei speichern</string>
-    <string name="menu_save_position_to_file">Position in Datei speichern</string>
+    <string name="menu_save_game">Partie in Datenbank speichern</string>
+    <string name="menu_save_game_to_file">Partie in Datei speichern</string>
+    <string name="menu_save_position_to_file">Stellung in Datei speichern</string>
     <string name="menu_set_clock">Uhr stellen</string>
     <string name="menu_setup">Brett einrichten</string>
     <string name="msg_ics_enter_handle">Bitte gib deinen Benutzernamen ein</string>
@@ -283,19 +259,19 @@
             </string>
     <string name="options_level_ply">Suchtiefe (Halbzüge)</string>
     <string name="options_level_time">Bedenkzeit pro Zug</string>
-    <string name="options_play_android">Mensch gegen Android</string>
+    <string name="options_play_android">Mensch gegen Engine</string>
     <string name="options_play_black">Schwarz</string>
     <string name="options_play_human">Mensch gegen Mensch</string>
     <string name="options_play_white">Weiß</string>
     <string name="options_quiescent_off">Quieszenz-Suche aus</string>
     <string name="options_quiescent_on">Quieszenz-Suche an</string>
-    <string name="pgntool_confirm_delete_games">Bist du sicher?</string>
+    <string name="pgntool_delete_item_count">Anzahl der zu löschenden Einträge: %1$d</string>
+    <string name="pgntool_confirm_delete_games">Alle Partien einschließlich Studien aus der Datenbank löschen?</string>
     <string name="pgntool_confirm_practice_reset">Bist du sicher, dass du zurücksetzen willst?</string>
     <string name="pgntool_create_db_explanation">Eröffnungsdatenbank erstellen</string>
     <string name="pgntool_delete_games">Alle Partien in der Datenbank löschen</string>
-    <string name="pgntool_games_deleted">Alle Partien gelöscht</string>
-    <string name="pgntool_export_explanation">Partiendatenbank exportieren</string>
-    <string name="pgntool_help">Hilfe</string>
+    <string name="pgntool_games_deleted">Alle Partien gelöscht.</string>
+    <string name="pgntool_export_explanation">Alle Partien exportieren</string>
     <string name="pgntool_import_explanation">Partien in die Datenbank importieren</string>
     <string name="importing_games">Partien werden importiert…</string>
     <string name="importing_puzzles">Rätsel werden importiert…</string>
@@ -325,8 +301,8 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Online-Spiel-Einstellungen</string>
-    <string name="practice_help">Finde das Matt (kann mehrere Züge dauern).</string>
-    <string name="practice_set_reset">Übungsset wurde zurückgesetzt</string>
+    <string name="practice_help">Finde das Matt.</string>
+    <string name="practice_set_reset">Übungsset wurde zurückgesetzt.</string>
     <string name="pref_field_color_descriptions">Hell/Dunkel zur Feldbeschreibung hinzufügen</string>
     <string name="pref_include_attackers_defenders_descriptions">Angreifer und Verteidiger in die Feldbeschreibung aufnehmen</string>
     <string name="pref_fullscreen">Vollbildmodus aktivieren</string>
@@ -366,8 +342,9 @@
     <string name="pref_haptic_feedback">Haptisches Feedback verwenden</string>
     <string name="pref_speech">Sprachausgabe</string>
     <string name="pref_user_long_move_descriptions">Vollständige Zugbeschreibung verwenden</string>
-    <string name="tts_locale_not_supported">Die Sprachausgabe unterstützt Ihr Gebietsschema nicht</string>
-    <string name="tts_not_loaded">Sprachausgabe konnte nicht geladen werden</string>
+    <string name="tts_locale_not_supported">Die Sprachausgabe unterstützt deine Sprache nicht.</string>
+    <string name="tts_language_differs_from_app">Die Sprachausgabe verwendet eine andere Sprache als die App.</string>
+    <string name="tts_not_loaded">Sprachausgabe konnte nicht geladen werden.</string>
     <string name="tts_example_move">Läufer schlägt G7, Schach</string>
     <string name="tts_selected">Ausgewählt</string>
     <string name="tts_move_takes">schlägt</string>
@@ -386,8 +363,8 @@
     <string name="pref_speech_voice_system_default">Systemstandard</string>
     <string name="pref_turn">Seite</string>
     <string name="pref_turn_desc">Welche Seite du spielst</string>
-    <string name="pref_vs_cpu">gegen CPU</string>
-    <string name="pref_vs_cpu_desc">Spiele gegen die CPU/Engine</string>
+    <string name="pref_vs_cpu">gegen Engine</string>
+    <string name="pref_vs_cpu_desc">Gegen die Engine spielen</string>
     <string name="pref_wakelock">Bildschirm eingeschaltet lassen</string>
     <string name="pref_wakelock_desc">Verhindert, dass dein Gerät in den Ruhezustand geht</string>
     <string name="preferences">Einstellungen</string>
@@ -396,7 +373,7 @@
     <string name="prefs_icsnotificationsummary">Zeigt den Beginn einer Partie mit einem Symbol an</string>
     <string name="puzzle_already_solved">(Stellung bereits gelöst)</string>
     <string name="puzzle_correct_move">Das ist der richtige Zug</string>
-    <string name="puzzle_help">Dies sind schwierige Matt-in-zwei-Rätsel.\nDas Ziel ist, den ersten Zug zu finden, der innerhalb von zwei Zügen zwingend zum Matt führt.\nDas heißt, nach deinem richtigen Zug kann der Gegner ein Matt im nächsten Zug nicht verhindern.\nNach diesem ersten Zug ist das Rätsel gelöst.\nDrücke den „Anzeigen“-Button für die Lösung.\nQuelle: EL ARTE DEL MATE EN DOS von Eduardo Sadier</string>
+    <string name="puzzle_help">Finde das Matt in zwei Zügen.</string>
     <string name="puzzle_not_correct_move"> ist nicht der erwartete Zug</string>
     <string name="puzzle_show">Anzeigen</string>
     <string name="savegame_black">Schwarz</string>
@@ -417,13 +394,12 @@
     <string name="square_with_duck_description">%1$s auf %2$s</string>
     <string name="square_with_color_and_piece_description">%1$s %2$s %3$s</string>
     <string name="square_with_piece_description">%1$s %2$s</string>
-    <string name="start_accessibility_preferences">Bedienungshilfe-Einstellungen</string>
+    <string name="start_accessibility_preferences">Einstellungen zur Barrierefreiheit</string>
     <string name="start_boardpreferences">Schachbrett-Einstellungen</string>
     <string name="start_database">Spieldatenbank</string>
     <string name="start_wifiboard">WLAN-Brett</string>
     <string name="start_ics">Online spielen</string>
     <string name="start_lichess">Lichess</string>
-    <string name="start_pgn">Erweitert</string>
     <string name="start_play">Spielen</string>
     <string name="start_practice">Üben</string>
     <string name="start_puzzles">Rätsel</string>
@@ -457,6 +433,7 @@
     <string name="title_challenge">Herausforderung</string>
     <string name="title_overwrite_main_line">Hauptvariante ab dieser Stellung überschreiben?</string>
     <string name="title_delete_game">Partie löschen</string>
+    <string name="game_delete_failed">Die Partie konnte nicht gelöscht werden. Bitte versuche es erneut.</string>
     <string name="title_edit_command">Befehl bearbeiten</string>
     <string name="title_edit_or_delete">Bearbeiten oder löschen?</string>
     <string name="title_error">Fehler</string>
@@ -477,7 +454,7 @@
     <string name="hotspot_connection_settings">Verbindungseinstellungen</string>
     <string name="hotspot_client">Client</string>
     <string name="hotspot_copy_ip">IP-Adresse kopieren</string>
-    <string name="hotspot_copy_ip_success">IP-Adresse in die Zwischenablage kopiert</string>
+    <string name="hotspot_copy_ip_success">IP-Adresse in die Zwischenablage kopiert.</string>
     <string name="hotspot_disconnect">Verbindung trennen</string>
     <string name="hotspot_local_wifi_share_host_help">Teile die IP-Adresse dieses Geräts mit Zuschauern im selben lokalen WLAN.</string>
     <string name="hotspot_share">Teilen</string>
@@ -558,7 +535,6 @@
     <string name="analysis_move_mistake">Fehler</string>
     <string name="analysis_move_blunder">Grober Fehler</string>
     <string name="analysis_move_forced">Erzwungen</string>
-    <string name="analysis_move_pending">Zug wird analysiert…</string>
     <string name="analysis_move_unavailable">Analyse nicht verfügbar</string>
     <string name="analysis_white_to_move">Weiß am Zug</string>
     <string name="analysis_black_to_move">Schwarz am Zug</string>
@@ -567,6 +543,9 @@
     <string name="pgn_return_main_line">Zur Hauptvariante zurückkehren</string>
     <string name="pgn_promote_variation">Als bevorzugte Fortsetzung festlegen</string>
     <string name="pgn_delete_variation">Variante löschen</string>
+    <string name="menu_truncate_line">Züge ab hier löschen</string>
+    <string name="truncate_line_confirm">%1$s und alle folgenden Züge löschen? Züge: %2$d</string>
+    <string name="truncate_line_confirm_variations">%1$s und alle folgenden Züge einschließlich Varianten löschen? Züge: %2$d</string>
     <string name="engine_evaluation_score">Engine-Bewertung: %1$+.1f Bauern (positive Werte bedeuten Vorteil für Weiß)</string>
     <string name="engine_evaluation_pending">Engine-Bewertung nicht verfügbar</string>
     <string name="analysis_settings">Analyseeinstellungen</string>
@@ -576,9 +555,8 @@
     <string name="analysis_builtin_warning">Installiere für eine bessere Analyse eine OEX-kompatible Schachengine.</string>
     <string name="analysis_dont_show_again">Nicht mehr anzeigen</string>
     <string name="analysis_continue">Weiter</string>
-    <string name="analysis_duck_unsupported">Die Analyse von Entenschach wird nicht unterstützt.</string>
     <string name="new_game_variant_standard">Standard</string>
-    <string name="new_game_variant_duck">Duck</string>
+    <string name="new_game_variant_duck">Entenschach</string>
     <string name="new_game_variant_king_of_the_hill">König des Hügels</string>
     <string name="new_game_variant_chess960">Fischer-Zufallsschach / 960</string>
     <string name="options_target_elo">Ziel-Elo (ungefähr)</string>
@@ -593,6 +571,110 @@
     <string name="share_lichess_profile">Mein Lichess-Profil teilen</string>
     <string name="app_link_invalid">Dieser Chess-Link ist ungültig oder wird nicht unterstützt.</string>
     <string name="app_link_too_large">Diese Partie ist zu groß für einen Link. Teile die vollständige Partie stattdessen als PGN.</string>
-    <string name="app_link_no_engine">Für diese Variante ist keine Engine-Analyse verfügbar. Du kannst das Brett und die Züge ansehen.</string>
     <string name="share_failed">Die Partie konnte nicht geteilt werden. Bitte versuche es erneut.</string>
+
+    <!-- Move entry vocabulary. Separate aliases for the same value with |. -->
+    <string-array name="move_input_ranks">
+        <item>eins|ein</item>
+        <item>zwei</item>
+        <item>drei</item>
+        <item>vier</item>
+        <item>fünf</item>
+        <item>sechs</item>
+        <item>sieben</item>
+        <item>acht</item>
+    </string-array>
+    <string-array name="move_input_promotions">
+        <item>springer</item>
+        <item>läufer</item>
+        <item>turm</item>
+        <item>dame|königin</item>
+    </string-array>
+    <string name="move_input_castle">Rochade|rochieren</string>
+    <string name="move_input_captures">schlägt|nimmt</string>
+    <string name="menu_delete_game_database">Alle Partien einschließlich Studien löschen</string>
+    <string name="practice_delete_confirmation">Alle Übungsstellungen und den Fortschritt löschen?</string>
+    <string name="puzzle_delete_confirmation">Alle Rätselstellungen und den Fortschritt löschen?</string>
+    <string name="collection_restore_prompt">Du hast alle Stellungen gelöscht. Möchtest du die Standardstellungen wiederherstellen?</string>
+    <string name="collection_restore_defaults">Standardstellungen wiederherstellen</string>
+    <string name="collection_empty">Keine Stellungen vorhanden. Über das Menü kannst du Stellungen importieren oder wiederherstellen.</string>
+    <string name="collection_delete_failed">Stellungen konnten nicht gelöscht werden. Bitte versuche es erneut.</string>
+    <string name="lichess_create_challenge_player_invalid">Das ist kein gültiger Lichess-Benutzername.</string>
+    <string name="pgntool_confirm_delete_practice">Alle Übungsstellungen löschen?</string>
+    <string name="pgntool_confirm_delete_puzzles">Alle Rätselstellungen löschen?</string>
+    <string name="pgntool_delete_practice">Alle Übungsstellungen löschen</string>
+    <string name="pgntool_delete_puzzles">Alle Rätselstellungen löschen</string>
+    <string name="pgntool_practice_deleted">Alle Übungsstellungen gelöscht.</string>
+    <string name="pgntool_puzzles_deleted">Alle Rätselstellungen gelöscht.</string>
+    <string name="pgntool_import_busy">Es läuft bereits ein Import.</string>
+    <string name="pieceset_elisa">Elisa</string>
+    <string name="pieceset_artwork_credits">Shapes von flugsio (CC BY-SA 4.0); Firi von James Faure und Kiwen-suwi von neverRare (CC BY 4.0); Celtic und Spatial von Maurizio Monge (MIT). Grafiken für Android angepasst; Firi neu eingefärbt. https://github.com/lichess-org/lila/blob/master/COPYING.md</string>
+    <string name="pieceset_shapes">Shapes</string>
+    <string name="pieceset_firi">Firi</string>
+    <string name="pieceset_kiwen_suwi">Kiwen-suwi</string>
+    <string name="pieceset_spatial">Spatial</string>
+    <string name="pieceset_celtic">Celtic</string>
+    <string name="gameslist_load_failed">Diese Partie konnte nicht geladen werden.</string>
+    <string name="lichess_puzzle_move_failed">Ein Rätselzug konnte nicht ausgeführt werden. Du kannst zum nächsten Rätsel wechseln.</string>
+    <string name="analysis_edit_comment">Kommentar bearbeiten</string>
+    <string name="analysis_comment_hint">Tippen, um einen Kommentar hinzuzufügen</string>
+    <string name="analysis_comment_title">Kommentar nach dem Zug</string>
+    <string name="analysis_start_comment_title">Kommentar vor dem ersten Zug</string>
+    <string name="analysis_engine">Engine</string>
+    <string name="menu_analyse_game">Partie analysieren</string>
+    <string name="menu_new_king_of_the_hill">Neue Partie „König des Hügels“</string>
+    <string name="state_hill_win">König hat den Hügel erreicht</string>
+    <string name="state_duck_stalemate_win">Keine Züge mehr möglich; das gewinnt im Entenschach</string>
+    <string name="options_engine_oex_variant_disabled">Diese Variante verwendet die integrierte Engine.</string>
+    <string name="practice_finished_position">Stellung abgeschlossen</string>
+    <string name="practice_preparing_position">Übungsstellung wird vorbereitet…</string>
+    <string name="practice_completed_collection">Du hast alle Rätsel abgeschlossen!</string>
+    <string name="import_start_failed">Import konnte nicht gestartet werden.</string>
+    <string name="import_failed">Import fehlgeschlagen.</string>
+    <string name="import_duplicates_skipped">Duplikate übersprungen</string>
+    <string name="engine_uninstalled">Engine %1$s deinstalliert</string>
+    <string name="engine_not_installed">Keine Engine installiert</string>
+    <string name="opening_database_uninstalled">Datenbank %1$s deinstalliert</string>
+    <string name="opening_database_not_installed">Keine Datenbank installiert</string>
+    <string name="setup_use_illegal_position">Ungültige Stellung verwenden?</string>
+    <string name="clock_minutes_hint">Minuten</string>
+    <string name="clock_increment_hint">Inkrement in Sekunden</string>
+    <string name="import_added">Hinzugefügt</string>
+    <string name="import_ignored">Ignoriert</string>
+    <string name="pgn_date_hint">PGN-Datum</string>
+    <string name="eco_openings_description">ECO-Eröffnungen</string>
+    <string name="hotspot_result_game_over">Partie beendet</string>
+    <string name="hotspot_result_defeat">Niederlage</string>
+    <string name="hotspot_result_victory">Sieg!</string>
+    <string name="hotspot_result_opponent_resigned">%1$s hat aufgegeben.</string>
+    <string name="hotspot_result_you_resigned">Du hast aufgegeben.</string>
+    <string name="hotspot_result_mate_lost">Du hast durch Schachmatt verloren.</string>
+    <string name="hotspot_result_mate_won">Du hast durch Schachmatt gewonnen.</string>
+    <string name="hotspot_result_draw">Die Partie endet remis.</string>
+    <string name="hotspot_result_stalemate">Die Partie endet durch Patt remis.</string>
+    <string name="hotspot_result_repetition">Die Partie endet durch dreifache Stellungswiederholung remis.</string>
+    <string name="hotspot_result_fifty_moves">Die Partie endet durch die 50-Züge-Regel remis.</string>
+    <string name="hotspot_result_insufficient_material">Die Partie endet wegen unzureichenden Materials remis.</string>
+    <string name="website_open_failed">Keine App zum Öffnen der Website verfügbar.</string>
+    <string name="menu_use_position_as_start">Aktuelle Stellung als Anfang verwenden</string>
+    <string name="use_position_as_start_confirm">Diese Stellung als Anfang verwenden? Frühere Züge, ihre Kommentare und früher abzweigende Varianten werden entfernt. Fortsetzungen ab dieser Stellung bleiben erhalten. Diese Änderung wird automatisch gespeichert und kann nicht rückgängig gemacht werden.</string>
+    <string name="use_position_as_start_failed">Die Anfangsstellung konnte nicht geändert werden.</string>
+    <string name="gameslist_details">Partiedetails</string>
+    <string name="pgn_tags_empty">Keine PGN-Tags</string>
+    <string name="gameslist_white_description">Weiß: %1$s</string>
+    <string name="gameslist_black_description">Schwarz: %1$s</string>
+    <string name="gameslist_date_description">Datum: %1$s</string>
+    <string name="gameslist_event_description">Ereignis: %1$s</string>
+    <string name="gameslist_result_white_wins">Ergebnis: Weiß gewinnt</string>
+    <string name="gameslist_result_black_wins">Ergebnis: Schwarz gewinnt</string>
+    <string name="gameslist_result_draw">Ergebnis: Remis</string>
+    <string name="gameslist_result_unfinished">Ergebnis: Nicht beendet</string>
+    <string name="engine_player_description">Engine</string>
+    <string name="engine_thinking_description">Engine denkt nach</string>
+    <string name="resume_engine_description">Engine fortsetzen</string>
+    <string name="captured_white_pieces">Geschlagene weiße Figuren: %1$s</string>
+    <string name="captured_black_pieces">Geschlagene schwarze Figuren: %1$s</string>
+    <string name="no_captured_white_pieces">Keine geschlagenen weißen Figuren</string>
+    <string name="no_captured_black_pieces">Keine geschlagenen schwarzen Figuren</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

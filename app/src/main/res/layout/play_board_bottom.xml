@@ -1,43 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/LayoutBoardBottom"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="@dimen/compact_row_padding"
-    android:paddingBottom="@dimen/compact_row_padding">
+    android:orientation="horizontal"
+    android:gravity="center_vertical">
 
-    <TableRow android:gravity="center_vertical">
+    <FrameLayout
+        android:layout_width="48dp"
+        android:layout_height="48dp">
 
-        <ImageView
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/ImageBottomTurn"
-            android:src="@drawable/turnempty"
-            android:layout_height="12dip"
-            android:layout_width="12dip"
-            android:layout_marginStart="@dimen/control_gap"
-            android:layout_marginEnd="@dimen/control_gap" />
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/turnempty" />
 
-        <TextView
-            android:id="@+id/TextViewBottomClockTime"
-            android:layout_height="wrap_content"
-            android:layout_width="60dip"
-            android:text="00:00"
-            android:importantForAccessibility="no"
-            style="@style/MyHeaderTextStyle" />
+        <ProgressBar
+            android:id="@+id/SpinnerBottomTurn"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:indeterminateTint="@color/surfaceTextColor"
+            android:contentDescription="@string/engine_thinking_description"
+            android:visibility="invisible" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/TextViewBottomClockTime"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/compact_row_padding"
+        android:layout_marginBottom="@dimen/compact_row_padding"
+        android:layout_width="52dp"
+        android:paddingStart="0dp"
+        android:text="@string/placeholder_clock_time"
+        android:importantForAccessibility="no"
+        style="@style/MyHeaderTextStyle" />
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1">
 
         <TextView
             android:id="@+id/TextViewBottomPlayer"
-            android:layout_width="0dp"
-            android:layout_weight="2"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/compact_row_padding"
+            android:layout_marginBottom="@dimen/compact_row_padding"
             android:maxLines="1"
             android:ellipsize="end"
             style="@style/MyHeaderTextStyle"
             android:text="Title..."
             android:importantForAccessibility="no" />
+    </FrameLayout>
 
-        <jwtc.android.chess.views.ChessPiecesStackView
-            android:layout_width="wrap_content"
-            android:layout_height="24dip"
-            android:id="@+id/bottomPieces" />
-    </TableRow>
-</TableLayout>
+    <jwtc.android.chess.views.ChessPiecesStackView
+        android:importantForAccessibility="yes"
+        android:focusable="true"
+        android:layout_width="wrap_content"
+        android:layout_height="24dip"
+        android:layout_marginTop="@dimen/compact_row_padding"
+        android:layout_marginBottom="@dimen/compact_row_padding"
+        android:id="@+id/bottomPieces" />
+</LinearLayout>

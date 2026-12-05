@@ -1,32 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="advanced_help"><![CDATA[
-        <h3>Дополнительно</h3>
-        <p>Создавайте или импортируйте здесь собственные материалы.</p>
-
-        <h4>Экспорт базы игр на карту SD</h4>
-        <p>Все партии из базы можно экспортировать в один файл PGN на карту SD. Этот файл будет называться chess.pgn; существующий файл будет перезаписан.</p>
-
-        <h4>Импорт партий в базу</h4>
-        <p>Используйте эту опцию, чтобы добавить партии в базу. Можно выбрать файл PGN и импортировать его.</p>
-
-        <h4>Удалить все партии из базы</h4>
-        <p>Используйте эту опцию, если хотите очистить базу. Сначала обязательно сделайте резервную копию на карту SD; это действие нельзя отменить.</p>
-
-        <h4>Создать набор для тренировки</h4>
-        <p>Создаёт учебные позиции из партий, которые закончились матом. Укажите файл для обработки. Неудачные записи — это обычно партии, которые не закончились матом, либо дубликаты.</p>
-
-        <h4>Сбросить набор для тренировки</h4>
-        <p>Хотите начать тренировки заново? Это также сбросит счётчик среднего времени.</p>
-
-        ]]></string>
     <string name="alert_no">Нет</string>
     <string name="alert_ok">OK</string>
     <string name="alert_yes">Да</string>
     <string name="app_name">Шахматы</string>
     <string name="app_name_help">Справка</string>
     <string name="app_name_import">Импорт</string>
-    <string name="app_name_pgntools">Дополнительно</string>
     <string name="app_name_play">Играть</string>
     <string name="app_name_playonline">Играть онлайн</string>
     <string name="app_name_save_games">Сохранённые партии</string>
@@ -74,14 +53,14 @@
     <string name="color_scheme_custom">Пользовательская</string>
     <string name="color_scheme_eink">Оттенки серого (E-ink)</string>
     <string name="custom_square_colors">Пользовательские цвета клеток</string>
-    <string name="custom_dark_square_color">Тёмная клетка</string>
-    <string name="custom_light_square_color">Светлая клетка</string>
+    <string name="custom_dark_square_color">Тёмное поле</string>
+    <string name="custom_light_square_color">Светлое поле</string>
     <string name="choose_dark_square_color">Выбрать цвет тёмной клетки</string>
     <string name="choose_light_square_color">Выбрать цвет светлой клетки</string>
     <string name="color_hue">Оттенок</string>
     <string name="color_saturation">Насыщенность</string>
     <string name="color_lightness">Светлота</string>
-    <string name="copied_clipboard_success">Партия успешно скопирована в буфер</string>
+    <string name="copied_clipboard_success">Партия успешно скопирована в буфер.</string>
     <string name="gamepreferences">Настройки партии</string>
     <string name="globalpreferences">Глобальные настройки</string>
     <string name="hotspot_black">♚ Черные</string>
@@ -174,10 +153,10 @@
     <string name="lichess_challenge_dialog_message_unrated">Нерейтинговая</string>
     <string name="lichess_challenge_dialog_message_variant">Вариант: %1$s</string>
     <string name="lichess_challenge_posted">Вызов отправлен</string>
-    <string name="lichess_confirm_offer_draw">Подтвердите предложение ничьей</string>
-    <string name="lichess_confirm_resign">Подтвердите сдачу</string>
+    <string name="lichess_confirm_offer_draw">Подтвердите предложение ничьей.</string>
+    <string name="lichess_confirm_resign">Подтвердите сдачу.</string>
     <string name="lichess_create_challenge_color">Цвет</string>
-    <string name="lichess_create_challenge_color_black">Черные</string>
+    <string name="lichess_create_challenge_color_black">Чёрные</string>
     <string name="lichess_create_challenge_color_random">Случайно</string>
     <string name="lichess_create_challenge_color_white">Белые</string>
     <string name="lichess_create_challenge_player">Соперник</string>
@@ -191,38 +170,38 @@
     <string name="lichess_create_challenge_time_minutes">Минуты</string>
     <string name="lichess_create_challenge_title">Создать вызов</string>
     <string name="lichess_create_challenge_variant">Вариант</string>
-    <string name="lichess_create_challenge_variant_chess960">Шахматы 960</string>
+    <string name="lichess_create_challenge_variant_chess960">Шахматы Фишера / 960</string>
     <string name="lichess_create_challenge_variant_standard">Стандарт</string>
     <string name="lichess_create_seek_title">Создать поиск</string>
     <string name="lichess_game_cancel_move">Отменить ход</string>
     <string name="lichess_game_confirm_move">Подтвердить %1$s</string>
     <string name="lichess_game_confirm_moves">Подтвердить ходы</string>
-    <string name="lichess_game_disconnected">Игра отключена. Проверьте интернет-соединение и попробуйте снова</string>
+    <string name="lichess_game_disconnected">Игра отключена. Проверьте интернет-соединение и попробуйте снова.</string>
     <string name="lichess_game_not_board_compatible">В эту партию нельзя играть здесь. Board API Lichess поддерживает только контроль времени рапид, классику и игру по переписке, но не блиц или пулю. Играйте её на lichess.org.</string>
     <string name="lichess_swiss_not_playable">нельзя играть здесь</string>
-    <string name="lichess_swiss_not_board_compatible">В этот турнир нельзя играть здесь. С Board API работают только швейцарские турниры с рапидом или классикой в standard/chess960. Присоединяйтесь и играйте на lichess.org.</string>
+    <string name="lichess_swiss_not_board_compatible">В этот турнир нельзя играть здесь. С Board API работают только швейцарские турниры с рапидом или классикой в стандартных шахматах или шахматах Фишера / 960. Присоединяйтесь и играйте на lichess.org.</string>
     <string name="lichess_game_state_aborted">Игра прервана</string>
     <string name="lichess_game_state_created">Игра создана</string>
     <string name="lichess_game_state_mate">Игра завершилась матом</string>
     <string name="lichess_game_state_resigned">Игра завершилась сдачей</string>
     <string name="lichess_game_winner">Победитель: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Не удалось получить ваши игры. Повторное подключение через 5 секунд</string>
+    <string name="lichess_games_connection_error_retry">Не удалось получить ваши игры. Повторное подключение через 5 секунд.</string>
     <string name="lichess_lobby_button_challenge">Вызов</string>
     <string name="lichess_lobby_button_logout">Выйти</string>
     <string name="lichess_lobby_button_seek">Поиск</string>
     <string name="lichess_lobby_connected">Вы подключены к Lichess</string>
-    <string name="lichess_lobby_handle">ник</string>
+    <string name="lichess_lobby_handle">имя пользователя</string>
     <string name="lichess_lobby_ongoing_games">Текущие игры</string>
-    <string name="lichess_login_intro">Когда вы выбираете Войти, вы будете перенаправлены на Lichess для входа</string>
+    <string name="lichess_login_intro">Когда вы выбираете Войти, вы будете перенаправлены на Lichess для входа.</string>
     <string name="lichess_my_challenge_closed">Вызов закрыт</string>
     <string name="lichess_my_seek_closed">Поиск закрыт</string>
-    <string name="lichess_opponent_offers_draw">Соперник предлагает ничью. Нажмите Ничья, чтобы принять</string>
+    <string name="lichess_opponent_offers_draw">Соперник предлагает ничью. Нажмите Ничья, чтобы принять.</string>
     <string name="lichess_play_button_draw">Ничья</string>
     <string name="lichess_play_button_resign">Сдаться</string>
     <string name="lichess_seek_posted">Поиск опубликован</string>
     <string name="lichess_save_game_to_file">Сохранить в файл</string>
     <string name="lichess_save_game_to_database">Сохранить в базу данных</string>
-    <string name="lichess_starting">Запуск...</string>
+    <string name="lichess_starting">Запуск…</string>
     <string name="match_option_color_black">Чёрные</string>
     <string name="match_option_color_random">Случайно</string>
     <string name="match_option_color_white">Белые</string>
@@ -234,14 +213,14 @@
     <string name="menu_help">Справка</string>
     <string name="menu_load_game">Загрузить партию</string>
     <string name="menu_new">Новая партия</string>
-    <string name="menu_new_960">Новый случайный Фишер / 960</string>
+    <string name="menu_new_960">Новая партия в шахматы Фишера / 960</string>
     <string name="menu_new_command">Новая команда</string>
     <string name="menu_new_command_message">напишите \u003cNR\u003e в конце команды без возврата\nпример: tell ChessMaster \u003cNR\u003e\n</string>
-    <string name="menu_new_duck">Новая Duck</string>
+    <string name="menu_new_duck">Новая партия в утиные шахматы</string>
     <string name="menu_open_game">Открыть файл партии</string>
     <string name="menu_open_position_file">Открыть файл позиции</string>
     <string name="menu_prefs">Настройки</string>
-    <string name="menu_save_game">Сохранить партию</string>
+    <string name="menu_save_game">Сохранить партию в базу данных</string>
     <string name="menu_save_game_to_file">Сохранить партию в файл</string>
     <string name="menu_save_position_to_file">Сохранить позицию в файл</string>
     <string name="menu_set_clock">Установить часы</string>
@@ -273,19 +252,19 @@
         ]]></string>
     <string name="options_level_ply">Глубина поиска (полуходы)</string>
     <string name="options_level_time">Время обдумывания хода</string>
-    <string name="options_play_android">Человек против Android</string>
+    <string name="options_play_android">Человек против движка</string>
     <string name="options_play_black">Чёрные</string>
     <string name="options_play_human">Человек против Человека</string>
     <string name="options_play_white">Белые</string>
     <string name="options_quiescent_off">Поиск тишины выключён</string>
     <string name="options_quiescent_on">Поиск тишины включён</string>
-    <string name="pgntool_confirm_delete_games">Вы уверены?</string>
+    <string name="pgntool_delete_item_count">Количество элементов для удаления: %1$d</string>
+    <string name="pgntool_confirm_delete_games">Удалить из базы все партии, включая этюды?</string>
     <string name="pgntool_confirm_practice_reset">Вы уверены, что хотите сбросить?</string>
     <string name="pgntool_create_db_explanation">Создать базу дебютов</string>
     <string name="pgntool_delete_games">Удалить все партии из базы</string>
-    <string name="pgntool_games_deleted">Все партии удалены</string>
-    <string name="pgntool_export_explanation">Экспорт базы партий</string>
-    <string name="pgntool_help">Справка</string>
+    <string name="pgntool_games_deleted">Все партии удалены.</string>
+    <string name="pgntool_export_explanation">Экспортировать все партии</string>
     <string name="pgntool_import_explanation">Импорт партий в базу</string>
     <string name="importing_games">Импорт партий…</string>
     <string name="importing_puzzles">Импорт задач…</string>
@@ -315,8 +294,8 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Настройки онлайн-игры</string>
-    <string name="practice_help">Найди мат (может требоваться несколько ходов).</string>
-    <string name="practice_set_reset">Тренировочный набор сброшен</string>
+    <string name="practice_help">Найди мат.</string>
+    <string name="practice_set_reset">Тренировочный набор сброшен.</string>
     <string name="pref_field_color_descriptions">Добавлять светлое/тёмное к описанию поля</string>
     <string name="pref_include_attackers_defenders_descriptions">Включать атакующие и защищающие фигуры в описание поля</string>
     <string name="pref_fullscreen">Полноэкранный режим</string>
@@ -356,8 +335,9 @@
     <string name="pref_haptic_feedback">Использовать виброотклик</string>
     <string name="pref_speech">Озвучка</string>
     <string name="pref_user_long_move_descriptions">Использовать полное описание хода</string>
-    <string name="tts_locale_not_supported">Преобразование текста в речь не поддерживает вашу локаль</string>
-    <string name="tts_not_loaded">Не удалось загрузить преобразование текста в речь</string>
+    <string name="tts_locale_not_supported">Преобразование текста в речь не поддерживает вашу локаль.</string>
+    <string name="tts_language_differs_from_app">Для озвучивания используется язык, отличный от языка приложения.</string>
+    <string name="tts_not_loaded">Не удалось загрузить преобразование текста в речь.</string>
     <string name="tts_example_move">Слон бьёт на G7, шах</string>
     <string name="tts_selected">Выбрано</string>
     <string name="tts_move_takes">бьет</string>
@@ -376,8 +356,8 @@
     <string name="pref_speech_voice_system_default">Системный по умолчанию</string>
     <string name="pref_turn">Сторона</string>
     <string name="pref_turn_desc">За какую сторону вы играете</string>
-    <string name="pref_vs_cpu">против CPU</string>
-    <string name="pref_vs_cpu_desc">Играть против процессора/движка</string>
+    <string name="pref_vs_cpu">против движка</string>
+    <string name="pref_vs_cpu_desc">Играть против движка</string>
     <string name="pref_wakelock">Не выключать экран</string>
     <string name="pref_wakelock_desc">Предотвращает переход устройства в спящий режим</string>
     <string name="preferences">Настройки</string>
@@ -386,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Сообщает о начале партии значком</string>
     <string name="puzzle_already_solved">(позиция уже решена)</string>
     <string name="puzzle_correct_move">Это правильный ход</string>
-    <string name="puzzle_help">Это сложные задачи мат в два.\nЦель — найти первый ход, ведущий к форсированному мату за два хода.\nПосле правильного хода соперник не сможет избежать мата.\nПосле этого задача считается решённой.\nНажмите «Показать» для решения.\nИсточник: EL ARTE DEL MATE EN DOS, Eduardo Sadier</string>
+    <string name="puzzle_help">Найди мат в два хода.</string>
     <string name="puzzle_not_correct_move"> не является ожидаемым ходом</string>
     <string name="puzzle_show">Показать</string>
     <string name="savegame_black">Чёрные</string>
@@ -413,7 +393,6 @@
     <string name="start_wifiboard">Wi‑Fi-доска</string>
     <string name="start_ics">Играть онлайн</string>
     <string name="start_lichess">Lichess</string>
-    <string name="start_pgn">Дополнительно</string>
     <string name="start_play">Играть</string>
     <string name="start_practice">Тренировка</string>
     <string name="start_puzzles">Задачи</string>
@@ -447,6 +426,7 @@
     <string name="title_challenge">Вызов</string>
     <string name="title_overwrite_main_line">Перезаписать основную линию с этой позиции?</string>
     <string name="title_delete_game">Удалить партию</string>
+    <string name="game_delete_failed">Не удалось удалить партию. Попробуйте ещё раз.</string>
     <string name="title_edit_command">Изменить команду</string>
     <string name="title_edit_or_delete">Изменить или удалить?</string>
     <string name="title_error">Ошибка</string>
@@ -467,7 +447,7 @@
     <string name="hotspot_connection_settings">Настройки подключения</string>
     <string name="hotspot_client">Клиент</string>
     <string name="hotspot_copy_ip">Копировать IP-адрес</string>
-    <string name="hotspot_copy_ip_success">IP-адрес скопирован в буфер обмена</string>
+    <string name="hotspot_copy_ip_success">IP-адрес скопирован в буфер обмена.</string>
     <string name="hotspot_disconnect">Отключиться</string>
     <string name="hotspot_local_wifi_share_host_help">Поделитесь IP-адресом этого устройства с наблюдателями в той же локальной сети Wi-Fi.</string>
     <string name="hotspot_share">Поделиться</string>
@@ -548,7 +528,6 @@
     <string name="analysis_move_mistake">Ошибка</string>
     <string name="analysis_move_blunder">Грубая ошибка</string>
     <string name="analysis_move_forced">Вынужденный</string>
-    <string name="analysis_move_pending">Анализ хода…</string>
     <string name="analysis_move_unavailable">Анализ недоступен</string>
     <string name="analysis_white_to_move">Ход белых</string>
     <string name="analysis_black_to_move">Ход черных</string>
@@ -557,6 +536,9 @@
     <string name="pgn_return_main_line">Вернуться к основной линии</string>
     <string name="pgn_promote_variation">Сделать предпочтительным продолжением</string>
     <string name="pgn_delete_variation">Удалить вариант</string>
+    <string name="menu_truncate_line">Удалить ходы отсюда</string>
+    <string name="truncate_line_confirm">Удалить %1$s и все последующие ходы? Ходов: %2$d</string>
+    <string name="truncate_line_confirm_variations">Удалить %1$s и все последующие ходы, включая варианты? Ходов: %2$d</string>
     <string name="engine_evaluation_score">Оценка движка: %1$+.1f пешек (положительные значения в пользу белых)</string>
     <string name="engine_evaluation_pending">Оценка движка недоступна</string>
     <string name="analysis_settings">Настройки анализа</string>
@@ -566,9 +548,8 @@
     <string name="analysis_builtin_warning">Для более качественного анализа установите шахматный движок, совместимый с OEX.</string>
     <string name="analysis_dont_show_again">Больше не показывать</string>
     <string name="analysis_continue">Продолжить</string>
-    <string name="analysis_duck_unsupported">Анализ шахмат с уткой не поддерживается.</string>
     <string name="new_game_variant_standard">Стандарт</string>
-    <string name="new_game_variant_duck">Duck</string>
+    <string name="new_game_variant_duck">Утиные шахматы</string>
     <string name="new_game_variant_king_of_the_hill">Царь горы</string>
     <string name="new_game_variant_chess960">Шахматы Фишера / 960</string>
     <string name="options_target_elo">Целевой Elo (примерный)</string>
@@ -583,6 +564,110 @@
     <string name="share_lichess_profile">Поделиться моим профилем Lichess</string>
     <string name="app_link_invalid">Эта ссылка Chess недействительна или не поддерживается.</string>
     <string name="app_link_too_large">Эта партия слишком велика для ссылки. Поделитесь полной партией в формате PGN.</string>
-    <string name="app_link_no_engine">Анализ движком недоступен для этого варианта. Можно просматривать доску и ходы.</string>
     <string name="share_failed">Не удалось поделиться партией. Повторите попытку.</string>
+
+    <!-- Move entry vocabulary. Separate aliases for the same value with |. -->
+    <string-array name="move_input_ranks">
+        <item>один|одна</item>
+        <item>два|две</item>
+        <item>три</item>
+        <item>четыре</item>
+        <item>пять</item>
+        <item>шесть</item>
+        <item>семь</item>
+        <item>восемь</item>
+    </string-array>
+    <string-array name="move_input_promotions">
+        <item>конь</item>
+        <item>слон</item>
+        <item>ладья</item>
+        <item>ферзь|королева</item>
+    </string-array>
+    <string name="move_input_castle">рокировка</string>
+    <string name="move_input_captures">бьет|бьёт|берет|берёт</string>
+    <string name="menu_delete_game_database">Удалить все партии, включая этюды</string>
+    <string name="practice_delete_confirmation">Удалить все тренировочные позиции и прогресс?</string>
+    <string name="puzzle_delete_confirmation">Удалить все позиции задач и прогресс?</string>
+    <string name="collection_restore_prompt">Вы удалили все позиции. Хотите восстановить исходный набор?</string>
+    <string name="collection_restore_defaults">Восстановить исходный набор позиций</string>
+    <string name="collection_empty">Нет позиций. Используйте меню, чтобы импортировать или восстановить позиции.</string>
+    <string name="collection_delete_failed">Не удалось удалить позиции. Попробуйте ещё раз.</string>
+    <string name="lichess_create_challenge_player_invalid">Это недопустимое имя пользователя Lichess.</string>
+    <string name="pgntool_confirm_delete_practice">Удалить все тренировочные позиции?</string>
+    <string name="pgntool_confirm_delete_puzzles">Удалить все позиции задач?</string>
+    <string name="pgntool_delete_practice">Удалить все тренировочные позиции</string>
+    <string name="pgntool_delete_puzzles">Удалить все позиции задач</string>
+    <string name="pgntool_practice_deleted">Все тренировочные позиции удалены.</string>
+    <string name="pgntool_puzzles_deleted">Все позиции задач удалены.</string>
+    <string name="pgntool_import_busy">Импорт уже выполняется.</string>
+    <string name="pieceset_elisa">Elisa</string>
+    <string name="pieceset_artwork_credits">Shapes — flugsio (CC BY-SA 4.0); Firi — James Faure и Kiwen-suwi — neverRare (CC BY 4.0); Celtic и Spatial — Maurizio Monge (MIT). Графика адаптирована для Android; цвета Firi изменены. https://github.com/lichess-org/lila/blob/master/COPYING.md</string>
+    <string name="pieceset_shapes">Shapes</string>
+    <string name="pieceset_firi">Firi</string>
+    <string name="pieceset_kiwen_suwi">Kiwen-suwi</string>
+    <string name="pieceset_spatial">Spatial</string>
+    <string name="pieceset_celtic">Celtic</string>
+    <string name="gameslist_load_failed">Не удалось загрузить эту партию.</string>
+    <string name="lichess_puzzle_move_failed">Не удалось выполнить ход в задаче. Можно перейти к следующей задаче.</string>
+    <string name="analysis_edit_comment">Изменить комментарий</string>
+    <string name="analysis_comment_hint">Нажмите, чтобы добавить комментарий</string>
+    <string name="analysis_comment_title">Комментарий после хода</string>
+    <string name="analysis_start_comment_title">Комментарий перед первым ходом</string>
+    <string name="analysis_engine">Движок</string>
+    <string name="menu_analyse_game">Анализировать партию</string>
+    <string name="menu_new_king_of_the_hill">Новая партия «Царь горы»</string>
+    <string name="state_hill_win">Король достиг вершины</string>
+    <string name="state_duck_stalemate_win">Нет допустимых ходов — в утиных шахматах это приносит победу</string>
+    <string name="options_engine_oex_variant_disabled">Этот вариант использует встроенный движок.</string>
+    <string name="practice_finished_position">Позиция завершена</string>
+    <string name="practice_preparing_position">Подготовка тренировочной позиции…</string>
+    <string name="practice_completed_collection">Вы завершили все задачи!</string>
+    <string name="import_start_failed">Не удалось начать импорт.</string>
+    <string name="import_failed">Ошибка импорта.</string>
+    <string name="import_duplicates_skipped">Дубликаты пропущены</string>
+    <string name="engine_uninstalled">Движок %1$s удалён</string>
+    <string name="engine_not_installed">Нет установленных движков</string>
+    <string name="opening_database_uninstalled">База данных %1$s удалена</string>
+    <string name="opening_database_not_installed">Нет установленных баз данных</string>
+    <string name="setup_use_illegal_position">Использовать недопустимую позицию?</string>
+    <string name="clock_minutes_hint">Минуты</string>
+    <string name="clock_increment_hint">Добавление в секундах</string>
+    <string name="import_added">Добавлено</string>
+    <string name="import_ignored">Пропущено</string>
+    <string name="pgn_date_hint">Дата PGN</string>
+    <string name="eco_openings_description">Дебюты ECO</string>
+    <string name="hotspot_result_game_over">Партия окончена</string>
+    <string name="hotspot_result_defeat">Поражение</string>
+    <string name="hotspot_result_victory">Победа!</string>
+    <string name="hotspot_result_opponent_resigned">%1$s сдался.</string>
+    <string name="hotspot_result_you_resigned">Вы сдались.</string>
+    <string name="hotspot_result_mate_lost">Вы проиграли: вам поставлен мат.</string>
+    <string name="hotspot_result_mate_won">Вы выиграли, поставив мат.</string>
+    <string name="hotspot_result_draw">Партия закончилась вничью.</string>
+    <string name="hotspot_result_stalemate">Партия закончилась вничью из-за пата.</string>
+    <string name="hotspot_result_repetition">Партия закончилась вничью из-за троекратного повторения позиции.</string>
+    <string name="hotspot_result_fifty_moves">Партия закончилась вничью по правилу 50 ходов.</string>
+    <string name="hotspot_result_insufficient_material">Партия закончилась вничью из-за недостаточного материала.</string>
+    <string name="website_open_failed">Нет доступного приложения для открытия сайта.</string>
+    <string name="menu_use_position_as_start">Начать с текущей позиции</string>
+    <string name="use_position_as_start_confirm">Использовать эту позицию как начальную? Предыдущие ходы, комментарии к ним и варианты, начинающиеся раньше, будут удалены. Продолжения из этой позиции сохранятся. Изменение сохраняется автоматически, его нельзя отменить.</string>
+    <string name="use_position_as_start_failed">Не удалось изменить начальную позицию.</string>
+    <string name="gameslist_details">Сведения о партии</string>
+    <string name="pgn_tags_empty">Нет тегов PGN</string>
+    <string name="gameslist_white_description">Белые: %1$s</string>
+    <string name="gameslist_black_description">Чёрные: %1$s</string>
+    <string name="gameslist_date_description">Дата: %1$s</string>
+    <string name="gameslist_event_description">Событие: %1$s</string>
+    <string name="gameslist_result_white_wins">Результат: Победа белых</string>
+    <string name="gameslist_result_black_wins">Результат: Победа чёрных</string>
+    <string name="gameslist_result_draw">Результат: Ничья</string>
+    <string name="gameslist_result_unfinished">Результат: Партия не завершена</string>
+    <string name="engine_player_description">Движок</string>
+    <string name="engine_thinking_description">Движок думает</string>
+    <string name="resume_engine_description">Возобновить движок</string>
+    <string name="captured_white_pieces">Взятые белые фигуры: %1$s</string>
+    <string name="captured_black_pieces">Взятые чёрные фигуры: %1$s</string>
+    <string name="no_captured_white_pieces">Нет взятых белых фигур</string>
+    <string name="no_captured_black_pieces">Нет взятых чёрных фигур</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

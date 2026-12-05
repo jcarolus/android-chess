@@ -1,32 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="advanced_help"><![CDATA[
-        <h3>Avansat</h3>
-        <p>Creați sau importați aici conținutul dvs.</p>
-
-        <h4>Exportați baza de date de partide pe cardul SD</h4>
-        <p>Toate partidele din baza de date pot fi exportate într-un singur fișier PGN pe cardul SD. Acest fișier se va numi chess.pgn, iar un fișier existent va fi suprascris.</p>
-
-        <h4>Importați partide în baza de date</h4>
-        <p>Folosiți această opțiune pentru a adăuga partide în baza de date. Vă permite să navigați la un fișier PGN. Selectați-l și alegeți importul.</p>
-
-        <h4>Ștergeți toate partidele din baza de date</h4>
-        <p>Folosiți această opțiune dacă doriți să curățați baza de date. Asigurați-vă că mai întâi faceți o copie de siguranță pe cardul SD; această acțiune nu poate fi anulată.</p>
-
-        <h4>Creați set de antrenament</h4>
-        <p>Creează poziții de antrenament din partide care se termină cu șah mat. Selectați fișierul de procesat. Intrările eșuate sunt de obicei partide care nu s-au încheiat cu șah mat sau sunt duplicate.</p>
-
-        <h4>Resetați setul de antrenament</h4>
-        <p>Doriți să începeți antrenamentul de la zero? Aceasta va reseta și contorul mediei timpului.</p>
-
-        ]]></string>
     <string name="alert_no">Nu</string>
     <string name="alert_ok">OK</string>
     <string name="alert_yes">Da</string>
     <string name="app_name">Șah</string>
     <string name="app_name_help">Ajutor</string>
     <string name="app_name_import">Importă</string>
-    <string name="app_name_pgntools">Avansat</string>
     <string name="app_name_play">Joacă</string>
     <string name="app_name_playonline">Joacă online</string>
     <string name="app_name_save_games">Partide salvate</string>
@@ -81,7 +60,7 @@
     <string name="color_hue">Nuanță</string>
     <string name="color_saturation">Saturație</string>
     <string name="color_lightness">Luminozitate</string>
-    <string name="copied_clipboard_success">Partida copiată în clipboard</string>
+    <string name="copied_clipboard_success">Partida copiată în clipboard.</string>
     <string name="gamepreferences">Setări partidă</string>
     <string name="globalpreferences">Setări globale</string>
     <string name="hotspot_black">♚ Negre</string>
@@ -99,7 +78,7 @@
     <string name="hotspot_mode_local_wifi">Wi‑Fi local</string>
     <string name="hotspot_name_hint">Numele tău</string>
     <string name="hotspot_new">Nou</string>
-    <string name="hotspot_resign">Renunță</string>
+    <string name="hotspot_resign">Abandonează</string>
     <string name="hotspot_status_connecting">Se încearcă conectarea</string>
     <string name="hotspot_status_disconnected">Adversarul tău nu mai este conectat</string>
     <string name="hotspot_status_draw_declined">Oferta de remiză a fost refuzată.</string>
@@ -168,21 +147,21 @@
     <string name="lichess_challenge_by_declined">Provocarea a fost refuzată de %1$s</string>
     <string name="lichess_challenge_dialog_button_accept">Acceptă</string>
     <string name="lichess_challenge_dialog_button_decline">Refuză</string>
-    <string name="lichess_challenge_dialog_message_rated">Cotată</string>
+    <string name="lichess_challenge_dialog_message_rated">Cu rating</string>
     <string name="lichess_challenge_dialog_message_rating">cu rating %1$s</string>
     <string name="lichess_challenge_dialog_message_time_control">Control timp: %1$s</string>
-    <string name="lichess_challenge_dialog_message_unrated">Necotată</string>
+    <string name="lichess_challenge_dialog_message_unrated">Fără rating</string>
     <string name="lichess_challenge_dialog_message_variant">Variantă: %1$s</string>
     <string name="lichess_challenge_posted">Provocare publicată</string>
-    <string name="lichess_confirm_offer_draw">Confirmă că vrei să oferi remiză</string>
-    <string name="lichess_confirm_resign">Confirmă că vrei să renunți</string>
+    <string name="lichess_confirm_offer_draw">Confirmă că vrei să oferi remiză.</string>
+    <string name="lichess_confirm_resign">Confirmă că vrei să renunți.</string>
     <string name="lichess_create_challenge_color">Culoare</string>
-    <string name="lichess_create_challenge_color_black">Negru</string>
+    <string name="lichess_create_challenge_color_black">Negre</string>
     <string name="lichess_create_challenge_color_random">Aleator</string>
-    <string name="lichess_create_challenge_color_white">Alb</string>
+    <string name="lichess_create_challenge_color_white">Albe</string>
     <string name="lichess_create_challenge_player">Adversar</string>
     <string name="lichess_create_challenge_player_required">Introdu mai întâi un adversar.</string>
-    <string name="lichess_create_challenge_rated">Cotată</string>
+    <string name="lichess_create_challenge_rated">Cu rating</string>
     <string name="lichess_create_challenge_time">Timp</string>
     <string name="lichess_create_challenge_time_control">Control timp</string>
     <string name="lichess_create_challenge_time_correspondence">Corespondență</string>
@@ -191,38 +170,38 @@
     <string name="lichess_create_challenge_time_minutes">Minute</string>
     <string name="lichess_create_challenge_title">Creează provocare</string>
     <string name="lichess_create_challenge_variant">Variantă</string>
-    <string name="lichess_create_challenge_variant_chess960">Șah 960</string>
+    <string name="lichess_create_challenge_variant_chess960">Fischer aleator / 960</string>
     <string name="lichess_create_challenge_variant_standard">Standard</string>
     <string name="lichess_create_seek_title">Creează căutare</string>
     <string name="lichess_game_cancel_move">Anulează mutarea</string>
     <string name="lichess_game_confirm_move">Confirmă %1$s</string>
     <string name="lichess_game_confirm_moves">Confirmă mutările</string>
-    <string name="lichess_game_disconnected">Partida s-a deconectat. Verifică conexiunea la internet și încearcă din nou</string>
+    <string name="lichess_game_disconnected">Partida s-a deconectat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="lichess_game_not_board_compatible">Această partidă nu poate fi jucată aici. Board API de la Lichess permite doar cadențele rapid, clasic și prin corespondență, nu blitz sau bullet. Joac-o pe lichess.org.</string>
     <string name="lichess_swiss_not_playable">nejucabil aici</string>
-    <string name="lichess_swiss_not_board_compatible">Acest turneu nu poate fi jucat aici. Cu Board API funcționează doar turneele elvețiene rapid sau clasic în standard/chess960. Alătură-te și joacă pe lichess.org.</string>
+    <string name="lichess_swiss_not_board_compatible">Acest turneu nu poate fi jucat aici. Cu Board API funcționează doar turneele elvețiene rapid sau clasic în șah standard sau Fischer aleator / 960. Alătură-te și joacă pe lichess.org.</string>
     <string name="lichess_game_state_aborted">Partida anulată</string>
     <string name="lichess_game_state_created">Partida creată</string>
     <string name="lichess_game_state_mate">Partida s-a încheiat prin șah mat</string>
     <string name="lichess_game_state_resigned">Partida s-a încheiat prin renunțare</string>
     <string name="lichess_game_winner">Câștigător: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Nu am putut obține partidele tale. Încerc reconectarea în 5 secunde</string>
+    <string name="lichess_games_connection_error_retry">Nu am putut obține partidele tale. Încerc reconectarea în 5 secunde.</string>
     <string name="lichess_lobby_button_challenge">Provocare</string>
     <string name="lichess_lobby_button_logout">Deconectare</string>
     <string name="lichess_lobby_button_seek">Caută</string>
     <string name="lichess_lobby_connected">Ești conectat la Lichess</string>
     <string name="lichess_lobby_handle">utilizator</string>
     <string name="lichess_lobby_ongoing_games">Partide în desfășurare</string>
-    <string name="lichess_login_intro">Când alegi Autentificare, vei fi redirecționat către Lichess pentru autentificare</string>
+    <string name="lichess_login_intro">Când alegi Autentificare, vei fi redirecționat către Lichess pentru autentificare.</string>
     <string name="lichess_my_challenge_closed">Provocare închisă</string>
     <string name="lichess_my_seek_closed">Căutare închisă</string>
-    <string name="lichess_opponent_offers_draw">Adversarul oferă remiză. Apasă Remiză pentru a accepta</string>
+    <string name="lichess_opponent_offers_draw">Adversarul oferă remiză. Apasă Remiză pentru a accepta.</string>
     <string name="lichess_play_button_draw">Remiză</string>
-    <string name="lichess_play_button_resign">Renunță</string>
+    <string name="lichess_play_button_resign">Abandonează</string>
     <string name="lichess_seek_posted">Căutare publicată</string>
     <string name="lichess_save_game_to_file">Salvează în fișier</string>
     <string name="lichess_save_game_to_database">Salvează în baza de date</string>
-    <string name="lichess_starting">Pornire...</string>
+    <string name="lichess_starting">Pornire…</string>
     <string name="match_option_color_black">Negre</string>
     <string name="match_option_color_random">Aleator</string>
     <string name="match_option_color_white">Albe</string>
@@ -234,14 +213,14 @@
     <string name="menu_help">Ajutor</string>
     <string name="menu_load_game">Încarcă partida</string>
     <string name="menu_new">Partidă nouă</string>
-    <string name="menu_new_960">Nou Fischer aleator / 960</string>
+    <string name="menu_new_960">Partidă nouă de Fischer aleator / 960</string>
     <string name="menu_new_command">Comandă nouă</string>
     <string name="menu_new_command_message">scrie \u003cNR\u003e la finalul comenzii pentru fără retur\nexemplu: tell ChessMaster \u003cNR\u003e\n</string>
-    <string name="menu_new_duck">Partidă Duck</string>
+    <string name="menu_new_duck">Partidă nouă de șah cu rața</string>
     <string name="menu_open_game">Deschide fișierul de partidă</string>
     <string name="menu_open_position_file">Deschide fișierul de poziție</string>
     <string name="menu_prefs">Setări</string>
-    <string name="menu_save_game">Salvează partida</string>
+    <string name="menu_save_game">Salvează partida în baza de date</string>
     <string name="menu_save_game_to_file">Salvează partida în fișier</string>
     <string name="menu_save_position_to_file">Salvează poziția în fișier</string>
     <string name="menu_set_clock">Setează ceas</string>
@@ -273,19 +252,19 @@
         ]]></string>
     <string name="options_level_ply">Adâncimea căutării (semi-mutări)</string>
     <string name="options_level_time">Timp de gândire pe mutare</string>
-    <string name="options_play_android">Om vs Android</string>
-    <string name="options_play_black">Negrele</string>
+    <string name="options_play_android">Om contra motor</string>
+    <string name="options_play_black">Negre</string>
     <string name="options_play_human">Om vs Om</string>
-    <string name="options_play_white">Albele</string>
+    <string name="options_play_white">Albe</string>
     <string name="options_quiescent_off">Căutare liniște inactivă</string>
     <string name="options_quiescent_on">Căutare liniște activă</string>
-    <string name="pgntool_confirm_delete_games">Ești sigur?</string>
+    <string name="pgntool_delete_item_count">Elemente de șters: %1$d</string>
+    <string name="pgntool_confirm_delete_games">Ștergi toate partidele din baza de date, inclusiv studiile?</string>
     <string name="pgntool_confirm_practice_reset">Sigur vrei să resetezi?</string>
     <string name="pgntool_create_db_explanation">Creează baza de deschideri</string>
     <string name="pgntool_delete_games">Șterge toate partidele din baza de date</string>
-    <string name="pgntool_games_deleted">Toate partidele au fost șterse</string>
-    <string name="pgntool_export_explanation">Exportă baza de date cu partide</string>
-    <string name="pgntool_help">Ajutor</string>
+    <string name="pgntool_games_deleted">Toate partidele au fost șterse.</string>
+    <string name="pgntool_export_explanation">Exportă toate partidele</string>
     <string name="pgntool_import_explanation">Importă partide în baza de date</string>
     <string name="importing_games">Se importă partidele…</string>
     <string name="importing_puzzles">Se importă problemele…</string>
@@ -315,8 +294,8 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Setări online</string>
-    <string name="practice_help">Găsește șah-matul (poate dura mai multe mutări).</string>
-    <string name="practice_set_reset">Setul de antrenament a fost resetat</string>
+    <string name="practice_help">Găsește șah-matul.</string>
+    <string name="practice_set_reset">Setul de antrenament a fost resetat.</string>
     <string name="pref_field_color_descriptions">Adaugă deschis/închis la descrierea pătratului</string>
     <string name="pref_include_attackers_defenders_descriptions">Include atacatorii și apărătorii în descrierea pătratului</string>
     <string name="pref_fullscreen">Activează ecran complet</string>
@@ -357,7 +336,8 @@
     <string name="pref_speech">Vorbire</string>
     <string name="pref_user_long_move_descriptions">Folosește descrierea completă a mutării</string>
     <string name="tts_locale_not_supported">Funcția text-în-vorbire nu acceptă localizarea dvs.</string>
-    <string name="tts_not_loaded">Nu s-a putut încărca funcția text-în-vorbire</string>
+    <string name="tts_language_differs_from_app">Funcția de redare vocală folosește o altă limbă decât aplicația.</string>
+    <string name="tts_not_loaded">Nu s-a putut încărca funcția text-în-vorbire.</string>
     <string name="tts_example_move">Nebunul capturează la G7, șah</string>
     <string name="tts_selected">Selectat</string>
     <string name="tts_move_takes">capturează</string>
@@ -376,8 +356,8 @@
     <string name="pref_speech_voice_system_default">Implicit sistem</string>
     <string name="pref_turn">Parte</string>
     <string name="pref_turn_desc">Ce parte a tablei joci</string>
-    <string name="pref_vs_cpu">contra CPU</string>
-    <string name="pref_vs_cpu_desc">Joacă împotriva CPU/Motor</string>
+    <string name="pref_vs_cpu">contra motorului</string>
+    <string name="pref_vs_cpu_desc">Joacă împotriva motorului</string>
     <string name="pref_wakelock">Menține ecranul aprins</string>
     <string name="pref_wakelock_desc">Previne intrarea dispozitivului în repaus</string>
     <string name="preferences">Setări</string>
@@ -386,7 +366,7 @@
     <string name="prefs_icsnotificationsummary">Te anunță începutul unui joc cu o pictogramă</string>
     <string name="puzzle_already_solved">(poziția deja rezolvată)</string>
     <string name="puzzle_correct_move">Aceasta este mutarea corectă</string>
-    <string name="puzzle_help">Acestea sunt probleme dificile de mat în două.\nScopul este să găsești prima mutare care duce la un mat forțat în două mutări.\nAdică, după mutarea corectă, adversarul nu mai poate evita matul la următoarea ta mutare.\nDupă acest prim pas, problema e rezolvată.\nApasă „Arată” pentru soluție.\nSursă: EL ARTE DEL MATE EN DOS de Eduardo Sadier</string>
+    <string name="puzzle_help">Găsește matul în două mutări.</string>
     <string name="puzzle_not_correct_move"> nu este mutarea așteptată</string>
     <string name="puzzle_show">Arată</string>
     <string name="savegame_black">Negre</string>
@@ -407,19 +387,18 @@
     <string name="square_with_duck_description">%1$s la %2$s</string>
     <string name="square_with_color_and_piece_description">%1$s %2$s %3$s</string>
     <string name="square_with_piece_description">%1$s %2$s</string>
-    <string name="start_accessibility_preferences">Preferințe de accesibilitate</string>
+    <string name="start_accessibility_preferences">Setări de accesibilitate</string>
     <string name="start_boardpreferences">Setări tablă de șah</string>
     <string name="start_database">Baza de date a partidelor</string>
     <string name="start_wifiboard">Tablă Wi‑Fi</string>
     <string name="start_ics">Joacă online</string>
     <string name="start_lichess">Lichess</string>
-    <string name="start_pgn">Avansat</string>
     <string name="start_play">Joacă</string>
     <string name="start_practice">Antrenament</string>
     <string name="start_puzzles">Probleme</string>
     <string name="start_website">Site-ul dezvoltatorului</string>
     <string name="state_black_forfeits_time">negrele pierd la timp</string>
-    <string name="state_black_resigned">negrele au renunțat</string>
+    <string name="state_black_resigned">negrele au abandonat</string>
     <string name="state_check">șah</string>
     <string name="state_draw_50">remiză (regula celor 50 de mutări)</string>
     <string name="state_draw_agreement">remiză prin acord</string>
@@ -429,7 +408,7 @@
     <string name="state_mate">șah mat</string>
     <string name="state_play">în joc</string>
     <string name="state_white_forfeits_time">albele pierd la timp</string>
-    <string name="state_white_resigned">albele au renunțat</string>
+    <string name="state_white_resigned">albele au abandonat</string>
     <string name="tile_diagonal_stripes">dungi diagonale</string>
     <string name="tile_double_shade">umbrire dublă</string>
     <string name="tile_none">niciunul</string>
@@ -447,6 +426,7 @@
     <string name="title_challenge">Provocare</string>
     <string name="title_overwrite_main_line">Suprascrii linia principală din această poziție?</string>
     <string name="title_delete_game">Șterge partida</string>
+    <string name="game_delete_failed">Partida nu a putut fi ștearsă. Încearcă din nou.</string>
     <string name="title_edit_command">Editează comanda</string>
     <string name="title_edit_or_delete">Editează sau șterge?</string>
     <string name="title_error">Eroare</string>
@@ -461,13 +441,13 @@
     <string name="title_save_game">Salvează partida</string>
     <string name="toast_challenge_posted">Provocare postată</string>
     <string name="lichess_service_unavailable">Serviciul Lichess nu a putut fi pornit. Te rugăm să încerci din nou.</string>
-    <string name="lichess_challenge_rated">Evaluat</string>
-    <string name="lichess_puzzle_solved_rated">Puzzle rezolvat! Ratingul %1$s</string>
+    <string name="lichess_challenge_rated">Cu rating</string>
+    <string name="lichess_puzzle_solved_rated">Problemă rezolvată! Ratingul %1$s</string>
     <string name="lichess_puzzle_solved_hint_rated">Rezolvat cu greșeli. Ratingul %1$s</string>
     <string name="hotspot_connection_settings">Setări conexiune</string>
     <string name="hotspot_client">Client</string>
     <string name="hotspot_copy_ip">Copiază adresa IP</string>
-    <string name="hotspot_copy_ip_success">Adresa IP a fost copiată în clipboard</string>
+    <string name="hotspot_copy_ip_success">Adresa IP a fost copiată în clipboard.</string>
     <string name="hotspot_disconnect">Deconectare</string>
     <string name="hotspot_local_wifi_share_host_help">Partajează adresa IP a acestui dispozitiv cu observatorii din aceeași rețea Wi-Fi locală.</string>
     <string name="hotspot_share">Partajează</string>
@@ -486,9 +466,9 @@
     <string name="pref_speech_engine_system_default">Motor implicit al sistemului</string>
     <string name="pref_speech_voice">Limbă/Voce</string>
     <string name="title_pick_engine">Motor</string>
-    <string name="lichess_lobby_button_puzzle">Puzzle</string>
+    <string name="lichess_lobby_button_puzzle">Problemă</string>
     <string name="lichess_lobby_button_teams">Echipe</string>
-    <string name="lichess_puzzle_title">Obține puzzle</string>
+    <string name="lichess_puzzle_title">Obține o problemă</string>
     <string name="lichess_puzzle_difficulty">Dificultate</string>
     <string name="lichess_puzzle_angle">Temă</string>
     <string name="lichess_team_search">Caută</string>
@@ -548,7 +528,6 @@
     <string name="analysis_move_mistake">Greșeală</string>
     <string name="analysis_move_blunder">Greșeală gravă</string>
     <string name="analysis_move_forced">Forțată</string>
-    <string name="analysis_move_pending">Se analizează mutarea…</string>
     <string name="analysis_move_unavailable">Analiză indisponibilă</string>
     <string name="analysis_white_to_move">Albul la mutare</string>
     <string name="analysis_black_to_move">Negrul la mutare</string>
@@ -557,6 +536,9 @@
     <string name="pgn_return_main_line">Revino la linia principală</string>
     <string name="pgn_promote_variation">Setează drept continuare preferată</string>
     <string name="pgn_delete_variation">Șterge varianta</string>
+    <string name="menu_truncate_line">Șterge mutările de aici</string>
+    <string name="truncate_line_confirm">Ștergi %1$s și toate mutările următoare? Mutări: %2$d</string>
+    <string name="truncate_line_confirm_variations">Ștergi %1$s și toate mutările următoare, inclusiv variantele? Mutări: %2$d</string>
     <string name="engine_evaluation_score">Evaluarea motorului: %1$+.1f pioni (valorile pozitive favorizează albul)</string>
     <string name="engine_evaluation_pending">Evaluarea motorului nu este disponibilă</string>
     <string name="analysis_settings">Setări de analiză</string>
@@ -566,9 +548,8 @@
     <string name="analysis_builtin_warning">Pentru o analiză mai bună, instalează un motor de șah compatibil cu OEX.</string>
     <string name="analysis_dont_show_again">Nu mai afișa</string>
     <string name="analysis_continue">Continuă</string>
-    <string name="analysis_duck_unsupported">Analiza pentru șahul cu rața nu este acceptată.</string>
     <string name="new_game_variant_standard">Standard</string>
-    <string name="new_game_variant_duck">Duck</string>
+    <string name="new_game_variant_duck">Șah cu rața</string>
     <string name="new_game_variant_king_of_the_hill">Regele dealului</string>
     <string name="new_game_variant_chess960">Fischer aleator / 960</string>
     <string name="options_target_elo">Elo țintă (aproximativ)</string>
@@ -578,11 +559,115 @@
     <string name="share_game_link">Distribuie linkul partidei</string>
     <string name="share_position_link">Distribuie linkul poziției</string>
     <string name="share_pgn">Distribuie PGN</string>
-    <string name="share_chess_link">Distribuie</string>
+    <string name="share_chess_link">Partajează</string>
     <string name="share_invitation">Distribuie invitația</string>
     <string name="share_lichess_profile">Distribuie profilul meu Lichess</string>
     <string name="app_link_invalid">Acest link Chess este invalid sau incompatibil.</string>
     <string name="app_link_too_large">Partida este prea mare pentru un link. Distribuie partida completă în format PGN.</string>
-    <string name="app_link_no_engine">Analiza motorului nu este disponibilă pentru această variantă. Poți explora tabla și mutările.</string>
     <string name="share_failed">Partida nu a putut fi distribuită. Încearcă din nou.</string>
+
+    <!-- Move entry vocabulary. Separate aliases for the same value with |. -->
+    <string-array name="move_input_ranks">
+        <item>unu|una</item>
+        <item>doi|două</item>
+        <item>trei</item>
+        <item>patru</item>
+        <item>cinci</item>
+        <item>șase</item>
+        <item>șapte</item>
+        <item>opt</item>
+    </string-array>
+    <string-array name="move_input_promotions">
+        <item>cal</item>
+        <item>nebun</item>
+        <item>turn</item>
+        <item>damă|regină</item>
+    </string-array>
+    <string name="move_input_castle">rocadă</string>
+    <string name="move_input_captures">ia|capturează</string>
+    <string name="menu_delete_game_database">Șterge toate partidele, inclusiv studiile</string>
+    <string name="practice_delete_confirmation">Ștergi toate pozițiile de antrenament și progresul?</string>
+    <string name="puzzle_delete_confirmation">Ștergi toate pozițiile problemelor și progresul?</string>
+    <string name="collection_restore_prompt">Ai șters toate pozițiile. Vrei să restabilești pozițiile implicite?</string>
+    <string name="collection_restore_defaults">Restabilește pozițiile implicite</string>
+    <string name="collection_empty">Nu există poziții. Folosește meniul pentru a importa sau a restabili poziții.</string>
+    <string name="collection_delete_failed">Pozițiile nu au putut fi șterse. Încearcă din nou.</string>
+    <string name="lichess_create_challenge_player_invalid">Acesta nu este un nume de utilizator Lichess valid.</string>
+    <string name="pgntool_confirm_delete_practice">Ștergi toate pozițiile de antrenament?</string>
+    <string name="pgntool_confirm_delete_puzzles">Ștergi toate pozițiile problemelor?</string>
+    <string name="pgntool_delete_practice">Șterge toate pozițiile de antrenament</string>
+    <string name="pgntool_delete_puzzles">Șterge toate pozițiile problemelor</string>
+    <string name="pgntool_practice_deleted">Toate pozițiile de antrenament au fost șterse.</string>
+    <string name="pgntool_puzzles_deleted">Toate pozițiile problemelor au fost șterse.</string>
+    <string name="pgntool_import_busy">Un import este deja în curs.</string>
+    <string name="pieceset_elisa">Elisa</string>
+    <string name="pieceset_artwork_credits">Shapes de flugsio (CC BY-SA 4.0); Firi de James Faure și Kiwen-suwi de neverRare (CC BY 4.0); Celtic și Spatial de Maurizio Monge (MIT). Grafică adaptată pentru Android; Firi recolorat. https://github.com/lichess-org/lila/blob/master/COPYING.md</string>
+    <string name="pieceset_shapes">Shapes</string>
+    <string name="pieceset_firi">Firi</string>
+    <string name="pieceset_kiwen_suwi">Kiwen-suwi</string>
+    <string name="pieceset_spatial">Spatial</string>
+    <string name="pieceset_celtic">Celtic</string>
+    <string name="gameslist_load_failed">Această partidă nu a putut fi încărcată.</string>
+    <string name="lichess_puzzle_move_failed">Nu s-a putut executa o mutare a problemei. Poți trece la problema următoare.</string>
+    <string name="analysis_edit_comment">Editează comentariul</string>
+    <string name="analysis_comment_hint">Atinge pentru a adăuga un comentariu</string>
+    <string name="analysis_comment_title">Comentariu după mutare</string>
+    <string name="analysis_start_comment_title">Comentariu înaintea primei mutări</string>
+    <string name="analysis_engine">Motor</string>
+    <string name="menu_analyse_game">Analizează partida</string>
+    <string name="menu_new_king_of_the_hill">Partidă nouă Regele dealului</string>
+    <string name="state_hill_win">Regele a ajuns pe deal</string>
+    <string name="state_duck_stalemate_win">Nu mai sunt mutări posibile, ceea ce aduce victoria în șahul cu rața</string>
+    <string name="options_engine_oex_variant_disabled">Această variantă folosește motorul integrat.</string>
+    <string name="practice_finished_position">Poziție încheiată</string>
+    <string name="practice_preparing_position">Se pregătește poziția de antrenament…</string>
+    <string name="practice_completed_collection">Ai terminat toate problemele!</string>
+    <string name="import_start_failed">Importul nu a putut fi pornit.</string>
+    <string name="import_failed">Import eșuat.</string>
+    <string name="import_duplicates_skipped">Duplicate omise</string>
+    <string name="engine_uninstalled">Motorul %1$s a fost dezinstalat</string>
+    <string name="engine_not_installed">Niciun motor instalat</string>
+    <string name="opening_database_uninstalled">Baza de date %1$s a fost dezinstalată</string>
+    <string name="opening_database_not_installed">Nicio bază de date instalată</string>
+    <string name="setup_use_illegal_position">Folosești o poziție ilegală?</string>
+    <string name="clock_minutes_hint">Minute</string>
+    <string name="clock_increment_hint">Increment în secunde</string>
+    <string name="import_added">Adăugate</string>
+    <string name="import_ignored">Ignorate</string>
+    <string name="pgn_date_hint">Dată PGN</string>
+    <string name="eco_openings_description">Deschideri ECO</string>
+    <string name="hotspot_result_game_over">Partidă încheiată</string>
+    <string name="hotspot_result_defeat">Înfrângere</string>
+    <string name="hotspot_result_victory">Victorie!</string>
+    <string name="hotspot_result_opponent_resigned">%1$s a abandonat.</string>
+    <string name="hotspot_result_you_resigned">Ai abandonat.</string>
+    <string name="hotspot_result_mate_lost">Ai pierdut prin șah mat.</string>
+    <string name="hotspot_result_mate_won">Ai câștigat prin șah mat.</string>
+    <string name="hotspot_result_draw">Partida este remiză.</string>
+    <string name="hotspot_result_stalemate">Partida este remiză prin pat.</string>
+    <string name="hotspot_result_repetition">Partida este remiză prin repetarea de trei ori a poziției.</string>
+    <string name="hotspot_result_fifty_moves">Partida este remiză conform regulii celor 50 de mutări.</string>
+    <string name="hotspot_result_insufficient_material">Partida este remiză din cauza materialului insuficient.</string>
+    <string name="website_open_failed">Nu există nicio aplicație disponibilă pentru a deschide site-ul.</string>
+    <string name="menu_use_position_as_start">Folosește poziția curentă ca început</string>
+    <string name="use_position_as_start_confirm">Folosești această poziție ca început? Mutările anterioare, comentariile lor și variantele care încep mai devreme vor fi eliminate. Continuările din această poziție vor fi păstrate. Modificarea se salvează automat și nu poate fi anulată.</string>
+    <string name="use_position_as_start_failed">Poziția inițială nu a putut fi schimbată.</string>
+    <string name="gameslist_details">Detaliile partidei</string>
+    <string name="pgn_tags_empty">Nu există etichete PGN</string>
+    <string name="gameslist_white_description">Albe: %1$s</string>
+    <string name="gameslist_black_description">Negre: %1$s</string>
+    <string name="gameslist_date_description">Data: %1$s</string>
+    <string name="gameslist_event_description">Eveniment: %1$s</string>
+    <string name="gameslist_result_white_wins">Rezultat: Câștigă albele</string>
+    <string name="gameslist_result_black_wins">Rezultat: Câștigă negrele</string>
+    <string name="gameslist_result_draw">Rezultat: Remiză</string>
+    <string name="gameslist_result_unfinished">Rezultat: Partidă neterminată</string>
+    <string name="engine_player_description">Motor</string>
+    <string name="engine_thinking_description">Motorul gândește</string>
+    <string name="resume_engine_description">Reia motorul</string>
+    <string name="captured_white_pieces">Piese albe capturate: %1$s</string>
+    <string name="captured_black_pieces">Piese negre capturate: %1$s</string>
+    <string name="no_captured_white_pieces">Nicio piesă albă capturată</string>
+    <string name="no_captured_black_pieces">Nicio piesă neagră capturată</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

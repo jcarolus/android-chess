@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Spiele gegen die Engine oder eine andere Person auf diesem Gerät</string>
+    <string name="start_lichess_description">Spiele online auf Lichess</string>
+    <string name="start_practice_description">Übe das Mattsetzen in lokalen Übungsstellungen</string>
+    <string name="start_puzzles_description">Löse lokale Matt-in-zwei-Aufgaben</string>
+    <string name="start_wifiboard_description">Spiele oder teile ein Brett mit Geräten in der Nähe über WLAN</string>
+    <string name="start_studies_description">Durchsuche Schachstudien und spiele sie nach</string>
+    <string name="start_database_description">Durchsuche, importiere und verwalte gespeicherte Partien</string>
+    <string name="start_boardpreferences_description">Passe das Aussehen und die Bedienung des Bretts an</string>
+    <string name="start_accessibility_preferences_description">Konfiguriere Sprache, Feldbeschreibungen und barrierefreie Zugeingabe</string>
+    <string name="start_website_description">Öffne die Website des Entwicklers im Browser</string>
+</resources>

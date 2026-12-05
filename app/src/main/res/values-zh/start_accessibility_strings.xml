@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s。%2$s</string>
+    <string name="start_play_description">在此设备上与引擎或其他人对弈</string>
+    <string name="start_lichess_description">在 Lichess 上在线对弈</string>
+    <string name="start_practice_description">在本地练习局面中练习寻找将杀</string>
+    <string name="start_puzzles_description">解答本地两步杀棋题</string>
+    <string name="start_wifiboard_description">通过 WiFi 与附近的设备对弈或共享棋盘</string>
+    <string name="start_studies_description">浏览并回放国际象棋研究</string>
+    <string name="start_database_description">浏览、导入和管理已保存的棋局</string>
+    <string name="start_boardpreferences_description">自定义棋盘外观和操作方式</string>
+    <string name="start_accessibility_preferences_description">配置语音、棋格描述和无障碍走棋输入</string>
+    <string name="start_website_description">在浏览器中打开开发者网站</string>
+</resources>

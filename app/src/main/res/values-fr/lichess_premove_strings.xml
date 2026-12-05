@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">Annuler %1$d précoup</item>
+        <item quantity="many">Annuler %1$d précoups</item>
+        <item quantity="other">Annuler %1$d précoups</item>
+    </plurals>
+    <string name="lichess_premove_description">Précoup %1$d : %2$s.</string>
+    <string name="lichess_premoves_cancelled">Précoups annulés.</string>
+</resources>

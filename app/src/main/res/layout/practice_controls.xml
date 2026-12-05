@@ -5,9 +5,33 @@
     android:layout_height="match_parent">
 
     <LinearLayout
+        android:id="@+id/play_controls_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="@dimen/panel_padding">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/TextViewSolution"
+                style="@style/MyPaneTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="@dimen/board_control_gap"
+                android:accessibilityLiveRegion="assertive" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonMenu"
+                app:icon="@drawable/ic_three_dots_vertical"
+                android:contentDescription="@string/button_menu_description"
+                style="?attr/chessImageButtonStyle" />
+        </LinearLayout>
 
         <RelativeLayout
             android:layout_width="fill_parent"
@@ -43,27 +67,13 @@
 
             <TextView
                 android:id="@+id/TextViewPercentage"
-                android:text="0%"
+                android:text="@string/placeholder_percentage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_toStartOf="@id/ButtonPracticeNext"
                 android:layout_centerVertical="true"
                 style="@style/MyHeaderTextStyle" />
         </RelativeLayout>
-
-        <TextView
-            android:id="@+id/TextViewSolution"
-            style="@style/MyPaneTextStyle"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/board_control_gap"
-            android:accessibilityLiveRegion="assertive" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/control_gap"
-            android:text="@string/practice_help" />
 
         <com.google.android.flexbox.FlexboxLayout
             android:layout_width="match_parent"

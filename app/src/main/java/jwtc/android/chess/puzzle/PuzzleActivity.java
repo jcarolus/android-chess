@@ -7,14 +7,24 @@ import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.SeekBar;
 import android.widget.TextView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.view.ViewCompat;
 import com.google.android.material.button.MaterialButton;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.matecollection.MateCollection;
+import jwtc.android.chess.matecollection.MateCollectionDefaults;
+import jwtc.android.chess.matecollection.MateCollectionMoveIntake;
 import jwtc.android.chess.matecollection.MateKind;
 import jwtc.android.chess.matecollection.MateScore;
+import jwtc.android.chess.moveintake.MoveIntake;
+import jwtc.android.chess.moveintake.MoveOutcome;
+import jwtc.android.chess.play.MenuDialog;
+import jwtc.android.chess.play.MoveEntry;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.services.MoveSpeech;
 import jwtc.android.chess.tools.ImportActivity;
@@ -24,29 +34,26 @@ import jwtc.chess.board.BoardConstants;
 public class PuzzleActivity extends ChessBoardActivity implements MateCollection.Listener {
     private static final String TAG = "PuzzleActivity";
     private MateCollection mateCollection;
-    private TextView textViewPuzzleText, textViewSolution;
+    private MateCollectionDefaults collectionDefaults;
+    private boolean emptyCollection;
+    private MoveEntry moveEntry;
+    private TextView textViewPuzzleText, textViewSolution, textViewPuzzlePosition;
     private ImageView imageTurn;
     private MaterialButton butPrev, butNext, butRetry, butShow;
     private ImageView imgStatus;
+    private SeekBar seekBarPuzzles;
+    private boolean seeking;
 
     @Override
-    public boolean requestMove(int from, int to) {
-        if (gameApi.isEnded()) {
+    protected MoveIntake moveIntake() {
+        return new MateCollectionMoveIntake(gameApi, mateCollection);
+    }
+
+    @Override
+    protected void onMoveRejected(MoveOutcome.Reason reason) {
+        if (reason == MoveOutcome.Reason.ENDED) {
             setMessage(getString(R.string.puzzle_already_solved));
-            rebuildBoard();
-            return false;
         }
-
-        if (!mateCollection.isUsersTurn()) {
-            rebuildBoard();
-            return false;
-        }
-
-        if (super.requestMove(from, to)) {
-            return true;
-        }
-        rebuildBoard();
-        return false;
     }
 
     @Override
@@ -59,9 +66,16 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
 
         gameApi = new GameApi();
         mateCollection = new MateCollection(this, MateKind.MATE_IN_TWO_PUZZLES, gameApi, this);
+        collectionDefaults =
+                new MateCollectionDefaults(
+                        this,
+                        MateKind.MATE_IN_TWO_PUZZLES,
+                        savedInstanceState,
+                        this::importDefaultPositions);
 
         textViewPuzzleText = findViewById(R.id.TextViewPuzzleText);
         textViewSolution = findViewById(R.id.TextViewSolution);
+        textViewPuzzlePosition = findViewById(R.id.TextViewPuzzlePosition);
         textViewWhitePieces = findViewById(R.id.TextViewWhitePieces);
         textViewBlackPieces = findViewById(R.id.TextViewBlackPieces);
         imageTurn = findViewById(R.id.ImageTurn);
@@ -74,6 +88,29 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
         butNext = findViewById(R.id.ButtonPuzzleNext);
         butNext.setOnClickListener(arg0 -> mateCollection.next());
 
+        seekBarPuzzles = findViewById(R.id.SeekBarPuzzles);
+        seekBarPuzzles.setOnSeekBarChangeListener(
+                new SeekBar.OnSeekBarChangeListener() {
+                    @Override
+                    public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                        updatePuzzlePosition(progress);
+                        if (fromUser && !seeking) {
+                            mateCollection.selectPosition(progress);
+                        }
+                    }
+
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {
+                        seeking = true;
+                    }
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {
+                        seeking = false;
+                        mateCollection.selectPosition(seekBar.getProgress());
+                    }
+                });
+
         butRetry = findViewById(R.id.ButtonPuzzleRetry);
         butRetry.setOnClickListener(arg0 -> mateCollection.retry());
 
@@ -83,6 +120,33 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
         switchSound = findViewById(R.id.SwitchSound);
         switchMoveToSpeech = findViewById(R.id.SwitchSpeech);
 
+        ActivityResultLauncher<String[]> pickFile =
+                registerForActivityResult(
+                        new ActivityResultContracts.OpenDocument(),
+                        uri -> {
+                            if (uri != null) {
+                                Intent intent = new Intent(this, ImportActivity.class);
+                                intent.setData(uri);
+                                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                intent.putExtra("mode", ImportService.IMPORT_PUZZLES);
+                                startActivity(intent);
+                            }
+                        });
+        View.OnClickListener openMenu =
+                v ->
+                        new MenuDialog(
+                                        this,
+                                        (request, data) ->
+                                                onMenuItem(data.getString("item"), pickFile),
+                                        0,
+                                        emptyCollection
+                                                ? R.array.puzzle_empty_menu
+                                                : R.array.puzzle_menu)
+                                .show();
+        findViewById(R.id.ButtonMenu).setOnClickListener(openMenu);
+        findViewById(R.id.EmptyCollectionMenu).setOnClickListener(openMenu);
+
+        moveEntry = new MoveEntry(this);
         afterCreate();
         View boardAreaLayout = findViewById(R.id.board_area);
         if (boardAreaLayout == null) {
@@ -97,6 +161,33 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
                 findViewById(R.id.play_board_bottom));
 
         chessBoardView.setNextFocusRightId(R.id.ButtonPuzzlePrevious);
+    }
+
+    private void onMenuItem(String item, ActivityResultLauncher<String[]> pickFile) {
+        if (getString(R.string.pgntool_import_puzzle).equals(item)) {
+            pickFile.launch(new String[] {"*/*"});
+        } else if (getString(R.string.collection_restore_defaults).equals(item)) {
+            collectionDefaults.restoreDefaults();
+        } else if (getString(R.string.pgntool_delete_puzzles).equals(item)) {
+            confirmDeleteCollection();
+        }
+    }
+
+    private void confirmDeleteCollection() {
+        openConfirmDialog(
+                getString(R.string.puzzle_delete_confirmation)
+                        + "\n\n"
+                        + getString(
+                                R.string.pgntool_delete_item_count,
+                                MateCollection.countPositions(this, MateKind.MATE_IN_TWO_PUZZLES)),
+                getString(R.string.choice_delete),
+                getString(R.string.button_cancel),
+                () -> {
+                    mateCollection.pause();
+                    collectionDefaults.deleteAllPositions();
+                    mateCollection.resume();
+                },
+                null);
     }
 
     @Override
@@ -116,11 +207,17 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     protected void onPause() {
         super.onPause();
 
+        moveEntry.reset();
         mateCollection.pause();
     }
 
     @Override
     public void onPositionStarted(int position, int total, int usersColor) {
+        showCollection(true);
+        seekBarPuzzles.setMax(total - 1);
+        seekBarPuzzles.setProgress(position);
+        updatePuzzlePosition(position);
+        seekBarPuzzles.setEnabled(total > 1);
         chessBoardView.setRotated(usersColor == BoardConstants.BLACK);
         imgStatus.setImageResource(R.drawable.ic_check_none);
         butShow.setEnabled(true);
@@ -137,14 +234,53 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
 
         textViewPuzzleText.setText("# " + (position + 1) + " - " + sWhite);
         textViewSolution.setText("");
+        updateMoveEntry();
+    }
+
+    private void updatePuzzlePosition(int position) {
+        textViewPuzzlePosition.setText(
+                getString(R.string.puzzle_position, position + 1, seekBarPuzzles.getMax() + 1));
+        ViewCompat.setStateDescription(
+                seekBarPuzzles,
+                getString(R.string.study_position, position + 1, seekBarPuzzles.getMax() + 1));
     }
 
     @Override
     public void onEmptyCollection() {
-        Intent intent = new Intent();
-        intent.setClass(PuzzleActivity.this, ImportActivity.class);
+        showCollection(false);
+        moveEntry.update(null, null);
+        collectionDefaults.onEmptyCollection();
+    }
+
+    private void importDefaultPositions() {
+        Intent intent = new Intent(this, ImportActivity.class);
         intent.putExtra("mode", ImportService.IMPORT_PUZZLES);
-        startActivityForResult(intent, ImportService.IMPORT_PUZZLES);
+        startActivity(intent);
+    }
+
+    private void showCollection(boolean hasPositions) {
+        emptyCollection = !hasPositions;
+        findViewById(R.id.board_area).setVisibility(hasPositions ? View.VISIBLE : View.INVISIBLE);
+        findViewById(R.id.play_controls)
+                .setVisibility(hasPositions ? View.VISIBLE : View.INVISIBLE);
+        findViewById(R.id.EmptyCollection).setVisibility(hasPositions ? View.GONE : View.VISIBLE);
+        butPrev.setEnabled(hasPositions);
+        butNext.setEnabled(hasPositions);
+        butRetry.setEnabled(hasPositions);
+        butShow.setEnabled(hasPositions);
+        seekBarPuzzles.setEnabled(hasPositions);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        collectionDefaults.saveState(state);
+    }
+
+    @Override
+    protected void onDestroy() {
+        collectionDefaults.close();
+        super.onDestroy();
     }
 
     @Override
@@ -203,6 +339,11 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
 
         updateSelectedSquares();
         updatePieces();
+        updateMoveEntry();
+    }
+
+    private void updateMoveEntry() {
+        moveEntry.update(gameApi, gameApi.getCurrentNode());
     }
 
     @Override

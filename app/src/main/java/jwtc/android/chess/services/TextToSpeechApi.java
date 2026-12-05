@@ -4,7 +4,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.os.Handler;
 import android.os.LocaleList;
+import android.os.Looper;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -16,15 +18,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Supplier;
 
-public class TextToSpeechApi implements TextToSpeech.OnInitListener {
+public class TextToSpeechApi {
     private static final String TAG = "TextToSpeechApi";
     private static final String PROTECTED_PREFIX = "protected-";
     private static final String LAST_MOVE_PREFIX = "last-move-";
+    private static final ExecutorService shutdownExecutor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final Context context;
     private TextToSpeech textToSpeech;
     private final Object speechStateLock = new Object();
     private final LastMoveSpeechQueue lastMoveSpeechQueue = new LastMoveSpeechQueue();
+    private final SpeechQueue speechQueue = new SpeechQueue();
     private SharedPreferences prefs;
     private final InitStateListener initStateListener;
     private final LocaleList appLocales;
@@ -34,6 +42,7 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
     private boolean enabled = true;
     private boolean initializing = false;
     private boolean ready = false;
+    private int initializationGeneration = 0;
     private int lastInitStatus = TextToSpeech.ERROR;
     private int lastLanguageStatus = TextToSpeech.LANG_NOT_SUPPORTED;
     private final Map<Locale, Integer> localeAvailabilityCache = new HashMap<>();
@@ -121,7 +130,7 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
                 lastMoveSpeechQueue.clear();
             }
             String id = "utt-" + System.nanoTime();
-            this.textToSpeech.speak(sMoveSpeech, queueMode, null, id);
+            submitSpeech(sMoveSpeech, queueMode, id);
         }
     }
 
@@ -141,10 +150,7 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
             String id = prefix + System.nanoTime();
             boolean append = lastMoveSpeechQueue.start(id, protectSpeech);
             int queueMode = append ? TextToSpeech.QUEUE_ADD : TextToSpeech.QUEUE_FLUSH;
-            int result = this.textToSpeech.speak(sMoveSpeech, queueMode, null, id);
-            if (result == TextToSpeech.ERROR) {
-                lastMoveSpeechQueue.finish(id);
-            }
+            submitSpeech(sMoveSpeech, queueMode, id);
         }
     }
 
@@ -155,8 +161,62 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
         if (textToSpeech == null) {
             return;
         }
-        String id = "utt-" + System.nanoTime();
-        this.textToSpeech.speak(sSpeech, TextToSpeech.QUEUE_ADD, null, id);
+        synchronized (speechStateLock) {
+            submitSpeech(sSpeech, TextToSpeech.QUEUE_ADD, "utt-" + System.nanoTime());
+        }
+    }
+
+    /** Explicit requests can initialize speech without enabling automatic announcements. */
+    public void requestSpeech(Supplier<String> request, SharedPreferences prefs) {
+        this.prefs = prefs;
+        synchronized (speechStateLock) {
+            speechQueue.request(request);
+        }
+        ensureInitialized();
+        if (!initializing && !ready) {
+            cancelRequestedSpeech();
+            return;
+        }
+        speakRequestedWhenIdle(initializationGeneration);
+    }
+
+    public void cancelRequestedSpeech() {
+        synchronized (speechStateLock) {
+            speechQueue.cancelRequest();
+        }
+    }
+
+    private void submitSpeech(String text, int queueMode, String id) {
+        speechQueue.start(id, queueMode == TextToSpeech.QUEUE_FLUSH);
+        if (textToSpeech.speak(text, queueMode, null, id) == TextToSpeech.ERROR) {
+            finishSpeech(initializationGeneration, id);
+        }
+    }
+
+    private void finishSpeech(int generation, String id) {
+        synchronized (speechStateLock) {
+            if (generation != initializationGeneration) {
+                return;
+            }
+            lastMoveSpeechQueue.finish(id);
+            speechQueue.finish(id);
+        }
+        mainHandler.post(() -> speakRequestedWhenIdle(generation));
+    }
+
+    private void speakRequestedWhenIdle(int generation) {
+        synchronized (speechStateLock) {
+            if (generation != initializationGeneration || !ready || textToSpeech == null) {
+                return;
+            }
+            Supplier<String> request = speechQueue.takeWhenIdle();
+            if (request != null) {
+                String text = request.get();
+                if (text != null) {
+                    submitSpeech(text, TextToSpeech.QUEUE_ADD, "request-" + System.nanoTime());
+                }
+            }
+        }
     }
 
     public List<Voice> getSupportedVoices() {
@@ -212,12 +272,23 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
         return voice == null ? null : voice.getName();
     }
 
-    public void useSystemDefaultVoice() {
+    public boolean isVoiceLanguageDifferentFromApp() {
+        if (textToSpeech == null || appLocales.isEmpty()) {
+            return false;
+        }
+        Voice voice = textToSpeech.getVoice();
+        Locale voiceLocale = voice == null ? null : voice.getLocale();
+        return voiceLocale != null
+                && !voiceLocale.getLanguage().isEmpty()
+                && !voiceLocale.getLanguage().equals(appLocales.get(0).getLanguage());
+    }
+
+    public boolean useSystemDefaultVoice() {
         if (textToSpeech == null) {
-            return;
+            return false;
         }
         selectedLocale = findBestSupportedLocale();
-        textToSpeech.setLanguage(selectedLocale);
+        return textToSpeech.setLanguage(selectedLocale) >= TextToSpeech.LANG_AVAILABLE;
     }
 
     public List<TextToSpeech.EngineInfo> getInstalledEngines() {
@@ -228,17 +299,28 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
     }
 
     public void shutdown() {
-        if (textToSpeech != null) {
-            textToSpeech.stop();
-            textToSpeech.shutdown();
-            textToSpeech = null;
-        }
+        TextToSpeech releasedSpeech = textToSpeech;
+        textToSpeech = null;
+        initializationGeneration++;
         synchronized (speechStateLock) {
             lastMoveSpeechQueue.clear();
+            speechQueue.clear();
         }
         localeAvailabilityCache.clear();
         initializing = false;
         ready = false;
+        if (releasedSpeech != null) {
+            // TTS setup holds an internal lock across service calls. Cleanup can
+            // wait for that lock, so it must not run on the UI thread.
+            shutdownExecutor.execute(
+                    () -> {
+                        try {
+                            releasedSpeech.stop();
+                        } finally {
+                            releasedSpeech.shutdown();
+                        }
+                    });
+        }
     }
 
     public void setEnabled(boolean enabled, SharedPreferences prefs) {
@@ -246,15 +328,8 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
         if (enabled) {
             this.prefs = prefs;
             ensureInitialized();
-        } else if (textToSpeech != null) {
-            textToSpeech.stop();
-            textToSpeech.shutdown();
-            textToSpeech = null;
-            synchronized (speechStateLock) {
-                lastMoveSpeechQueue.clear();
-            }
-            initializing = false;
-            ready = false;
+        } else {
+            shutdown();
         }
     }
 
@@ -274,9 +349,11 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
         return lastLanguageStatus;
     }
 
-    @Override
-    public void onInit(int status) {
-        if (!enabled || textToSpeech == null) {
+    private void onInit(int generation, int status) {
+        if (generation != initializationGeneration) {
+            return;
+        }
+        if (textToSpeech == null) {
             initializing = false;
             ready = false;
             return;
@@ -293,6 +370,11 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
             ready = false;
         }
 
+        if (ready) {
+            speakRequestedWhenIdle(generation);
+        } else {
+            cancelRequestedSpeech();
+        }
         if (initStateListener != null) {
             initStateListener.onTtsInitStateChanged(lastInitStatus, lastLanguageStatus);
         }
@@ -358,11 +440,14 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
             return;
         }
         initializing = true;
+        int generation = ++initializationGeneration;
+        TextToSpeech.OnInitListener listener =
+                status -> mainHandler.post(() -> onInit(generation, status));
         String enginePackage = prefs.getString("speechEngine", null);
         if (enginePackage == null || enginePackage.isEmpty()) {
-            textToSpeech = new TextToSpeech(context, this);
+            textToSpeech = new TextToSpeech(context, listener);
         } else {
-            textToSpeech = new TextToSpeech(context, this, enginePackage);
+            textToSpeech = new TextToSpeech(context, listener, enginePackage);
         }
         textToSpeech.setOnUtteranceProgressListener(
                 new UtteranceProgressListener() {
@@ -371,23 +456,17 @@ public class TextToSpeechApi implements TextToSpeech.OnInitListener {
 
                     @Override
                     public void onDone(String utteranceId) {
-                        synchronized (speechStateLock) {
-                            lastMoveSpeechQueue.finish(utteranceId);
-                        }
+                        finishSpeech(generation, utteranceId);
                     }
 
                     @Override
                     public void onError(String utteranceId) {
-                        synchronized (speechStateLock) {
-                            lastMoveSpeechQueue.finish(utteranceId);
-                        }
+                        finishSpeech(generation, utteranceId);
                     }
 
                     @Override
                     public void onStop(String utteranceId, boolean interrupted) {
-                        synchronized (speechStateLock) {
-                            lastMoveSpeechQueue.finish(utteranceId);
-                        }
+                        finishSpeech(generation, utteranceId);
                     }
                 });
     }

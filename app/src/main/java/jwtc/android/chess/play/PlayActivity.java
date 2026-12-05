@@ -3,6 +3,7 @@ package jwtc.android.chess.play;
 import android.content.ClipData;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Resources;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
@@ -16,16 +17,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.PopupWindow;
+import android.widget.ProgressBar;
 import android.widget.TextView;
-
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.switchmaterial.SwitchMaterial;
-
-import jwtc.android.chess.GamesListActivity;
+import java.util.ArrayList;
+import java.util.Locale;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.analyze.AnalyzeActivity;
@@ -34,6 +33,7 @@ import jwtc.android.chess.engine.EngineApi;
 import jwtc.android.chess.engine.EngineListener;
 import jwtc.android.chess.engine.EngineSession;
 import jwtc.android.chess.engine.SearchLimit;
+import jwtc.android.chess.gamedatabase.GameSelectionActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.Clipboard;
 import jwtc.android.chess.helpers.EinkMode;
@@ -41,21 +41,21 @@ import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.helpers.MoveRecyclerAdapter;
 import jwtc.android.chess.helpers.ResultDialogListener;
 import jwtc.android.chess.links.LinkSharing;
+import jwtc.android.chess.moveintake.MoveCandidate;
+import jwtc.android.chess.moveintake.MoveIntake;
 import jwtc.android.chess.services.ClockListener;
+import jwtc.android.chess.services.ClockSpeech;
 import jwtc.android.chess.services.EcoService;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.services.LocalClockApi;
 import jwtc.android.chess.views.CapturedCountView;
 import jwtc.android.chess.views.ChessPieceView;
 import jwtc.android.chess.views.ChessPiecesStackView;
-import jwtc.android.chess.views.ChessSquareView;
 import jwtc.chess.GameRecord;
+import jwtc.chess.MoveResolver;
+import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
-
 import org.json.JSONArray;
-
-import java.util.ArrayList;
-import java.util.Locale;
 
 public class PlayActivity extends ChessBoardActivity
         implements EngineListener,
@@ -72,7 +72,6 @@ public class PlayActivity extends ChessBoardActivity
     public static final int REQUEST_CLOCK = 6;
     public static final int REQUEST_ECO = 7;
     public static final int REQUEST_RANDOM_FISCHER = 8;
-    public static final int REQUEST_SAVE_GAME_TO_FILE = 9;
     public static final int REQUEST_SAVE_POSITION_TO_FILE = 10;
     public static final int REQUEST_OPEN_POSITION_FILE = 11;
     public static final int REQUEST_OPEN_GAME_FILE = 12;
@@ -85,8 +84,8 @@ public class PlayActivity extends ChessBoardActivity
     private EcoService ecoService;
     private long lGameID;
     private boolean externalImportHandled;
-    private LinearProgressIndicator progressBarEngine;
-    private MaterialButton playButton;
+    private ProgressBar spinnerTop, spinnerBottom;
+    private boolean engineThinking;
     private boolean vsCPU = true;
     private boolean flipBoard = false;
     private int myTurn = 1;
@@ -102,7 +101,7 @@ public class PlayActivity extends ChessBoardActivity
             textViewWhiteClockTIme,
             textViewBlackClockTime;
     private TextView textViewLastMove, textViewEco;
-    private TextView textViewInfoBalloon, textViewEngineValue;
+    private TextView textViewInfoBalloon;
     private MaterialButton buttonEco;
     private SwitchMaterial switchBlindfold, switchFlip, switchMinimal;
     private MoveRecyclerAdapter moveAdapter;
@@ -110,49 +109,17 @@ public class PlayActivity extends ChessBoardActivity
     private PopupWindow popupWindowInfoBalloon;
     private View boardTopLayout, boardBottomLayout, layoutHistory, layoutEco;
 
-    @Override
-    public boolean requestMove(final int from, final int to) {
-        // A Duck piece preview reports the next side to move before placement completes the turn.
-        boolean isMyTurn =
-                gameApi.hasPendingDuckMove()
-                        ? gameApi.getTurn() != myTurn && from == gameApi.getDuckPos()
-                        : gameApi.getTurn() == myTurn;
-        if (!gameApi.isEnded() && (isMyTurn || !vsCPU)) {
-            if (gameApi.hasContinuationToOverwrite()) {
-                confirmOverwrite(
-                        () -> {
-                            if (!super.requestMove(from, to)) {
-                                rebuildBoard();
-                            }
-                        });
-                rebuildBoard();
-                return true;
-            }
+    private MoveEntry moveEntry;
 
-            if (super.requestMove(from, to)) {
-                return true;
-            }
-        }
-        rebuildBoard();
-        return false;
-    }
-
-    private void confirmOverwrite(Runnable action) {
-        if (gameApi.hasContinuationToOverwrite()) {
-            openConfirmDialog(
-                    getString(R.string.title_overwrite_main_line),
-                    getString(R.string.alert_yes),
-                    getString(R.string.alert_no),
-                    action,
-                    this::rebuildBoard);
-        } else {
-            action.run();
+    private void updateMoveEntry() {
+        if (moveEntry != null) {
+            moveEntry.update(gameApi, gameApi.getCurrentNode());
         }
     }
 
     @Override
-    protected void handleAmbiguousCastle(int from, int to) {
-        confirmOverwrite(() -> super.handleAmbiguousCastle(from, to));
+    protected MoveIntake moveIntake() {
+        return new PlayMoveIntake(gameApi, vsCPU, myTurn);
     }
 
     @Override
@@ -181,6 +148,8 @@ public class PlayActivity extends ChessBoardActivity
 
         afterCreate();
 
+        moveEntry = new MoveEntry(this);
+
         final View rootLayout = findViewById(R.id.root_layout);
         final View boardAreaLayout = findViewById(R.id.board_area);
         final View controlsLayout = findViewById(R.id.play_controls);
@@ -192,28 +161,12 @@ public class PlayActivity extends ChessBoardActivity
         initBoardLayoutSizing(
                 rootLayout, boardAreaLayout, controlsLayout, boardTopLayout, boardBottomLayout);
 
-        playButton = findViewById(R.id.ButtonPlay);
-        playButton.setOnClickListener(
-                arg0 -> {
-                    if (!gameApi.isEnded()) {
-                        if (engineSession.isReady()) {
-                            confirmOverwrite(this::resumeEnginePlay);
-                        } else {
-                            engineSession.abort(() -> {});
-                        }
-                    }
-                });
-
-        progressBarEngine = findViewById(R.id.ProgressBarPlay);
+        chessBoardView.setNextFocusRightId(R.id.ButtonMenu);
 
         final MenuDialog menuDialog = new MenuDialog(this, this, REQUEST_MENU, R.array.play_menu);
 
         MaterialButton buttonMenu = findViewById(R.id.ButtonMenu);
-        buttonMenu.setOnClickListener(
-                v -> {
-                    menuDialog.setKingOfTheHill(gameApi.isKingOfTheHillVariant());
-                    menuDialog.show();
-                });
+        buttonMenu.setOnClickListener(v -> menuDialog.show());
 
         topPieces = findViewById(R.id.topPieces);
         bottomPieces = findViewById(R.id.bottomPieces);
@@ -238,17 +191,22 @@ public class PlayActivity extends ChessBoardActivity
                     return true;
                 });
 
-        //        ImageButton butPgn = findViewById(R.id.ButtonPGN);
-        //        butPgn.setOnClickListener(new View.OnClickListener() {
-        //            @Override
-        //            public void onClick(View v) {
-        //                PGNDialog dialog = new PGNDialog(PlayActivity.this, gameApi);
-        //                dialog.show();
-        //            }
-        //        });
-
         imageBottomTurn = findViewById(R.id.ImageBottomTurn);
         imageTopTurn = findViewById(R.id.ImageTopTurn);
+        spinnerTop = findViewById(R.id.SpinnerTopTurn);
+        spinnerBottom = findViewById(R.id.SpinnerBottomTurn);
+        View.OnClickListener playEngine =
+                v -> {
+                    ImageView turnIndicator =
+                            gameApi.getTurn() == BoardConstants.WHITE
+                                    ? imageTurnWhite
+                                    : imageTurnBlack;
+                    if (v == turnIndicator && canRequestEngineMove()) {
+                        requestEngineMove();
+                    }
+                };
+        imageTopTurn.setOnClickListener(playEngine);
+        imageBottomTurn.setOnClickListener(playEngine);
         textViewTopPlayer = findViewById(R.id.TextViewTopPlayer);
         textViewBottomPlayer = findViewById(R.id.TextViewBottomPlayer);
         textViewTopClockTime = findViewById(R.id.TextViewTopClockTime);
@@ -269,17 +227,6 @@ public class PlayActivity extends ChessBoardActivity
         textViewEco = findViewById(R.id.TextViewEco);
         textViewWhitePieces = findViewById(R.id.TextViewWhitePieces);
         textViewBlackPieces = findViewById(R.id.TextViewBlackPieces);
-        textViewEngineValue = findViewById(R.id.TextViewEngineValue);
-        if (EinkMode.isThemeEnabled()) {
-            // The evaluation is a bare number; a box around it just adds edges for
-            // the panel to render and reads as a control you can press. It carries
-            // no textColor of its own, so it also has to be pinned to black rather
-            // than inheriting a mid-grey default.
-            textViewEngineValue.setBackground(null);
-            textViewEngineValue.setTextColor(
-                    getResources().getColor(R.color.einkForeground, getTheme()));
-        }
-
         switchBlindfold = findViewById(R.id.SwitchBlindfold);
         switchBlindfold.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> {
@@ -288,6 +235,7 @@ public class PlayActivity extends ChessBoardActivity
                     } else {
                         PieceSets.selectedBlindfoldMode = PieceSets.BLINDFOLD_SHOW_PIECES;
                     }
+                    chessBoardView.invalidatePieces();
                     rebuildBoard();
                     applyCapturedPiecesVisibility();
                     capturedWhitePieces.invalidatePieces();
@@ -309,12 +257,10 @@ public class PlayActivity extends ChessBoardActivity
 
         historyRecyclerView = findViewById(R.id.HistoryRecyclerView);
 
-        // Horizontal layout manager
         LinearLayoutManager layoutManager =
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
         historyRecyclerView.setLayoutManager(layoutManager);
 
-        // Set adapter
         moveAdapter = new MoveRecyclerAdapter(this, gameApi, this);
         historyRecyclerView.setAdapter(moveAdapter);
         historyRecyclerView.setHorizontalScrollBarEnabled(true);
@@ -324,8 +270,14 @@ public class PlayActivity extends ChessBoardActivity
     }
 
     @Override
+    protected boolean reusesPieceViews() {
+        return true;
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        chessBoardView.invalidatePieces();
 
         SharedPreferences prefs = getPrefs();
 
@@ -398,6 +350,7 @@ public class PlayActivity extends ChessBoardActivity
             gameApi.newGame();
         }
 
+        updateMoveEntry();
         new Handler(Looper.getMainLooper()).postDelayed(this::playIfEngineMove, 500);
     }
 
@@ -443,12 +396,14 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     protected void onPause() {
+        moveEntry.reset();
         super.onPause();
 
         if (engineSession != null) {
             engineSession.close();
             engineSession = null;
         }
+        toggleEngineProgress(false);
 
         final long pauseTime = System.currentTimeMillis();
         localClock.stopClock();
@@ -512,10 +467,6 @@ public class PlayActivity extends ChessBoardActivity
                     editor.putString("game_pgn", null);
                     editor.commit();
                 }
-            } else if (requestCode == REQUEST_SAVE_GAME_TO_FILE) {
-                if (uri != null) {
-                    saveToFile(uri, gameApi.exportFullPGN());
-                }
             } else if (requestCode == REQUEST_SAVE_POSITION_TO_FILE) {
                 if (uri != null) {
                     saveToFile(uri, gameApi.getFEN());
@@ -575,6 +526,7 @@ public class PlayActivity extends ChessBoardActivity
     public void onHistoryPositionChanged(int boardNumber) {
         super.onHistoryPositionChanged(boardNumber);
 
+        updateTurnSwitchers();
         updateLastMove();
     }
 
@@ -582,6 +534,7 @@ public class PlayActivity extends ChessBoardActivity
     public void onGameLoaded() {
         enginePausedForHistory = false;
         super.onGameLoaded();
+        textToSpeech.cancelRequestedSpeech();
 
         updateLastMove();
     }
@@ -599,12 +552,6 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     public void OnEngineInfo(String message, float value) {
-        // Engine updates often leave the score unchanged at one decimal, so only
-        // redraw it when the text actually changes.
-        final String scoreText = String.format("%.1f", value);
-        if (!scoreText.contentEquals(textViewEngineValue.getText())) {
-            textViewEngineValue.setText(scoreText);
-        }
         // With reduced animations the balloon is left alone: a principal
         // variation rewritten mid-search is a steady stream of e-ink panel
         // updates for text that is obsolete before it has finished rendering.
@@ -619,7 +566,6 @@ public class PlayActivity extends ChessBoardActivity
     public void OnEngineStarted() {
         toggleEngineProgress(true);
         Log.d(TAG, "on engine started");
-        // showInfoBalloon(textViewEngineValue);
     }
 
     @Override
@@ -632,9 +578,9 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     public void OnEngineError() {
         Log.d(TAG, "on engine error");
+        enginePausedForHistory = true;
         toggleEngineProgress(false);
         // hideInfoBalloon();
-        // textViewEngineValue.setText("Engine error!");
     }
 
     @Override
@@ -645,7 +591,7 @@ public class PlayActivity extends ChessBoardActivity
     }
 
     @Override
-    public void onNewGameStarted(int variant) {
+    public void onNewGameStarted(Variant variant) {
         enginePausedForHistory = false;
         super.onNewGameStarted(variant);
 
@@ -656,12 +602,14 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     public void onPlayerResigned(int color) {
+        updateMoveEntry();
         Log.d(TAG, "onPlayerResigned " + color);
         feedbackPlayerResigned(color, textViewLastMove);
     }
 
     @Override
     public void onDrawAgreed() {
+        updateMoveEntry();
         Log.d(TAG, "onDrawAgreed");
         feedbackDrawAgreed(textViewLastMove);
     }
@@ -689,23 +637,55 @@ public class PlayActivity extends ChessBoardActivity
         toggleEngineProgress(false);
         hideInfoBalloon();
         navigation.run();
+        updateTurnSwitchers();
     }
 
-    private void resumeEnginePlay() {
-        enginePausedForHistory = false;
-        playIfEngineCanMove();
+    private void requestEngineMove() {
+        EngineSession session = engineSession;
+        jwtc.chess.GameTree.Node position = gameApi.getCurrentNode();
+        Runnable play =
+                () -> {
+                    if (engineSession != session
+                            || gameApi.getCurrentNode() != position
+                            || !canRequestEngineMove()) {
+                        return;
+                    }
+                    session.abort(
+                            () -> {
+                                if (engineSession == session
+                                        && gameApi.getCurrentNode() == position
+                                        && canRequestEngineMove()) {
+                                    enginePausedForHistory = false;
+                                    playIfEngineCanMove();
+                                    updateTurnSwitchers();
+                                }
+                            });
+                };
+        if (gameApi.hasContinuationToOverwrite()) {
+            openConfirmDialog(
+                    getString(R.string.title_overwrite_main_line),
+                    getString(R.string.alert_yes),
+                    getString(R.string.alert_no),
+                    play,
+                    this::rebuildBoard);
+        } else {
+            play.run();
+        }
     }
 
     protected void updateGUI() {
+        updateMoveEntry();
         updateSelectedSquares();
         updateCapturedPieces();
         updateSeekBar();
         updateTurnSwitchers();
         updatePlayers();
+        updateClockViews();
         updateEco();
     }
 
     protected void updateLastMove() {
+        updateMoveEntry();
         final int state = chessStateToR(gameApi.getState());
         String sState = "";
         // in play or mate are clear from last move.
@@ -725,8 +705,17 @@ public class PlayActivity extends ChessBoardActivity
     }
 
     protected void updatePlayers() {
-        textViewWhitePlayer.setText(gameApi.getWhite());
-        textViewBlackPlayer.setText(gameApi.getBlack());
+        updatePlayerView(textViewWhitePlayer, gameApi.getWhite());
+        updatePlayerView(textViewBlackPlayer, gameApi.getBlack());
+    }
+
+    private void updatePlayerView(TextView view, String name) {
+        String player = name == null ? "" : name.trim();
+        view.setText(player);
+        view.setVisibility(
+                player.isEmpty() || "?".equals(player) || "unknown".equalsIgnoreCase(player)
+                        ? View.INVISIBLE
+                        : View.VISIBLE);
     }
 
     protected void updateEco() {
@@ -771,27 +760,28 @@ public class PlayActivity extends ChessBoardActivity
         capturedWhitePieces.removeAllViews();
         capturedBlackPieces.removeAllViews();
 
+        int[] pieceNames = {
+            R.string.piece_pawn,
+            R.string.piece_knight,
+            R.string.piece_bishop,
+            R.string.piece_rook,
+            R.string.piece_queen
+        };
         int piece, turnAt;
         for (turnAt = 0; turnAt < 2; turnAt++) {
+            StringBuilder description = new StringBuilder();
             for (piece = 0; piece < 5; piece++) {
                 int numCaptured = gameApi.getNumCaptured(turnAt, piece);
 
-                // The empty slots are placeholders painted in the board colours,
-                // which on a greyscale panel read as a row of unexplained blocks
-                // rather than as "nothing captured yet". Only show a slot once it
-                // actually holds a piece.
-                if (numCaptured > 0 || !EinkMode.isThemeEnabled()) {
-                    ChessSquareView square = new ChessSquareView(this, piece);
-                    if (turnAt == BoardConstants.WHITE) {
-                        capturedWhitePieces.addView(square);
-                    } else {
-                        capturedBlackPieces.addView(square);
-                    }
-                }
-
-                //                Log.d(TAG, "numCaptured for " + turnAt + " " + piece + " " +
-                // numCaptured);
                 if (numCaptured > 0) {
+                    if (description.length() > 0) {
+                        description.append(". ");
+                    }
+                    description.append(
+                            getString(
+                                    R.string.captured_piece_count,
+                                    getString(pieceNames[piece]),
+                                    numCaptured));
                     ChessPieceView capturedPiece = new ChessPieceView(this, turnAt, piece, piece);
                     CapturedCountView capturedCountView =
                             numCaptured > 1
@@ -811,34 +801,81 @@ public class PlayActivity extends ChessBoardActivity
                     }
                 }
             }
+            ChessPiecesStackView stack =
+                    turnAt == BoardConstants.WHITE ? capturedWhitePieces : capturedBlackPieces;
+            int descriptionResource =
+                    description.length() == 0
+                            ? (turnAt == BoardConstants.WHITE
+                                    ? R.string.no_captured_white_pieces
+                                    : R.string.no_captured_black_pieces)
+                            : (turnAt == BoardConstants.WHITE
+                                    ? R.string.captured_white_pieces
+                                    : R.string.captured_black_pieces);
+            stack.setContentDescription(getString(descriptionResource, description.toString()));
         }
+    }
+
+    private boolean canRequestEngineMove() {
+        return engineSession != null
+                && !engineThinking
+                && !gameApi.hasPendingDuckMove()
+                && !gameApi.isEnded();
     }
 
     protected void updateTurnSwitchers() {
-        final int currentTurn = gameApi.getTurn();
+        updateTurnIndicator(imageTurnWhite, BoardConstants.WHITE);
+        updateTurnIndicator(imageTurnBlack, BoardConstants.BLACK);
+    }
 
-        imageTurnWhite.setImageResource(
-                currentTurn == BoardConstants.WHITE ? R.drawable.turnwhite : R.drawable.turnempty);
-
-        imageTurnBlack.setImageResource(
-                currentTurn == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnempty);
+    private void updateTurnIndicator(ImageView indicator, int color) {
+        if (indicator == null) {
+            return;
+        }
+        boolean engine = vsCPU && color != myTurn;
+        boolean onTurn = gameApi.getTurn() == color;
+        boolean thinking = onTurn && engineThinking;
+        boolean play = onTurn && canRequestEngineMove();
+        boolean animate = thinking && !EinkMode.isReduceAnimations();
+        ProgressBar spinner = indicator == imageTopTurn ? spinnerTop : spinnerBottom;
+        spinner.setVisibility(animate ? View.VISIBLE : View.INVISIBLE);
+        indicator.setVisibility(animate ? View.INVISIBLE : View.VISIBLE);
+        indicator.setClickable(play);
+        indicator.setFocusable(play);
+        indicator.setImportantForAccessibility(
+                engine || onTurn
+                        ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                        : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        indicator.setContentDescription(
+                engine || onTurn
+                        ? getString(
+                                thinking
+                                        ? R.string.engine_thinking_description
+                                        : play
+                                                ? (engine && enginePausedForHistory
+                                                        ? R.string.resume_engine_description
+                                                        : R.string.button_engine_play_description)
+                                                : R.string.engine_player_description)
+                        : null);
+        if (thinking) {
+            indicator.setImageResource(R.drawable.ic_engine_busy);
+        } else if (onTurn) {
+            indicator.setImageResource(
+                    color == BoardConstants.WHITE
+                            ? R.drawable.ic_play_white
+                            : R.drawable.ic_play_black);
+        } else if (engine) {
+            indicator.setImageResource(
+                    color == BoardConstants.WHITE
+                            ? R.drawable.ic_robot_white
+                            : R.drawable.ic_robot_black);
+        } else {
+            indicator.setImageResource(R.drawable.turnempty);
+        }
     }
 
     protected void toggleEngineProgress(boolean showProgress) {
-        Log.d(TAG, "toggleEngineProgress " + showProgress);
-        if (showProgress) {
-            playButton.setIconResource(R.drawable.box_arrow_up_right);
-            // playButton.setVisibility(View.GONE);
-            // The indeterminate bar loops for as long as the engine thinks, which
-            // on e-ink is an unbroken refresh cycle. The button icon above
-            // already says the engine is busy, so leave the bar hidden.
-            progressBarEngine.setVisibility(
-                    EinkMode.isReduceAnimations() ? View.INVISIBLE : View.VISIBLE);
-        } else {
-            playButton.setIconResource(R.drawable.ic_robot);
-            progressBarEngine.setVisibility(View.INVISIBLE);
-            // playButton.setVisibility(View.VISIBLE);
-        }
+        engineThinking = showProgress;
+        updateTurnSwitchers();
     }
 
     @Override
@@ -855,7 +892,7 @@ public class PlayActivity extends ChessBoardActivity
                                     this,
                                     REQUEST_GAME_SETTINGS,
                                     getPrefs(),
-                                    gameApi.requiresBuiltinEngine());
+                                    !gameApi.variant().supportsOexEngine());
                     settingsDialog.show();
                 } else if (item.equals(getString(R.string.menu_new))) {
                     new NewGameDialog(this, this, REQUEST_NEW_GAME, getPrefs()).show();
@@ -865,9 +902,6 @@ public class PlayActivity extends ChessBoardActivity
                             PlayActivity.this, jwtc.android.chess.setup.SetupActivity.class);
                     startActivityForResult(intent, REQUEST_SETUP);
                 } else if (item.equals(getString(R.string.menu_analyse_game))) {
-                    if (gameApi.isKingOfTheHillVariant()) {
-                        return;
-                    }
                     intent = new Intent(this, AnalyzeActivity.class);
                     intent.putExtra(AnalyzeActivity.EXTRA_PGN, gameApi.exportFullPGN());
                     startActivity(intent);
@@ -877,8 +911,7 @@ public class PlayActivity extends ChessBoardActivity
                     saveGame();
                 } else if (item.equals(getString(R.string.menu_load_game))) {
                     intent = new Intent();
-                    intent.setClass(PlayActivity.this, GamesListActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+                    intent.setClass(PlayActivity.this, GameSelectionActivity.class);
                     startActivity(intent);
                 } else if (item.equals(getString(R.string.menu_set_clock))) {
                     final ClockDialog menuDialog =
@@ -896,7 +929,7 @@ public class PlayActivity extends ChessBoardActivity
                 } else if (item.equals(getString(R.string.menu_clip_pgn))) {
                     copyGameToClipboard();
                 } else if (item.equals(getString(R.string.menu_save_game_to_file))) {
-                    startSaveGameToFile(REQUEST_SAVE_GAME_TO_FILE);
+                    startSaveGameToFile();
                 } else if (item.equals(getString(R.string.menu_save_position_to_file))) {
                     startIntentForSaveDocument(
                             "application/x-chess-fen",
@@ -921,7 +954,11 @@ public class PlayActivity extends ChessBoardActivity
                 break;
 
             case REQUEST_NEW_GAME:
-                if (data.getBoolean(NewGameDialog.EXTRA_CHESS960)) {
+                Variant variant =
+                        Variant.valueOf(
+                                data.getString(
+                                        NewGameDialog.EXTRA_VARIANT, Variant.STANDARD.name()));
+                if (variant == Variant.CHESS_960) {
                     Intent setupIntent =
                             new Intent(
                                     this,
@@ -933,9 +970,7 @@ public class PlayActivity extends ChessBoardActivity
                                     ? BoardConstants.WHITE
                                     : BoardConstants.BLACK;
                     lGameID = 0;
-                    gameApi.newGame(
-                            data.getInt(
-                                    NewGameDialog.EXTRA_VARIANT, BoardConstants.VARIANT_DEFAULT));
+                    gameApi.newGame(variant);
                     playIfEngineMove();
                 }
                 break;
@@ -948,25 +983,17 @@ public class PlayActivity extends ChessBoardActivity
 
             case REQUEST_ECO:
                 item = data.getString("item");
-                final String openingMove = item;
-                confirmOverwrite(() -> gameApi.requestMove(openingMove));
+                MoveResolver.SanMove move = MoveResolver.san(gameApi.legalMoves(), item);
+                if (move != null) {
+                    offerMove(MoveCandidate.resolved(move.move.packed));
+                }
                 break;
         }
     }
 
     @Override
     public void OnClockTime() {
-        // The clock thread ticks every 500 ms, the displayed time only changes once
-        // a second, and the clock of the side not to move does not change at all,
-        // so most of these setText calls redrew an unchanged string.
-        final String whiteTime = localClock.getWhiteRemainingTime();
-        final String blackTime = localClock.getBlackRemainingTime();
-        if (!whiteTime.contentEquals(textViewWhiteClockTIme.getText())) {
-            textViewWhiteClockTIme.setText(whiteTime);
-        }
-        if (!blackTime.contentEquals(textViewBlackClockTime.getText())) {
-            textViewBlackClockTime.setText(blackTime);
-        }
+        updateClockViews();
 
         if (localClock.isClockConfigured() && !gameApi.isEnded()) {
             long white = localClock.getWhiteRemaining();
@@ -980,6 +1007,23 @@ public class PlayActivity extends ChessBoardActivity
                 }
             }
         }
+    }
+
+    private void updateClockViews() {
+        int visibility = localClock.isClockConfigured() ? View.VISIBLE : View.GONE;
+        textViewWhiteClockTIme.setVisibility(visibility);
+        textViewBlackClockTime.setVisibility(visibility);
+        // The clock thread ticks every 500 ms, the displayed time only changes once
+        // a second, and the clock of the side not to move does not change at all,
+        // so most of these setText calls redrew an unchanged string.
+        final String whiteTime = localClock.getWhiteRemainingTime();
+        final String blackTime = localClock.getBlackRemainingTime();
+        if (!whiteTime.contentEquals(textViewWhiteClockTIme.getText())) {
+            textViewWhiteClockTIme.setText(whiteTime);
+        }
+        if (!blackTime.contentEquals(textViewBlackClockTime.getText())) {
+            textViewBlackClockTime.setText(blackTime);
+        }
 
         //        long remaining = myTurn == BoardConstants.WHITE ? localClock.getWhiteRemaining() :
         // localClock.getBlackRemaining();
@@ -989,6 +1033,14 @@ public class PlayActivity extends ChessBoardActivity
         //        } else {
         //            textViewMyClock.setBackgroundColor(Color.TRANSPARENT);
         //        }
+    }
+
+    @Override
+    protected String timeAnnouncement(Resources resources) {
+        return ClockSpeech.describe(
+                resources,
+                localClock != null && localClock.isClockConfigured() ? localClock : null,
+                vsCPU ? myTurn : null);
     }
 
     @Override
@@ -1013,6 +1065,7 @@ public class PlayActivity extends ChessBoardActivity
             startTime = System.currentTimeMillis();
         }
         localClock.startClock(increment, whiteRemaining, blackRemaining, activePlayer, startTime);
+        updateClockViews();
     }
 
     protected void updateForNewGame() {
@@ -1037,7 +1090,7 @@ public class PlayActivity extends ChessBoardActivity
         engineSession.selectForPlay(
                 "oex".equals(getPreferredEngineBackend()),
                 prefs.getString("oexEngineId", null),
-                gameApi.requiresBuiltinEngine(),
+                !gameApi.variant().supportsOexEngine(),
                 prefs.getBoolean("quiescentSearchOn", true));
     }
 
@@ -1068,7 +1121,7 @@ public class PlayActivity extends ChessBoardActivity
         switchBlindfold.setVisibility(minimal ? View.GONE : View.VISIBLE);
         switchFlip.setVisibility(minimal ? View.GONE : View.VISIBLE);
         // INVISIBLE, not GONE: this is the stretched column of the controls row
-        // (stretchColumns="2"), so removing it collapses the row and drags the
+        // (stretchColumns="0"), so removing it collapses the row and drags the
         // menu button in from the right edge. It costs no height either way, the
         // row is already as tall as the buttons.
         textViewLastMove.setVisibility(minimal ? View.INVISIBLE : View.VISIBLE);
@@ -1164,11 +1217,10 @@ public class PlayActivity extends ChessBoardActivity
 
             ArrayList<Integer> moves = ecoService.getAvailableMoves();
 
-            if (!gameApi.requiresBuiltinEngine() && moves.size() > 0) {
+            if (gameApi.variant().hasOpeningBook() && moves.size() > 0) {
                 int r = (int) (Math.random() * moves.size());
                 Log.d(TAG, "Eco moves " + moves.size() + ", " + r);
                 gameApi.move(moves.get(r), -1);
-                // textViewEngineValue.setText("From opening book");
             } else {
                 engineSession.play(searchLimit);
             }

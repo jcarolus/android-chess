@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Bu cihazda motora veya başka bir kişiye karşı oyna</string>
+    <string name="start_lichess_description">Lichess üzerinde çevrimiçi oyna</string>
+    <string name="start_practice_description">Yerel alıştırma konumlarında mat bulma çalışması yap</string>
+    <string name="start_puzzles_description">Yerel iki hamlede mat bulmacalarını çöz</string>
+    <string name="start_wifiboard_description">Wi-Fi üzerinden yakındaki cihazlarla oyna veya tahta paylaş</string>
+    <string name="start_studies_description">Satranç etütlerine göz at ve hamlelerini oynat</string>
+    <string name="start_database_description">Kayıtlı oyunlara göz at, oyunları içe aktar ve yönet</string>
+    <string name="start_boardpreferences_description">Tahtanın görünümünü ve kontrollerini özelleştir</string>
+    <string name="start_accessibility_preferences_description">Konuşmayı, kare açıklamalarını ve erişilebilir hamle girişini yapılandır</string>
+    <string name="start_website_description">Geliştiricinin web sitesini tarayıcında aç</string>
+</resources>

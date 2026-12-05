@@ -55,6 +55,9 @@ public class LichessService extends Service {
     @Override
     public void onDestroy() {
         Log.i(TAG, "onDestroy");
+        if (lichessApi != null) {
+            lichessApi.destroy();
+        }
         lichessApi = null;
         if (auth != null) {
             auth.destroy();

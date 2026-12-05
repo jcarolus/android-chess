@@ -4,14 +4,13 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.EditText;
 import androidx.annotation.NonNull;
 import jwtc.android.chess.R;
-import jwtc.android.chess.helpers.ResultDialog;
+import jwtc.android.chess.helpers.MaterialResultDialog;
 import jwtc.android.chess.helpers.ResultDialogListener;
 
-public class ClockDialog extends ResultDialog<Bundle> {
+public class ClockDialog extends MaterialResultDialog<Bundle> {
     public ClockDialog(
             @NonNull Context context,
             ResultDialogListener<Bundle> listener,
@@ -25,13 +24,13 @@ public class ClockDialog extends ResultDialog<Bundle> {
         int totalMinutes = (int) (prefs.getLong("clockTotalMillies", 0) / 60000);
 
         final EditText editMinutes = findViewById(R.id.EditMinutes);
-        final EditText editIncrement = findViewById(R.id.EditMinutes);
+        final EditText editIncrement = findViewById(R.id.EditIncrement);
 
-        editMinutes.setText("" + totalMinutes);
-        editIncrement.setText("" + increment);
+        editMinutes.setText(String.valueOf(totalMinutes));
+        editIncrement.setText(String.valueOf(increment));
 
-        Button buttonOk = findViewById(R.id.ButtonOk);
-        buttonOk.setOnClickListener(
+        setPositiveButton(
+                R.string.button_ok,
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -61,8 +60,8 @@ public class ClockDialog extends ResultDialog<Bundle> {
                         dismiss();
                     }
                 });
-        Button buttonCancel = findViewById(R.id.ButtonCancel);
-        buttonCancel.setOnClickListener(
+        setNegativeButton(
+                R.string.button_cancel,
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {

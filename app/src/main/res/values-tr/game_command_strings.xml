@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">süre</string>
+    <string name="clock_unavailable">Kullanılabilir saat yok.</string>
+    <string name="clock_players">Süreniz: %1$s. Rakibinizin süresi: %2$s.</string>
+    <string name="clock_colors">Beyazın süresi: %1$s. Siyahın süresi: %2$s.</string>
+</resources>

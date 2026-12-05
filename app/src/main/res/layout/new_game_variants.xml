@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/MyFormContainer"
+    android:layout_width="match_parent">
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/ToggleVariantGroup"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/compact_control_gap"
+        app:checkedButton="@id/radioStandard"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/radioStandard"
+            style="?attr/chessToggleButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/new_game_variant_standard" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/radioDuck"
+            style="?attr/chessToggleButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/new_game_variant_duck" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/radioKingOfTheHill"
+            style="?attr/chessToggleButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/new_game_variant_king_of_the_hill" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/radioChess960"
+            style="?attr/chessToggleButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/new_game_variant_chess960" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+</FrameLayout>

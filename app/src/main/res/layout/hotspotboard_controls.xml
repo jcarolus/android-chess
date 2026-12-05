@@ -2,13 +2,14 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="@dimen/panel_padding">
+    android:layout_height="match_parent">
 
     <LinearLayout
+        android:id="@+id/play_controls_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="@dimen/panel_padding">
 
         <TextView
             android:id="@+id/TextViewLastMove"
@@ -38,7 +39,6 @@
                 android:id="@+id/ButtonConnect"
                 android:text="@string/hotspot_connect"
                 android:layout_width="wrap_content"
-                android:layout_margin="@dimen/control_gap"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
@@ -97,7 +97,6 @@
                 android:id="@+id/ButtonDraw"
                 android:text="@string/hotspot_draw"
                 android:layout_width="wrap_content"
-                android:layout_marginStart="@dimen/content_indent"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
@@ -118,14 +117,14 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonWhite"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="?attr/chessToggleButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/hotspot_white" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/buttonBlack"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="?attr/chessToggleButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/hotspot_black" />

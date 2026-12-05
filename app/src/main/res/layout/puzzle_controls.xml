@@ -5,34 +5,23 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout
+        android:id="@+id/play_controls_content"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="@dimen/panel_padding">
 
         <TextView
             android:id="@+id/TextViewSolution"
             style="@style/MyPaneTextStyle"
-            android:layout_width="fill_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/board_control_gap"
             android:accessibilityLiveRegion="assertive" />
 
         <LinearLayout
-            android:id="@+id/LayoutButtons"
             android:orientation="horizontal"
-            android:layout_width="fill_parent"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonPuzzlePrevious"
-                app:icon="@drawable/ic_chevron_left"
-                android:contentDescription="@string/button_previous_position"
-                style="?attr/chessImageButtonStyle" />
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonPuzzleShow"
@@ -46,10 +35,27 @@
                 android:contentDescription="@string/button_reset_position"
                 style="?attr/chessImageButtonStyle" />
 
-            <View
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/LayoutButtons"
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonPuzzlePrevious"
+                app:icon="@drawable/ic_chevron_left"
+                android:contentDescription="@string/button_previous_position"
+                style="?attr/chessImageButtonStyle" />
+
+            <SeekBar
+                android:id="@+id/SeekBarPuzzles"
                 android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:contentDescription="@string/start_puzzles" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonPuzzleNext"
@@ -60,10 +66,16 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/TextViewPuzzlePosition"
+            android:importantForAccessibility="no"
+            style="@style/MyDescriptionTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/control_gap"
-            android:text="@string/puzzle_help" />
+            android:layout_marginTop="-8dp"
+            android:layout_marginLeft="0dp"
+            android:layout_marginRight="0dp"
+            android:includeFontPadding="false"
+            android:gravity="center" />
 
         <com.google.android.flexbox.FlexboxLayout
             android:layout_width="match_parent"
@@ -86,6 +98,19 @@
                 style="@style/ChessFlexItem"
                 android:text="@string/pref_speech"
                 android:checked="true" />
+
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_flexGrow="1">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ButtonMenu"
+                    android:layout_gravity="end"
+                    app:icon="@drawable/ic_three_dots_vertical"
+                    android:contentDescription="@string/button_menu_description"
+                    style="?attr/chessImageButtonStyle" />
+            </FrameLayout>
         </com.google.android.flexbox.FlexboxLayout>
 
         <TextView

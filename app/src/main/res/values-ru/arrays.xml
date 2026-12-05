@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 полуход</item>
+        <item>2 полухода</item>
+        <item>3 полухода</item>
+        <item>4 полухода</item>
+        <item>5 полуходов</item>
+        <item>6 полуходов</item>
+        <item>7 полуходов</item>
+        <item>8 полуходов</item>
+        <item>9 полуходов</item>
+        <item>10 полуходов</item>
+    </string-array>
+</resources>

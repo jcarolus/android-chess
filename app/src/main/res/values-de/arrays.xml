@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 Halbzug</item>
+        <item>2 Halbzüge</item>
+        <item>3 Halbzüge</item>
+        <item>4 Halbzüge</item>
+        <item>5 Halbzüge</item>
+        <item>6 Halbzüge</item>
+        <item>7 Halbzüge</item>
+        <item>8 Halbzüge</item>
+        <item>9 Halbzüge</item>
+        <item>10 Halbzüge</item>
+    </string-array>
+</resources>
