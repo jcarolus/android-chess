@@ -42,6 +42,9 @@ import jwtc.chess.board.BoardConstants;
 
 public class LichessApi extends GameApi {
     private static final String TAG = "LichessApi";
+
+    /** Longer than {@link Auth#MOVE_REQUEST_TIMEOUT_MS}, so the request has ended when it fires. */
+    private static final long MOVE_CONFIRMATION_TIMEOUT_MS = 15000;
     private final Handler moveSubmissionHandler = new Handler(Looper.getMainLooper());
     private Object moveSubmission;
     private LichessGameStateSnapshot submittedPosition;
@@ -173,6 +176,22 @@ public class LichessApi extends GameApi {
             apiListener.onMoveSubmissionUncertain();
         }
         openGameStream(submittedPosition.gameId);
+        // The stream has no read timeout, so a dead connection would never deliver the baseline.
+        moveSubmissionHandler.postDelayed(
+                () -> abandonResync(submission), MOVE_CONFIRMATION_TIMEOUT_MS);
+    }
+
+    private void abandonResync(Object submission) {
+        if (moveSubmission != submission || !resyncingMove) {
+            return;
+        }
+        auth.closeGameStream();
+        finishMoveSubmission();
+        discardPremoves();
+        clearMovePreview();
+        if (apiListener != null) {
+            apiListener.onGameDisconnected();
+        }
     }
 
     private static final String PUZZLE_ANGLE_DEFAULT = "mix";
@@ -1004,7 +1023,8 @@ public class LichessApi extends GameApi {
             submittedPosition = currentGameSnapshot();
             final String gameId = submittedPosition.gameId;
             // HTTP success is not a board update; wait for the authoritative stream.
-            moveSubmissionHandler.postDelayed(() -> resyncSubmittedMove(submission), 15000);
+            moveSubmissionHandler.postDelayed(
+                    () -> resyncSubmittedMove(submission), MOVE_CONFIRMATION_TIMEOUT_MS);
             this.auth.move(
                     gameId,
                     uciMove,

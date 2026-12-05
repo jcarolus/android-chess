@@ -45,6 +45,15 @@ public class Auth {
     private final Context context;
     private final OAuth2AuthCodePKCE oauth;
     private final OkHttpClient httpClient = new OkHttpClient();
+
+    /** A move request that has not answered within this time ends as an uncertain submission. */
+    static final long MOVE_REQUEST_TIMEOUT_MS = 10000;
+
+    private final OkHttpClient httpMoveClient =
+            httpClient
+                    .newBuilder()
+                    .callTimeout(MOVE_REQUEST_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                    .build();
     private final OkHttpClient httpStreamClient =
             new OkHttpClient.Builder()
                     .connectTimeout(30, TimeUnit.SECONDS)
@@ -682,7 +691,7 @@ public class Auth {
             Request request,
             OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback,
             boolean moveRequest) {
-        httpClient
+        (moveRequest ? httpMoveClient : httpClient)
                 .newCall(request)
                 .enqueue(
                         new Callback() {

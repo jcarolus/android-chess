@@ -935,7 +935,8 @@ public class LichessGameActivity extends ChessBoardActivity
         }
         LegalMove move = lichessApi.preparePremove();
         if (move != null) {
-            offerAuthoritativeMove(MoveCandidate.resolved(move.packed));
+            // A premove was chosen ahead of time; it is played without asking for confirmation.
+            offerAuthoritativeMove(MoveCandidate.resolved(move.packed).withMoveConfirmed());
         }
     }
 
