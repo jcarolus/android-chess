@@ -63,7 +63,10 @@ public class LichessGameActivity extends ChessBoardActivity
     private LinearLayout layoutGameActions, layoutPuzzleControls;
     private boolean moveConfirmationVisible;
     private FlexboxLayout layoutSave;
-    private SwitchMaterial switchConfirmMoves;
+    private SwitchMaterial switchConfirmMoves, switchAllowTakebacks;
+    private LinearLayout layoutTakeback;
+    private TextView textViewTakeback;
+    private MaterialButton buttonTakeback, buttonDeclineTakeback;
     private ImageView imageTurnOpp, imageTurnMe;
     private TextView textViewClockOpp, textViewPlayerOpp, textViewRatingOpp;
     private TextView textViewClockMe, textViewPlayerMe, textViewRatingMe;
@@ -156,6 +159,36 @@ public class LichessGameActivity extends ChessBoardActivity
                             startActivity(analysisIntent);
                         });
 
+        layoutTakeback = findViewById(R.id.LayoutTakeback);
+        textViewTakeback = findViewById(R.id.TextViewTakeback);
+        buttonTakeback = findViewById(R.id.ButtonTakeback);
+        buttonDeclineTakeback = findViewById(R.id.ButtonDeclineTakeback);
+        buttonTakeback.setOnClickListener(
+                v -> {
+                    if (lichessApi != null) {
+                        cancelMoveConfirmation();
+                        clearPremove();
+                        lichessApi.takeback(true);
+                    }
+                });
+        buttonDeclineTakeback.setOnClickListener(
+                v -> {
+                    if (lichessApi != null) {
+                        lichessApi.takeback(false);
+                    }
+                });
+        switchAllowTakebacks = findViewById(R.id.SwitchAllowTakebacks);
+        switchAllowTakebacks.setChecked(
+                getPrefs().getBoolean(LichessApi.PREF_ALLOW_TAKEBACKS, false));
+        switchAllowTakebacks.setOnCheckedChangeListener(
+                (button, checked) -> {
+                    getPrefs().edit().putBoolean(LichessApi.PREF_ALLOW_TAKEBACKS, checked).apply();
+                    if (lichessApi != null) {
+                        lichessApi.setAllowTakebacks(checked);
+                    }
+                    updateTakebackControls();
+                });
+
         switchConfirmMoves = findViewById(R.id.SwitchConfirmMoves);
         switchSound = findViewById(R.id.SwitchSound);
         switchMoveToSpeech = findViewById(R.id.SwitchSpeech);
@@ -220,6 +253,7 @@ public class LichessGameActivity extends ChessBoardActivity
         cancelMoveConfirmation();
         onGameApiReady();
         lichessApi.setApiListener(this);
+        lichessApi.setAllowTakebacks(switchAllowTakebacks.isChecked());
         // The shared api is (re)created unauthenticated when the service starts (e.g. this screen
         // triggered it on resume). Authenticate first if needed; onAuthenticate opens the view.
         if (lichessApi.getUser() != null) {
@@ -336,6 +370,8 @@ public class LichessGameActivity extends ChessBoardActivity
         updateGameActions();
         layoutPuzzleControls.setVisibility(puzzleActive ? View.VISIBLE : View.GONE);
         switchConfirmMoves.setChecked(prefs.getBoolean("lichess_confirm_moves", false));
+        switchAllowTakebacks.setChecked(prefs.getBoolean(LichessApi.PREF_ALLOW_TAKEBACKS, false));
+        updateTakebackControls();
         moveEntryActive = true;
         updateMoveEntry();
     }
@@ -457,6 +493,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onGameUpdate(GameFull gameFull) {
+        updateTakebackControls();
         int myTurn = lichessApi.getMyTurn();
         int turn = lichessApi.getTurn();
         boolean playAsWhite = myTurn == BoardConstants.WHITE;
@@ -530,6 +567,8 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onGameFinish() {
         cancelMoveConfirmation();
         textViewOfferDraw.setText("");
+        layoutTakeback.setVisibility(View.GONE);
+        textViewTakeback.setVisibility(View.GONE);
         clearPremove();
         updateSelectedSquares();
         localClockApi.stopClock();
@@ -863,7 +902,43 @@ public class LichessGameActivity extends ChessBoardActivity
         return lichessApi != null && lichessApi.isCollectingPremoves();
     }
 
+    private void updateTakebackControls() {
+        boolean play = lichessApi != null && lichessApi.getViewMode() == LichessApi.VIEW_PLAY;
+        switchAllowTakebacks.setVisibility(play ? View.VISIBLE : View.GONE);
+        TakebackState state =
+                play ? lichessApi.takebackState() : TakebackState.from(null, 0, false);
+        layoutTakeback.setVisibility(state.visible() ? View.VISIBLE : View.GONE);
+        boolean busy =
+                play
+                        && (lichessApi.isTakebackRequestPending()
+                                || lichessApi.isMoveSubmissionPending());
+        buttonTakeback.setText(
+                state.opponentOffer
+                        ? R.string.lichess_accept_takeback
+                        : state.ownOffer
+                                ? R.string.lichess_takeback_requested
+                                : R.string.lichess_request_takeback);
+        buttonTakeback.setEnabled(!busy && (state.opponentOffer || !state.ownOffer));
+        buttonDeclineTakeback.setVisibility(state.opponentOffer ? View.VISIBLE : View.GONE);
+        buttonDeclineTakeback.setEnabled(!busy);
+        String message =
+                state.opponentOffer ? getString(R.string.lichess_opponent_requests_takeback) : "";
+        textViewTakeback.setVisibility(state.opponentOffer ? View.VISIBLE : View.GONE);
+        updateTextViewOrSpeech(textViewTakeback, message);
+    }
+
+    @Override
+    public void onTakebackChanged() {
+        updateTakebackControls();
+    }
+
+    @Override
+    public void onTakebackFailed() {
+        Toast.makeText(this, R.string.lichess_takeback_failed, Toast.LENGTH_LONG).show();
+    }
+
     private void updateGameActions() {
+        updateTakebackControls();
         int count = lichessApi == null ? 0 : lichessApi.premoveCount();
         boolean hasPremoves = count > 0;
         boolean play = lichessApi == null || lichessApi.getViewMode() != LichessApi.VIEW_PUZZLE;
@@ -973,6 +1048,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
     private void updateTurnState() {
         updateMoveEntry();
+        updateTakebackControls();
         int myTurn = lichessApi.getMyTurn();
         int turn = lichessApi.getTurn();
         boolean isMyTurn = myTurn == turn;

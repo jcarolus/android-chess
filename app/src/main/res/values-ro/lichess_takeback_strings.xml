@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_allow_takebacks">Permite retragerea mutărilor</string>
+    <string name="lichess_request_takeback">Cere retragerea mutării</string>
+    <string name="lichess_accept_takeback">Acceptă retragerea mutării</string>
+    <string name="lichess_decline_takeback">Refuză</string>
+    <string name="lichess_takeback_requested">Retragere solicitată</string>
+    <string name="lichess_opponent_requests_takeback">Adversarul cere retragerea unei mutări</string>
+    <string name="lichess_takeback_failed">Nu s-a putut trimite cererea sau răspunsul pentru retragerea mutării. Este posibil ca retragerea mutărilor să nu fie disponibilă pentru această partidă.</string>
+</resources>

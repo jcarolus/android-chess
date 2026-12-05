@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_allow_takebacks">Autoriser les reprises de coups</string>
+    <string name="lichess_request_takeback">Demander une reprise</string>
+    <string name="lichess_accept_takeback">Accepter la reprise</string>
+    <string name="lichess_decline_takeback">Refuser</string>
+    <string name="lichess_takeback_requested">Reprise demandée</string>
+    <string name="lichess_opponent_requests_takeback">Votre adversaire demande une reprise de coup</string>
+    <string name="lichess_takeback_failed">Impossible d’envoyer la demande ou la réponse de reprise. Les reprises sont peut-être indisponibles pour cette partie.</string>
+</resources>

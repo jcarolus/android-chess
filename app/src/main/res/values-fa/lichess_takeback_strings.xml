@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_allow_takebacks">اجازهٔ پس گرفتن حرکت</string>
+    <string name="lichess_request_takeback">درخواست پس گرفتن حرکت</string>
+    <string name="lichess_accept_takeback">پذیرش پس گرفتن حرکت</string>
+    <string name="lichess_decline_takeback">رد کردن</string>
+    <string name="lichess_takeback_requested">درخواست پس گرفتن حرکت ارسال شد</string>
+    <string name="lichess_opponent_requests_takeback">حریف درخواست پس گرفتن حرکت دارد</string>
+    <string name="lichess_takeback_failed">ارسال درخواست یا پاسخ پس گرفتن حرکت ممکن نشد. شاید پس گرفتن حرکت در این بازی در دسترس نباشد.</string>
+</resources>

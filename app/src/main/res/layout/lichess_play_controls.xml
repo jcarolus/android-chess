@@ -85,6 +85,38 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/LayoutTakeback"
+            android:orientation="horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/board_row_gap"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonTakeback"
+                android:text="@string/lichess_request_takeback"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                style="?attr/chessButtonStyle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/ButtonDeclineTakeback"
+                android:text="@string/lichess_decline_takeback"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:visibility="gone"
+                style="?attr/chessButtonStyle" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/TextViewTakeback"
+            style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:accessibilityLiveRegion="assertive" />
+
+        <LinearLayout
             android:id="@+id/LayoutPuzzleControls"
             android:orientation="horizontal"
             android:layout_width="fill_parent"
@@ -167,6 +199,13 @@
                 android:layout_margin="@dimen/control_gap"
                 android:text="@string/lichess_game_confirm_moves"
                 android:checked="true" />
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/SwitchAllowTakebacks"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/ChessFlexItem"
+                android:text="@string/lichess_allow_takebacks"
+                android:checked="false" />
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/SwitchSound"
                 android:layout_width="wrap_content"

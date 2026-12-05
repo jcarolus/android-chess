@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_allow_takebacks">Terugnemen toestaan</string>
+    <string name="lichess_request_takeback">Terugname aanvragen</string>
+    <string name="lichess_accept_takeback">Terugname accepteren</string>
+    <string name="lichess_decline_takeback">Weigeren</string>
+    <string name="lichess_takeback_requested">Terugname aangevraagd</string>
+    <string name="lichess_opponent_requests_takeback">Tegenstander vraagt een zet terug te nemen</string>
+    <string name="lichess_takeback_failed">Kan het verzoek of antwoord voor terugname niet verzenden. Terugnemen is mogelijk niet beschikbaar voor deze partij.</string>
+</resources>

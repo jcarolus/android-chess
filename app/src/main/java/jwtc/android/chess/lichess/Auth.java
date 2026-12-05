@@ -545,6 +545,13 @@ public class Auth {
         post("/api/board/game/" + gameId + "/draw/" + accept, null, callback);
     }
 
+    public void takeback(
+            String gameId,
+            boolean accept,
+            OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        post("/api/board/game/" + gameId + "/takeback/" + (accept ? "yes" : "no"), null, callback);
+    }
+
     public boolean hasAccessToken() {
         return accessToken != null;
     }

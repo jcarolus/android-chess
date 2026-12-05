@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_allow_takebacks">Разрешить возврат ходов</string>
+    <string name="lichess_request_takeback">Запросить возврат хода</string>
+    <string name="lichess_accept_takeback">Принять возврат хода</string>
+    <string name="lichess_decline_takeback">Отклонить</string>
+    <string name="lichess_takeback_requested">Возврат хода запрошен</string>
+    <string name="lichess_opponent_requests_takeback">Соперник просит вернуть ход</string>
+    <string name="lichess_takeback_failed">Не удалось отправить запрос или ответ о возврате хода. Возможно, возврат ходов недоступен в этой партии.</string>
+</resources>

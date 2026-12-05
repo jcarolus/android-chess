@@ -31,6 +31,9 @@ public class LichessService extends Service {
         auth = new Auth(this);
         lichessApi = new LichessApi();
         lichessApi.setAuth(auth);
+        lichessApi.setAllowTakebacks(
+                getSharedPreferences("ChessPlayer", MODE_PRIVATE)
+                        .getBoolean(LichessApi.PREF_ALLOW_TAKEBACKS, false));
     }
 
     @Nullable

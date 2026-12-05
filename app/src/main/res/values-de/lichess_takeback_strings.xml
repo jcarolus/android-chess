@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_allow_takebacks">Zugrücknahmen erlauben</string>
+    <string name="lichess_request_takeback">Zugrücknahme anfragen</string>
+    <string name="lichess_accept_takeback">Zugrücknahme akzeptieren</string>
+    <string name="lichess_decline_takeback">Ablehnen</string>
+    <string name="lichess_takeback_requested">Zugrücknahme angefragt</string>
+    <string name="lichess_opponent_requests_takeback">Der Gegner bittet um eine Zugrücknahme</string>
+    <string name="lichess_takeback_failed">Anfrage oder Antwort zur Zugrücknahme konnte nicht gesendet werden. Zugrücknahmen sind für diese Partie möglicherweise nicht verfügbar.</string>
+</resources>

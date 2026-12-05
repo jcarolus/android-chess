@@ -69,6 +69,18 @@ public class LichessGameStateSnapshotTest {
     }
 
     @Test
+    public void acceptedTakebackIsAHistoryChangeRatherThanANewMove() {
+        LichessGameStateSnapshot previous =
+                LichessGameStateSnapshot.from(game("a", "e2e4 e7e5", "started"));
+        LichessGameStateSnapshot current =
+                LichessGameStateSnapshot.from(game("a", "e2e4", "started"));
+        LichessGameStateSnapshot.Transition transition = current.transitionFrom(previous);
+        assertTrue(transition.historyPositionChanged);
+        assertFalse(transition.moveApplied);
+        assertFalse(transition.gameLoaded);
+    }
+
+    @Test
     public void confirmationIsBoundToTheGameAndEntireMoveHistory() {
         LichessGameStateSnapshot baseline =
                 LichessGameStateSnapshot.from(game("a", "e2e4 e7e5", "started"));

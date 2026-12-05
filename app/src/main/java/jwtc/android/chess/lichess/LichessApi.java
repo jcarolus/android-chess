@@ -56,6 +56,97 @@ public class LichessApi extends GameApi {
     private boolean processingGameUpdate;
     private boolean cancelledPremoves;
 
+    public static final String PREF_ALLOW_TAKEBACKS = "lichess_allow_takebacks";
+    private boolean allowTakebacks;
+    private Object takebackRequest;
+    private String declinedTakeback;
+
+    public void setAllowTakebacks(boolean allow) {
+        allowTakebacks = allow;
+        handleDisabledTakebacks();
+    }
+
+    TakebackState takebackState() {
+        return TakebackState.from(ongoingGameFull, getMyTurn(), allowTakebacks);
+    }
+
+    boolean isTakebackRequestPending() {
+        return takebackRequest != null;
+    }
+
+    public void takeback(boolean accept) {
+        TakebackState state = takebackState();
+        if (!allowTakebacks
+                || getViewMode() != VIEW_PLAY
+                || isMoveSubmissionPending()
+                || takebackRequest != null
+                || (accept ? !state.canRequest && !state.opponentOffer : !state.opponentOffer)) {
+            return;
+        }
+        sendTakeback(accept, true);
+    }
+
+    private void handleDisabledTakebacks() {
+        if (ongoingGameFull == null || !isOngoingGameInProgress()) {
+            declinedTakeback = null;
+            return;
+        }
+        boolean opponentOffer =
+                getMyTurn() == BoardConstants.WHITE
+                        ? ongoingGameFull.state.btakeback
+                        : ongoingGameFull.state.wtakeback;
+        if (!opponentOffer) {
+            declinedTakeback = null;
+        } else if (!allowTakebacks && takebackRequest == null) {
+            String offer = ongoingGameFull.id + ":" + ongoingGameFull.state.moves;
+            if (!offer.equals(declinedTakeback)) {
+                declinedTakeback = offer;
+                sendTakeback(false, false);
+            }
+        }
+    }
+
+    private void sendTakeback(boolean accept, boolean reportError) {
+        final String gameId = ongoingGameFull.id;
+        final Object request = new Object();
+        takebackRequest = request;
+        if (apiListener != null) {
+            apiListener.onTakebackChanged();
+        }
+        auth.takeback(
+                gameId,
+                accept,
+                new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
+                    private void complete(boolean failed) {
+                        if (takebackRequest != request) {
+                            return;
+                        }
+                        takebackRequest = null;
+                        if (!gameId.equals(getOngoingGameId())) {
+                            return;
+                        }
+                        if (apiListener != null) {
+                            apiListener.onTakebackChanged();
+                            if (failed && reportError && allowTakebacks) {
+                                apiListener.onTakebackFailed();
+                            }
+                        }
+                        handleDisabledTakebacks();
+                    }
+
+                    @Override
+                    public void onSuccess(JsonObject result) {
+                        complete(false);
+                    }
+
+                    @Override
+                    public void onError(JsonObject error) {
+                        Log.d(TAG, "Takeback failed " + error);
+                        complete(true);
+                    }
+                });
+    }
+
     private void reportPremovesCancelled() {
         if (processingGameUpdate) {
             cancelledPremoves = true;
@@ -217,6 +308,10 @@ public class LichessApi extends GameApi {
         default void onMoveSubmissionUncertain() {}
 
         default void onMoveSubmissionNotConfirmed() {}
+
+        default void onTakebackChanged() {}
+
+        default void onTakebackFailed() {}
 
         default void onPremovesChanged() {}
 
@@ -1391,6 +1486,7 @@ public class LichessApi extends GameApi {
                 dispatchGameStateTransition(snapshot, transition);
                 lastGameStateSnapshot = snapshot;
             }
+            handleDisabledTakebacks();
             // A move notification already tells board listeners to render the resulting state.
             // Dispatching OnState immediately afterwards would render it a second time and cancel
             // any move animation started by onMoveApplied.

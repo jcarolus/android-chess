@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_allow_takebacks">允许悔棋</string>
+    <string name="lichess_request_takeback">请求悔棋</string>
+    <string name="lichess_accept_takeback">接受悔棋</string>
+    <string name="lichess_decline_takeback">拒绝</string>
+    <string name="lichess_takeback_requested">已请求悔棋</string>
+    <string name="lichess_opponent_requests_takeback">对手请求悔棋</string>
+    <string name="lichess_takeback_failed">无法发送悔棋请求或回复。此对局可能不支持悔棋。</string>
+</resources>
