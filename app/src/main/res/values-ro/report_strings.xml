@@ -8,7 +8,7 @@
     <string name="analysis_report_graph_hint">Zona albă: șansele de câștig ale albului. Atinge graficul pentru a merge la o poziție.</string>
     <string name="analysis_report_go_to_move">Mergi la poziția selectată</string>
     <string name="analysis_report_key_moments">Momente cheie</string>
-    <string name="analysis_report_no_moments">Nu s-au găsit greșeli sau gafe.</string>
+    <string name="analysis_report_no_moments">Nu s-au găsit greșeli sau greșeli grave.</string>
     <string name="analysis_report_partial">Unele poziții nu au putut fi evaluate. Redeschide raportul pentru a reîncerca. Precizia este disponibilă după evaluarea tuturor pozițiilor.</string>
     <string name="analysis_report_unavailable">Raport indisponibil. Finalizează mutarea curentă și verifică dacă partida conține mutări de analizat.</string>
     <string name="analysis_report_start">Poziția inițială</string>

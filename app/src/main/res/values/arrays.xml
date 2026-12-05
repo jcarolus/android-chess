@@ -171,7 +171,7 @@
         <item>3</item>
     </string-array>
     <string-array name="field_files">
-        <item>none</item>
+        <item>@string/tile_none</item>
         <item>a</item>
         <item>b</item>
         <item>c</item>

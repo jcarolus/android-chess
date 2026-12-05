@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 demi-coup</item>
+        <item>2 demi-coups</item>
+        <item>3 demi-coups</item>
+        <item>4 demi-coups</item>
+        <item>5 demi-coups</item>
+        <item>6 demi-coups</item>
+        <item>7 demi-coups</item>
+        <item>8 demi-coups</item>
+        <item>9 demi-coups</item>
+        <item>10 demi-coups</item>
+    </string-array>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 半回合</item>
+        <item>2 半回合</item>
+        <item>3 半回合</item>
+        <item>4 半回合</item>
+        <item>5 半回合</item>
+        <item>6 半回合</item>
+        <item>7 半回合</item>
+        <item>8 半回合</item>
+        <item>9 半回合</item>
+        <item>10 半回合</item>
+    </string-array>
+</resources>

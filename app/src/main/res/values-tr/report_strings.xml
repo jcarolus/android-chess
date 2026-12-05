@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="analysis_report">Rapor</string>
-    <string name="analysis_report_title">Ana devam yolu raporu</string>
+    <string name="analysis_report_title">Ana hat raporu</string>
     <string name="analysis_report_progress">Konumlar analiz ediliyor: %1$d / %2$d</string>
     <string name="analysis_report_accuracy">Doğruluk\nBeyaz: %1$s · Siyah: %2$s</string>
     <string name="analysis_report_graph">Değerlendirme grafiği</string>

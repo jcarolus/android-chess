@@ -6,6 +6,6 @@
     <string name="move_entry_format">أدخل نقلة، مثل e2e4 أو Nf3 أو حصان f3، أو الأمر الوقت.</string>
     <string name="move_entry_illegal">هذه النقلة غير قانونية في هذا الوضع.</string>
     <string name="move_entry_wrong_turn">انتظر دورك في المباراة الجارية.</string>
-    <string name="move_entry_promotion">أضف قطعة للترقية: وزير أو قلعة أو فيل أو حصان.</string>
+    <string name="move_entry_promotion">أضف قطعة للترقية: وزير أو رخ أو فيل أو حصان.</string>
     <string name="move_entry_review">هل تريد لعب %1$s (%2$s)؟</string>
 </resources>

@@ -20,7 +20,7 @@
     <string name="import_optional_topic">Thème par défaut (facultatif)</string>
     <string name="study_delete_matching">Supprimer les études correspondantes</string>
     <string name="study_delete_failed">Impossible de supprimer la sélection.</string>
-    <string name="study_delete_confirmation">Supprimer des parties les études du thème « %1$s » et de l’événement « %2$s » ?</string>
+    <string name="study_delete_confirmation">Supprimer de la base de données des parties les études du thème « %1$s » et de l’événement « %2$s » ?</string>
     <string name="study_load_failed">Impossible de charger les études.</string>
     <string name="study_library_empty">Aucune étude importée.</string>
     <string name="study_download_collections">Télécharger des collections</string>

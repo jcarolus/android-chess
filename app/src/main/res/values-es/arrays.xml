@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 media jugada</item>
+        <item>2 medias jugadas</item>
+        <item>3 medias jugadas</item>
+        <item>4 medias jugadas</item>
+        <item>5 medias jugadas</item>
+        <item>6 medias jugadas</item>
+        <item>7 medias jugadas</item>
+        <item>8 medias jugadas</item>
+        <item>9 medias jugadas</item>
+        <item>10 medias jugadas</item>
+    </string-array>
+</resources>

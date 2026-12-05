@@ -5,8 +5,10 @@
     <string name="game_selection_load_failed">Partidele nu au putut fi încărcate.</string>
     <string name="gameslist_invalid_dates">Introduceți date valide, cu data de început anterioară sau egală cu data de sfârșit.</string>
     <string name="study_title">Studiu</string>
-    <string name="study_delete_filtered_confirmation">Ștergeți din baza de date toate partidele care corespund filtrelor activate?</string>
+    <string name="study_delete_filtered_confirmation">Ștergi din baza de date de partide toate studiile care corespund filtrelor activate?</string>
     <string name="gameslist_delete_matching">Ștergeți partidele corespunzătoare</string>
     <string name="gameslist_delete_matching_confirmation">Ștergeți din baza de date toate partidele care corespund filtrelor activate?</string>
     <string name="gameslist_delete_failed">Selecția nu a putut fi ștearsă.</string>
+    <string name="gameslist_total_count">Total partide: %1$d</string>
+    <string name="gameslist_filtered_count">Partide filtrate: %1$d</string>
 </resources>

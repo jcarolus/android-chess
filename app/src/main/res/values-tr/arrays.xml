@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 yarım hamle</item>
+        <item>2 yarım hamle</item>
+        <item>3 yarım hamle</item>
+        <item>4 yarım hamle</item>
+        <item>5 yarım hamle</item>
+        <item>6 yarım hamle</item>
+        <item>7 yarım hamle</item>
+        <item>8 yarım hamle</item>
+        <item>9 yarım hamle</item>
+        <item>10 yarım hamle</item>
+    </string-array>
+</resources>

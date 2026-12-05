@@ -60,7 +60,7 @@
     <string name="color_hue">色相</string>
     <string name="color_saturation">飽和度</string>
     <string name="color_lightness">明度</string>
-    <string name="copied_clipboard_success">棋譜已複製到剪貼簿</string>
+    <string name="copied_clipboard_success">棋譜已複製到剪貼簿。</string>
     <string name="gamepreferences">棋局設定</string>
     <string name="globalpreferences">全域設定</string>
     <string name="hotspot_black">♚ 黑方</string>
@@ -171,32 +171,32 @@
     <string name="lichess_create_challenge_time_minutes">分鐘</string>
     <string name="lichess_create_challenge_title">建立挑戰</string>
     <string name="lichess_create_challenge_variant">變體</string>
-    <string name="lichess_create_challenge_variant_chess960">Chess960</string>
+    <string name="lichess_create_challenge_variant_chess960">費雪隨機棋／960</string>
     <string name="lichess_create_challenge_variant_standard">標準</string>
     <string name="lichess_create_seek_title">徵求對手</string>
     <string name="lichess_game_cancel_move">取消這步棋</string>
     <string name="lichess_game_confirm_move">確認 %1$s</string>
     <string name="lichess_game_confirm_moves">確認棋步</string>
-    <string name="lichess_game_disconnected">棋局連線中斷。請檢查網路連線後再試一次</string>
+    <string name="lichess_game_disconnected">棋局連線中斷。請檢查網路連線後再試一次。</string>
     <string name="lichess_game_not_board_compatible">這局棋無法在這裡下。Lichess Board API 只支援快棋、慢棋與通訊棋，不支援閃電棋與子彈棋。請到 lichess.org 下這局棋。</string>
     <string name="lichess_swiss_not_playable">無法在這裡下</string>
-    <string name="lichess_swiss_not_board_compatible">這場比賽無法在這裡下。Board API 只支援快棋或慢棋的標準西洋棋／Chess960 瑞士制比賽。請到 lichess.org 報名並下棋。</string>
+    <string name="lichess_swiss_not_board_compatible">這場比賽無法在這裡下。Board API 只支援快棋或慢棋的標準西洋棋或費雪隨機棋／960 瑞士制比賽。請到 lichess.org 報名並下棋。</string>
     <string name="lichess_game_state_aborted">棋局已中止</string>
     <string name="lichess_game_state_created">已建立棋局</string>
     <string name="lichess_game_state_mate">棋局以將死結束</string>
     <string name="lichess_game_state_resigned">棋局以認輸結束</string>
     <string name="lichess_game_winner">獲勝者：%1$s</string>
-    <string name="lichess_games_connection_error_retry">無法取得你的棋局，5 秒後嘗試重新連線</string>
+    <string name="lichess_games_connection_error_retry">無法取得你的棋局，5 秒後嘗試重新連線。</string>
     <string name="lichess_lobby_button_challenge">挑戰</string>
     <string name="lichess_lobby_button_logout">登出</string>
     <string name="lichess_lobby_button_seek">徵求對手</string>
     <string name="lichess_lobby_connected">你已連線到 Lichess</string>
     <string name="lichess_lobby_handle">使用者名稱</string>
     <string name="lichess_lobby_ongoing_games">進行中的棋局</string>
-    <string name="lichess_login_intro">選擇「登入」後，會前往 Lichess 登入</string>
+    <string name="lichess_login_intro">選擇「登入」後，會前往 Lichess 登入。</string>
     <string name="lichess_my_challenge_closed">挑戰已結束</string>
     <string name="lichess_my_seek_closed">徵求已結束</string>
-    <string name="lichess_opponent_offers_draw">對手提議和棋，點選「和棋」即可接受</string>
+    <string name="lichess_opponent_offers_draw">對手提議和棋，點選「和棋」即可接受。</string>
     <string name="lichess_play_button_draw">和棋</string>
     <string name="lichess_play_button_resign">認輸</string>
     <string name="lichess_seek_posted">已送出徵求</string>
@@ -221,7 +221,7 @@
     <string name="menu_open_game">開啟棋譜檔案</string>
     <string name="menu_open_position_file">開啟局面檔案</string>
     <string name="menu_prefs">設定</string>
-    <string name="menu_save_game">將棋譜存入資料庫</string>
+    <string name="menu_save_game">將棋局存入資料庫</string>
     <string name="menu_save_game_to_file">將棋譜儲存為檔案</string>
     <string name="menu_save_position_to_file">將局面儲存為檔案</string>
     <string name="menu_set_clock">設定棋鐘</string>
@@ -258,7 +258,7 @@
         ]]></string>
     <string name="options_level_ply">搜尋深度（半步）</string>
     <string name="options_level_time">每步思考時間</string>
-    <string name="options_play_android">人機對弈</string>
+    <string name="options_play_android">玩家對戰引擎</string>
     <string name="options_play_black">黑方</string>
     <string name="options_play_human">雙人對弈</string>
     <string name="options_play_white">白方</string>
@@ -273,11 +273,11 @@
     <string name="pgntool_delete_games">刪除棋譜資料庫中的所有棋譜</string>
     <string name="pgntool_delete_practice">刪除所有練習局面</string>
     <string name="pgntool_delete_puzzles">刪除所有棋題局面</string>
-    <string name="pgntool_games_deleted">已刪除所有棋譜</string>
-    <string name="pgntool_practice_deleted">已刪除所有練習局面</string>
-    <string name="pgntool_puzzles_deleted">已刪除所有棋題局面</string>
+    <string name="pgntool_games_deleted">已刪除所有棋譜。</string>
+    <string name="pgntool_practice_deleted">已刪除所有練習局面。</string>
+    <string name="pgntool_puzzles_deleted">已刪除所有棋題局面。</string>
     <string name="pgntool_export_explanation">匯出所有棋局</string>
-    <string name="pgntool_import_busy">已有匯入作業正在進行</string>
+    <string name="pgntool_import_busy">已有匯入作業正在進行。</string>
     <string name="pgntool_import_explanation">將棋譜匯入棋譜資料庫</string>
     <string name="importing_games">正在匯入棋譜…</string>
     <string name="importing_puzzles">正在匯入棋題…</string>
@@ -315,7 +315,7 @@
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">線上下棋設定</string>
     <string name="practice_help">找出將死的棋步。</string>
-    <string name="practice_set_reset">已重設練習集</string>
+    <string name="practice_set_reset">已重設練習集。</string>
     <string name="pref_field_color_descriptions">在棋格描述中加入深淺色</string>
     <string name="pref_include_attackers_defenders_descriptions">在棋格描述中加入攻擊與防守的棋子</string>
     <string name="pref_fullscreen">啟用全螢幕</string>
@@ -355,9 +355,9 @@
     <string name="pref_haptic_feedback">使用觸覺回饋</string>
     <string name="pref_speech">語音</string>
     <string name="pref_user_long_move_descriptions">使用完整棋步描述</string>
-    <string name="tts_locale_not_supported">文字轉語音不支援你的語言設定</string>
-    <string name="tts_language_differs_from_app">文字轉語音使用的語言與應用程式語言不同</string>
-    <string name="tts_not_loaded">無法載入文字轉語音</string>
+    <string name="tts_locale_not_supported">文字轉語音不支援你的語言設定。</string>
+    <string name="tts_language_differs_from_app">文字轉語音使用的語言與應用程式語言不同。</string>
+    <string name="tts_not_loaded">無法載入文字轉語音。</string>
     <string name="tts_example_move">主教吃 G7，將軍</string>
     <string name="tts_selected">已選取</string>
     <string name="tts_move_takes">吃</string>
@@ -376,8 +376,8 @@
     <string name="pref_speech_voice_system_default">系統預設</string>
     <string name="pref_turn">執棋方</string>
     <string name="pref_turn_desc">你要執哪一方</string>
-    <string name="pref_vs_cpu">對戰電腦</string>
-    <string name="pref_vs_cpu_desc">與電腦／引擎對弈</string>
+    <string name="pref_vs_cpu">對戰引擎</string>
+    <string name="pref_vs_cpu_desc">與引擎對弈</string>
     <string name="pref_wakelock">保持裝置喚醒</string>
     <string name="pref_wakelock_desc">防止手機進入休眠</string>
     <string name="preferences">設定</string>
@@ -468,7 +468,7 @@
     <string name="hotspot_connection_settings">連線設定</string>
     <string name="hotspot_client">用戶端</string>
     <string name="hotspot_copy_ip">複製 IP 位址</string>
-    <string name="hotspot_copy_ip_success">IP 位址已複製到剪貼簿</string>
+    <string name="hotspot_copy_ip_success">IP 位址已複製到剪貼簿。</string>
     <string name="hotspot_disconnect">中斷連線</string>
     <string name="hotspot_local_wifi_share_host_help">請把這部裝置的 IP 位址告訴同一個區域 Wi-Fi 網路上的觀戰者。</string>
     <string name="hotspot_share">分享</string>
@@ -610,7 +610,7 @@
         <item>皇后|后|後</item>
     </string-array>
 
-    <string name="pref_move_entry">在下棋模式中使用文字輸入棋步</string>
+    <string name="pref_move_entry">使用文字輸入棋步</string>
     <string name="pref_confirm_move_entry">走棋前確認文字輸入的棋步</string>
     <string name="move_entry_hint">棋步，例如 e2 e4，或時間</string>
     <string name="move_entry_format">請輸入棋步，例如 e2e4、Nf3 或 馬 f3，或輸入指令：時間。</string>
@@ -621,8 +621,8 @@
 
     <string name="practice_finished_position">此局面已結束</string>
     <string name="practice_completed_collection">你已完成所有棋題！</string>
-    <string name="import_start_failed">無法開始匯入</string>
-    <string name="import_failed">匯入失敗</string>
+    <string name="import_start_failed">無法開始匯入。</string>
+    <string name="import_failed">匯入失敗。</string>
     <string name="engine_uninstalled">已解除安裝引擎 %1$s</string>
     <string name="engine_not_installed">尚未安裝引擎</string>
     <string name="opening_database_uninstalled">已移除資料庫 %1$s</string>

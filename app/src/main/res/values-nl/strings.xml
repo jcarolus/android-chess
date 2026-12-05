@@ -60,7 +60,7 @@
     <string name="color_lightness">Lichtheid</string>
     <string name="color_scheme_red">Rood</string>
     <string name="color_scheme_yellow">Geel</string>
-    <string name="copied_clipboard_success">Partij naar het klembord gekopieerd</string>
+    <string name="copied_clipboard_success">Partij naar het klembord gekopieerd.</string>
     <string name="gamepreferences">Partijinstellingen</string>
     <string name="globalpreferences">Algemene instellingen</string>
     <string name="hotspot_black">♚ Zwart</string>
@@ -69,7 +69,7 @@
     <string name="hotspot_client">Client</string>
     <string name="hotspot_client_help">Schakel Host uit en verbind met de wifi-hotspot van de host.</string>
     <string name="hotspot_copy_ip">IP-adres kopiëren</string>
-    <string name="hotspot_copy_ip_success">IP-adres naar het klembord gekopieerd</string>
+    <string name="hotspot_copy_ip_success">IP-adres naar het klembord gekopieerd.</string>
     <string name="hotspot_disconnect">Verbinding verbreken</string>
     <string name="hotspot_draw">Remise</string>
     <string name="hotspot_host">Host</string>
@@ -184,7 +184,7 @@
     <string name="lichess_create_challenge_time_minutes">Minuten</string>
     <string name="lichess_create_challenge_title">Uitdaging aanmaken</string>
     <string name="lichess_create_challenge_variant">Variant</string>
-    <string name="lichess_create_challenge_variant_chess960">Chess960</string>
+    <string name="lichess_create_challenge_variant_chess960">Fischer random / 960</string>
     <string name="lichess_create_challenge_variant_standard">Standaard</string>
     <string name="lichess_create_seek_title">Zoekopdracht aanmaken</string>
     <string name="lichess_game_cancel_move">Zet annuleren</string>
@@ -193,7 +193,7 @@
     <string name="lichess_game_disconnected">De verbinding met de partij is verbroken. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="lichess_game_not_board_compatible">Je kunt deze partij hier niet spelen. De Lichess Board API ondersteunt alleen rapid, klassiek en correspondentie. Speel blitz- en bulletpartijen op lichess.org.</string>
     <string name="lichess_swiss_not_playable">hier niet speelbaar</string>
-    <string name="lichess_swiss_not_board_compatible">Je kunt dit toernooi hier niet spelen. De Board API ondersteunt alleen Zwitserse toernooien in standaard of Chess960 met een rapid- of klassiek speeltempo. Meld je aan en speel op lichess.org.</string>
+    <string name="lichess_swiss_not_board_compatible">Je kunt dit toernooi hier niet spelen. De Board API ondersteunt alleen Zwitserse toernooien in standaard of Fischer random / 960 met een rapid- of klassiek speeltempo. Meld je aan en speel op lichess.org.</string>
     <string name="lichess_game_state_aborted">Partij afgebroken</string>
     <string name="lichess_game_state_created">Partij aangemaakt</string>
     <string name="lichess_game_state_mate">Partij geëindigd in schaakmat</string>
@@ -206,10 +206,10 @@
     <string name="lichess_lobby_connected">Je bent verbonden met Lichess</string>
     <string name="lichess_lobby_handle">gebruikersnaam</string>
     <string name="lichess_lobby_ongoing_games">Lopende partijen</string>
-    <string name="lichess_login_intro">Als je op Inloggen tikt, ga je naar Lichess om in te loggen</string>
+    <string name="lichess_login_intro">Als je op Inloggen tikt, ga je naar Lichess om in te loggen.</string>
     <string name="lichess_my_challenge_closed">Uitdaging gesloten</string>
     <string name="lichess_my_seek_closed">Zoekopdracht gesloten</string>
-    <string name="lichess_opponent_offers_draw">Je tegenstander biedt remise aan. Tik op Remise om te accepteren</string>
+    <string name="lichess_opponent_offers_draw">Je tegenstander biedt remise aan. Tik op Remise om te accepteren.</string>
     <string name="lichess_play_button_draw">Remise</string>
     <string name="lichess_play_button_resign">Opgeven</string>
     <string name="lichess_seek_posted">Zoekopdracht geplaatst</string>
@@ -227,7 +227,7 @@
     <string name="menu_help">Help</string>
     <string name="menu_load_game">Partij laden</string>
     <string name="menu_new">Nieuwe partij</string>
-    <string name="menu_new_960">Nieuwe willekeurige Fischer-partij / 960</string>
+    <string name="menu_new_960">Nieuwe partij Fischer random / 960</string>
     <string name="menu_new_command">Nieuw commando</string>
     <string name="menu_new_command_message">Typ \u003cNR\u003e achter het commando als je geen antwoord wilt\nVoorbeeld: tell ChessMaster \u003cNR\u003e\n</string>
     <string name="menu_new_duck">Nieuwe partij eendenschaak</string>
@@ -282,7 +282,7 @@
     <string name="options_engine_oex_unavailable">Er zijn geen OEX-engines gevonden op dit apparaat.</string>
     <string name="options_engine_oex_duck_disabled">OEX is niet beschikbaar voor eendenschaak.</string>
     <string name="options_engine_unavailable_short">Niet beschikbaar</string>
-    <string name="options_play_android">Speler tegen Android</string>
+    <string name="options_play_android">Speler tegen engine</string>
     <string name="options_play_black">Zwart</string>
     <string name="options_play_human">Speler tegen speler</string>
     <string name="options_play_white">Wit</string>
@@ -297,11 +297,11 @@
     <string name="pgntool_delete_games">Alle partijen uit de database verwijderen</string>
     <string name="pgntool_delete_practice">Alle oefenstellingen verwijderen</string>
     <string name="pgntool_delete_puzzles">Alle puzzelstellingen verwijderen</string>
-    <string name="pgntool_games_deleted">Alle partijen zijn verwijderd</string>
-    <string name="pgntool_practice_deleted">Alle oefenstellingen zijn verwijderd</string>
-    <string name="pgntool_puzzles_deleted">Alle puzzelstellingen zijn verwijderd</string>
+    <string name="pgntool_games_deleted">Alle partijen zijn verwijderd.</string>
+    <string name="pgntool_practice_deleted">Alle oefenstellingen zijn verwijderd.</string>
+    <string name="pgntool_puzzles_deleted">Alle puzzelstellingen zijn verwijderd.</string>
     <string name="pgntool_export_explanation">Alle partijen exporteren</string>
-    <string name="pgntool_import_busy">Er loopt al een import</string>
+    <string name="pgntool_import_busy">Er loopt al een import.</string>
     <string name="importing_games">Partijen importeren…</string>
     <string name="importing_puzzles">Puzzels importeren…</string>
     <string name="importing_practice_positions">Oefenstellingen importeren…</string>
@@ -339,7 +339,7 @@
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Instellingen voor online spelen</string>
     <string name="practice_help">Vind het schaakmat.</string>
-    <string name="practice_set_reset">De oefenset is hersteld</string>
+    <string name="practice_set_reset">De oefenset is hersteld.</string>
     <string name="pref_field_color_descriptions">Licht of donker opnemen in veldbeschrijvingen</string>
     <string name="pref_include_attackers_defenders_descriptions">Aanvallers en verdedigers opnemen in veldbeschrijvingen</string>
     <string name="pref_fullscreen">Volledig scherm inschakelen</string>
@@ -380,9 +380,9 @@
     <string name="pref_speech">Spraak</string>
     <string name="pref_user_long_move_descriptions">Volledige zetbeschrijving gebruiken</string>
     <string name="pref_add_turn_in_move_description">Vermelden wie aan zet is in zetbeschrijvingen</string>
-    <string name="tts_locale_not_supported">Tekst-naar-spraak ondersteunt je taalinstelling niet</string>
-    <string name="tts_language_differs_from_app">Tekst-naar-spraak gebruikt een andere taal dan de app</string>
-    <string name="tts_not_loaded">Tekst-naar-spraak kon niet worden geladen</string>
+    <string name="tts_locale_not_supported">Tekst-naar-spraak ondersteunt je taalinstelling niet.</string>
+    <string name="tts_language_differs_from_app">Tekst-naar-spraak gebruikt een andere taal dan de app.</string>
+    <string name="tts_not_loaded">Tekst-naar-spraak kon niet worden geladen.</string>
     <string name="tts_example_move">Loper slaat G7, schaak</string>
     <string name="tts_selected">Geselecteerd</string>
     <string name="tts_move_takes">slaat</string>
@@ -404,8 +404,8 @@
     <string name="pref_speech_voice_system_default">Systeemstandaard</string>
     <string name="pref_turn">Kleur</string>
     <string name="pref_turn_desc">Met welke kleur je speelt</string>
-    <string name="pref_vs_cpu">Tegen de computer</string>
-    <string name="pref_vs_cpu_desc">Speel tegen de computer of schaakengine</string>
+    <string name="pref_vs_cpu">Tegen de engine</string>
+    <string name="pref_vs_cpu_desc">Speel tegen de engine</string>
     <string name="pref_wakelock">Scherm aanhouden</string>
     <string name="pref_wakelock_desc">Voorkomt dat je telefoon in slaapstand gaat</string>
     <string name="preferences">Instellingen</string>
@@ -459,7 +459,7 @@
     <string name="start_puzzles">Puzzels</string>
     <string name="start_website">Website van de ontwikkelaar</string>
     <string name="state_black_forfeits_time">zwart verliest op tijd</string>
-    <string name="state_black_resigned">zwart geeft op</string>
+    <string name="state_black_resigned">zwart heeft opgegeven</string>
     <string name="state_check">schaak</string>
     <string name="state_draw_50">remise (vijftigzettenregel)</string>
     <string name="state_draw_agreement">remise overeengekomen</string>
@@ -467,9 +467,9 @@
     <string name="state_draw_repeat">remise (driemaal dezelfde stelling)</string>
     <string name="state_draw_stalemate">remise (pat)</string>
     <string name="state_mate">schaakmat</string>
-    <string name="state_play">in uitvoering</string>
+    <string name="state_play">bezig</string>
     <string name="state_white_forfeits_time">wit verliest op tijd</string>
-    <string name="state_white_resigned">wit geeft op</string>
+    <string name="state_white_resigned">wit heeft opgegeven</string>
     <string name="tile_diagonal_stripes">diagonale strepen</string>
     <string name="tile_double_shade">dubbele schaduw</string>
     <string name="tile_none">geen</string>
@@ -617,8 +617,8 @@
     </string-array>
     <string name="practice_finished_position">Deze stelling is afgelopen</string>
     <string name="practice_completed_collection">Je hebt alle puzzels opgelost!</string>
-    <string name="import_start_failed">De import kon niet worden gestart</string>
-    <string name="import_failed">De import is mislukt</string>
+    <string name="import_start_failed">De import kon niet worden gestart.</string>
+    <string name="import_failed">De import is mislukt.</string>
     <string name="engine_uninstalled">Engine %1$s is verwijderd</string>
     <string name="engine_not_installed">Er is geen engine geïnstalleerd</string>
     <string name="opening_database_uninstalled">Database %1$s is verwijderd</string>
@@ -671,7 +671,7 @@
         <item>h</item>
     </string-array>
 
-    <string name="pref_move_entry">Zetten invoeren als tekst in Spelen</string>
+    <string name="pref_move_entry">Zetten invoeren als tekst</string>
     <string name="pref_confirm_move_entry">Tekstzetten controleren voor uitvoering</string>
     <string name="move_entry_hint">Zet, bijv. e2 e4, of tijd</string>
     <string name="move_entry_format">Voer een zet in, bijvoorbeeld e2e4, Nf3 of paard f3, of het commando tijd.</string>
@@ -697,9 +697,9 @@
     <string name="practice_preparing_position">Oefenstelling voorbereiden…</string>
     <string name="import_duplicates_skipped">Duplicaten overgeslagen</string>
     <string name="website_open_failed">Geen app beschikbaar om de website te openen.</string>
-    <string name="menu_use_position_as_start">Huidige positie als begin gebruiken</string>
-    <string name="use_position_as_start_confirm">Deze positie als begin gebruiken? Eerdere zetten, hun opmerkingen en varianten die eerder aftakken worden verwijderd. Voortzettingen vanaf deze positie blijven behouden. Deze wijziging wordt automatisch opgeslagen en kan niet ongedaan worden gemaakt.</string>
-    <string name="use_position_as_start_failed">De beginpositie kon niet worden gewijzigd.</string>
+    <string name="menu_use_position_as_start">Huidige stelling als begin gebruiken</string>
+    <string name="use_position_as_start_confirm">Deze stelling als begin gebruiken? Eerdere zetten, hun opmerkingen en varianten die eerder aftakken worden verwijderd. Voortzettingen vanaf deze stelling blijven behouden. Deze wijziging wordt automatisch opgeslagen en kan niet ongedaan worden gemaakt.</string>
+    <string name="use_position_as_start_failed">De beginstelling kon niet worden gewijzigd.</string>
     <string name="gameslist_details">Partijgegevens</string>
     <string name="pgn_tags_empty">Geen PGN-tags</string>
     <string name="gameslist_white_description">Wit: %1$s</string>

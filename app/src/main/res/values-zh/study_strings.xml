@@ -3,9 +3,9 @@
     <string name="studies">研习</string>
     <string name="study_topic">主题</string>
     <string name="study_surprise">随机选取</string>
-    <string name="study_variations">变着</string>
+    <string name="study_variations">变例</string>
     <plurals name="study_variations_available">
-        <item quantity="other">有 %1$d 个变着</item>
+        <item quantity="other">有 %1$d 个变例</item>
     </plurals>
     <string name="study_before_move">走棋前：%1$s</string>
     <string name="study_after_move">走棋后：%1$s</string>
@@ -18,7 +18,7 @@
     <string name="import_optional_topic">默认主题（可选）</string>
     <string name="study_delete_matching">删除匹配的研习</string>
     <string name="study_delete_failed">无法删除所选研习。</string>
-    <string name="study_delete_confirmation">要从对局中删除主题为“%1$s”、赛事为“%2$s”的研习吗？</string>
+    <string name="study_delete_confirmation">要从棋局数据库中删除主题为“%1$s”、赛事为“%2$s”的研习吗？</string>
     <string name="study_load_failed">无法加载研习。</string>
     <string name="study_library_empty">尚未导入研习。</string>
     <string name="study_download_collections">下载合集</string>

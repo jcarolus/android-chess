@@ -5,7 +5,7 @@
     <string name="start_lichess_description">Jogue online no Lichess</string>
     <string name="start_practice_description">Pratique encontrar o xeque-mate em posições locais</string>
     <string name="start_puzzles_description">Resolva problemas locais de mate em dois lances</string>
-    <string name="start_wifiboard_description">Jogue ou partilhe um tabuleiro com dispositivos próximos por Wi-Fi</string>
+    <string name="start_wifiboard_description">Jogue ou compartilhe um tabuleiro com dispositivos próximos por Wi-Fi</string>
     <string name="start_studies_description">Explore e reproduza estudos de xadrez</string>
     <string name="start_database_description">Explore, importe e faça a gestão de partidas guardadas</string>
     <string name="start_boardpreferences_description">Personalize o aspeto e os controlos do tabuleiro</string>

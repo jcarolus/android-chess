@@ -19,7 +19,7 @@
     <string name="import_optional_topic">موضوع پیش‌فرض (اختیاری)</string>
     <string name="study_delete_matching">حذف مطالعه‌های مطابق</string>
     <string name="study_delete_failed">موارد انتخاب‌شده حذف نشدند.</string>
-    <string name="study_delete_confirmation">مطالعه‌های دارای موضوع «%1$s» و رویداد «%2$s» از بازی‌ها حذف شوند؟</string>
+    <string name="study_delete_confirmation">مطالعه‌های دارای موضوع «%1$s» و رویداد «%2$s» از پایگاه دادهٔ بازی‌ها حذف شوند؟</string>
     <string name="study_load_failed">مطالعه‌ها بارگیری نشدند.</string>
     <string name="study_library_empty">هیچ مطالعه‌ای وارد نشده است.</string>
     <string name="study_download_collections">بارگیری مجموعه‌ها</string>

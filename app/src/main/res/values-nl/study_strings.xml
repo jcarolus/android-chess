@@ -19,7 +19,7 @@
     <string name="import_optional_topic">Standaardonderwerp (optioneel)</string>
     <string name="study_delete_matching">Geselecteerde studies verwijderen</string>
     <string name="study_delete_failed">De selectie kon niet worden verwijderd.</string>
-    <string name="study_delete_confirmation">Studies met onderwerp ‘%1$s’ en evenement ‘%2$s’ uit Partijen verwijderen?</string>
+    <string name="study_delete_confirmation">Studies met onderwerp ‘%1$s’ en evenement ‘%2$s’ uit de partijendatabase verwijderen?</string>
     <string name="study_load_failed">De studies konden niet worden geladen.</string>
     <string name="study_library_empty">Geen studies geïmporteerd.</string>
     <string name="study_download_collections">Verzamelingen downloaden</string>

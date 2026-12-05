@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>نصف نقلة</item>
+        <item>نصفا نقلة</item>
+        <item>3 أنصاف نقلات</item>
+        <item>4 أنصاف نقلات</item>
+        <item>5 أنصاف نقلات</item>
+        <item>6 أنصاف نقلات</item>
+        <item>7 أنصاف نقلات</item>
+        <item>8 أنصاف نقلات</item>
+        <item>9 أنصاف نقلات</item>
+        <item>10 أنصاف نقلات</item>
+    </string-array>
+</resources>

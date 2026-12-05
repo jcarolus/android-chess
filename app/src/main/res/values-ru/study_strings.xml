@@ -21,7 +21,7 @@
     <string name="import_optional_topic">Тема по умолчанию (необязательно)</string>
     <string name="study_delete_matching">Удалить подходящие этюды</string>
     <string name="study_delete_failed">Не удалось удалить выбранные этюды.</string>
-    <string name="study_delete_confirmation">Удалить из партий этюды с темой «%1$s» и событием «%2$s»?</string>
+    <string name="study_delete_confirmation">Удалить из базы данных партий этюды с темой «%1$s» и событием «%2$s»?</string>
     <string name="study_load_failed">Не удалось загрузить этюды.</string>
     <string name="study_library_empty">Нет импортированных этюдов.</string>
     <string name="study_download_collections">Скачать коллекции</string>
