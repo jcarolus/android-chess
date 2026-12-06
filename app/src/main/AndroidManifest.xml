@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     android:installLocation="auto"
-    android:versionCode="335"
-    android:versionName="10.7.23">
+    android:versionCode="336"
+    android:versionName="10.8.0">
     <queries>
         <intent>
             <action
