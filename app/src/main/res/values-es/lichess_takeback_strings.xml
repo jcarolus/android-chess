@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Solicitud enviada</string>
     <string name="lichess_opponent_requests_takeback">Tu oponente solicita deshacer una jugada</string>
     <string name="lichess_takeback_failed">No se pudo enviar la solicitud o respuesta para deshacer una jugada. Es posible que esta opción no esté disponible en esta partida.</string>
+    <string name="lichess_takeback_declined">Tu oponente ha rechazado la solicitud de deshacer la jugada</string>
+    <string name="lichess_takeback_accepted">Tu oponente ha aceptado la solicitud de deshacer la jugada</string>
 </resources>

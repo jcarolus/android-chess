@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">درخواست پس گرفتن حرکت ارسال شد</string>
     <string name="lichess_opponent_requests_takeback">حریف درخواست پس گرفتن حرکت دارد</string>
     <string name="lichess_takeback_failed">ارسال درخواست یا پاسخ پس گرفتن حرکت ممکن نشد. شاید پس گرفتن حرکت در این بازی در دسترس نباشد.</string>
+    <string name="lichess_takeback_declined">حریف شما درخواست پس گرفتن حرکت را رد کرد</string>
+    <string name="lichess_takeback_accepted">حریف شما درخواست پس گرفتن حرکت را پذیرفت</string>
 </resources>

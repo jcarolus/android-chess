@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Takeback requested</string>
     <string name="lichess_opponent_requests_takeback">Opponent requests a takeback</string>
     <string name="lichess_takeback_failed">Could not send takeback response or request. Takebacks may be unavailable for this game.</string>
+    <string name="lichess_takeback_declined">Your opponent declined the takeback request</string>
+    <string name="lichess_takeback_accepted">Your opponent accepted the takeback request</string>
 </resources>

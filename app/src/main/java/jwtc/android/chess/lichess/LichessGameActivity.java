@@ -921,9 +921,20 @@ public class LichessGameActivity extends ChessBoardActivity
         buttonTakeback.setEnabled(!busy && (state.opponentOffer || !state.ownOffer));
         buttonDeclineTakeback.setVisibility(state.opponentOffer ? View.VISIBLE : View.GONE);
         buttonDeclineTakeback.setEnabled(!busy);
-        String message =
-                state.opponentOffer ? getString(R.string.lichess_opponent_requests_takeback) : "";
-        textViewTakeback.setVisibility(state.opponentOffer ? View.VISIBLE : View.GONE);
+        boolean declined = play && state.visible() && lichessApi.isTakebackDeclined();
+        boolean accepted = play && lichessApi.isTakebackAccepted();
+        String message = "";
+        if (state.opponentOffer) {
+            message = getString(R.string.lichess_opponent_requests_takeback);
+        } else if (accepted) {
+            message = getString(R.string.lichess_takeback_accepted);
+        } else if (declined) {
+            message = getString(R.string.lichess_takeback_declined);
+        }
+        textViewTakeback.setVisibility(
+                !message.isEmpty()
+                        ? View.VISIBLE
+                        : play && switchAllowTakebacks.isChecked() ? View.INVISIBLE : View.GONE);
         updateTextViewOrSpeech(textViewTakeback, message);
     }
 
@@ -1065,6 +1076,14 @@ public class LichessGameActivity extends ChessBoardActivity
                         : R.drawable.turnempty);
 
         chessBoardView.setRotated(myTurn == BoardConstants.BLACK);
+    }
+
+    @Override
+    public void onHistoryPositionChanged(int boardNumber) {
+        super.onHistoryPositionChanged(boardNumber);
+
+        textViewLastMove.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);
+        textViewLastMove.setText(getLastMoveAndTurnDescription(true));
     }
 
     @Override

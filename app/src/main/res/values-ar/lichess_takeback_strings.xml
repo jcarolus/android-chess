@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">تم طلب التراجع عن نقلة</string>
     <string name="lichess_opponent_requests_takeback">يطلب الخصم التراجع عن نقلة</string>
     <string name="lichess_takeback_failed">تعذر إرسال طلب التراجع أو الرد عليه. قد لا يكون التراجع متاحًا في هذه المباراة.</string>
+    <string name="lichess_takeback_declined">رفض خصمك طلب التراجع عن النقلة</string>
+    <string name="lichess_takeback_accepted">وافق خصمك على طلب التراجع عن النقلة</string>
 </resources>

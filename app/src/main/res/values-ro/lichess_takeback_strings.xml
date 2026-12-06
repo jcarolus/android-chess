@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Retragere solicitată</string>
     <string name="lichess_opponent_requests_takeback">Adversarul cere retragerea unei mutări</string>
     <string name="lichess_takeback_failed">Nu s-a putut trimite cererea sau răspunsul pentru retragerea mutării. Este posibil ca retragerea mutărilor să nu fie disponibilă pentru această partidă.</string>
+    <string name="lichess_takeback_declined">Adversarul a refuzat cererea de retragere a mutării</string>
+    <string name="lichess_takeback_accepted">Adversarul a acceptat cererea de retragere a mutării</string>
 </resources>

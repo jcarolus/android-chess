@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Возврат хода запрошен</string>
     <string name="lichess_opponent_requests_takeback">Соперник просит вернуть ход</string>
     <string name="lichess_takeback_failed">Не удалось отправить запрос или ответ о возврате хода. Возможно, возврат ходов недоступен в этой партии.</string>
+    <string name="lichess_takeback_declined">Ваш соперник отклонил запрос на возврат хода</string>
+    <string name="lichess_takeback_accepted">Ваш соперник принял запрос на возврат хода</string>
 </resources>

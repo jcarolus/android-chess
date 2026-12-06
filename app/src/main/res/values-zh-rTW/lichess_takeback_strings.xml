@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">已請求悔棋</string>
     <string name="lichess_opponent_requests_takeback">對手請求悔棋</string>
     <string name="lichess_takeback_failed">無法傳送悔棋請求或回覆。此對局可能不支援悔棋。</string>
+    <string name="lichess_takeback_declined">對手拒絕了你的悔棋請求</string>
+    <string name="lichess_takeback_accepted">對手接受了你的悔棋請求</string>
 </resources>

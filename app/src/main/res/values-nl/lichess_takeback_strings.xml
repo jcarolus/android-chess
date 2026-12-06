@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Terugname aangevraagd</string>
     <string name="lichess_opponent_requests_takeback">Tegenstander vraagt een zet terug te nemen</string>
     <string name="lichess_takeback_failed">Kan het verzoek of antwoord voor terugname niet verzenden. Terugnemen is mogelijk niet beschikbaar voor deze partij.</string>
+    <string name="lichess_takeback_declined">Je tegenstander heeft het terugneemverzoek geweigerd</string>
+    <string name="lichess_takeback_accepted">Je tegenstander heeft het terugneemverzoek geaccepteerd</string>
 </resources>

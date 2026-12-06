@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Pedido enviado</string>
     <string name="lichess_opponent_requests_takeback">O adversário pede para voltar uma jogada</string>
     <string name="lichess_takeback_failed">Não foi possível enviar o pedido ou a resposta para voltar uma jogada. Esta opção pode estar indisponível nesta partida.</string>
+    <string name="lichess_takeback_declined">O adversário recusou o pedido para voltar a jogada</string>
+    <string name="lichess_takeback_accepted">O adversário aceitou o pedido para voltar a jogada</string>
 </resources>

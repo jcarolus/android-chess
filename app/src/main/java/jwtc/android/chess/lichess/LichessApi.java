@@ -60,9 +60,13 @@ public class LichessApi extends GameApi {
     private boolean allowTakebacks;
     private Object takebackRequest;
     private String declinedTakeback;
+    private final TakebackResponseTracker takebackResponseTracker = new TakebackResponseTracker();
 
     public void setAllowTakebacks(boolean allow) {
         allowTakebacks = allow;
+        if (!allow) {
+            takebackResponseTracker.reset();
+        }
         handleDisabledTakebacks();
     }
 
@@ -72,6 +76,14 @@ public class LichessApi extends GameApi {
 
     boolean isTakebackRequestPending() {
         return takebackRequest != null;
+    }
+
+    boolean isTakebackDeclined() {
+        return takebackResponseTracker.isDeclined();
+    }
+
+    boolean isTakebackAccepted() {
+        return takebackResponseTracker.isAccepted();
     }
 
     public void takeback(boolean accept) {
@@ -109,6 +121,7 @@ public class LichessApi extends GameApi {
     private void sendTakeback(boolean accept, boolean reportError) {
         final String gameId = ongoingGameFull.id;
         final Object request = new Object();
+        takebackResponseTracker.clearResponse();
         takebackRequest = request;
         if (apiListener != null) {
             apiListener.onTakebackChanged();
@@ -1223,6 +1236,7 @@ public class LichessApi extends GameApi {
     }
 
     public void game(String gameId) {
+        takebackResponseTracker.reset();
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
@@ -1437,6 +1451,7 @@ public class LichessApi extends GameApi {
     private void processGameStateUpdate(boolean baseline) {
         Log.d(TAG, "processGameState");
         if (ongoingGameFull != null) {
+            takebackResponseTracker.update(ongoingGameFull, getMyTurn(), allowTakebacks, baseline);
             LichessGameStateSnapshot snapshot = LichessGameStateSnapshot.from(ongoingGameFull);
             LichessGameStateSnapshot.Transition transition =
                     snapshot.transitionFrom(lastGameStateSnapshot);

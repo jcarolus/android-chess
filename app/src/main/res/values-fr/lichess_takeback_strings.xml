@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Reprise demandée</string>
     <string name="lichess_opponent_requests_takeback">Votre adversaire demande une reprise de coup</string>
     <string name="lichess_takeback_failed">Impossible d’envoyer la demande ou la réponse de reprise. Les reprises sont peut-être indisponibles pour cette partie.</string>
+    <string name="lichess_takeback_declined">Votre adversaire a refusé la demande de reprise</string>
+    <string name="lichess_takeback_accepted">Votre adversaire a accepté la demande de reprise</string>
 </resources>

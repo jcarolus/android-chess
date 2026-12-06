@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Ritiro della mossa richiesto</string>
     <string name="lichess_opponent_requests_takeback">Il tuo avversario chiede di ritirare una mossa</string>
     <string name="lichess_takeback_failed">Impossibile inviare la richiesta o la risposta per ritirare una mossa. Questa funzione potrebbe non essere disponibile per questa partita.</string>
+    <string name="lichess_takeback_declined">Il tuo avversario ha rifiutato la richiesta di ritirare la mossa</string>
+    <string name="lichess_takeback_accepted">Il tuo avversario ha accettato la richiesta di ritirare la mossa</string>
 </resources>

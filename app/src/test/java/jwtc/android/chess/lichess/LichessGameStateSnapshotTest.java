@@ -81,6 +81,28 @@ public class LichessGameStateSnapshotTest {
     }
 
     @Test
+    public void replayingAMoveAfterTakebackIsANewMove() {
+        for (String remainingMoves : new String[] {"", "e2e4"}) {
+            LichessGameStateSnapshot beforeTakeback =
+                    LichessGameStateSnapshot.from(game("a", "e2e4 e7e5", "started"));
+            LichessGameStateSnapshot afterTakeback =
+                    LichessGameStateSnapshot.from(game("a", remainingMoves, "started"));
+            LichessGameStateSnapshot.Transition takeback =
+                    afterTakeback.transitionFrom(beforeTakeback);
+            assertTrue(takeback.historyPositionChanged);
+            assertFalse(takeback.moveApplied);
+
+            String nextMoves = remainingMoves.isEmpty() ? "e2e4" : "e2e4 e7e5";
+            LichessGameStateSnapshot nextMove =
+                    LichessGameStateSnapshot.from(game("a", nextMoves, "started"));
+            LichessGameStateSnapshot.Transition played = nextMove.transitionFrom(afterTakeback);
+            assertTrue(played.moveApplied);
+            assertFalse(played.historyPositionChanged);
+            assertFalse(played.gameLoaded);
+        }
+    }
+
+    @Test
     public void confirmationIsBoundToTheGameAndEntireMoveHistory() {
         LichessGameStateSnapshot baseline =
                 LichessGameStateSnapshot.from(game("a", "e2e4 e7e5", "started"));

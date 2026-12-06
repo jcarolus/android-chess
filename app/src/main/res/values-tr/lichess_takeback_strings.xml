@@ -7,4 +7,6 @@
     <string name="lichess_takeback_requested">Geri alma isteği gönderildi</string>
     <string name="lichess_opponent_requests_takeback">Rakibiniz bir hamleyi geri almak istiyor</string>
     <string name="lichess_takeback_failed">Geri alma isteği veya yanıtı gönderilemedi. Bu oyunda hamle geri alma kullanılamıyor olabilir.</string>
+    <string name="lichess_takeback_declined">Rakibiniz hamleyi geri alma isteğini reddetti</string>
+    <string name="lichess_takeback_accepted">Rakibiniz hamleyi geri alma isteğini kabul etti</string>
 </resources>
