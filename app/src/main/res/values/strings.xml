@@ -1,39 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="advanced_help">
-                 <![CDATA[
-        <h3>Advanced</h3>
-            <p>Create or import your own stuff here.</p>
-
-            <h4>Export game database to sd-card</h4>
-            <p>All games in the game database can be exported to a single PGN file on sd-card. This file
-                will be named chess.pgn and an existing file will be overwritten.</p>
-
-            <h4>Import games into the game database</h4>
-            <p>Use this option to add games to the game database. It lets you browse to a PGN file. Select
-                and choose to import.</p>
-
-            <h4>Delete all games in the game database</h4>
-            <p>Use this option if you want to clean up the game database. Make sure you first make a backup
-                to sd-card, this action can not be undone.</p>
-
-            <h4>Create practice set</h4>
-            <p>Creates practice positions from games that end in a check-mate. Browse to the file to
-                process. Failed entries are usually games that did not end in a check-mate or are a
-                duplicate</p>
-
-            <h4>Reset practice set</h4>
-            <p>Want to start over practicing? This will also reset your average time counter.</p>
-
-                ]]>
-            </string>
     <string name="alert_no">No</string>
     <string name="alert_ok">OK</string>
     <string name="alert_yes">Yes</string>
     <string name="app_name">Chess</string>
     <string name="app_name_help">Help</string>
     <string name="app_name_import">Import</string>
-    <string name="app_name_pgntools">Advanced</string>
     <string name="app_name_play">Play</string>
     <string name="app_name_playonline">Play online</string>
     <string name="app_name_save_games">Saved games</string>
@@ -42,7 +14,12 @@
     <string name="defended_by_pieces">Defended by %1$s</string>
     <string name="button_cancel">Cancel</string>
     <string name="button_close">Close</string>
+    <string name="gameslist_details">Game details</string>
+    <string name="pgn_tags_empty">No PGN tags</string>
     <string name="button_engine_play_description">Engine play</string>
+    <string name="engine_player_description">Engine</string>
+    <string name="engine_thinking_description">Engine thinking</string>
+    <string name="resume_engine_description">Resume engine</string>
     <string name="button_login">Login</string>
     <string name="button_menu_description">Menu</string>
     <string name="button_next_move_description">Next move</string>
@@ -88,7 +65,7 @@
     <string name="color_lightness">Lightness</string>
     <string name="color_scheme_red">Red</string>
     <string name="color_scheme_yellow">Yellow</string>
-    <string name="copied_clipboard_success">Game copied to clipboard successfully</string>
+    <string name="copied_clipboard_success">Game copied to clipboard.</string>
     <string name="gamepreferences">Game settings</string>
     <string name="globalpreferences">Global settings</string>
     <string name="hotspot_black">♚ Black</string>
@@ -97,7 +74,7 @@
     <string name="hotspot_client">Client</string>
     <string name="hotspot_client_help">Turn Host off and connect to the host\'s WiFi hotspot.</string>
     <string name="hotspot_copy_ip">Copy IP address</string>
-    <string name="hotspot_copy_ip_success">IP address copied to clipboard</string>
+    <string name="hotspot_copy_ip_success">IP address copied to clipboard.</string>
     <string name="hotspot_disconnect">Disconnect</string>
     <string name="hotspot_draw">Draw</string>
     <string name="hotspot_host">Host</string>
@@ -194,8 +171,8 @@
     <string name="lichess_challenge_dialog_message_unrated">Unrated</string>
     <string name="lichess_challenge_dialog_message_variant">Variant: %1$s</string>
     <string name="lichess_challenge_posted">Posted challenge</string>
-    <string name="lichess_confirm_offer_draw">Confirm you want to offer a draw</string>
-    <string name="lichess_confirm_resign">Confirm you want to resign</string>
+    <string name="lichess_confirm_offer_draw">Confirm you want to offer a draw.</string>
+    <string name="lichess_confirm_resign">Confirm you want to resign.</string>
     <string name="lichess_create_challenge_color">Color</string>
     <string name="lichess_create_challenge_color_black">Black</string>
     <string name="lichess_create_challenge_color_random">Random</string>
@@ -212,53 +189,53 @@
     <string name="lichess_create_challenge_time_minutes">Minutes</string>
     <string name="lichess_create_challenge_title">Create challenge</string>
     <string name="lichess_create_challenge_variant">Variant</string>
-    <string name="lichess_create_challenge_variant_chess960">Chess 960</string>
+    <string name="lichess_create_challenge_variant_chess960">Fischer random / 960</string>
     <string name="lichess_create_challenge_variant_standard">Standard</string>
     <string name="lichess_create_seek_title">Create seek</string>
     <string name="lichess_game_cancel_move">Cancel move</string>
     <string name="lichess_game_confirm_move">Confirm %1$s</string>
     <string name="lichess_game_confirm_moves">Confirm moves</string>
-    <string name="lichess_game_disconnected">Game disconnected. Check your internet connection and try again</string>
+    <string name="lichess_game_disconnected">Game disconnected. Check your internet connection and try again.</string>
     <string name="lichess_game_not_board_compatible">This game can\'t be played here. The Lichess Board API only allows rapid, classical and correspondence time controls, not blitz or bullet. Play it on lichess.org.</string>
     <string name="lichess_swiss_not_playable">not playable here</string>
-    <string name="lichess_swiss_not_board_compatible">This tournament can\'t be played here. Only rapid or classical standard/chess960 swiss games work with the Board API. Join and play it on lichess.org.</string>
+    <string name="lichess_swiss_not_board_compatible">This tournament can\'t be played here. Only rapid or classical Standard or Fischer random / 960 Swiss games work with the Board API. Join and play it on lichess.org.</string>
     <string name="lichess_game_state_aborted">Game aborted</string>
     <string name="lichess_game_state_created">Game created</string>
-    <string name="lichess_game_state_mate">Game ended in a check-mate</string>
+    <string name="lichess_game_state_mate">Game ended in checkmate</string>
     <string name="lichess_game_state_resigned">Game ended by resignation</string>
     <string name="lichess_game_winner">Winner: %1$s</string>
-    <string name="lichess_games_connection_error_retry">"Could not get your games. Trying to reconnect in 5 seconds"</string>
+    <string name="lichess_games_connection_error_retry">"Could not get your games. Trying to reconnect in 5 seconds."</string>
     <string name="lichess_lobby_button_challenge">Challenge</string>
     <string name="lichess_lobby_button_logout">Logout</string>
     <string name="lichess_lobby_button_seek">Seek</string>
     <string name="lichess_lobby_connected">You are connected to Lichess</string>
     <string name="lichess_lobby_handle">handle</string>
     <string name="lichess_lobby_ongoing_games">Ongoing games</string>
-    <string name="lichess_login_intro">When you choose Login, you will be redirected to Lichess to login</string>
+    <string name="lichess_login_intro">When you choose Login, you will be redirected to Lichess to log in.</string>
     <string name="lichess_my_challenge_closed">Challenge closed</string>
     <string name="lichess_my_seek_closed">Seek closed</string>
-    <string name="lichess_opponent_offers_draw">Your opponent offers a draw. Tap Draw to accept</string>
+    <string name="lichess_opponent_offers_draw">Your opponent offers a draw. Tap Draw to accept.</string>
     <string name="lichess_play_button_draw">Draw</string>
     <string name="lichess_play_button_resign">Resign</string>
     <string name="lichess_seek_posted">Posted seek</string>
     <string name="lichess_save_game_to_file">Save to file</string>
     <string name="lichess_save_game_to_database">Save to database</string>
-    <string name="lichess_starting">Starting...</string>
+    <string name="lichess_starting">Starting…</string>
     <string name="match_option_color_black">Black</string>
     <string name="match_option_color_random">Random</string>
     <string name="match_option_color_white">White</string>
     <string name="menu_abort">Abort</string>
-    <string name="menu_clip_pgn">Game to clip board</string>
+    <string name="menu_clip_pgn">Game to clipboard</string>
     <string name="menu_flip">Rotate</string>
-    <string name="menu_fromclip">Game from clip board</string>
-    <string name="menu_game_settings">Game Settings</string>
+    <string name="menu_fromclip">Game from clipboard</string>
+    <string name="menu_game_settings">Game settings</string>
     <string name="menu_help">Help</string>
     <string name="menu_load_game">Load game</string>
-    <string name="menu_new">New Game</string>
-    <string name="menu_new_960">New random Fischer / 960</string>
+    <string name="menu_new">New game</string>
+    <string name="menu_new_960">New Fischer random / 960 game</string>
     <string name="menu_new_command">New Command</string>
     <string name="menu_new_command_message">type \u003cNR\u003e at end of command for no return\nexample:  tell ChessMaster \u003cNR\u003e\n</string>
-    <string name="menu_new_duck">New Duck</string>
+    <string name="menu_new_duck">New Duck game</string>
     <string name="menu_open_game">Open game file</string>
     <string name="menu_open_position_file">Open position file</string>
     <string name="menu_prefs">Settings</string>
@@ -309,13 +286,14 @@
     <string name="options_engine_oex_unavailable">No OEX engines found on this device.</string>
     <string name="options_engine_oex_duck_disabled">OEX is not available for Duck chess.</string>
     <string name="options_engine_unavailable_short">Unavailable</string>
-    <string name="options_play_android">Human vs Android</string>
+    <string name="options_play_android">Human vs Engine</string>
     <string name="options_play_black">Black</string>
     <string name="options_play_human">Human vs Human</string>
     <string name="options_play_white">White</string>
     <string name="options_quiescent_off">Quiescence search off</string>
     <string name="options_quiescent_on">Quiescence search on</string>
-    <string name="pgntool_confirm_delete_games">Delete all games from the game database?</string>
+    <string name="pgntool_delete_item_count">Items to delete: %1$d</string>
+    <string name="pgntool_confirm_delete_games">Delete all games, including studies, from the game database?</string>
     <string name="pgntool_confirm_delete_practice">Delete all practice positions?</string>
     <string name="pgntool_confirm_delete_puzzles">Delete all puzzle positions?</string>
     <string name="pgntool_confirm_practice_reset">Are you sure you want to reset?</string>
@@ -323,12 +301,11 @@
     <string name="pgntool_delete_games">Delete all games from the game database</string>
     <string name="pgntool_delete_practice">Delete all practice positions</string>
     <string name="pgntool_delete_puzzles">Delete all puzzle positions</string>
-    <string name="pgntool_games_deleted">All games deleted</string>
-    <string name="pgntool_practice_deleted">All practice positions deleted</string>
-    <string name="pgntool_puzzles_deleted">All puzzle positions deleted</string>
-    <string name="pgntool_export_explanation">Export game database</string>
-    <string name="pgntool_help">Help</string>
-    <string name="pgntool_import_busy">An import is already running</string>
+    <string name="pgntool_games_deleted">All games deleted.</string>
+    <string name="pgntool_practice_deleted">All practice positions deleted.</string>
+    <string name="pgntool_puzzles_deleted">All puzzle positions deleted.</string>
+    <string name="pgntool_export_explanation">Export all games</string>
+    <string name="pgntool_import_busy">An import is already running.</string>
     <string name="importing_games">Importing games…</string>
     <string name="importing_puzzles">Importing puzzles…</string>
     <string name="importing_practice_positions">Importing practice positions…</string>
@@ -365,8 +342,8 @@
     <string name="pieceset_merida">Merida</string>
     <string name="pieceset_staunty">Staunty</string>
     <string name="playonlinepreferences">Play online settings</string>
-    <string name="practice_help">Find the Check-Mate (can be more than one move).</string>
-    <string name="practice_set_reset">Practice set has been reset</string>
+    <string name="practice_help">Find the checkmate.</string>
+    <string name="practice_set_reset">Practice set has been reset.</string>
     <string name="pref_field_color_descriptions">Add dark/light to square description</string>
     <string name="pref_include_attackers_defenders_descriptions">Include attackers and defenders in field description</string>
     <string name="pref_fullscreen">Enable full screen</string>
@@ -400,15 +377,16 @@
     <string name="pref_show_possible_moves">Show moves</string>
     <string name="pref_use_piece_animation">Animate pieces</string>
     <string name="pref_show_captured_pieces">Show captured pieces when available</string>
-    <string name="pref_show_pieces_descriptions">Show pieces location descriptions</string>
+    <string name="pref_show_pieces_descriptions">Show piece location descriptions</string>
     <string name="pref_show_accessibility_drag_toggle">Show accessibility drag toggle</string>
     <string name="pref_sound">Sound</string>
     <string name="pref_haptic_feedback">Use haptic feedback</string>
     <string name="pref_speech">Speech</string>
     <string name="pref_user_long_move_descriptions">Use full move description</string>
     <string name="pref_add_turn_in_move_description">Include whose turn it is in move descriptions</string>
-    <string name="tts_locale_not_supported">Text to speech does not support your locale</string>
-    <string name="tts_not_loaded">Could not load text to speech</string>
+    <string name="tts_locale_not_supported">Text to speech does not support your locale.</string>
+    <string name="tts_language_differs_from_app">Text to speech is using a different language than the app.</string>
+    <string name="tts_not_loaded">Could not load text to speech.</string>
     <string name="tts_example_move">Bishop takes G7 check</string>
     <string name="tts_selected">Selected</string>
     <string name="tts_move_takes">takes</string>
@@ -420,7 +398,7 @@
     <string name="tts_move_square">%1$s%2$s</string>
     <string name="pref_accessibility_drag">Accessibility drag</string>
     <string name="pref_accessibility_drag_delay_desc">Accessibility drag delay</string>
-    <string name="pref_accessibility_drag_last_move_delay_desc">Delay to repeat last move on when on empty square</string>
+    <string name="pref_accessibility_drag_last_move_delay_desc">Delay before repeating the last move on an empty square</string>
     <string name="pref_accessibility_drag_talkback_reminder">For accessibility drag, please turn off TalkBack.</string>
     <string name="pref_speech_pitch_desc">Speech pitch</string>
     <string name="pref_speech_rate_desc">Speech rate</string>
@@ -430,8 +408,8 @@
     <string name="pref_speech_voice_system_default">System default</string>
     <string name="pref_turn">Side</string>
     <string name="pref_turn_desc">Which side of the board you play</string>
-    <string name="pref_vs_cpu">vs CPU</string>
-    <string name="pref_vs_cpu_desc">Play versus the CPU/Engine</string>
+    <string name="pref_vs_cpu">vs Engine</string>
+    <string name="pref_vs_cpu_desc">Play against the engine</string>
     <string name="pref_wakelock">Use wake lock</string>
     <string name="pref_wakelock_desc">This will prevent your phone going to sleep</string>
     <string name="preferences">Settings</string>
@@ -440,9 +418,10 @@
     <string name="prefs_icsnotificationsummary">Lets you know the start of a game with an icon</string>
     <string name="puzzle_already_solved">(position already solved)</string>
     <string name="puzzle_correct_move">That is the correct move</string>
-    <string name="puzzle_help">Find the mate in two.\nSource: EL ARTE DEL MATE EN DOS by Eduardo Sadier</string>
+    <string name="puzzle_help">Find the mate in two.</string>
     <string name="puzzle_not_correct_move"> is not the expected move</string>
     <string name="puzzle_show">Show</string>
+    <string name="puzzle_position" translatable="false">%1$d / %2$d</string>
     <string name="savegame_black">Black</string>
     <string name="savegame_event">Event</string>
     <string name="gameslist_load_failed">This game could not be loaded.</string>
@@ -478,17 +457,17 @@
     <string name="square_with_duck_description">%1$s at %2$s</string>
     <string name="square_with_color_and_piece_description">%1$s %2$s %3$s</string>
     <string name="square_with_piece_description">%1$s %2$s</string>
-    <string name="start_accessibility_preferences">Accessibility preferences</string>
+    <string name="start_accessibility_preferences">Accessibility settings</string>
     <string name="start_boardpreferences">Board settings</string>
     <string name="start_database">Game database</string>
     <string name="start_wifiboard">WiFi board</string>
     <string name="start_ics">Freechess</string>
     <string name="start_lichess">Lichess</string>
-    <string name="start_pgn">Advanced</string>
     <string name="start_play">Play</string>
     <string name="start_practice">Practice</string>
     <string name="start_puzzles">Puzzles</string>
     <string name="start_website">Developer website</string>
+    <string name="website_open_failed">No app available to open the website.</string>
     <string name="state_black_forfeits_time">black forfeits on time</string>
     <string name="state_black_resigned">black resigned</string>
     <string name="state_check">check</string>
@@ -519,6 +498,7 @@
     <string name="title_challenge">Challenge</string>
     <string name="title_overwrite_main_line">Overwrite main line from this position?</string>
     <string name="title_delete_game">Delete game</string>
+    <string name="game_delete_failed">Could not delete the game. Please try again.</string>
     <string name="title_edit_command">Edit command</string>
     <string name="title_edit_or_delete">Edit or delete?</string>
     <string name="title_error">Error</string>
@@ -539,6 +519,7 @@
     <string name="lichess_puzzle_difficulty">Difficulty</string>
     <string name="lichess_puzzle_angle">Theme</string>
     <string name="lichess_puzzle_solved_rated">Puzzle solved! Rating %1$s</string>
+    <string name="lichess_puzzle_move_failed">Could not apply a puzzle move. You can go to the next puzzle.</string>
     <string name="lichess_puzzle_solved_hint_rated">Solved with mistakes. Rating %1$s</string>
     <string name="lichess_lobby_button_teams">Teams</string>
     <string name="lichess_swiss_title">Pick a team to see its Swiss tournaments</string>
@@ -585,15 +566,25 @@
     <string name="analysis_move_mistake">Mistake</string>
     <string name="analysis_move_blunder">Blunder</string>
     <string name="analysis_move_forced">Forced</string>
-    <string name="analysis_move_pending">Analyzing move…</string>
     <string name="analysis_move_unavailable">Analysis unavailable</string>
     <string name="analysis_white_to_move">White to move</string>
     <string name="analysis_black_to_move">Black to move</string>
     <string name="analysis_variation">Variation</string>
     <string name="analysis_back_to_main">Back to main</string>
+    <string name="analysis_edit_comment">Edit comment</string>
+    <string name="analysis_comment_hint">Tap to add a comment</string>
+    <string name="analysis_comment_title">Comment after the move</string>
+    <string name="analysis_start_comment_title">Comment before the first move</string>
+    <string name="analysis_engine">Engine</string>
     <string name="pgn_return_main_line">Return to main line</string>
     <string name="pgn_promote_variation">Make preferred continuation</string>
     <string name="pgn_delete_variation">Delete variation</string>
+    <string name="menu_truncate_line">Delete moves from here</string>
+    <string name="menu_use_position_as_start">Use current position as start</string>
+    <string name="use_position_as_start_confirm">Use this position as the start? Earlier moves, their comments, and variations that branch off earlier will be removed. Continuations from this position will be kept. This edit is saved automatically and cannot be undone.</string>
+    <string name="use_position_as_start_failed">Could not change the starting position.</string>
+    <string name="truncate_line_confirm">Delete %1$s and every move after it? Moves: %2$d</string>
+    <string name="truncate_line_confirm_variations">Delete %1$s and every move after it, including variations? Moves: %2$d</string>
     <string name="engine_evaluation_score">Engine evaluation: %1$+.1f pawns (positive favors White)</string>
     <string name="engine_evaluation_pending">Engine evaluation unavailable</string>
     <string name="analysis_settings">Analysis settings</string>
@@ -603,12 +594,10 @@
     <string name="analysis_builtin_warning">For better analysis, install an OEX-compatible chess engine.</string>
     <string name="analysis_dont_show_again">Don\'t show again</string>
     <string name="analysis_continue">Continue</string>
-    <string name="analysis_duck_unsupported">Analysis for Duck chess is not supported.</string>
-    <string name="menu_analyse_game">Analyse game</string>
+    <string name="menu_analyse_game">Analyze game</string>
     <string name="menu_new_king_of_the_hill">New King of the Hill game</string>
     <string name="state_hill_win">King reached the hill</string>
     <string name="state_duck_stalemate_win">No moves left, which wins in Duck chess</string>
-    <string name="analysis_king_of_the_hill_unsupported">Analysis is not available for King of the Hill games.</string>
     <string name="options_engine_oex_variant_disabled">This variant uses the built-in engine.</string>
     <string name="new_game_variant_standard">Standard</string>
     <string name="new_game_variant_duck">Duck</string>
@@ -626,6 +615,90 @@
     <string name="share_lichess_profile">Share my Lichess profile</string>
     <string name="app_link_invalid">This Chess link is invalid or unsupported.</string>
     <string name="app_link_too_large">This game is too large to share as a link. Share the complete game as PGN instead.</string>
-    <string name="app_link_no_engine">Engine analysis is unavailable for this variant. You can browse the board and moves.</string>
     <string name="share_failed">Could not share the game. Please try again.</string>
+
+    <!-- Move entry vocabulary. Separate aliases for the same value with |. -->
+    <string-array name="move_input_languages" translatable="false">
+        <item>en</item>
+        <item>ar</item>
+        <item>de</item>
+        <item>es</item>
+        <item>fa</item>
+        <item>fr</item>
+        <item>it</item>
+        <item>nl</item>
+        <item>pt</item>
+        <item>ro</item>
+        <item>ru</item>
+        <item>tr</item>
+        <item>zh</item>
+        <item>zh-TW</item>
+    </string-array>
+    <string-array name="move_input_ranks">
+        <item>one</item>
+        <item>two</item>
+        <item>three</item>
+        <item>four</item>
+        <item>five</item>
+        <item>six</item>
+        <item>seven</item>
+        <item>eight</item>
+    </string-array>
+    <string-array name="move_input_promotions">
+        <item>knight|night</item>
+        <item>bishop</item>
+        <item>rook</item>
+        <item>queen</item>
+    </string-array>
+    <string name="practice_finished_position">Finished position</string>
+    <string name="practice_preparing_position">Preparing practice position…</string>
+    <string name="practice_completed_collection">You completed all puzzles!</string>
+    <string name="import_start_failed">Could not start import.</string>
+    <string name="import_failed">Import failed.</string>
+    <string name="import_duplicates_skipped">Duplicates skipped</string>
+    <string name="engine_uninstalled">Engine %1$s uninstalled</string>
+    <string name="engine_not_installed">No engine installed</string>
+    <string name="opening_database_uninstalled">Database %1$s uninstalled</string>
+    <string name="opening_database_not_installed">No database installed</string>
+    <string name="setup_use_illegal_position">Use illegal position?</string>
+    <string name="clock_minutes_hint">Minutes</string>
+    <string name="clock_increment_hint">Increment in seconds</string>
+    <string name="import_added">Added</string>
+    <string name="import_ignored">Ignored</string>
+    <string name="pgn_date_hint">PGN date</string>
+    <string name="eco_openings_description">ECO openings</string>
+    <string name="hotspot_result_game_over">Game over</string>
+    <string name="hotspot_result_defeat">Defeat</string>
+    <string name="hotspot_result_victory">Victory!</string>
+    <string name="hotspot_result_opponent_resigned">%1$s has resigned.</string>
+    <string name="hotspot_result_you_resigned">You resigned.</string>
+    <string name="hotspot_result_mate_lost">You lost by checkmate.</string>
+    <string name="hotspot_result_mate_won">You won by checkmate.</string>
+    <string name="hotspot_result_draw">The game is a draw.</string>
+    <string name="hotspot_result_stalemate">The game is a draw by stalemate.</string>
+    <string name="hotspot_result_repetition">The game is a draw by 3-fold repetition.</string>
+    <string name="hotspot_result_fifty_moves">The game is a draw by the 50-move rule.</string>
+    <string name="hotspot_result_insufficient_material">The game is a draw by insufficient material.</string>
+    <string name="move_input_castle">castle</string>
+    <string name="move_input_captures">takes|captures</string>
+    <string name="menu_delete_game_database">Delete all games, including studies</string>
+    <string name="practice_delete_confirmation">Delete all practice positions and progress?</string>
+    <string name="puzzle_delete_confirmation">Delete all puzzle positions and progress?</string>
+    <string name="collection_restore_prompt">You have deleted all positions. Restore the default positions?</string>
+    <string name="collection_restore_defaults">Restore default positions</string>
+    <string name="collection_empty">No positions. Use the menu to import or restore positions.</string>
+    <string name="collection_delete_failed">Could not delete positions. Please try again.</string>
+    <string name="gameslist_white_description">White: %1$s</string>
+    <string name="gameslist_black_description">Black: %1$s</string>
+    <string name="gameslist_date_description">Date: %1$s</string>
+    <string name="gameslist_event_description">Event: %1$s</string>
+    <string name="gameslist_result_white_wins">Result: White wins</string>
+    <string name="gameslist_result_black_wins">Result: Black wins</string>
+    <string name="gameslist_result_draw">Result: Draw</string>
+    <string name="gameslist_result_unfinished">Result: Unfinished</string>
+    <string name="captured_white_pieces">Captured white pieces: %1$s</string>
+    <string name="captured_black_pieces">Captured black pieces: %1$s</string>
+    <string name="no_captured_white_pieces">No captured white pieces</string>
+    <string name="no_captured_black_pieces">No captured black pieces</string>
+    <string name="captured_piece_count">%1$s: %2$d</string>
 </resources>

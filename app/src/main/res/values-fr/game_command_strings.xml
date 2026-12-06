@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">temps</string>
+    <string name="clock_unavailable">Aucune pendule disponible.</string>
+    <string name="clock_players">Votre temps : %1$s. Temps de votre adversaire : %2$s.</string>
+    <string name="clock_colors">Temps des blancs : %1$s. Temps des noirs : %2$s.</string>
+</resources>

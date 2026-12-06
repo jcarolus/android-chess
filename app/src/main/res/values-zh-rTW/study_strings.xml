@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="studies">研習</string>
+    <string name="study_topic">主題</string>
+    <string name="study_surprise">隨機選取</string>
+    <string name="study_variations">變化</string>
+    <plurals name="study_variations_available">
+        <item quantity="other">有 %1$d 個變化</item>
+    </plurals>
+    <string name="study_before_move">走棋前：%1$s</string>
+    <string name="study_after_move">走棋後：%1$s</string>
+    <string name="study_pgn_evaluation">研習評估：%1$s</string>
+    <string name="study_loading">正在載入研習…</string>
+    <string name="study_position">第 %1$d 項，共 %2$d 項</string>
+    <string name="study_previous">上一項研習</string>
+    <string name="study_next">下一項研習</string>
+    <string name="study_import_topic">預設主題</string>
+    <string name="import_optional_topic">預設主題（選填）</string>
+    <string name="study_delete_matching">刪除符合條件的研習</string>
+    <string name="study_delete_failed">無法刪除所選研習。</string>
+    <string name="study_delete_confirmation">要從棋局資料庫中刪除主題為「%1$s」、賽事為「%2$s」的研習嗎？</string>
+    <string name="study_load_failed">無法載入研習。</string>
+    <string name="study_library_empty">尚未匯入研習。</string>
+    <string name="study_download_collections">下載合集</string>
+    <string name="study_import">匯入 PGN 或 ZIP</string>
+    <string name="study_import_value_required">請輸入一個值</string>
+    <string name="importing_studies">正在匯入研習…</string>
+    <string name="study_practice_mode">練習模式</string>
+    <string name="study_make_expected_move">請走出預期的著法</string>
+    <string name="study_unexpected_move">這不是預期的著法。是否以此著法建立新路線？</string>
+    <string name="study_create_line">建立新路線</string>
+</resources>

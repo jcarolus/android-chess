@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">Joacă împotriva motorului sau a altei persoane pe acest dispozitiv</string>
+    <string name="start_lichess_description">Joacă online pe Lichess</string>
+    <string name="start_practice_description">Exersează găsirea matului în poziții locale de antrenament</string>
+    <string name="start_puzzles_description">Rezolvă probleme locale de mat în două mutări</string>
+    <string name="start_wifiboard_description">Joacă sau partajează o tablă cu dispozitive din apropiere prin Wi-Fi</string>
+    <string name="start_studies_description">Răsfoiește și redă studii de șah</string>
+    <string name="start_database_description">Răsfoiește, importă și gestionează partidele salvate</string>
+    <string name="start_boardpreferences_description">Personalizează aspectul și comenzile tablei</string>
+    <string name="start_accessibility_preferences_description">Configurează vocea, descrierile câmpurilor și introducerea accesibilă a mutărilor</string>
+    <string name="start_website_description">Deschide site-ul dezvoltatorului în browser</string>
+</resources>

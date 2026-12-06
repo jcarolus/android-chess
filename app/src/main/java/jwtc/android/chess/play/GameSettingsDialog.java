@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -18,11 +17,11 @@ import jwtc.android.chess.engine.EngineApi;
 import jwtc.android.chess.engine.OexEngine;
 import jwtc.android.chess.engine.oex.OexEngineDescriptor;
 import jwtc.android.chess.engine.oex.OexEngineResolver;
-import jwtc.android.chess.helpers.ResultDialog;
+import jwtc.android.chess.helpers.MaterialResultDialog;
 import jwtc.android.chess.helpers.ResultDialogListener;
 import jwtc.android.chess.views.FixedDropdownView;
 
-public class GameSettingsDialog extends ResultDialog<Bundle> {
+public class GameSettingsDialog extends MaterialResultDialog<Bundle> {
     private OexEngine capabilityProbe;
     private int probeGeneration;
     private String eloEngineId;
@@ -48,11 +47,11 @@ public class GameSettingsDialog extends ResultDialog<Bundle> {
         eloChoices.clear();
         findViewById(R.id.SpinnerOptionsElo).setVisibility(View.GONE);
         findViewById(R.id.TextViewEloHint).setVisibility(View.GONE);
-        findViewById(R.id.ButtonOk).setEnabled(true);
+        setPositiveButtonEnabled(true);
         if (engineId == null) {
             return;
         }
-        findViewById(R.id.ButtonOk).setEnabled(false);
+        setPositiveButtonEnabled(false);
         TextView hint = findViewById(R.id.TextViewEloHint);
         hint.setText(R.string.options_target_elo_checking);
         hint.setVisibility(View.VISIBLE);
@@ -64,7 +63,7 @@ public class GameSettingsDialog extends ResultDialog<Bundle> {
                     }
                     capabilityProbe.destroy();
                     capabilityProbe = null;
-                    findViewById(R.id.ButtonOk).setEnabled(true);
+                    setPositiveButtonEnabled(true);
                     hint.setText(R.string.options_target_elo_hint);
                     hint.setVisibility(View.GONE);
                     if (strength == null || !strength.supported()) {
@@ -95,13 +94,13 @@ public class GameSettingsDialog extends ResultDialog<Bundle> {
     }
 
     @Override
-    protected void onStop() {
+    protected void onDismiss() {
         ++probeGeneration;
         if (capabilityProbe != null) {
             capabilityProbe.destroy();
             capabilityProbe = null;
         }
-        super.onStop();
+        super.onDismiss();
     }
 
     public GameSettingsDialog(
@@ -237,8 +236,8 @@ public class GameSettingsDialog extends ResultDialog<Bundle> {
                     discoverElo(context, prefs, engineOptions.get(position).oexEngineId);
                 });
 
-        Button buttonOk = findViewById(R.id.ButtonOk);
-        buttonOk.setOnClickListener(
+        setPositiveButton(
+                R.string.button_ok,
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -295,8 +294,8 @@ public class GameSettingsDialog extends ResultDialog<Bundle> {
 
         discoverElo(context, prefs, engineOptions.get(selectedEnginePos).oexEngineId);
 
-        Button buttonCancel = findViewById(R.id.ButtonCancel);
-        buttonCancel.setOnClickListener(
+        setNegativeButton(
+                R.string.button_cancel,
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {

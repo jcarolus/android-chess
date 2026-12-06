@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_preview_move">Предпросмотр: %1$s</string>
+    <string name="lichess_game_preview_pending">Предпросмотр: %1$s. Подтвердите или отмените.</string>
+    <string name="lichess_game_move_sending">Отправка хода…</string>
+    <string name="lichess_game_move_resync">Проверка хода на Lichess…</string>
+    <string name="lichess_game_move_not_confirmed">Lichess не подтвердил ход. Выберите ход ещё раз.</string>
+</resources>

@@ -1,6 +1,8 @@
 <resources>
 
     <style name="ChessTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="chessStartTileBackground">@drawable/start_item_background</item>
+        <item name="chessStartIconBackground">@drawable/start_item_icon_background</item>
         <item name="chessToggleButtonStyle">@style/ChessToggleButton</item>
         <item name="chessButtonStyle">@style/ChessButton</item>
         <item name="chessImageButtonStyle">@style/ChessImageButton</item>
@@ -22,6 +24,8 @@
     </style>
 
     <style name="ChessStart" parent="Theme.Material3.DayNight">
+        <item name="chessStartTileBackground">@drawable/start_item_background</item>
+        <item name="chessStartIconBackground">@drawable/start_item_icon_background</item>
         <item name="chessToggleButtonStyle">@style/ChessToggleButton</item>
         <item name="chessButtonStyle">@style/ChessButton</item>
         <item name="chessImageButtonStyle">@style/ChessImageButton</item>
@@ -80,6 +84,8 @@
         leaves a ghost on every tap.
     -->
     <style name="ChessThemeEink" parent="ChessTheme">
+        <item name="chessStartTileBackground">@drawable/start_item_background_eink</item>
+        <item name="chessStartIconBackground">@android:color/transparent</item>
         <item name="chessToggleButtonStyle">@style/ChessToggleButtonEink</item>
         <item name="materialAlertDialogTheme">@style/ChessAlertDialogThemeEink</item>
         <item name="colorOutline">@color/einkForeground</item>
@@ -95,9 +101,11 @@
         <item name="chessButtonStyle">@style/ChessButtonEink</item>
         <item name="chessImageButtonStyle">@style/ChessImageButtonEink</item>
         <item name="android:windowBackground">@color/einkBackground</item>
-        <item name="colorPrimary">@color/einkBackground</item>
+        <item name="colorPrimary">@color/einkForeground</item>
         <item name="colorPrimaryVariant">@color/einkBackground</item>
-        <item name="colorOnPrimary">@color/einkForeground</item>
+        <item name="colorOnPrimary">@color/einkBackground</item>
+        <item name="colorAccent">@color/einkForeground</item>
+        <item name="colorControlActivated">@color/einkForeground</item>
         <item name="colorSecondary">@color/einkBackground</item>
         <item name="colorSecondaryVariant">@color/einkBackground</item>
         <item name="colorOnSecondary">@color/einkForeground</item>
@@ -109,6 +117,8 @@
     </style>
 
     <style name="ChessStartEink" parent="ChessStart">
+        <item name="chessStartTileBackground">@drawable/start_item_background_eink</item>
+        <item name="chessStartIconBackground">@android:color/transparent</item>
         <item name="chessToggleButtonStyle">@style/ChessToggleButtonEink</item>
         <item name="materialAlertDialogTheme">@style/ChessAlertDialogThemeEink</item>
         <item name="colorOutline">@color/einkForeground</item>
@@ -123,9 +133,11 @@
         <item name="switchStyle">@style/MySwitchStyleEink</item>
         <item name="chessButtonStyle">@style/ChessButtonEink</item>
         <item name="chessImageButtonStyle">@style/ChessImageButtonEink</item>
-        <item name="colorPrimary">@color/einkBackground</item>
+        <item name="colorPrimary">@color/einkForeground</item>
         <item name="colorPrimaryVariant">@color/einkBackground</item>
-        <item name="colorOnPrimary">@color/einkForeground</item>
+        <item name="colorOnPrimary">@color/einkBackground</item>
+        <item name="colorAccent">@color/einkForeground</item>
+        <item name="colorControlActivated">@color/einkForeground</item>
         <item name="colorSecondary">@color/einkBackground</item>
         <item name="colorSecondaryVariant">@color/einkBackground</item>
         <item name="colorOnSecondary">@color/einkForeground</item>
@@ -151,9 +163,11 @@
         <item name="chessButtonStyle">@style/ChessButtonEink</item>
         <item name="chessImageButtonStyle">@style/ChessImageButtonEink</item>
         <item name="android:windowBackground">@color/einkBackground</item>
-        <item name="colorPrimary">@color/einkBackground</item>
+        <item name="colorPrimary">@color/einkForeground</item>
         <item name="colorPrimaryVariant">@color/einkBackground</item>
-        <item name="colorOnPrimary">@color/einkForeground</item>
+        <item name="colorOnPrimary">@color/einkBackground</item>
+        <item name="colorAccent">@color/einkForeground</item>
+        <item name="colorControlActivated">@color/einkForeground</item>
         <item name="colorSecondary">@color/einkBackground</item>
         <item name="colorSecondaryVariant">@color/einkBackground</item>
         <item name="colorOnSecondary">@color/einkForeground</item>

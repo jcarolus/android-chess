@@ -84,14 +84,23 @@ public class ActivityHelper {
                                             : Math.max(systemBars.left, cutout.getSafeInsetLeft());
                         }
                     }
+                    // Edge-to-edge windows no longer resize for the keyboard, so the root
+                    // makes room for it here and its text fields stay above it.
+                    int bottomInset =
+                            Math.max(
+                                    systemBars.bottom,
+                                    insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
                     Insets padding =
                             Insets.max(
-                                    Insets.of(
-                                            leftInset,
-                                            topInset,
-                                            systemBars.right,
-                                            systemBars.bottom),
+                                    Insets.of(leftInset, topInset, systemBars.right, bottomInset),
                                     tvSafeInsets(context));
+                    if (v.findViewById(R.id.ChessBoardLayout) != null) {
+                        // Keep board drags outside the system's back gesture regions.
+                        Insets gestures =
+                                insets.getInsets(WindowInsetsCompat.Type.systemGestures());
+                        padding =
+                                Insets.max(padding, Insets.of(gestures.left, 0, gestures.right, 0));
+                    }
                     v.setPadding(padding.left, padding.top, padding.right, padding.bottom);
 
                     return WindowInsetsCompat.CONSUMED;

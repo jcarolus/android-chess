@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 semimutare</item>
+        <item>2 semimutări</item>
+        <item>3 semimutări</item>
+        <item>4 semimutări</item>
+        <item>5 semimutări</item>
+        <item>6 semimutări</item>
+        <item>7 semimutări</item>
+        <item>8 semimutări</item>
+        <item>9 semimutări</item>
+        <item>10 semimutări</item>
+    </string-array>
+</resources>

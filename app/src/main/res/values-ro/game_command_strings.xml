@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="game_command_time">timp</string>
+    <string name="clock_unavailable">Niciun ceas disponibil.</string>
+    <string name="clock_players">Timpul tău: %1$s. Timpul adversarului: %2$s.</string>
+    <string name="clock_colors">Timpul albului: %1$s. Timpul negrului: %2$s.</string>
+</resources>

@@ -3,69 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:padding="@dimen/panel_padding">
 
-        <TableLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:stretchColumns="0,1">
-
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <TextView
-                    android:text="@string/savegame_white"
-                    android:id="@+id/TextViewPlayerWhite"
-                    android:layout_height="wrap_content"
-                    android:layout_width="0dp"
-                    android:singleLine="true"
-                    style="@style/MyHeaderTextStyle" />
-
-                <TextView
-                    android:text="@string/savegame_black"
-                    android:id="@+id/TextViewPlayerBlack"
-                    android:layout_height="wrap_content"
-                    android:layout_width="0dp"
-                    android:singleLine="true"
-                    style="@style/MyHeaderTextStyle" />
-
-                <TextView
-                    android:text="@string/gameslist_result_placeholder"
-                    android:id="@+id/TextViewResult"
-                    android:layout_height="wrap_content"
-                    android:layout_width="wrap_content"
-                    android:singleLine="true"
-                    style="@style/MyHeaderTextStyle" />
-            </TableRow>
-
-            <TableRow
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <TextView
-                    android:text="@string/savegame_event"
-                    android:id="@+id/TextViewEvent"
-                    android:layout_height="wrap_content"
-                    android:layout_width="0dp"
-                    android:singleLine="true"
-                    style="@style/MyHeaderTextStyle" />
-
-                <TextView
-                    android:id="@+id/TextViewDate"
-                    android:text="@string/gameslist_date_placeholder"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    style="@style/MyHeaderTextStyle" />
-
-                <TextView
-                    android:text="@string/gameslist_rating_placeholder"
-                    android:id="@+id/TextViewRating"
-                    android:layout_height="wrap_content"
-                    android:layout_width="wrap_content"
-                    style="@style/MyHeaderTextStyle" />
-            </TableRow>
-        </TableLayout>
+        <include
+            android:id="@+id/CurrentGameRow"
+            layout="@layout/game_row" />
 
         <com.google.android.flexbox.FlexboxLayout
             android:layout_width="match_parent"
@@ -76,29 +19,7 @@
             app:justifyContent="flex_start"
             app:alignItems="center">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonOpen"
-                android:text="@string/gameslist_open"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonAnalyze"
-                android:text="@string/gameslist_analyze"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonEdit"
-                android:text="@string/choice_edit"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonDelete"
-                android:text="@string/choice_delete"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
+            <include layout="@layout/game_action_buttons" />
         </com.google.android.flexbox.FlexboxLayout>
 
         <TextView

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tile_description">%1$s. %2$s</string>
+    <string name="start_play_description">در این دستگاه با موتور یا شخص دیگری بازی کنید</string>
+    <string name="start_lichess_description">در Lichess آنلاین بازی کنید</string>
+    <string name="start_practice_description">یافتن کیش و مات را در وضعیت‌های تمرینی محلی تمرین کنید</string>
+    <string name="start_puzzles_description">معماهای محلی مات در دو حرکت را حل کنید</string>
+    <string name="start_wifiboard_description">از طریق وای‌فای با دستگاه‌های نزدیک بازی کنید یا صفحه را به اشتراک بگذارید</string>
+    <string name="start_studies_description">مطالعات شطرنج را مرور کنید و حرکت‌هایشان را بازپخش کنید</string>
+    <string name="start_database_description">بازی‌های ذخیره‌شده را مرور، وارد و مدیریت کنید</string>
+    <string name="start_boardpreferences_description">ظاهر و کنترل‌های صفحه را سفارشی کنید</string>
+    <string name="start_accessibility_preferences_description">گفتار، توضیحات خانه‌ها و ورود دسترس‌پذیر حرکت را تنظیم کنید</string>
+    <string name="start_website_description">وب‌سایت توسعه‌دهنده را در مرورگر باز کنید</string>
+</resources>

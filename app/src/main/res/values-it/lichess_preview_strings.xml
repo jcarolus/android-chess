@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_preview_move">Anteprima: %1$s</string>
+    <string name="lichess_game_preview_pending">Anteprima: %1$s. Conferma o annulla.</string>
+    <string name="lichess_game_move_sending">Invio della mossa…</string>
+    <string name="lichess_game_move_resync">Verifica della mossa con Lichess…</string>
+    <string name="lichess_game_move_not_confirmed">Lichess non ha confermato la mossa. Scegli di nuovo la tua mossa.</string>
+</resources>

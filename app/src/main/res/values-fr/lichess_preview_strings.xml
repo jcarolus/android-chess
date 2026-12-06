@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_preview_move">Aperçu : %1$s</string>
+    <string name="lichess_game_preview_pending">Aperçu : %1$s. Confirmez ou annulez.</string>
+    <string name="lichess_game_move_sending">Envoi du coup…</string>
+    <string name="lichess_game_move_resync">Vérification du coup auprès de Lichess…</string>
+    <string name="lichess_game_move_not_confirmed">Lichess n’a pas confirmé le coup. Choisissez à nouveau votre coup.</string>
+</resources>

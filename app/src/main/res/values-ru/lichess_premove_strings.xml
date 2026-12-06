@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">Отменить %1$d предход</item>
+        <item quantity="few">Отменить %1$d предхода</item>
+        <item quantity="many">Отменить %1$d предходов</item>
+        <item quantity="other">Отменить %1$d предходов</item>
+    </plurals>
+    <string name="lichess_premove_description">Предход %1$d: %2$s.</string>
+    <string name="lichess_premoves_cancelled">Предходы отменены.</string>
+</resources>

@@ -1,104 +1,97 @@
 package jwtc.android.chess.play;
 
-import android.app.Dialog;
 import android.content.Context;
-import android.widget.RatingBar;
+import android.content.SharedPreferences;
+import android.view.LayoutInflater;
+import android.view.View;
 import androidx.annotation.NonNull;
-import com.google.android.material.button.MaterialButton;
+import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.textfield.TextInputEditText;
 import jwtc.android.chess.R;
-import jwtc.android.chess.helpers.ActivityHelper;
-import jwtc.android.chess.helpers.EinkMode;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.Utils;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.views.PGNDateView;
 import jwtc.chess.GameRecord;
+import jwtc.chess.Pgn;
 import jwtc.chess.PgnDate;
 
-public class SaveGameDialog extends Dialog {
+public final class SaveGameDialog {
 
+    private static final String PREF_LAST_SAVE_GAME_TOPIC = "lastSaveGameTopic";
+
+    private final SharedPreferences prefs;
+    private final AlertDialog dialog;
     private GameApi gameApi;
-    private TextInputEditText editTextWhite, editTextBlack, editTextEvent;
-    private RatingBar ratingBarRating;
+    private TextInputEditText editTextWhite, editTextBlack, editTextEvent, editTextTopic;
     private PGNDateView dateView;
     private SaveGameResult result;
     private OnResultListener onResultListener;
 
     public SaveGameDialog(
             @NonNull Context context, GameApi gameApi, long lGameID, OnResultListener onResult) {
-        super(
-                context,
-                EinkMode.isThemeEnabled()
-                        ? R.style.ChessDialogThemeEink
-                        : R.style.ChessDialogTheme);
-
+        prefs = context.getSharedPreferences("ChessPlayer", Context.MODE_PRIVATE);
         this.gameApi = gameApi;
         result = new SaveGameResult();
-
-        init(lGameID, onResult);
-    }
-
-    protected void init(long lGameID, OnResultListener onResult) {
-        setContentView(R.layout.savegame);
-        ActivityHelper.constrainDialogToTvSafeArea(this);
-        setTitle(R.string.title_save_game);
-
         result.lGameID = lGameID;
         this.onResultListener = onResult;
-        ratingBarRating = findViewById(R.id.RatingBarSave);
 
-        editTextEvent = findViewById(R.id.EditTextSaveEvent);
-        editTextWhite = findViewById(R.id.EditTextSaveWhite);
-        editTextBlack = findViewById(R.id.EditTextSaveBlack);
+        ChessAlertDialogBuilder builder = new ChessAlertDialogBuilder(context);
+        View form = LayoutInflater.from(builder.getContext()).inflate(R.layout.savegame, null);
+        dialog =
+                builder.setTitle(R.string.title_save_game)
+                        .setView(form)
+                        .setPositiveButton(R.string.button_save, (dialog, which) -> save(false))
+                        .setNeutralButton(R.string.button_save_copy, (dialog, which) -> save(true))
+                        .setNegativeButton(R.string.button_cancel, null)
+                        .create();
+        dialog.setOnShowListener(
+                ignored -> dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(lGameID != 0));
 
-        dateView = findViewById(R.id.DateView);
+        editTextEvent = form.findViewById(R.id.EditTextSaveEvent);
+        editTextTopic = form.findViewById(R.id.EditTextSaveTopic);
+        editTextWhite = form.findViewById(R.id.EditTextSaveWhite);
+        editTextBlack = form.findViewById(R.id.EditTextSaveBlack);
 
-        MaterialButton _butSave = findViewById(R.id.ButtonSaveSave);
-        _butSave.setOnClickListener(
-                arg0 -> {
-                    dismiss();
-                    save(false);
-                });
+        dateView = form.findViewById(R.id.DateView);
 
-        MaterialButton _butSaveCopy = findViewById(R.id.ButtonSaveCopy);
-        _butSaveCopy.setOnClickListener(
-                arg0 -> {
-                    dismiss();
-                    save(true);
-                });
-
-        MaterialButton _butCancel = findViewById(R.id.ButtonSaveCancel);
-        _butCancel.setOnClickListener(arg0 -> dismiss());
-
-        ratingBarRating.setRating(3.0F);
         editTextEvent.setText(gameApi.pgnTags.get("Event"));
+        String topic = Pgn.optionalTagValue(gameApi.pgnTags.get("Topic"));
+        editTextTopic.setText(
+                topic == null ? prefs.getString(PREF_LAST_SAVE_GAME_TOPIC, null) : topic);
         editTextWhite.setText(gameApi.pgnTags.get("White"));
         editTextBlack.setText(gameApi.pgnTags.get("Black"));
 
         dateView.setDate(PgnDate.parse(gameApi.pgnTags.get("Date")));
+    }
 
-        _butSaveCopy.setEnabled(lGameID != 0);
+    public void show() {
+        dialog.show();
     }
 
     protected void save(boolean bCopy) {
         gameApi.pgnTags.put("Event", Utils.getTrimmedOrDefault(editTextEvent.getText(), "Event?"));
+        String topic = Pgn.optionalTagValue(editTextTopic.getText().toString());
+        prefs.edit().putString(PREF_LAST_SAVE_GAME_TOPIC, topic).apply();
+        if (topic == null) {
+            gameApi.pgnTags.remove("Topic");
+        } else {
+            gameApi.pgnTags.put("Topic", topic);
+        }
         gameApi.pgnTags.put("White", Utils.getTrimmedOrDefault(editTextWhite.getText(), "White?"));
         gameApi.pgnTags.put("Black", Utils.getTrimmedOrDefault(editTextBlack.getText(), "Black?"));
         gameApi.pgnTags.put("Date", PgnDate.format(dateView.getDate()));
-        result.rating = ratingBarRating.getRating();
         result.createCopy = bCopy;
 
         this.onResultListener.onResult(result);
     }
 
     public class SaveGameResult {
-        public float rating = 0f;
         public long lGameID;
         public boolean createCopy = false;
 
         public GameRecord getRecord() {
-            return GameRecord.of(gameApi.exportFullPGN(), gameApi.pgnTags)
-                    .withRating(result.rating);
+            return GameRecord.of(gameApi.exportFullPGN(), gameApi.pgnTags);
         }
     }
 

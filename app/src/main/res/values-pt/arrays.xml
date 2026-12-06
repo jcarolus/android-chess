@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 meio lance</item>
+        <item>2 meios lances</item>
+        <item>3 meios lances</item>
+        <item>4 meios lances</item>
+        <item>5 meios lances</item>
+        <item>6 meios lances</item>
+        <item>7 meios lances</item>
+        <item>8 meios lances</item>
+        <item>9 meios lances</item>
+        <item>10 meios lances</item>
+    </string-array>
+</resources>

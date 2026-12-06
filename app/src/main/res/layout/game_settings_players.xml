@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <FrameLayout
+        style="@style/MyFormContainer"
+        android:layout_width="match_parent">
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/ToggleOpponentGroup"
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/compact_control_gap"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:insetBottom="0dp"
+                android:text="@string/options_play_android"
+                android:id="@+id/radioAndroid"
+                style="?attr/chessToggleButtonStyle"
+            />
+
+            <com.google.android.material.button.MaterialButton
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:insetTop="0dp"
+                android:text="@string/options_play_human"
+                android:id="@+id/radioHuman"
+                style="?attr/chessToggleButtonStyle"
+            />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+    </FrameLayout>
+
+    <FrameLayout
+        style="@style/MyFormContainer"
+        android:layout_width="match_parent">
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/ToggleColorGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/compact_control_gap"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.button.MaterialButton
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/options_play_white"
+                android:id="@+id/radioWhite"
+                style="?attr/chessToggleButtonStyle"
+            />
+
+            <com.google.android.material.button.MaterialButton
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="@string/options_play_black"
+                android:id="@+id/radioBlack"
+                style="?attr/chessToggleButtonStyle"
+            />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+    </FrameLayout>
+</LinearLayout>

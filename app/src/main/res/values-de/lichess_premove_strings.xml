@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">%1$d Vorauszug abbrechen</item>
+        <item quantity="other">%1$d Vorauszüge abbrechen</item>
+    </plurals>
+    <string name="lichess_premove_description">Vorauszug %1$d: %2$s.</string>
+    <string name="lichess_premoves_cancelled">Vorauszüge abgebrochen.</string>
+</resources>

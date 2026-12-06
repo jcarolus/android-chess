@@ -43,14 +43,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonModeHotspot"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="?attr/chessToggleButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/hotspot_mode_hotspot" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonModeLocalWifi"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="?attr/chessToggleButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/hotspot_mode_local_wifi" />

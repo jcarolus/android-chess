@@ -1,17 +1,26 @@
 package jwtc.android.chess.views;
 
 import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.os.Build;
 import android.util.AttributeSet;
+import android.view.DragEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import jwtc.android.chess.constants.ColorSchemes;
+import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
 
 public class ChessBoardView extends ViewGroup {
     public static final String TAG = "ChessBoardView";
 
     private boolean rotated = false;
+    private Variant variant = Variant.STANDARD;
+    private View activeDragSource = null;
+    private final Paint boardBorderPaint = new Paint();
+    private final Paint hillBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     public ChessBoardView(Context context) {
         super(context);
@@ -24,12 +33,39 @@ public class ChessBoardView extends ViewGroup {
     }
 
     public void init() {
+        boardBorderPaint.setColor(Color.BLACK);
+        boardBorderPaint.setStyle(Paint.Style.STROKE);
+        boardBorderPaint.setStrokeWidth(1);
         this.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);
         this.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             setDefaultFocusHighlightEnabled(false);
         }
+    }
+
+    @Override
+    public boolean dispatchDragEvent(DragEvent event) {
+        if (event.getAction() == DragEvent.ACTION_DRAG_ENDED) {
+            activeDragSource = null;
+        }
+        boolean handled = super.dispatchDragEvent(event);
+        if (event.getAction() == DragEvent.ACTION_DRAG_STARTED) {
+            Object source = event.getLocalState();
+            activeDragSource = handled && source instanceof View ? (View) source : null;
+        }
+        return handled;
+    }
+
+    /** Cancels an ongoing local board drag, leaving subsequent Back presses to navigate. */
+    public boolean cancelActiveDrag() {
+        if (activeDragSource == null) {
+            return false;
+        }
+        View source = activeDragSource;
+        activeDragSource = null;
+        source.cancelDragAndDrop();
+        return true;
     }
 
     public void removePieces() {
@@ -42,6 +78,23 @@ public class ChessBoardView extends ViewGroup {
             }
             i++;
         }
+    }
+
+    /** Collects existing pieces by their displayed square after any drag or animation. */
+    public ChessPieceView[] piecesBySquare() {
+        ChessPieceView[] pieces = new ChessPieceView[64];
+        for (int i = getChildCount() - 1; i >= 0; i--) {
+            if (getChildAt(i) instanceof ChessPieceView) {
+                ChessPieceView piece = (ChessPieceView) getChildAt(i);
+                int square = piece.getPos();
+                if (pieces[square] == null) {
+                    pieces[square] = piece;
+                } else {
+                    removeViewAt(i);
+                }
+            }
+        }
+        return pieces;
     }
 
     public void removeLabels() {
@@ -75,6 +128,40 @@ public class ChessBoardView extends ViewGroup {
 
     public boolean isRotated() {
         return this.rotated;
+    }
+
+    public void setVariant(Variant variant) {
+        if (this.variant != variant) {
+            this.variant = variant;
+            invalidate();
+        }
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        super.dispatchDraw(canvas);
+        final int squareSize = Math.min(getWidth(), getHeight()) / 8;
+        final int boardSize = squareSize * 8;
+        if (boardSize > 0) {
+            // Inset half a pixel to keep the one-pixel border inside the board bounds.
+            canvas.drawRect(0.5f, 0.5f, boardSize - 0.5f, boardSize - 0.5f, boardBorderPaint);
+        }
+        if (variant != Variant.KING_OF_THE_HILL) {
+            return;
+        }
+
+        // The central four squares occupy the same area in either board orientation.
+        final float density = getResources().getDisplayMetrics().density;
+        final float inset = 2 * density;
+        final float start = 3 * squareSize + inset;
+        final float end = 5 * squareSize - inset;
+        hillBorderPaint.setStyle(Paint.Style.STROKE);
+        hillBorderPaint.setColor(Color.BLACK);
+        hillBorderPaint.setStrokeWidth(4 * density);
+        canvas.drawRect(start, start, end, end, hillBorderPaint);
+        hillBorderPaint.setColor(0xFFFFD54F);
+        hillBorderPaint.setStrokeWidth(2 * density);
+        canvas.drawRect(start, start, end, end, hillBorderPaint);
     }
 
     public void invalidatePieces() {

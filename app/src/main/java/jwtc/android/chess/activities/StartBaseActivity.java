@@ -1,5 +1,6 @@
 package jwtc.android.chess.activities;
 
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -12,14 +13,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.WindowManager;
+import android.widget.Toast;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
-import jwtc.android.chess.GamesListActivity;
 import jwtc.android.chess.R;
+import jwtc.android.chess.gamedatabase.GameSelectionActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.EinkMode;
 import jwtc.android.chess.helpers.StartItem;
@@ -32,7 +34,7 @@ import jwtc.android.chess.links.LinkSharing;
 import jwtc.android.chess.play.PlayActivity;
 import jwtc.android.chess.practice.PracticeActivity;
 import jwtc.android.chess.puzzle.PuzzleActivity;
-import jwtc.android.chess.tools.AdvancedActivity;
+import jwtc.android.chess.study.StudiesActivity;
 
 public class StartBaseActivity extends AppCompatActivity {
     public static final String TAG = "StartBaseActivity";
@@ -106,41 +108,64 @@ public class StartBaseActivity extends AppCompatActivity {
 
         setContentView(layoutResource);
         // The launcher action bar sits outside the activity's content layout.
-        ActivityHelper.padTvContent(findViewById(androidx.appcompat.R.id.decor_content_parent));
+        ActivityHelper.padTvContent(
+                getWindow()
+                        .getDecorView()
+                        .findViewById(androidx.appcompat.R.id.decor_content_parent));
 
         List<StartItem> startItemList =
                 List.of(
                         new StartItem(
-                                R.drawable.start_play, R.string.start_play, PlayActivity.class),
+                                R.drawable.start_play,
+                                R.string.start_play,
+                                R.string.start_play_description,
+                                PlayActivity.class),
                         new StartItem(
                                 R.drawable.lichess,
                                 R.string.start_lichess,
+                                R.string.start_lichess_description,
                                 LichessLobbyActivity.class),
                         new StartItem(R.drawable.fics, R.string.start_ics, ICSClient.class),
                         new StartItem(
                                 R.drawable.percent,
                                 R.string.start_practice,
+                                R.string.start_practice_description,
                                 PracticeActivity.class),
                         new StartItem(
-                                R.drawable.puzzle, R.string.start_puzzles, PuzzleActivity.class),
+                                R.drawable.puzzle,
+                                R.string.start_puzzles,
+                                R.string.start_puzzles_description,
+                                PuzzleActivity.class),
                         new StartItem(
                                 R.drawable.wifi,
                                 R.string.start_wifiboard,
+                                R.string.start_wifiboard_description,
                                 HotspotBoardActivity.class),
+                        new StartItem(
+                                R.drawable.start_studies,
+                                R.string.studies,
+                                R.string.start_studies_description,
+                                StudiesActivity.class),
                         new StartItem(
                                 R.drawable.database,
                                 R.string.start_database,
-                                GamesListActivity.class),
+                                R.string.start_database_description,
+                                GameSelectionActivity.class),
                         new StartItem(
                                 R.drawable.sliders,
                                 R.string.start_boardpreferences,
+                                R.string.start_boardpreferences_description,
                                 BoardPreferencesActivity.class),
                         new StartItem(
                                 R.drawable.eye,
                                 R.string.start_accessibility_preferences,
+                                R.string.start_accessibility_preferences_description,
                                 AccessibilityPreferences.class),
-                        new StartItem(R.drawable.tools, R.string.start_pgn, AdvancedActivity.class),
-                        new StartItem(R.drawable.link, R.string.start_website, null));
+                        new StartItem(
+                                R.drawable.link,
+                                R.string.start_website,
+                                R.string.start_website_description,
+                                null));
         startItemAdapter =
                 new StartItemAdapter(
                         startItemList,
@@ -151,10 +176,18 @@ public class StartBaseActivity extends AppCompatActivity {
                                 i.setFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
                                 startActivity(i);
                             } else {
-                                startActivity(
-                                        new Intent(
-                                                Intent.ACTION_VIEW,
-                                                Uri.parse("https://www.jwtc.nl/")));
+                                try {
+                                    startActivity(
+                                            new Intent(
+                                                    Intent.ACTION_VIEW,
+                                                    Uri.parse("https://www.jwtc.nl/")));
+                                } catch (ActivityNotFoundException e) {
+                                    Toast.makeText(
+                                                    StartBaseActivity.this,
+                                                    R.string.website_open_failed,
+                                                    Toast.LENGTH_LONG)
+                                            .show();
+                                }
                             }
                         });
 

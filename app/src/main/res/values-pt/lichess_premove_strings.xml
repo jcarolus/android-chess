@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="lichess_cancel_premoves">
+        <item quantity="one">Cancelar %1$d pré-jogada</item>
+        <item quantity="many">Cancelar %1$d pré-jogadas</item>
+        <item quantity="other">Cancelar %1$d pré-jogadas</item>
+    </plurals>
+    <string name="lichess_premove_description">Pré-jogada %1$d: %2$s.</string>
+    <string name="lichess_premoves_cancelled">Pré-jogadas canceladas.</string>
+</resources>

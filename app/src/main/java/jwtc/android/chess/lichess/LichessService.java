@@ -31,6 +31,9 @@ public class LichessService extends Service {
         auth = new Auth(this);
         lichessApi = new LichessApi();
         lichessApi.setAuth(auth);
+        lichessApi.setAllowTakebacks(
+                getSharedPreferences("ChessPlayer", MODE_PRIVATE)
+                        .getBoolean(LichessApi.PREF_ALLOW_TAKEBACKS, false));
     }
 
     @Nullable
@@ -55,6 +58,9 @@ public class LichessService extends Service {
     @Override
     public void onDestroy() {
         Log.i(TAG, "onDestroy");
+        if (lichessApi != null) {
+            lichessApi.destroy();
+        }
         lichessApi = null;
         if (auth != null) {
             auth.destroy();

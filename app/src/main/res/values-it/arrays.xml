@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="levels_ply">
+        <item>1 semimossa</item>
+        <item>2 semimosse</item>
+        <item>3 semimosse</item>
+        <item>4 semimosse</item>
+        <item>5 semimosse</item>
+        <item>6 semimosse</item>
+        <item>7 semimosse</item>
+        <item>8 semimosse</item>
+        <item>9 semimosse</item>
+        <item>10 semimosse</item>
+    </string-array>
+</resources>

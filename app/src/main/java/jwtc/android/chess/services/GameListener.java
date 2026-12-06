@@ -1,5 +1,7 @@
 package jwtc.android.chess.services;
 
+import jwtc.chess.Variant;
+
 /**
  * Observes changes made by {@link GameApi}.
  *
@@ -14,6 +16,9 @@ public interface GameListener {
 
     default void onMoveApplied(int move) {}
 
+    /** Only the inspected board changed; no move, Clock or game-result event occurred. */
+    default void onPreviewPositionChanged() {}
+
     default void onDuckMoveApplied(int duckMove) {}
 
     default void OnState() {}
@@ -22,7 +27,7 @@ public interface GameListener {
 
     default void onHistoryPositionChanged(int boardNumber) {}
 
-    default void onNewGameStarted(int variant) {}
+    default void onNewGameStarted(Variant variant) {}
 
     default void onGameLoaded() {}
 
