@@ -1,6 +1,13 @@
 apply plugin: 'com.android.application'
 
+def developmentCastReceiverId = '36692F77'
+
 android {
+    buildFeatures {
+        buildConfig true
+        resValues true
+    }
+
     androidResources {
         generateLocaleConfig true
     }
@@ -21,6 +28,7 @@ android {
     buildToolsVersion '36'
     defaultConfig {
         applicationId "jwtc.android.chess"
+        buildConfigField 'String', 'CAST_RECEIVER_APP_ID', '"05EB93C6"'
         testInstrumentationRunner "jwtc.android.chess.engine.RustEngineInstrumentation"
         minSdkVersion 24
         targetSdkVersion 36
@@ -29,6 +37,13 @@ android {
         manifestPlaceholders = [appAuthRedirectScheme: 'jwtc.android.chess']
     }
     buildTypes {
+        castDevelopment {
+            initWith debug
+            matchingFallbacks = ['debug']
+            versionNameSuffix '-cast-development'
+            buildConfigField 'String', 'CAST_RECEIVER_APP_ID', '"' + developmentCastReceiverId + '"'
+            resValue 'string', 'cast_development_indicator', 'CAST DEVELOPMENT · ' + developmentCastReceiverId
+        }
         release {
             minifyEnabled true
             shrinkResources true
@@ -58,6 +73,37 @@ android {
 //    lint {
 //        disable 'MissingTranslation'
 //    }
+}
+
+androidComponents {
+    beforeVariants(selector().withBuildType('castDevelopment')) { variantBuilder ->
+        // FOSS has no Cast sender or Google Play services dependency.
+        if (variantBuilder.productFlavors.any { it.second == 'foss' }) {
+            variantBuilder.enable = false
+        }
+    }
+    onVariants(selector().withBuildType('release')) { variant ->
+        def variantName = variant.name.capitalize()
+        def verifyReceiver = tasks.register("verify${variantName}CastReceiver") {
+            group = 'verification'
+            description = "Requires the production Cast receiver for ${variant.name}."
+            inputs.property('receiverAppId', variant.buildConfigFields.map { fields ->
+                fields['CAST_RECEIVER_APP_ID'].value
+            })
+            doLast {
+                // This invariant is independent of the configurable default and flavor overrides.
+                if (inputs.properties.receiverAppId != '"05EB93C6"') {
+                    throw new GradleException("Release builds must use production Cast receiver 05EB93C6; found ${inputs.properties.receiverAppId}.")
+                }
+                logger.lifecycle('Verified production Cast receiver 05EB93C6.')
+            }
+        }
+        tasks.configureEach {
+            if (name == "pre${variantName}Build" || name == "generate${variantName}BuildConfig" || name == 'check') {
+                dependsOn(verifyReceiver)
+            }
+        }
+    }
 }
 
 dependencies {

@@ -51,7 +51,9 @@ public class start extends StartBaseActivity {
         mMediaRouter = MediaRouter.getInstance(getApplicationContext());
         mMediaRouteSelector =
                 new MediaRouteSelector.Builder()
-                        .addControlCategory(CastMediaControlIntent.categoryForCast("05EB93C6"))
+                        .addControlCategory(
+                                CastMediaControlIntent.categoryForCast(
+                                        BuildConfig.CAST_RECEIVER_APP_ID))
                         .build();
         mMediaRouterCallback = new MyMediaRouterCallback();
     }
@@ -188,7 +190,8 @@ public class start extends StartBaseActivity {
                     }
                 } else {
                     // Launch the receiver app
-                    Cast.CastApi.launchApplication(mApiClient, "05EB93C6", false)
+                    Cast.CastApi.launchApplication(
+                                    mApiClient, BuildConfig.CAST_RECEIVER_APP_ID, false)
                             .setResultCallback(
                                     new ResultCallback<Cast.ApplicationConnectionResult>() {
                                         @Override
