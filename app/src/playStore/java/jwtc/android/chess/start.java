@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.util.Timer;
 import java.util.TimerTask;
 import jwtc.android.chess.activities.StartBaseActivity;
+import jwtc.android.chess.services.CastDisplayPayload;
 import jwtc.android.chess.services.DisplayedPosition;
 
 public class start extends StartBaseActivity {
@@ -129,7 +130,7 @@ public class start extends StartBaseActivity {
                 new TimerTask() {
                     @Override
                     public void run() {
-                        sendMessage(DisplayedPosition.currentFen());
+                        sendMessage(CastDisplayPayload.encode(DisplayedPosition.current()));
                     }
                 },
                 0,

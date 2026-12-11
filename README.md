@@ -84,6 +84,16 @@ switch or persistent preference to reset. Both debug variants use the existing p
 name and debug signing key, so installing one replaces the other and retains app data.
 FOSS builds do not include Cast and have no `castDevelopment` variant.
 
+The sender transmits a complete JSON display snapshot every time its serialized content
+changes: `FEN`, `pieceSet`, `lastMove` (`from`, `to`, `text`, or null), and `gameState`
+(`status`, with `winner` or `side` when required). It captures the Position actually
+rendered on Android, including history navigation and previews. Move text comes from
+that Position's notation. A new game clears the last move; resignation, clock results,
+and piece-set changes are sent even when FEN is unchanged. The four receiver piece sets
+follow Android's selection; unsupported sets fall back to Merida.
+The existing production receiver already accepts JSON with `FEN` and `pieceSet` and
+ignores the extra fields; the development receiver also renders the move and state badges.
+
 Release builds check the final merged receiver configuration before building and fail
 unless it uses `05EB93C6`. To run these guards without creating a signed release:
 
