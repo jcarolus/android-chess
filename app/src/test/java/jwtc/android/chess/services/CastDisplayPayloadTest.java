@@ -19,7 +19,7 @@ public class CastDisplayPayloadTest {
     private DisplayedPosition.Snapshot snapshot(
             int state, int turn, int move, String text, int pieceSet) {
         return new DisplayedPosition.Snapshot(
-                FEN, Variant.STANDARD, state, turn, move, text, pieceSet);
+                FEN, Variant.STANDARD, state, turn, move, text, pieceSet, null);
     }
 
     private JsonObject payload(DisplayedPosition.Snapshot snapshot) {
@@ -37,7 +37,8 @@ public class CastDisplayPayloadTest {
                                 Move.makeMove(BoardConstants.e2, BoardConstants.e4),
                                 text,
                                 PieceSets.ALPHA));
-        assertEquals(4, payload.size());
+        assertEquals(5, payload.size());
+        assertTrue(payload.get("colorScheme").isJsonNull());
         assertEquals(FEN, payload.get("FEN").getAsString());
         assertEquals("alpha", payload.get("pieceSet").getAsString());
         JsonObject move = payload.getAsJsonObject("lastMove");
@@ -58,7 +59,8 @@ public class CastDisplayPayloadTest {
                         BoardConstants.WHITE,
                         0,
                         "",
-                        PieceSets.MERIDA);
+                        PieceSets.MERIDA,
+                        null);
         JsonObject payload = payload(start);
         assertEquals(fen, payload.get("FEN").getAsString());
         assertTrue(payload.get("lastMove").isJsonNull());
@@ -224,6 +226,64 @@ public class CastDisplayPayloadTest {
         assertEquals(
                 FEN, JsonParser.parseString(resigned).getAsJsonObject().get("FEN").getAsString());
         assertEquals(original, CastDisplayPayload.encode(before));
+    }
+
+    @Test
+    public void serializesResolvedColorsAsCssHexWithAlphaLast() {
+        DisplayedPosition.BoardColors colors =
+                new DisplayedPosition.BoardColors(0xffffcc78, 0xfffaae2f, 0x66ffff00);
+        DisplayedPosition.Snapshot snapshot =
+                new DisplayedPosition.Snapshot(
+                        FEN,
+                        Variant.STANDARD,
+                        BoardConstants.PLAY,
+                        BoardConstants.WHITE,
+                        0,
+                        "",
+                        PieceSets.MERIDA,
+                        colors);
+        JsonObject scheme = payload(snapshot).getAsJsonObject("colorScheme");
+        assertEquals(3, scheme.size());
+        assertEquals("#ffcc78", scheme.get("light").getAsString());
+        assertEquals("#faae2f", scheme.get("dark").getAsString());
+        assertEquals("#ffff0066", scheme.get("highlight").getAsString());
+    }
+
+    @Test
+    public void preservesCustomColorsTransparencyAndEinkPalette() {
+        DisplayedPosition.Snapshot custom =
+                new DisplayedPosition.Snapshot(
+                        FEN,
+                        Variant.STANDARD,
+                        BoardConstants.PLAY,
+                        BoardConstants.WHITE,
+                        0,
+                        "",
+                        PieceSets.MERIDA,
+                        new DisplayedPosition.BoardColors(0x80aabbcc, 0x00010203, 0xff010203));
+        JsonObject scheme = payload(custom).getAsJsonObject("colorScheme");
+        assertEquals("#aabbcc80", scheme.get("light").getAsString());
+        assertEquals("#01020300", scheme.get("dark").getAsString());
+        assertEquals("#010203", scheme.get("highlight").getAsString());
+        DisplayedPosition.Snapshot eink =
+                new DisplayedPosition.Snapshot(
+                        FEN,
+                        Variant.STANDARD,
+                        BoardConstants.PLAY,
+                        BoardConstants.WHITE,
+                        0,
+                        "",
+                        PieceSets.MERIDA,
+                        new DisplayedPosition.BoardColors(0xffffffff, 0xffbbbbbb, 0xff666666));
+        JsonObject grey = payload(eink).getAsJsonObject("colorScheme");
+        assertEquals("#ffffff", grey.get("light").getAsString());
+        assertEquals("#bbbbbb", grey.get("dark").getAsString());
+        assertEquals("#666666", grey.get("highlight").getAsString());
+        assertNotEquals(CastDisplayPayload.encode(custom), CastDisplayPayload.encode(eink));
+        assertEquals(custom.fen, eink.fen);
+        assertEquals(
+                "#aabbcc80",
+                payload(custom).getAsJsonObject("colorScheme").get("light").getAsString());
     }
 
     private void assertState(

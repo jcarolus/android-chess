@@ -19,6 +19,7 @@ import jwtc.android.chess.constants.PieceSets;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.EinkMode;
+import jwtc.android.chess.services.DisplayedPosition;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.views.FixedDropdownView;
 
@@ -81,7 +82,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
                 (parent, view, position, id) -> {
                     ColorSchemes.selectedColorScheme = position;
                     updateCustomColorControls();
-                    chessBoardView.invalidateSquares();
+                    refreshBoardColors();
                 });
 
         buttonCustomDarkColor.setOnClickListener(
@@ -139,7 +140,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
         sliderSaturation.addOnChangeListener(
                 (s, value, fromUser) -> {
                     ColorSchemes.saturationFactor = value;
-                    chessBoardView.invalidateSquares();
+                    refreshBoardColors();
                 });
 
         gameApi = new GameApi();
@@ -242,6 +243,13 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
                 ColorUtils.calculateLuminance(color) > 0.179 ? Color.BLACK : Color.WHITE);
     }
 
+    private void refreshBoardColors() {
+        chessBoardView.invalidateSquares();
+        if (gameApi != null) {
+            DisplayedPosition.publish(gameApi);
+        }
+    }
+
     private void showColorPicker(int titleResource, int initialColor, boolean darkColor) {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_color_picker, null);
         View colorPreview = dialogView.findViewById(R.id.ColorPreview);
@@ -293,7 +301,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
                                             : selectedColor[0];
                             ColorSchemes.setCustomColors(customDarkColor, customLightColor);
                             updateCustomColorControls();
-                            chessBoardView.invalidateSquares();
+                            refreshBoardColors();
                         })
                 .show();
     }

@@ -85,12 +85,16 @@ name and debug signing key, so installing one replaces the other and retains app
 FOSS builds do not include Cast and have no `castDevelopment` variant.
 
 The sender transmits a complete JSON display snapshot every time its serialized content
-changes: `FEN`, `pieceSet`, `lastMove` (`from`, `to`, `text`, or null), and `gameState`
+changes: `FEN`, `pieceSet`, `colorScheme`, `lastMove` (`from`, `to`, `text`, or null), and `gameState`
 (`status`, with `winner` or `side` when required). It captures the Position actually
 rendered on Android, including history navigation and previews. Move text comes from
 that Position's notation. A new game clears the last move; resignation, clock results,
 and piece-set changes are sent even when FEN is unchanged. All 14 receiver piece sets
 follow Android's selection; unknown set values fall back to Merida.
+`colorScheme` includes the resolved light, dark, and last-move highlight colors, so
+custom, desaturated, and e-ink palettes match without duplicating presets in the receiver.
+Colors use CSS hex notation with alpha last. Changes in Board preferences are published
+without requiring another move or rebuilding the board.
 The existing production receiver already accepts JSON with `FEN` and `pieceSet` and
 ignores the extra fields; the development receiver also renders the move and state badges.
 

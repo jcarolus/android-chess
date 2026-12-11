@@ -2,6 +2,7 @@ package jwtc.android.chess.services;
 
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import java.util.Locale;
 import jwtc.android.chess.constants.PieceSets;
 import jwtc.chess.Move;
 import jwtc.chess.Pos;
@@ -15,6 +16,15 @@ public final class CastDisplayPayload {
         JsonObject payload = new JsonObject();
         payload.addProperty("FEN", position.fen);
         payload.addProperty("pieceSet", pieceSetName(position.pieceSet));
+        if (position.colorScheme != null) {
+            JsonObject colors = new JsonObject();
+            colors.addProperty("light", cssColor(position.colorScheme.light));
+            colors.addProperty("dark", cssColor(position.colorScheme.dark));
+            colors.addProperty("highlight", cssColor(position.colorScheme.highlight));
+            payload.add("colorScheme", colors);
+        } else {
+            payload.add("colorScheme", JsonNull.INSTANCE);
+        }
         if (position.move != 0 && Move.getFrom(position.move) != Move.getTo(position.move)) {
             JsonObject move = new JsonObject();
             move.addProperty("from", Pos.toString(Move.getFrom(position.move)));
@@ -26,6 +36,14 @@ public final class CastDisplayPayload {
         }
         payload.add("gameState", gameState(position.state, position.turn));
         return payload.toString();
+    }
+
+    private static String cssColor(int argb) {
+        int alpha = (argb >>> 24) & 0xff;
+        int rgb = argb & 0xffffff;
+        return alpha == 0xff
+                ? String.format(Locale.ROOT, "#%06x", rgb)
+                : String.format(Locale.ROOT, "#%06x%02x", rgb, alpha);
     }
 
     private static String pieceSetName(int pieceSet) {
