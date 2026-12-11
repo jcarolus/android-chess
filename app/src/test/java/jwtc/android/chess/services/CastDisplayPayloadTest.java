@@ -115,19 +115,42 @@ public class CastDisplayPayloadTest {
     }
 
     @Test
-    public void usesSupportedPieceSetsAndFallsBackForSetsMissingOnTheReceiver() {
+    public void usesEveryAndroidPieceSetAndFallsBackForUnknownValues() {
         int[] sets = {
             PieceSets.ALPHA,
             PieceSets.MERIDA,
             PieceSets.LEIPZIG,
             PieceSets.CALIFORNIA,
             PieceSets.COMPANION,
+            PieceSets.CHESSNUT,
+            PieceSets.KOSAL,
+            PieceSets.STAUNTY,
+            PieceSets.ELISA,
+            PieceSets.SHAPES,
+            PieceSets.FIRI,
+            PieceSets.KIWEN_SUWI,
+            PieceSets.SPATIAL,
             PieceSets.CELTIC,
             -1,
             100
         };
         String[] expected = {
-            "alpha", "merida", "leipzig", "california", "merida", "merida", "merida", "merida"
+            "alpha",
+            "merida",
+            "leipzig",
+            "california",
+            "companion",
+            "chessnut",
+            "kosal",
+            "staunty",
+            "elisa",
+            "shapes",
+            "firi",
+            "kiwen-suwi",
+            "spatial",
+            "celtic",
+            "merida",
+            "merida"
         };
         for (int i = 0; i < sets.length; i++) {
             assertEquals(

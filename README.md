@@ -89,8 +89,8 @@ changes: `FEN`, `pieceSet`, `lastMove` (`from`, `to`, `text`, or null), and `gam
 (`status`, with `winner` or `side` when required). It captures the Position actually
 rendered on Android, including history navigation and previews. Move text comes from
 that Position's notation. A new game clears the last move; resignation, clock results,
-and piece-set changes are sent even when FEN is unchanged. The four receiver piece sets
-follow Android's selection; unsupported sets fall back to Merida.
+and piece-set changes are sent even when FEN is unchanged. All 14 receiver piece sets
+follow Android's selection; unknown set values fall back to Merida.
 The existing production receiver already accepts JSON with `FEN` and `pieceSet` and
 ignores the extra fields; the development receiver also renders the move and state badges.
 

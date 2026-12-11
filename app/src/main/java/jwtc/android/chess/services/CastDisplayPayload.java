@@ -36,6 +36,26 @@ public final class CastDisplayPayload {
                 return "leipzig";
             case PieceSets.CALIFORNIA:
                 return "california";
+            case PieceSets.COMPANION:
+                return "companion";
+            case PieceSets.CHESSNUT:
+                return "chessnut";
+            case PieceSets.KOSAL:
+                return "kosal";
+            case PieceSets.STAUNTY:
+                return "staunty";
+            case PieceSets.ELISA:
+                return "elisa";
+            case PieceSets.SHAPES:
+                return "shapes";
+            case PieceSets.FIRI:
+                return "firi";
+            case PieceSets.KIWEN_SUWI:
+                return "kiwen-suwi";
+            case PieceSets.SPATIAL:
+                return "spatial";
+            case PieceSets.CELTIC:
+                return "celtic";
             default:
                 return "merida";
         }
