@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">تدريب سريع لمدة 5 دقائق</string>
+    <string name="practice_rush_best">النتيجة المطلوب تجاوزها: %1$d</string>
+    <string name="practice_rush_position_count">%1$d من %2$d</string>
+    <string name="practice_rush_status">%1$s · تم الحل: %2$d · الأخطاء: %3$d / 3</string>
+    <string name="practice_rush_result_title">نتيجة التدريب السريع</string>
+    <string name="practice_rush_time_up">انتهى الوقت</string>
+    <string name="practice_rush_three_mistakes">ثلاثة أخطاء</string>
+    <string name="practice_rush_collection_completed">اكتملت مجموعة التدريب</string>
+    <string name="practice_rush_result">%1$s\n\nتم الحل: %2$d\nالأخطاء: %3$d / 3\nأفضل نتيجة شخصية: %4$d</string>
+    <string name="practice_rush_abandon_title">إنهاء التدريب السريع؟</string>
+    <string name="practice_rush_abandon_message">لن تُحتسب هذه المحاولة ضمن أفضل نتيجة شخصية.</string>
+    <string name="practice_rush_end">إنهاء التدريب</string>
+</resources>

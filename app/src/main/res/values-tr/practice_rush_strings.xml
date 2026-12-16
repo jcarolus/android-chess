@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">5 dakikalık hızlı antrenman</string>
+    <string name="practice_rush_best">Geçilecek puan: %1$d</string>
+    <string name="practice_rush_position_count">%1$d / %2$d</string>
+    <string name="practice_rush_status">%1$s · Çözülen: %2$d · Hata: %3$d / 3</string>
+    <string name="practice_rush_result_title">Hızlı antrenman sonucu</string>
+    <string name="practice_rush_time_up">Süre doldu</string>
+    <string name="practice_rush_three_mistakes">Üç hata</string>
+    <string name="practice_rush_collection_completed">Antrenman koleksiyonu tamamlandı</string>
+    <string name="practice_rush_result">%1$s\n\nÇözülen: %2$d\nHata: %3$d / 3\nKişisel rekor: %4$d</string>
+    <string name="practice_rush_abandon_title">Hızlı antrenman bitirilsin mi?</string>
+    <string name="practice_rush_abandon_message">Bu deneme kişisel rekorunuza sayılmayacak.</string>
+    <string name="practice_rush_end">Bitir</string>
+</resources>

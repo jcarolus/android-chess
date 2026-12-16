@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">تمرین سریع ۵ دقیقه‌ای</string>
+    <string name="practice_rush_best">امتیاز هدف: %1$d</string>
+    <string name="practice_rush_position_count">%1$d از %2$d</string>
+    <string name="practice_rush_status">%1$s · حل‌شده: %2$d · اشتباه: %3$d / 3</string>
+    <string name="practice_rush_result_title">نتیجهٔ تمرین سریع</string>
+    <string name="practice_rush_time_up">وقت تمام شد</string>
+    <string name="practice_rush_three_mistakes">سه اشتباه</string>
+    <string name="practice_rush_collection_completed">مجموعهٔ تمرین تکمیل شد</string>
+    <string name="practice_rush_result">%1$s\n\nحل‌شده: %2$d\nاشتباه: %3$d / 3\nبهترین امتیاز شخصی: %4$d</string>
+    <string name="practice_rush_abandon_title">تمرین سریع پایان یابد؟</string>
+    <string name="practice_rush_abandon_message">این تلاش در بهترین امتیاز شخصی شما محاسبه نمی‌شود.</string>
+    <string name="practice_rush_end">پایان تمرین</string>
+</resources>

@@ -26,14 +26,11 @@
                 android:layout_marginEnd="@dimen/board_control_gap"
                 android:accessibilityLiveRegion="assertive" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonMenu"
-                app:icon="@drawable/ic_three_dots_vertical"
-                android:contentDescription="@string/button_menu_description"
-                style="?attr/chessImageButtonStyle" />
+
         </LinearLayout>
 
         <RelativeLayout
+            android:id="@+id/PracticeRegularProgress"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:gravity="center">
@@ -75,6 +72,31 @@
                 style="@style/MyHeaderTextStyle" />
         </RelativeLayout>
 
+        <include android:id="@+id/StartPracticeRush" layout="@layout/start_item" />
+
+        <LinearLayout
+            android:id="@+id/PracticeRushProgress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+            <TextView
+                android:id="@+id/PracticeRushStatus"
+                android:focusable="true"
+                android:accessibilityLiveRegion="none"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/MyHeaderTextStyle" />
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/PracticeRushTimeBar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/control_gap"
+                android:max="300000"
+                android:importantForAccessibility="no"
+                app:trackThickness="12dp" />
+        </LinearLayout>
+
         <com.google.android.flexbox.FlexboxLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -96,7 +118,25 @@
                 style="@style/ChessFlexItem"
                 android:text="@string/pref_speech"
                 android:checked="true" />
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_flexGrow="1">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/ButtonMenu"
+                    app:icon="@drawable/ic_three_dots_vertical"
+                    android:contentDescription="@string/button_menu_description"
+                    android:layout_gravity="end"
+                    style="?attr/chessImageButtonStyle" />
+            </FrameLayout>
         </com.google.android.flexbox.FlexboxLayout>
+
+        <TextView
+            android:id="@+id/PracticePositionCount"
+            style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/control_gap" />
 
         <TextView
             android:id="@+id/TextViewWhitePieces"

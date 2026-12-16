@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">5 minuten oefenrush</string>
+    <string name="practice_rush_best">Te verbeteren score: %1$d</string>
+    <string name="practice_rush_position_count">%1$d van %2$d</string>
+    <string name="practice_rush_status">%1$s · Opgelost: %2$d · Fouten: %3$d / 3</string>
+    <string name="practice_rush_result_title">Resultaat oefenrush</string>
+    <string name="practice_rush_time_up">De tijd is om</string>
+    <string name="practice_rush_three_mistakes">Drie fouten</string>
+    <string name="practice_rush_collection_completed">Oefencollectie voltooid</string>
+    <string name="practice_rush_result">%1$s\n\nOpgelost: %2$d\nFouten: %3$d / 3\nPersoonlijk record: %4$d</string>
+    <string name="practice_rush_abandon_title">Oefenrush beëindigen?</string>
+    <string name="practice_rush_abandon_message">Deze poging telt niet mee voor je persoonlijke record.</string>
+    <string name="practice_rush_end">Rush beëindigen</string>
+</resources>

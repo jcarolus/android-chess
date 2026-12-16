@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">Pratica veloce di 5 minuti</string>
+    <string name="practice_rush_best">Punteggio da battere: %1$d</string>
+    <string name="practice_rush_position_count">%1$d di %2$d</string>
+    <string name="practice_rush_status">%1$s · Risolte: %2$d · Errori: %3$d / 3</string>
+    <string name="practice_rush_result_title">Risultato della pratica veloce</string>
+    <string name="practice_rush_time_up">Tempo scaduto</string>
+    <string name="practice_rush_three_mistakes">Tre errori</string>
+    <string name="practice_rush_collection_completed">Raccolta di pratica completata</string>
+    <string name="practice_rush_result">%1$s\n\nRisolte: %2$d\nErrori: %3$d / 3\nRecord personale: %4$d</string>
+    <string name="practice_rush_abandon_title">Terminare la pratica veloce?</string>
+    <string name="practice_rush_abandon_message">Questo tentativo non conterà per il tuo record personale.</string>
+    <string name="practice_rush_end">Termina</string>
+</resources>

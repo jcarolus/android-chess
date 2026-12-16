@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">5 minute practice rush</string>
+    <string name="practice_rush_best">Number to beat: %1$d</string>
+    <string name="practice_rush_position_count">%1$d of %2$d</string>
+    <string name="practice_rush_status">%1$s · Solved: %2$d · Mistakes: %3$d / 3</string>
+    <string name="practice_rush_result_title">Practice rush result</string>
+    <string name="practice_rush_time_up">Time is up</string>
+    <string name="practice_rush_three_mistakes">Three mistakes</string>
+    <string name="practice_rush_collection_completed">Practice collection completed</string>
+    <string name="practice_rush_result">%1$s\n\nSolved: %2$d\nMistakes: %3$d / 3\nPersonal best: %4$d</string>
+    <string name="practice_rush_abandon_title">End practice rush?</string>
+    <string name="practice_rush_abandon_message">This run will not count toward your personal best.</string>
+    <string name="practice_rush_end">End rush</string>
+</resources>

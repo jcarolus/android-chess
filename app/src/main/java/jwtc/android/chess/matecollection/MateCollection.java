@@ -3,6 +3,7 @@ package jwtc.android.chess.matecollection;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -114,6 +115,82 @@ public final class MateCollection {
     private int preparedPly;
     private boolean solvedPendingAdvance;
     private MateScore score = MateScore.NONE;
+    private boolean scoreTrackingEnabled = true;
+    private boolean outcomePending;
+
+    /** Rush keeps index progress while isolating its attempts from ordinary practice scores. */
+    public void setScoreTrackingEnabled(boolean enabled) {
+        if (scoreTrackingEnabled && !enabled && kind.hasScore() && cursor != null) {
+            prefs(context)
+                    .edit()
+                    .putInt(kind.playedKey, score.played)
+                    .putInt(kind.solvedKey, score.solved)
+                    .apply();
+        }
+        scoreTrackingEnabled = enabled;
+    }
+
+    /** Cancels work for a finished run without changing the displayed board. */
+    public void stopPosition() {
+        positionReady = false;
+        cancelPreparation();
+        handler.removeCallbacks(requestReply);
+        if (engineSession != null) {
+            engineSession.abort(null);
+        }
+    }
+
+    /** Captures the exact selected line, including alternatives to the imported solution. */
+    public Bundle savePosition() {
+        Bundle state = new Bundle();
+        state.putInt("position", position);
+        state.putBoolean("ready", positionReady);
+        state.putBoolean("outcome", outcomePending);
+        if (positionReady) {
+            state.putString("pgn", gameApi.exportFullPGN());
+            Node node = gameApi.getCurrentNode();
+            int[] path = new int[node.getPly()];
+            for (int i = path.length - 1; i >= 0; i--) {
+                path[i] = node.getParent().getChildren().indexOf(node);
+                node = node.getParent();
+            }
+            state.putIntArray("path", path);
+            state.putInt("color", usersColor);
+            state.putInt("moved", numMoved);
+            state.putInt("start", startPly);
+        }
+        return state;
+    }
+
+    private boolean restorePosition(Bundle state) {
+        if (!state.getBoolean("ready") || !gameApi.loadPGN(state.getString("pgn"))) {
+            return false;
+        }
+        gameApi.resetForfeitTime();
+        Node node = gameApi.getRootNode();
+        int[] path = state.getIntArray("path");
+        if (path == null) {
+            return false;
+        }
+        for (int child : path) {
+            if (child < 0 || child >= node.getChildren().size()) {
+                return false;
+            }
+            node = node.getChildren().get(child);
+        }
+        gameApi.goTo(node);
+        usersColor = state.getInt("color");
+        numMoved = state.getInt("moved");
+        startPly = state.getInt("start");
+        outcomePending = state.getBoolean("outcome");
+        positionReady = true;
+        listener.onPositionStarted(position, total, usersColor);
+        listener.onScore(score);
+        if (!outcomePending && !gameApi.isEnded() && !isUsersTurn()) {
+            handler.postDelayed(requestReply, REPLY_DELAY_MILLIS);
+        }
+        return true;
+    }
 
     public MateCollection(Context context, MateKind kind, GameApi gameApi, Listener listener) {
         this.context = context.getApplicationContext();
@@ -124,11 +201,16 @@ public final class MateCollection {
 
     /** Opens the Engine session and the collection, and starts the saved Position. */
     public void resume() {
+        resume(null);
+    }
+
+    /** Reopens resources, optionally restoring an in-progress rush instead of restarting it. */
+    public void resume(Bundle state) {
         engineSession = EngineSession.forPuzzles(gameApi, engineListener);
         gameApi.addListener(gameListener);
 
         SharedPreferences prefs = prefs(context);
-        position = prefs.getInt(kind.positionKey, 0);
+        position = state == null ? prefs.getInt(kind.positionKey, 0) : state.getInt("position");
         if (kind.hasScore()) {
             score = new MateScore(prefs.getInt(kind.playedKey, 0), prefs.getInt(kind.solvedKey, 0));
         }
@@ -143,7 +225,9 @@ public final class MateCollection {
         }
         MateCollectionDefaults.positionsAvailable(context, kind);
         position = MateRules.restore(position, total);
-        startPosition();
+        if (state == null || !restorePosition(state)) {
+            startPosition();
+        }
     }
 
     /** Cancels the pending reply, saves progress and releases the Engine session and cursor. */
@@ -169,13 +253,13 @@ public final class MateCollection {
         }
 
         // A solved Practice Position is left behind when the screen goes away
-        if (solvedPendingAdvance) {
+        if (solvedPendingAdvance && scoreTrackingEnabled) {
             position++;
             solvedPendingAdvance = false;
         }
         SharedPreferences.Editor editor = prefs(context).edit();
         editor.putInt(kind.positionKey, position);
-        if (kind.hasScore()) {
+        if (kind.hasScore() && scoreTrackingEnabled) {
             editor.putInt(kind.playedKey, score.played);
             editor.putInt(kind.solvedKey, score.solved);
         }
@@ -286,6 +370,7 @@ public final class MateCollection {
         cancelPreparation();
         positionReady = false;
         solvedPendingAdvance = false;
+        outcomePending = false;
         handler.removeCallbacks(requestReply);
         // A reply still being searched belongs to the previous attempt.
         if (engineSession != null) {
@@ -415,7 +500,8 @@ public final class MateCollection {
         PGNEntry entry = gameApi.getCurrentNode().getEntry();
         String lastMove = entry == null ? "" : entry.sMove;
         numMoved--;
-        if (kind.hasScore()) {
+        outcomePending = true;
+        if (kind.hasScore() && scoreTrackingEnabled) {
             score = score.afterWrong();
             listener.onScore(score);
         }
@@ -424,7 +510,8 @@ public final class MateCollection {
 
     private void solved() {
         handler.removeCallbacks(requestReply);
-        if (kind.hasScore()) {
+        outcomePending = true;
+        if (kind.hasScore() && scoreTrackingEnabled) {
             score = score.afterSolved();
             solvedPendingAdvance = true;
             listener.onScore(score);

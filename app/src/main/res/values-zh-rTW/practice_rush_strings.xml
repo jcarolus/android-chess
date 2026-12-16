@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">5分鐘限時練習</string>
+    <string name="practice_rush_best">待超越的成績：%1$d</string>
+    <string name="practice_rush_position_count">第 %1$d 個，共 %2$d 個</string>
+    <string name="practice_rush_status">%1$s · 已解：%2$d · 錯誤：%3$d / 3</string>
+    <string name="practice_rush_result_title">限時練習結果</string>
+    <string name="practice_rush_time_up">時間到</string>
+    <string name="practice_rush_three_mistakes">三次錯誤</string>
+    <string name="practice_rush_collection_completed">練習題集已完成</string>
+    <string name="practice_rush_result">%1$s\n\n已解：%2$d\n錯誤：%3$d / 3\n個人最佳：%4$d</string>
+    <string name="practice_rush_abandon_title">結束限時練習？</string>
+    <string name="practice_rush_abandon_message">本次成績不會計入個人最佳紀錄。</string>
+    <string name="practice_rush_end">結束練習</string>
+</resources>

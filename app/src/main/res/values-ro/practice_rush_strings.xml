@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">Antrenament rapid de 5 minute</string>
+    <string name="practice_rush_best">Scor de depășit: %1$d</string>
+    <string name="practice_rush_position_count">%1$d din %2$d</string>
+    <string name="practice_rush_status">%1$s · Rezolvate: %2$d · Greșeli: %3$d / 3</string>
+    <string name="practice_rush_result_title">Rezultatul antrenamentului rapid</string>
+    <string name="practice_rush_time_up">Timpul a expirat</string>
+    <string name="practice_rush_three_mistakes">Trei greșeli</string>
+    <string name="practice_rush_collection_completed">Colecția de antrenament a fost terminată</string>
+    <string name="practice_rush_result">%1$s\n\nRezolvate: %2$d\nGreșeli: %3$d / 3\nRecord personal: %4$d</string>
+    <string name="practice_rush_abandon_title">Închei antrenamentul rapid?</string>
+    <string name="practice_rush_abandon_message">Această încercare nu va conta pentru recordul personal.</string>
+    <string name="practice_rush_end">Încheie</string>
+</resources>

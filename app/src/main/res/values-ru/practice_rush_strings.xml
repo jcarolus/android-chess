@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">Скоростная тренировка на 5 минут</string>
+    <string name="practice_rush_best">Результат для побития: %1$d</string>
+    <string name="practice_rush_position_count">%1$d из %2$d</string>
+    <string name="practice_rush_status">%1$s · Решено: %2$d · Ошибки: %3$d / 3</string>
+    <string name="practice_rush_result_title">Результат скоростной тренировки</string>
+    <string name="practice_rush_time_up">Время вышло</string>
+    <string name="practice_rush_three_mistakes">Три ошибки</string>
+    <string name="practice_rush_collection_completed">Коллекция тренировочных позиций завершена</string>
+    <string name="practice_rush_result">%1$s\n\nРешено: %2$d\nОшибки: %3$d / 3\nЛичный рекорд: %4$d</string>
+    <string name="practice_rush_abandon_title">Завершить скоростную тренировку?</string>
+    <string name="practice_rush_abandon_message">Эта попытка не будет учитываться в личном рекорде.</string>
+    <string name="practice_rush_end">Завершить</string>
+</resources>

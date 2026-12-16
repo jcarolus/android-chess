@@ -337,6 +337,13 @@ public class TextToSpeechApi {
         return enabled;
     }
 
+    /** Includes queued utterances, so feedback can finish before the next position appears. */
+    public boolean isSpeaking() {
+        synchronized (speechStateLock) {
+            return enabled && (initializing || !speechQueue.isIdle());
+        }
+    }
+
     public boolean isReady() {
         return ready;
     }

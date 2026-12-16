@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">Prática rápida de 5 minutos</string>
+    <string name="practice_rush_best">Pontuação a superar: %1$d</string>
+    <string name="practice_rush_position_count">%1$d de %2$d</string>
+    <string name="practice_rush_status">%1$s · Resolvidas: %2$d · Erros: %3$d / 3</string>
+    <string name="practice_rush_result_title">Resultado da prática rápida</string>
+    <string name="practice_rush_time_up">O tempo acabou</string>
+    <string name="practice_rush_three_mistakes">Três erros</string>
+    <string name="practice_rush_collection_completed">Coleção de prática concluída</string>
+    <string name="practice_rush_result">%1$s\n\nResolvidas: %2$d\nErros: %3$d / 3\nRecorde pessoal: %4$d</string>
+    <string name="practice_rush_abandon_title">Terminar a prática rápida?</string>
+    <string name="practice_rush_abandon_message">Esta tentativa não contará para o seu recorde pessoal.</string>
+    <string name="practice_rush_end">Terminar</string>
+</resources>

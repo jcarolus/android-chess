@@ -2,15 +2,24 @@ package jwtc.android.chess.practice;
 
 import static jwtc.android.chess.helpers.ActivityHelper.pulseAnimation;
 
+import android.app.Dialog;
+import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import java.util.Locale;
 import jwtc.android.chess.R;
@@ -41,10 +50,41 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
     private ImageView imageTurn, imgStatus;
 
     private LinearProgressIndicator percentBar;
+    private static final String RUSH_BEST = "practiceRushBest";
+    private final Handler rushHandler = new Handler(Looper.getMainLooper());
+    private final Runnable rushTick = this::tickRush;
+    private PracticeRush rush;
+    private Bundle rushPosition;
+    private boolean advancePending;
+    private long advanceAt;
+    private String pendingFeedback = "";
+    private boolean resultRecorded;
+    private boolean foreground;
+    private Dialog resultDialog;
+    private Dialog abandonDialog;
+    private View rushStart;
+    private TextView rushStatus;
+    private LinearProgressIndicator rushTimeBar;
+    private OnBackPressedCallback rushBack;
+
+    private long now() {
+        return SystemClock.elapsedRealtime();
+    }
 
     @Override
     protected MoveIntake moveIntake() {
-        return new MateCollectionMoveIntake(gameApi, mateCollection);
+        MoveIntake ordinary = new MateCollectionMoveIntake(gameApi, mateCollection);
+        return candidate -> {
+            if (rush != null) {
+                if (rush.expire(now())) {
+                    finishRush();
+                }
+                if (rush.finish() != null || advancePending || rush.deadline() == 0) {
+                    return MoveOutcome.rejected(MoveOutcome.Reason.NOT_READY);
+                }
+            }
+            return ordinary.offer(candidate);
+        };
     }
 
     @Override
@@ -89,6 +129,46 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         buttonRetry.setEnabled(false);
 
         percentBar = findViewById(R.id.percentBar);
+        rushStart = findViewById(R.id.StartPracticeRush);
+        rushStatus = findViewById(R.id.PracticeRushStatus);
+        rushTimeBar = findViewById(R.id.PracticeRushTimeBar);
+        ((ImageView) rushStart.findViewById(R.id.start_item_icon))
+                .setImageResource(R.drawable.ic_stopwatch);
+        rushStart.setOnClickListener(v -> startRush());
+        restoreRush(savedInstanceState);
+        mateCollection.setScoreTrackingEnabled(rush == null);
+        rushBack =
+                new OnBackPressedCallback(rush != null) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (rush.finish() != null) {
+                            finishRush();
+                            return;
+                        }
+                        if (abandonDialog != null) {
+                            return;
+                        }
+                        abandonDialog =
+                                new MaterialAlertDialogBuilder(PracticeActivity.this)
+                                        .setTitle(R.string.practice_rush_abandon_title)
+                                        .setMessage(R.string.practice_rush_abandon_message)
+                                        .setPositiveButton(
+                                                R.string.practice_rush_end,
+                                                (dialog, which) -> {
+                                                    if (rush != null && rush.expire(now())) {
+                                                        finishRush();
+                                                    } else {
+                                                        returnToPractice();
+                                                    }
+                                                })
+                                        .setNegativeButton(R.string.button_cancel, null)
+                                        .create();
+                        abandonDialog.setOnDismissListener(dialog -> abandonDialog = null);
+                        abandonDialog.show();
+                    }
+                };
+        getOnBackPressedDispatcher().addCallback(this, rushBack);
+        updateRushViews();
 
         ActivityResultLauncher<String[]> pickFile =
                 registerForActivityResult(
@@ -113,7 +193,13 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
                                                 ? R.array.practice_empty_menu
                                                 : R.array.practice_menu)
                                 .show();
-        findViewById(R.id.ButtonMenu).setOnClickListener(openMenu);
+        findViewById(R.id.ButtonMenu)
+                .setOnClickListener(
+                        v -> {
+                            if (rush == null) {
+                                openMenu.onClick(v);
+                            }
+                        });
         findViewById(R.id.EmptyCollectionMenu).setOnClickListener(openMenu);
 
         moveEntry = new MoveEntry(this);
@@ -129,10 +215,13 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
                 findViewById(R.id.play_board_top),
                 findViewById(R.id.play_board_bottom));
 
-        chessBoardView.setNextFocusRightId(R.id.ButtonPracticeNext);
+        chessBoardViewFocus(rush != null);
     }
 
     private void onMenuItem(String item, ActivityResultLauncher<String[]> pickFile) {
+        if (rush != null) {
+            return;
+        }
         if (getString(R.string.pgntool_import_practice).equals(item)) {
             pickFile.launch(new String[] {"*/*"});
         } else if (getString(R.string.collection_restore_defaults).equals(item)) {
@@ -180,13 +269,33 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         useAccessibilityDrag = false;
         applySquareDragListeners();
 
-        textToSpeech.setEnabled(false, getPrefs());
-
-        mateCollection.resume();
+        foreground = true;
+        mateCollection.resume(rush == null ? null : rushPosition);
+        if (rush != null) {
+            if (advancePending && !pendingFeedback.isEmpty()) {
+                setMessage(pendingFeedback);
+                queueRushAdvance();
+            }
+            tickRush();
+        }
     }
 
     @Override
     protected void onPause() {
+        foreground = false;
+        rushHandler.removeCallbacks(rushTick);
+        if (rush != null && rush.finish() == null) {
+            rushPosition = mateCollection.savePosition();
+        }
+        if (resultDialog != null) {
+            resultDialog.setOnDismissListener(null);
+            resultDialog.dismiss();
+            resultDialog = null;
+        }
+        if (abandonDialog != null) {
+            abandonDialog.dismiss();
+            abandonDialog = null;
+        }
         super.onPause();
 
         moveEntry.reset();
@@ -208,6 +317,12 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         chessBoardView.setRotated(usersColor == BoardConstants.BLACK);
 
         textViewPracticeMove.setText("# " + (position + 1));
+        ((TextView) findViewById(R.id.PracticePositionCount))
+                .setText(getString(R.string.practice_rush_position_count, position + 1, total));
+        if (rush != null) {
+            rush.start(now());
+            updateRushViews();
+        }
         textViewSolution.setText("");
 
         imageTurn.setImageResource(
@@ -244,16 +359,39 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         collectionDefaults.saveState(state);
+        if (rush != null) {
+            Bundle saved = new Bundle();
+            saved.putLong("deadline", rush.deadline());
+            saved.putInt("solved", rush.solved());
+            saved.putInt("mistakes", rush.mistakes());
+            saved.putString("finish", rush.finish() == null ? null : rush.finish().name());
+            saved.putBoolean("advance", advancePending);
+            saved.putLong("advanceAt", advanceAt);
+            saved.putString("feedback", pendingFeedback);
+            saved.putBoolean("recorded", resultRecorded);
+            saved.putBundle(
+                    "position",
+                    foreground && rush.finish() == null
+                            ? mateCollection.savePosition()
+                            : rushPosition);
+            state.putBundle("practiceRush", saved);
+        }
     }
 
     @Override
     protected void onDestroy() {
+        rushHandler.removeCallbacksAndMessages(null);
         collectionDefaults.close();
         super.onDestroy();
     }
 
     @Override
     public void onEndOfCollection() {
+        if (rush != null) {
+            rush.collectionCompleted(now());
+            finishRush();
+            return;
+        }
         setMessage(getString(R.string.practice_completed_collection));
     }
 
@@ -271,6 +409,10 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
 
     @Override
     public void onOutcome(MateCollection.Outcome outcome, String lastMove) {
+        if (rush != null && rush.expire(now())) {
+            finishRush();
+            return;
+        }
         switch (outcome) {
             case CORRECT_REPLY:
                 animateCorrect();
@@ -286,6 +428,192 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
                                 + getString(R.string.puzzle_not_correct_move));
                 break;
         }
+        if (rush != null && outcome != MateCollection.Outcome.CORRECT_REPLY) {
+            if (outcome == MateCollection.Outcome.SOLVED) {
+                rush.solved(now());
+            } else {
+                rush.mistake(now());
+            }
+            if (rush.finish() != null) {
+                finishRush();
+            } else {
+                queueRushAdvance();
+                updateRushViews();
+            }
+        }
+    }
+
+    private void restoreRush(Bundle state) {
+        Bundle saved = state == null ? null : state.getBundle("practiceRush");
+        if (saved == null) {
+            return;
+        }
+        String finish = saved.getString("finish");
+        rush =
+                new PracticeRush(
+                        saved.getLong("deadline"),
+                        saved.getInt("solved"),
+                        saved.getInt("mistakes"),
+                        finish == null ? null : PracticeRush.Finish.valueOf(finish));
+        advancePending = saved.getBoolean("advance");
+        advanceAt = saved.getLong("advanceAt");
+        pendingFeedback = saved.getString("feedback", "");
+        resultRecorded = saved.getBoolean("recorded");
+        rushPosition = saved.getBundle("position");
+    }
+
+    private void startRush() {
+        if (rush != null || emptyCollection) {
+            return;
+        }
+        rush = new PracticeRush();
+        rushPosition = null;
+        resultRecorded = false;
+        advancePending = false;
+        mateCollection.setScoreTrackingEnabled(false);
+        updateRushViews();
+        mateCollection.retry();
+        tickRush();
+    }
+
+    private void updateRushViews() {
+        boolean active = rush != null;
+        rushStart.setVisibility(active ? View.GONE : View.VISIBLE);
+        findViewById(R.id.PracticeRegularProgress).setVisibility(active ? View.GONE : View.VISIBLE);
+        findViewById(R.id.PracticeRushProgress).setVisibility(active ? View.VISIBLE : View.GONE);
+        findViewById(R.id.ButtonMenu).setEnabled(!active);
+        if (rushBack != null) {
+            rushBack.setEnabled(active);
+        }
+        chessBoardViewFocus(active);
+        if (!active) {
+            String title = getString(R.string.practice_rush_start);
+            if (getPrefs().contains(RUSH_BEST)) {
+                title +=
+                        "\n"
+                                + getString(
+                                        R.string.practice_rush_best,
+                                        getPrefs().getInt(RUSH_BEST, 0));
+            }
+            ((TextView) rushStart.findViewById(R.id.start_item_title)).setText(title);
+            rushStart.setContentDescription(title);
+            return;
+        }
+        long remaining = rush.remaining(now());
+        long seconds = (remaining + 999) / 1000;
+        String clock = String.format(Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60);
+        rushStatus.setText(
+                getString(R.string.practice_rush_status, clock, rush.solved(), rush.mistakes()));
+        rushTimeBar.setProgressCompat((int) remaining, false);
+    }
+
+    private void chessBoardViewFocus(boolean active) {
+        if (chessBoardView != null) {
+            chessBoardView.setNextFocusRightId(
+                    active ? R.id.PracticeRushStatus : R.id.ButtonPracticeNext);
+        }
+    }
+
+    private void tickRush() {
+        rushHandler.removeCallbacks(rushTick);
+        if (rush == null || !foreground) {
+            return;
+        }
+        if (rush.expire(now())) {
+            finishRush();
+            return;
+        }
+        updateRushViews();
+        if (advancePending && now() >= advanceAt && !textToSpeech.isSpeaking()) {
+            advancePending = false;
+            pendingFeedback = "";
+            mateCollection.next();
+        }
+        if (rush != null && rush.finish() == null) {
+            rushHandler.postDelayed(rushTick, 200);
+        }
+    }
+
+    private void queueRushAdvance() {
+        advancePending = true;
+        pendingFeedback = textViewSolution.getText().toString();
+        int delay = 1000;
+        AccessibilityManager accessibility =
+                (AccessibilityManager) getSystemService(Context.ACCESSIBILITY_SERVICE);
+        if (accessibility != null && accessibility.isTouchExplorationEnabled()) {
+            delay = Math.max(3000, pendingFeedback.length() * 100);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                delay =
+                        accessibility.getRecommendedTimeoutMillis(
+                                delay, AccessibilityManager.FLAG_CONTENT_TEXT);
+            }
+        }
+        advanceAt = now() + delay;
+    }
+
+    private void finishRush() {
+        if (rush == null || rush.finish() == null) {
+            return;
+        }
+        rushHandler.removeCallbacks(rushTick);
+        if (!resultRecorded) {
+            rushPosition = mateCollection.savePosition();
+            int best = getPrefs().getInt(RUSH_BEST, 0);
+            if (!getPrefs().contains(RUSH_BEST) || rush.solved() > best) {
+                getPrefs().edit().putInt(RUSH_BEST, rush.solved()).apply();
+            }
+            resultRecorded = true;
+        }
+        mateCollection.stopPosition();
+        updateRushViews();
+        if (!foreground || resultDialog != null) {
+            return;
+        }
+        if (abandonDialog != null) {
+            abandonDialog.dismiss();
+            abandonDialog = null;
+        }
+        int reason;
+        switch (rush.finish()) {
+            case MISTAKES:
+                reason = R.string.practice_rush_three_mistakes;
+                break;
+            case COLLECTION:
+                reason = R.string.practice_rush_collection_completed;
+                break;
+            default:
+                reason = R.string.practice_rush_time_up;
+                break;
+        }
+        resultDialog =
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.practice_rush_result_title)
+                        .setMessage(
+                                getString(
+                                        R.string.practice_rush_result,
+                                        getString(reason),
+                                        rush.solved(),
+                                        rush.mistakes(),
+                                        getPrefs().getInt(RUSH_BEST, 0)))
+                        .setPositiveButton(R.string.button_ok, null)
+                        .create();
+        resultDialog.setOnDismissListener(
+                dialog -> {
+                    resultDialog = null;
+                    returnToPractice();
+                });
+        resultDialog.show();
+    }
+
+    private void returnToPractice() {
+        rushHandler.removeCallbacks(rushTick);
+        rush = null;
+        rushPosition = null;
+        advancePending = false;
+        pendingFeedback = "";
+        mateCollection.setScoreTrackingEnabled(true);
+        updateRushViews();
+        mateCollection.retry();
     }
 
     public void setMessage(String sMsg) {

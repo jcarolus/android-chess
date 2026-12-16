@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="practice_rush_start">5 Minuten Übungsrush</string>
+    <string name="practice_rush_best">Zu schlagende Punktzahl: %1$d</string>
+    <string name="practice_rush_position_count">%1$d von %2$d</string>
+    <string name="practice_rush_status">%1$s · Gelöst: %2$d · Fehler: %3$d / 3</string>
+    <string name="practice_rush_result_title">Ergebnis des Übungsrushs</string>
+    <string name="practice_rush_time_up">Die Zeit ist abgelaufen</string>
+    <string name="practice_rush_three_mistakes">Drei Fehler</string>
+    <string name="practice_rush_collection_completed">Übungssammlung abgeschlossen</string>
+    <string name="practice_rush_result">%1$s\n\nGelöst: %2$d\nFehler: %3$d / 3\nPersönlicher Rekord: %4$d</string>
+    <string name="practice_rush_abandon_title">Übungsrush beenden?</string>
+    <string name="practice_rush_abandon_message">Dieser Durchgang zählt nicht für deinen persönlichen Rekord.</string>
+    <string name="practice_rush_end">Rush beenden</string>
+</resources>

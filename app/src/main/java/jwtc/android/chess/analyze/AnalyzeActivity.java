@@ -192,7 +192,10 @@ public class AnalyzeActivity extends ChessBoardActivity {
                 (button, checked) -> {
                     practiceMode = isStudy() && checked;
                     if (isStudy()) {
-                        getPrefs().edit().putBoolean(PREF_STUDY_PRACTICE_MODE, practiceMode).apply();
+                        getPrefs()
+                                .edit()
+                                .putBoolean(PREF_STUDY_PRACTICE_MODE, practiceMode)
+                                .apply();
                     }
                     updatePracticeMode();
                 });
