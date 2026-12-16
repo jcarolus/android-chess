@@ -1,112 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
     android:layout_height="fill_parent"
-    android:orientation="vertical">
-
-    <TableLayout
-        android:layout_width="fill_parent"
-        android:layout_height="wrap_content"
-        android:stretchColumns="1"
-        android:layout_marginBottom="@dimen/board_row_gap"
-        android:padding="@dimen/panel_padding">
-
-        <TableRow android:gravity="center_vertical">
-            <ImageView
-                android:layout_width="32dip"
-                android:layout_height="32dip"
-                android:src="@drawable/lichess" />
-
-            <TextView
-                android:text="@string/lichess_lobby_handle"
-                android:id="@+id/TextViewHandle"
-                android:layout_height="wrap_content"
-                android:layout_width="wrap_content"
-                style="@style/MyHeaderTextStyle" />
-
-
-        </TableRow>
-    </TableLayout>
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="vertical"
-        android:padding="@dimen/panel_padding">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/TextViewLobbyStatus"
-            style="@style/MyPaneTextStyle2Lines"
+        <TableLayout
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/control_gap"
-            android:accessibilityLiveRegion="polite" />
+            android:stretchColumns="1"
+            android:layout_marginBottom="@dimen/board_row_gap"
+            android:padding="@dimen/panel_padding">
 
-        <com.google.android.flexbox.FlexboxLayout
+            <TableRow android:gravity="center_vertical">
+                <ImageView
+                    android:layout_width="32dip"
+                    android:layout_height="32dip"
+                    android:src="@drawable/lichess" />
+
+                <TextView
+                    android:text="@string/lichess_lobby_handle"
+                    android:id="@+id/TextViewHandle"
+                    android:layout_height="wrap_content"
+                    android:layout_width="wrap_content"
+                    style="@style/MyHeaderTextStyle" />
+
+
+            </TableRow>
+        </TableLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:flexDirection="row"
-            app:flexWrap="wrap"
-            app:justifyContent="flex_start"
-            app:alignItems="center">
+            android:orientation="vertical"
+            android:padding="@dimen/panel_padding">
 
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_lobby_button_challenge"
-                android:id="@+id/ButtonChallenge"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_lobby_button_seek"
-                android:id="@+id/ButtonSeek"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_lobby_button_puzzle"
-                android:id="@+id/ButtonPuzzle"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_lobby_button_teams"
-                android:id="@+id/ButtonTeams"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonShareProfile"
-                android:text="@string/share_lichess_profile"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_lobby_button_logout"
-                android:id="@+id/ButtonLogout"
-                android:layout_width="wrap_content"
-
-                style="?attr/chessButtonStyle" />
-
-        </com.google.android.flexbox.FlexboxLayout>
-
-        <TextView
-            style="@style/MyPaneTextStyle"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/control_gap"
-            android:text="@string/lichess_lobby_ongoing_games" />
-
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
-
-            <ListView
-                android:id="@+id/ListViewGames"
+            <TextView
+                android:id="@+id/TextViewLobbyStatus"
+                style="@style/MyPaneTextStyle2Lines"
                 android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/control_gap"
+                android:accessibilityLiveRegion="polite" />
+
+            <include
+                layout="@layout/lichess_lobby_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
-        </ScrollView>
+        </LinearLayout>
     </LinearLayout>
-</LinearLayout>
+</ScrollView>

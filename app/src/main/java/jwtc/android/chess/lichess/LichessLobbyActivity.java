@@ -6,8 +6,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ListView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.SimpleAdapter;
 import android.widget.TextView;
 import android.widget.ViewAnimator;
@@ -32,7 +32,7 @@ import jwtc.android.chess.links.LinkSharing;
  * LichessGameActivity} (a game/puzzle) and {@link LichessSwissActivity} via startActivity.
  */
 public class LichessLobbyActivity extends LichessBaseActivity
-        implements ResultDialogListener<Map<String, Object>>, AdapterView.OnItemClickListener {
+        implements ResultDialogListener<Map<String, Object>> {
     private static final String TAG = "LichessLobbyActivity";
     private static final int VIEW_WAITING = 0, VIEW_LOGIN = 1, VIEW_LOBBY = 2;
     private static final int REQUEST_LOGIN = 1001;
@@ -41,11 +41,10 @@ public class LichessLobbyActivity extends LichessBaseActivity
     private ChallengeDialog linkedChallengeDialog;
     private ViewAnimator viewAnimatorRoot;
     private TextView textViewHandle, textViewLobbyStatus;
-    private MaterialButton buttonSeek, buttonChallenge;
-    private ListView listViewGames;
+    private View buttonSeek, buttonChallenge;
+    private LinearLayout gamesContainer;
     private SimpleAdapter adapterGames;
     private final ArrayList<HashMap<String, String>> mapGames = new ArrayList<>();
-    private List<Game> nowPlayingGames;
 
     private final Handler lobbyRefreshHandler = new Handler(Looper.getMainLooper());
     private final Runnable lobbyRefreshRunnable =
@@ -87,6 +86,20 @@ public class LichessLobbyActivity extends LichessBaseActivity
         textViewHandle = findViewById(R.id.TextViewHandle);
         textViewLobbyStatus = findViewById(R.id.TextViewLobbyStatus);
 
+        bindLobbyTile(
+                R.id.ButtonChallenge,
+                R.string.lichess_lobby_button_challenge,
+                R.drawable.person_plus);
+        bindLobbyTile(R.id.ButtonSeek, R.string.lichess_lobby_button_seek, R.drawable.ic_search);
+        bindLobbyTile(R.id.ButtonPuzzle, R.string.lichess_lobby_button_puzzle, R.drawable.puzzle);
+        bindLobbyTile(R.id.ButtonTeams, R.string.lichess_lobby_button_teams, R.drawable.people);
+        bindLobbyTile(
+                R.id.ButtonShareProfile, R.string.share_lichess_profile, R.drawable.ic_share_fill);
+        bindLobbyTile(
+                R.id.ButtonLogout,
+                R.string.lichess_lobby_button_logout,
+                R.drawable.box_arrow_right);
+
         MaterialButton buttonLogin = findViewById(R.id.ButtonLogin);
         buttonLogin.setOnClickListener(
                 v -> {
@@ -95,7 +108,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
                     }
                 });
 
-        MaterialButton buttonLogout = findViewById(R.id.ButtonLogout);
+        View buttonLogout = findViewById(R.id.ButtonLogout);
         buttonLogout.setOnClickListener(
                 v -> {
                     if (lichessApi != null) {
@@ -117,10 +130,10 @@ public class LichessLobbyActivity extends LichessBaseActivity
         buttonSeek = findViewById(R.id.ButtonSeek);
         buttonSeek.setOnClickListener(v -> openChallengeDialog(ChallengeDialog.REQUEST_SEEK));
 
-        MaterialButton buttonPuzzle = findViewById(R.id.ButtonPuzzle);
+        View buttonPuzzle = findViewById(R.id.ButtonPuzzle);
         buttonPuzzle.setOnClickListener(v -> openPuzzleDialog());
 
-        MaterialButton buttonTeams = findViewById(R.id.ButtonTeams);
+        View buttonTeams = findViewById(R.id.ButtonTeams);
         buttonTeams.setOnClickListener(
                 v -> startActivity(new Intent(this, LichessSwissActivity.class)));
 
@@ -138,9 +151,15 @@ public class LichessLobbyActivity extends LichessBaseActivity
                             R.id.image_turn_black,
                             R.id.text_black
                         });
-        listViewGames = findViewById(R.id.ListViewGames);
-        listViewGames.setAdapter(adapterGames);
-        listViewGames.setOnItemClickListener(this);
+        gamesContainer = findViewById(R.id.LobbyGames);
+    }
+
+    private void bindLobbyTile(int viewId, int titleId, int iconId) {
+        View tile = findViewById(viewId);
+        ((TextView) tile.findViewById(R.id.start_item_title)).setText(titleId);
+        ((ImageView) tile.findViewById(R.id.start_item_icon)).setImageResource(iconId);
+        tile.setContentDescription(getString(titleId));
+        androidx.core.view.ViewCompat.setScreenReaderFocusable(tile, true);
     }
 
     // The lobby owns OAuth, so it overrides the base auth flow: it must show the login screen (not
@@ -291,7 +310,6 @@ public class LichessLobbyActivity extends LichessBaseActivity
     public void onNowPlaying(List<Game> games, String me) {
         Log.d(TAG, "onNowPlaying " + games.size());
         textViewLobbyStatus.setText("");
-        nowPlayingGames = games;
         mapGames.clear();
         for (int i = 0; i < games.size(); i++) {
             Game game = games.get(i);
@@ -318,6 +336,18 @@ public class LichessLobbyActivity extends LichessBaseActivity
             mapGames.add(gameMap);
         }
         adapterGames.notifyDataSetChanged();
+        gamesContainer.removeAllViews();
+        for (int i = 0; i < games.size(); i++) {
+            Game game = games.get(i);
+            View row = adapterGames.getView(i, null, gamesContainer);
+            row.setLayoutParams(
+                    new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT));
+            row.setFocusable(true);
+            row.setOnClickListener(v -> openGame(game));
+            gamesContainer.addView(row);
+        }
     }
 
     @Override
@@ -381,17 +411,11 @@ public class LichessLobbyActivity extends LichessBaseActivity
         }
     }
 
-    @Override
-    public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
-        if (parent == listViewGames
-                && nowPlayingGames != null
-                && nowPlayingGames.size() > position) {
-            Game game = nowPlayingGames.get(position);
-            if (game.compat == null || game.compat.board) {
-                launchGame(game.gameId);
-            } else {
-                textViewLobbyStatus.setText(R.string.lichess_game_not_board_compatible);
-            }
+    private void openGame(Game game) {
+        if (game.compat == null || game.compat.board) {
+            launchGame(game.gameId);
+        } else {
+            textViewLobbyStatus.setText(R.string.lichess_game_not_board_compatible);
         }
     }
 }
