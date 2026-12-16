@@ -473,7 +473,6 @@
     <string name="lichess_team_search">搜索</string>
     <string name="lichess_team_search_hint">搜索团队…</string>
     <string name="lichess_team_search_results">搜索：%1$s</string>
-    <string name="lichess_swiss_title">选择一个团队以查看其瑞士制锦标赛</string>
     <string name="lichess_swiss_my_teams">我的团队</string>
     <string name="lichess_swiss_all_teams">所有团队</string>
     <string name="lichess_swiss_tournaments">瑞士制锦标赛</string>

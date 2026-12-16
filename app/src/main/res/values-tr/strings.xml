@@ -473,7 +473,6 @@
     <string name="lichess_team_search">Ara</string>
     <string name="lichess_team_search_hint">Takım ara…</string>
     <string name="lichess_team_search_results">Arama: %1$s</string>
-    <string name="lichess_swiss_title">İsviçre turnuvalarını görmek için bir takım seçin</string>
     <string name="lichess_swiss_my_teams">Takımlarım</string>
     <string name="lichess_swiss_all_teams">Tüm takımlar</string>
     <string name="lichess_swiss_tournaments">İsviçre turnuvaları</string>

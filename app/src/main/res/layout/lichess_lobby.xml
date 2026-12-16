@@ -27,8 +27,7 @@
                     android:id="@+id/TextViewHandle"
                     android:layout_height="wrap_content"
                     android:layout_width="wrap_content"
-                    style="@style/MyHeaderTextStyle" />
-
+                    style="@style/MyTitleTextStyle" />
 
             </TableRow>
         </TableLayout>

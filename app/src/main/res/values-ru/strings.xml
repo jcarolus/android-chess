@@ -473,7 +473,6 @@
     <string name="lichess_team_search">Поиск</string>
     <string name="lichess_team_search_hint">Поиск команд…</string>
     <string name="lichess_team_search_results">Поиск: %1$s</string>
-    <string name="lichess_swiss_title">Выберите команду, чтобы увидеть её швейцарские турниры</string>
     <string name="lichess_swiss_my_teams">Мои команды</string>
     <string name="lichess_swiss_all_teams">Все команды</string>
     <string name="lichess_swiss_tournaments">Швейцарские турниры</string>

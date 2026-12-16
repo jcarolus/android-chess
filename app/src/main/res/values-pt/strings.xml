@@ -473,7 +473,6 @@
     <string name="lichess_team_search">Pesquisar</string>
     <string name="lichess_team_search_hint">Pesquisar equipas…</string>
     <string name="lichess_team_search_results">Pesquisa: %1$s</string>
-    <string name="lichess_swiss_title">Escolha uma equipa para ver os seus torneios suíços</string>
     <string name="lichess_swiss_my_teams">As minhas equipas</string>
     <string name="lichess_swiss_all_teams">Todas as equipas</string>
     <string name="lichess_swiss_tournaments">Torneios suíços</string>

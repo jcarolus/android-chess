@@ -510,7 +510,6 @@
     <string name="lichess_puzzle_solved_rated">Puzzel opgelost! Rating %1$s</string>
     <string name="lichess_puzzle_solved_hint_rated">Opgelost met fouten. Rating %1$s</string>
     <string name="lichess_lobby_button_teams">Teams</string>
-    <string name="lichess_swiss_title">Kies een team om de Zwitserse toernooien te bekijken</string>
     <string name="lichess_swiss_my_teams">Mijn teams</string>
     <string name="lichess_swiss_all_teams">Alle teams</string>
     <string name="lichess_team_search">Zoeken</string>

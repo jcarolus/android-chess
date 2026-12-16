@@ -13,7 +13,9 @@ import android.widget.ProgressBar;
 import android.widget.SimpleAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -53,18 +55,15 @@ public class LichessSwissActivity extends LichessBaseActivity
     private List<Team> swissTeams = new ArrayList<>();
     private List<SwissTournament> swissTournaments = new ArrayList<>();
     private final Set<String> myTeamIds = new HashSet<>();
-    private MaterialButton buttonSwissMyTeams,
-            buttonSwissAllTeams,
-            buttonSwissSearch,
+    private MaterialButtonToggleGroup toggleSwissTeams;
+    private MaterialButton buttonSwissSearch,
             buttonSwissPrevPage,
             buttonSwissNextPage,
             buttonTeamJoinLeave;
-    private MaterialButton buttonSwissFilterCreated,
-            buttonSwissFilterStarted,
-            buttonSwissFilterFinished;
+    private MaterialButtonToggleGroup toggleSwissStatus;
     private String swissStatusFilter = "started";
     private EditText editTextTeamSearch;
-    private LinearLayout layoutSwissPaging;
+    private LinearLayout layoutSwissPaging, layoutSwissTeamSearch;
     private TextView textViewSwissTeamsStatus,
             textViewSwissTeamName,
             textViewSwissListStatus,
@@ -105,6 +104,15 @@ public class LichessSwissActivity extends LichessBaseActivity
         setContentView(R.layout.lichess_swiss);
         ActivityHelper.fixPaddings(this, findViewById(R.id.ViewAnimatorSwiss));
         setupSwissViews();
+        getOnBackPressedDispatcher()
+                .addCallback(
+                        this,
+                        new OnBackPressedCallback(true) {
+                            @Override
+                            public void handleOnBackPressed() {
+                                swissBack();
+                            }
+                        });
     }
 
     @Override
@@ -146,31 +154,37 @@ public class LichessSwissActivity extends LichessBaseActivity
         textViewSwissInfo = findViewById(R.id.TextViewSwissInfo);
         textViewSwissPage = findViewById(R.id.TextViewSwissPage);
         layoutSwissPaging = findViewById(R.id.LayoutSwissPaging);
+        layoutSwissTeamSearch = findViewById(R.id.LayoutSwissTeamSearch);
 
         progressBarSwissTeams = findViewById(R.id.ProgressBarSwissTeams);
         progressBarSwissList = findViewById(R.id.ProgressBarSwissList);
         progressBarSwissStandings = findViewById(R.id.ProgressBarSwissStandings);
 
-        buttonSwissMyTeams = findViewById(R.id.ButtonSwissMyTeams);
-        buttonSwissMyTeams.setOnClickListener(v -> showMyTeams());
-        buttonSwissAllTeams = findViewById(R.id.ButtonSwissAllTeams);
-        buttonSwissAllTeams.setOnClickListener(
-                v -> {
-                    editTextTeamSearch.setText("");
-                    showAllTeams(1);
+        toggleSwissTeams = findViewById(R.id.ToggleSwissTeamsGroup);
+        toggleSwissTeams.addOnButtonCheckedListener(
+                (group, checkedId, isChecked) -> {
+                    if (!isChecked || lichessApi == null) {
+                        return;
+                    }
+                    if (checkedId == R.id.ButtonSwissMyTeams && showingAllTeams) {
+                        showMyTeams();
+                    } else if (checkedId == R.id.ButtonSwissAllTeams && !showingAllTeams) {
+                        editTextTeamSearch.setText("");
+                        showAllTeams(1);
+                    }
                 });
 
         editTextTeamSearch = findViewById(R.id.EditTextTeamSearch);
         editTextTeamSearch.setOnEditorActionListener(
                 (v, actionId, event) -> {
                     if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                        showAllTeams(1);
+                        searchTeams();
                         return true;
                     }
                     return false;
                 });
         buttonSwissSearch = findViewById(R.id.ButtonSwissSearch);
-        buttonSwissSearch.setOnClickListener(v -> showAllTeams(1));
+        buttonSwissSearch.setOnClickListener(v -> searchTeams());
 
         buttonSwissPrevPage = findViewById(R.id.ButtonSwissPrevPage);
         buttonSwissPrevPage.setOnClickListener(v -> showAllTeams(allTeamsPage - 1));
@@ -180,18 +194,22 @@ public class LichessSwissActivity extends LichessBaseActivity
         buttonTeamJoinLeave = findViewById(R.id.ButtonTeamJoinLeave);
         buttonTeamJoinLeave.setOnClickListener(v -> onTeamJoinLeaveClicked());
 
-        buttonSwissFilterCreated = findViewById(R.id.ButtonSwissFilterCreated);
-        buttonSwissFilterCreated.setOnClickListener(v -> showSwissStatus("created"));
-        buttonSwissFilterStarted = findViewById(R.id.ButtonSwissFilterStarted);
-        buttonSwissFilterStarted.setOnClickListener(v -> showSwissStatus("started"));
-        buttonSwissFilterFinished = findViewById(R.id.ButtonSwissFilterFinished);
-        buttonSwissFilterFinished.setOnClickListener(v -> showSwissStatus("finished"));
-
-        findViewById(R.id.ButtonSwissTeamsBack).setOnClickListener(v -> finish());
-        findViewById(R.id.ButtonSwissListBack)
-                .setOnClickListener(v -> viewAnimatorSwiss.setDisplayedChild(VIEW_SWISS_TEAMS));
-        findViewById(R.id.ButtonSwissDetailBack)
-                .setOnClickListener(v -> viewAnimatorSwiss.setDisplayedChild(VIEW_SWISS_LIST));
+        toggleSwissStatus = findViewById(R.id.ToggleSwissStatusGroup);
+        toggleSwissStatus.addOnButtonCheckedListener(
+                (group, checkedId, isChecked) -> {
+                    if (!isChecked) {
+                        return;
+                    }
+                    String status =
+                            checkedId == R.id.ButtonSwissFilterCreated
+                                    ? "created"
+                                    : checkedId == R.id.ButtonSwissFilterStarted
+                                            ? "started"
+                                            : "finished";
+                    if (!status.equals(swissStatusFilter)) {
+                        showSwissStatus(status);
+                    }
+                });
 
         MaterialButton buttonSwissJoin = findViewById(R.id.ButtonSwissJoin);
         buttonSwissJoin.setOnClickListener(
@@ -259,10 +277,18 @@ public class LichessSwissActivity extends LichessBaseActivity
         swissRefreshHandler.removeCallbacks(swissRefreshRunnable);
     }
 
+    private void searchTeams() {
+        if (showingAllTeams && lichessApi != null) {
+            showAllTeams(1);
+        }
+    }
+
     private void showMyTeams() {
         showingAllTeams = false;
+        toggleSwissTeams.check(R.id.ButtonSwissMyTeams);
         layoutSwissPaging.setVisibility(View.GONE);
-        textViewSwissTeamsStatus.setText(R.string.lichess_swiss_title);
+        layoutSwissTeamSearch.setVisibility(View.GONE);
+        textViewSwissTeamsStatus.setVisibility(View.GONE);
         progressBarSwissTeams.setVisibility(View.VISIBLE);
         lichessApi.fetchMyTeams();
     }
@@ -274,11 +300,13 @@ public class LichessSwissActivity extends LichessBaseActivity
         showingAllTeams = true;
         allTeamsPage = page;
         layoutSwissPaging.setVisibility(View.VISIBLE);
+        layoutSwissTeamSearch.setVisibility(View.VISIBLE);
         String search = editTextTeamSearch.getText().toString().trim();
-        textViewSwissTeamsStatus.setText(
-                search.isEmpty()
-                        ? getString(R.string.lichess_swiss_all_teams)
-                        : getString(R.string.lichess_team_search_results, search));
+        textViewSwissTeamsStatus.setVisibility(search.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!search.isEmpty()) {
+            textViewSwissTeamsStatus.setText(
+                    getString(R.string.lichess_team_search_results, search));
+        }
         progressBarSwissTeams.setVisibility(View.VISIBLE);
         lichessApi.fetchAllTeams(page, search);
     }
@@ -308,9 +336,12 @@ public class LichessSwissActivity extends LichessBaseActivity
 
     private void showSwissStatus(String status) {
         swissStatusFilter = status;
-        buttonSwissFilterCreated.setChecked("created".equals(status));
-        buttonSwissFilterStarted.setChecked("started".equals(status));
-        buttonSwissFilterFinished.setChecked("finished".equals(status));
+        toggleSwissStatus.check(
+                "created".equals(status)
+                        ? R.id.ButtonSwissFilterCreated
+                        : "started".equals(status)
+                                ? R.id.ButtonSwissFilterStarted
+                                : R.id.ButtonSwissFilterFinished);
         mapSwissList.clear();
         adapterSwissList.notifyDataSetChanged();
         textViewSwissListStatus.setText("");
@@ -447,10 +478,8 @@ public class LichessSwissActivity extends LichessBaseActivity
         }
         progressBarSwissTeams.setVisibility(View.GONE);
         populateTeams(teams);
-        textViewSwissTeamsStatus.setText(
-                teams.isEmpty()
-                        ? getString(R.string.lichess_swiss_no_teams)
-                        : getString(R.string.lichess_swiss_title));
+        textViewSwissTeamsStatus.setText(R.string.lichess_swiss_no_teams);
+        textViewSwissTeamsStatus.setVisibility(teams.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -528,21 +557,21 @@ public class LichessSwissActivity extends LichessBaseActivity
         for (SwissTournament t : visible) {
             HashMap<String, String> row = new HashMap<>();
             row.put("text_swiss_name", t.name != null ? t.name : t.id);
-            StringBuilder info = new StringBuilder(swissStatusLabel(t.status));
+            List<String> info = new ArrayList<>();
             if ("created".equals(t.status)) {
                 String startsAt = swissStartTime(t.startsAt);
                 if (startsAt != null) {
-                    info.append(" · ").append(startsAt);
+                    info.add(startsAt);
                 }
             }
             if (t.clock != null) {
-                info.append(" · ").append(t.clock.limit / 60).append("+").append(t.clock.increment);
+                info.add(t.clock.limit / 60 + "+" + t.clock.increment);
             }
-            info.append(" · ").append(getString(R.string.lichess_swiss_players, t.nbPlayers));
+            info.add(getString(R.string.lichess_swiss_players, t.nbPlayers));
             if (!t.isBoardCompatible()) {
-                info.append(" · ").append(getString(R.string.lichess_swiss_not_playable));
+                info.add(getString(R.string.lichess_swiss_not_playable));
             }
-            row.put("text_swiss_info", info.toString());
+            row.put("text_swiss_info", android.text.TextUtils.join(" · ", info));
             mapSwissList.add(row);
         }
         adapterSwissList.notifyDataSetChanged();

@@ -480,7 +480,6 @@
     <string name="lichess_team_search">Suchen</string>
     <string name="lichess_team_search_hint">Teams suchen…</string>
     <string name="lichess_team_search_results">Suche: %1$s</string>
-    <string name="lichess_swiss_title">Wähle ein Team, um dessen Schweizer Turniere zu sehen</string>
     <string name="lichess_swiss_my_teams">Meine Teams</string>
     <string name="lichess_swiss_all_teams">Alle Teams</string>
     <string name="lichess_swiss_tournaments">Schweizer Turniere</string>

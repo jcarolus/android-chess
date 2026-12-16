@@ -480,7 +480,6 @@
     <string name="lichess_team_search">Buscar</string>
     <string name="lichess_team_search_hint">Buscar equipos…</string>
     <string name="lichess_team_search_results">Búsqueda: %1$s</string>
-    <string name="lichess_swiss_title">Elige un equipo para ver sus torneos suizos</string>
     <string name="lichess_swiss_my_teams">Mis equipos</string>
     <string name="lichess_swiss_all_teams">Todos los equipos</string>
     <string name="lichess_swiss_tournaments">Torneos suizos</string>
