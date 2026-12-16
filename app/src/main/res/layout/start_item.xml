@@ -13,11 +13,10 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:orientation="horizontal"
         android:importantForAccessibility="noHideDescendants"
-        android:gravity="center_horizontal"
-        android:minHeight="152dp"
-        android:padding="16dp">
+        android:gravity="center_vertical"
+        android:padding="8dip">
 
         <ImageView
             android:id="@+id/start_item_icon"
@@ -28,15 +27,15 @@
 
         <TextView
             android:id="@+id/start_item_title"
-            android:layout_marginTop="12dp"
-            android:minLines="2"
+            android:layout_marginStart="12dp"
             android:textSize="16sp"
-            android:textAlignment="center"
-            android:gravity="center"
+            android:textAlignment="viewStart"
+            android:gravity="start|center_vertical"
             android:textStyle="bold"
             android:textColor="?attr/colorOnSurface"
             android:layout_height="wrap_content"
-            android:layout_width="match_parent" />
+            android:layout_width="0dp"
+            android:layout_weight="1" />
     </LinearLayout>
 
 </jwtc.android.chess.views.StartTileView>

@@ -25,6 +25,5 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:drawSelectorOnTop="false"
-        android:padding="@dimen/screen_padding" />
+        android:drawSelectorOnTop="false" />
 </RelativeLayout>
