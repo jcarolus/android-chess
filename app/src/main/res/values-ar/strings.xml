@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">تحدي</string>
     <string name="lichess_lobby_button_logout">تسجيل خروج</string>
     <string name="lichess_lobby_button_seek">بحث</string>
-    <string name="lichess_lobby_connected">أنت متصل بـ Lichess</string>
     <string name="lichess_lobby_handle">اسم المستخدم</string>
     <string name="lichess_lobby_ongoing_games">الألعاب الجارية</string>
     <string name="lichess_login_intro">عند اختيار تسجيل الدخول، سيتم إعادة توجيهك إلى Lichess لتسجيل الدخول.</string>

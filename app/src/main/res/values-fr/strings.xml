@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">Défi</string>
     <string name="lichess_lobby_button_logout">Déconnexion</string>
     <string name="lichess_lobby_button_seek">Recherche</string>
-    <string name="lichess_lobby_connected">Vous êtes connecté à Lichess</string>
     <string name="lichess_lobby_handle">identifiant</string>
     <string name="lichess_lobby_ongoing_games">Parties en cours</string>
     <string name="lichess_login_intro">Lorsque vous choisissez Connexion, vous serez redirigé vers Lichess pour vous connecter.</string>

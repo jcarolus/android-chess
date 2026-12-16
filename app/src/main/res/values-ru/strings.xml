@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">Вызов</string>
     <string name="lichess_lobby_button_logout">Выйти</string>
     <string name="lichess_lobby_button_seek">Поиск</string>
-    <string name="lichess_lobby_connected">Вы подключены к Lichess</string>
     <string name="lichess_lobby_handle">имя пользователя</string>
     <string name="lichess_lobby_ongoing_games">Текущие игры</string>
     <string name="lichess_login_intro">Когда вы выбираете Войти, вы будете перенаправлены на Lichess для входа.</string>

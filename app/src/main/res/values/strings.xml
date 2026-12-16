@@ -213,7 +213,6 @@
     <string name="lichess_lobby_button_challenge">Challenge</string>
     <string name="lichess_lobby_button_logout">Logout</string>
     <string name="lichess_lobby_button_seek">Seek</string>
-    <string name="lichess_lobby_connected">You are connected to Lichess</string>
     <string name="lichess_lobby_handle">handle</string>
     <string name="lichess_lobby_ongoing_games">Ongoing games</string>
     <string name="lichess_login_intro">When you choose Login, you will be redirected to Lichess to log in.</string>

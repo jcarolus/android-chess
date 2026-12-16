@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">挑战</string>
     <string name="lichess_lobby_button_logout">退出登录</string>
     <string name="lichess_lobby_button_seek">匹配</string>
-    <string name="lichess_lobby_connected">你已连接到 Lichess</string>
     <string name="lichess_lobby_handle">用户名</string>
     <string name="lichess_lobby_ongoing_games">进行中的对局</string>
     <string name="lichess_login_intro">当你选择登录时，将跳转到 Lichess 进行登录。</string>

@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">Desafio</string>
     <string name="lichess_lobby_button_logout">Sair</string>
     <string name="lichess_lobby_button_seek">Buscar</string>
-    <string name="lichess_lobby_connected">Você está conectado ao Lichess</string>
     <string name="lichess_lobby_handle">usuário</string>
     <string name="lichess_lobby_ongoing_games">Partidas em andamento</string>
     <string name="lichess_login_intro">Ao escolher Login, você será redirecionado ao Lichess para entrar.</string>

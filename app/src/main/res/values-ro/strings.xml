@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">Provocare</string>
     <string name="lichess_lobby_button_logout">Deconectare</string>
     <string name="lichess_lobby_button_seek">Caută</string>
-    <string name="lichess_lobby_connected">Ești conectat la Lichess</string>
     <string name="lichess_lobby_handle">utilizator</string>
     <string name="lichess_lobby_ongoing_games">Partide în desfășurare</string>
     <string name="lichess_login_intro">Când alegi Autentificare, vei fi redirecționat către Lichess pentru autentificare.</string>

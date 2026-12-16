@@ -290,7 +290,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
     @Override
     public void onNowPlaying(List<Game> games, String me) {
         Log.d(TAG, "onNowPlaying " + games.size());
-        textViewLobbyStatus.setText(R.string.lichess_lobby_connected);
+        textViewLobbyStatus.setText("");
         nowPlayingGames = games;
         mapGames.clear();
         for (int i = 0; i < games.size(); i++) {

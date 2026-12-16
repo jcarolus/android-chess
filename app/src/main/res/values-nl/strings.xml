@@ -203,7 +203,6 @@
     <string name="lichess_lobby_button_challenge">Uitdagen</string>
     <string name="lichess_lobby_button_logout">Uitloggen</string>
     <string name="lichess_lobby_button_seek">Zoeken</string>
-    <string name="lichess_lobby_connected">Je bent verbonden met Lichess</string>
     <string name="lichess_lobby_handle">gebruikersnaam</string>
     <string name="lichess_lobby_ongoing_games">Lopende partijen</string>
     <string name="lichess_login_intro">Als je op Inloggen tikt, ga je naar Lichess om in te loggen.</string>

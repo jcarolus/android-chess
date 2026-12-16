@@ -202,7 +202,6 @@
     <string name="lichess_lobby_button_challenge">چالش</string>
     <string name="lichess_lobby_button_logout">خروج</string>
     <string name="lichess_lobby_button_seek">جستجوی حریف</string>
-    <string name="lichess_lobby_connected">شما به Lichess متصل هستید</string>
     <string name="lichess_lobby_handle">نام کاربری</string>
     <string name="lichess_lobby_ongoing_games">بازی‌های در جریان</string>
     <string name="lichess_login_intro">هنگامی که ورود را انتخاب کنید، برای ورود به Lichess هدایت می‌شوید.</string>

@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">Desafío</string>
     <string name="lichess_lobby_button_logout">Cerrar sesión</string>
     <string name="lichess_lobby_button_seek">Buscar</string>
-    <string name="lichess_lobby_connected">Estás conectado a Lichess</string>
     <string name="lichess_lobby_handle">usuario</string>
     <string name="lichess_lobby_ongoing_games">Partidas en curso</string>
     <string name="lichess_login_intro">Cuando elijas Iniciar sesión, serás redirigido a Lichess para iniciar sesión.</string>

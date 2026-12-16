@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">Meydan okuma</string>
     <string name="lichess_lobby_button_logout">Çıkış</string>
     <string name="lichess_lobby_button_seek">Arama</string>
-    <string name="lichess_lobby_connected">Lichess\'e bağlandınız</string>
     <string name="lichess_lobby_handle">kullanıcı</string>
     <string name="lichess_lobby_ongoing_games">Devam eden oyunlar</string>
     <string name="lichess_login_intro">Giriş\'i seçtiğinizde, giriş yapmak için Lichess\'e yönlendirileceksiniz.</string>

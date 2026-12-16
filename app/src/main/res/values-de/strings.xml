@@ -189,7 +189,6 @@
     <string name="lichess_lobby_button_challenge">Herausforderung</string>
     <string name="lichess_lobby_button_logout">Abmelden</string>
     <string name="lichess_lobby_button_seek">Suche</string>
-    <string name="lichess_lobby_connected">Du bist mit Lichess verbunden</string>
     <string name="lichess_lobby_handle">Benutzername</string>
     <string name="lichess_lobby_ongoing_games">Laufende Partien</string>
     <string name="lichess_login_intro">Wenn du Anmelden wählst, wirst du zu Lichess zum Anmelden weitergeleitet.</string>
