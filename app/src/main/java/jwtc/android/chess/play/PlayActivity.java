@@ -23,6 +23,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
+import java.io.FilterReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Locale;
 import jwtc.android.chess.R;
@@ -53,6 +58,7 @@ import jwtc.android.chess.views.ChessPieceView;
 import jwtc.android.chess.views.ChessPiecesStackView;
 import jwtc.chess.GameRecord;
 import jwtc.chess.MoveResolver;
+import jwtc.chess.PgnSplitter;
 import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
 import org.json.JSONArray;
@@ -324,12 +330,15 @@ public class PlayActivity extends ChessBoardActivity
                 doToast(getString(R.string.gameslist_load_failed));
             } else {
                 if (contents == null && uri != null) {
-                    contents = readInputStream(uri, GameApi.MAX_PGN_SIZE);
+                    contents =
+                            isFen ? readInputStream(uri, GameApi.MAX_PGN_SIZE) : readFirstGame(uri);
                 }
                 if (contents != null) {
                     sFEN = isFen ? contents.trim() : null;
                     sPGN = isFen ? null : contents.trim();
                     lGameID = 0;
+                } else {
+                    doToast(getString(R.string.gameslist_load_failed));
                 }
             }
         }
@@ -358,6 +367,35 @@ public class PlayActivity extends ChessBoardActivity
     protected void onSaveInstanceState(Bundle outState) {
         outState.putBoolean(STATE_EXTERNAL_IMPORT_HANDLED, externalImportHandled);
         super.onSaveInstanceState(outState);
+    }
+
+    private String readFirstGame(Uri uri) {
+        try (InputStream input = getContentResolver().openInputStream(uri)) {
+            if (input != null) {
+                // Bound the first game and splitter lookahead without reading the whole file.
+                FilterReader reader =
+                        new FilterReader(new InputStreamReader(input, StandardCharsets.UTF_8)) {
+                            private int remaining = GameApi.MAX_PGN_SIZE + 8192;
+
+                            @Override
+                            public int read(char[] buffer, int offset, int length)
+                                    throws IOException {
+                                if (remaining <= 0) {
+                                    throw new IOException("First PGN game exceeds the size limit");
+                                }
+                                int count = super.read(buffer, offset, Math.min(length, remaining));
+                                if (count > 0) {
+                                    remaining -= count;
+                                }
+                                return count;
+                            }
+                        };
+                return new PgnSplitter(reader).next();
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot read first game", e);
+        }
+        return null;
     }
 
     private String getIncomingFileName(Uri uri) {

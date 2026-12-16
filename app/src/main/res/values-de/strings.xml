@@ -677,4 +677,9 @@
     <string name="no_captured_white_pieces">Keine geschlagenen weißen Figuren</string>
     <string name="no_captured_black_pieces">Keine geschlagenen schwarzen Figuren</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">PGN öffnen</string>
+    <string name="open_pgn_play">Erste Partie in Spielen öffnen</string>
+    <string name="open_pgn_database">In die Partiedatenbank importieren</string>
+    <string name="open_pgn_practice">Als Übungsstellungen importieren</string>
+    <string name="open_pgn_puzzles">Als Matt-in-zwei-Aufgaben importieren</string>
 </resources>

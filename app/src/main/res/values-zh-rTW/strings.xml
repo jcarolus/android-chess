@@ -685,4 +685,9 @@
     <string name="no_captured_white_pieces">沒有被吃掉的白棋</string>
     <string name="no_captured_black_pieces">沒有被吃掉的黑棋</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">開啟 PGN</string>
+    <string name="open_pgn_play">在對弈中開啟第一局</string>
+    <string name="open_pgn_database">匯入棋局資料庫</string>
+    <string name="open_pgn_practice">匯入為練習局面</string>
+    <string name="open_pgn_puzzles">匯入為兩步殺棋題</string>
 </resources>

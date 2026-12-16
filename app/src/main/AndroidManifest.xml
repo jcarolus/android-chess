@@ -111,11 +111,6 @@
                 <action android:name="android.intent.action.VIEW" />
             </intent-filter>
             <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/x-chess-pgn" />
-            </intent-filter>
-            <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/x-chess-pgn" />
@@ -142,15 +137,6 @@
                 <data android:pathPattern=".*\\..*\\..*\\.FEN" />
                 <data android:pathSuffix=".fen" />
                 <data android:pathSuffix=".FEN" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <!-- Downloads document IDs do not contain the file's extension. -->
-                <data android:scheme="content"
-                    android:host="com.android.providers.downloads.documents"
-                    android:pathPrefix="/document/"
-                    android:mimeType="application/octet-stream" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -257,16 +243,43 @@
             android:label="@string/export_title"
             android:exported="false" />
         <activity
-            android:name="jwtc.android.chess.tools.ImportActivity"
+            android:name=".tools.ImportActivity"
             android:label="@string/app_name_import"
+            android:exported="false" />
+        <activity
+            android:name=".tools.OpenPgnActivity"
+            android:label="@string/app_name"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/x-chess-pgn" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <!-- Downloads document IDs do not contain the file's extension. -->
+                <data android:scheme="content"
+                    android:host="com.android.providers.downloads.documents"
+                    android:pathPrefix="/document/"
+                    android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="text/plain" />
+                <data android:pathPattern=".*\\.pgn" />
+                <data android:pathPattern=".*\\..*\\.pgn" />
+                <data android:pathPattern=".*\\..*\\..*\\.pgn" />
+                <data android:pathPattern=".*\\.PGN" />
+                <data android:pathPattern=".*\\..*\\.PGN" />
+                <data android:pathPattern=".*\\..*\\..*\\.PGN" />
+                <data android:pathSuffix=".pgn" />
+                <data android:pathSuffix=".PGN" />
             </intent-filter>
         </activity>
         <activity

@@ -670,4 +670,9 @@
     <string name="no_captured_white_pieces">Aucune pièce blanche capturée</string>
     <string name="no_captured_black_pieces">Aucune pièce noire capturée</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">Ouvrir un PGN</string>
+    <string name="open_pgn_play">Ouvrir la première partie dans Jouer</string>
+    <string name="open_pgn_database">Importer dans la base de parties</string>
+    <string name="open_pgn_practice">Importer comme positions d’entraînement</string>
+    <string name="open_pgn_puzzles">Importer comme problèmes de mat en deux coups</string>
 </resources>

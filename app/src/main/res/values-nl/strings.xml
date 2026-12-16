@@ -718,4 +718,9 @@
     <string name="no_captured_white_pieces">Geen geslagen witte stukken</string>
     <string name="no_captured_black_pieces">Geen geslagen zwarte stukken</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">PGN openen</string>
+    <string name="open_pgn_play">Eerste partij openen in Spelen</string>
+    <string name="open_pgn_database">Importeren in partijdatabase</string>
+    <string name="open_pgn_practice">Importeren als oefenstellingen</string>
+    <string name="open_pgn_puzzles">Importeren als mat-in-tweepuzzels</string>
 </resources>

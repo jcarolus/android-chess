@@ -680,4 +680,9 @@
     <string name="no_captured_white_pieces">هیچ مهرهٔ سفیدی گرفته نشده است</string>
     <string name="no_captured_black_pieces">هیچ مهرهٔ سیاهی گرفته نشده است</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">باز کردن PGN</string>
+    <string name="open_pgn_play">باز کردن بازی اول در بخش بازی</string>
+    <string name="open_pgn_database">وارد کردن به پایگاه دادهٔ بازی‌ها</string>
+    <string name="open_pgn_practice">وارد کردن به‌عنوان موقعیت‌های تمرینی</string>
+    <string name="open_pgn_puzzles">وارد کردن به‌عنوان معماهای مات در دو حرکت</string>
 </resources>

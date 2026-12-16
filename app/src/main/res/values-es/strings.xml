@@ -677,4 +677,9 @@
     <string name="no_captured_white_pieces">No hay piezas blancas capturadas</string>
     <string name="no_captured_black_pieces">No hay piezas negras capturadas</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">Abrir PGN</string>
+    <string name="open_pgn_play">Abrir la primera partida en Jugar</string>
+    <string name="open_pgn_database">Importar a la base de partidas</string>
+    <string name="open_pgn_practice">Importar como posiciones de práctica</string>
+    <string name="open_pgn_puzzles">Importar como problemas de mate en dos</string>
 </resources>

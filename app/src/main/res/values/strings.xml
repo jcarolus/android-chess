@@ -5,6 +5,11 @@
     <string name="alert_yes">Yes</string>
     <string name="app_name">Chess</string>
     <string name="app_name_help">Help</string>
+    <string name="open_pgn_title">Open PGN</string>
+    <string name="open_pgn_play">Open first game in Play</string>
+    <string name="open_pgn_database">Import in game database</string>
+    <string name="open_pgn_practice">Import as practice positions</string>
+    <string name="open_pgn_puzzles">Import as mate in two puzzles</string>
     <string name="app_name_import">Import</string>
     <string name="app_name_play">Play</string>
     <string name="app_name_playonline">Play online</string>
