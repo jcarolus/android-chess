@@ -2,13 +2,16 @@ package jwtc.android.chess.puzzle;
 
 import static jwtc.android.chess.helpers.ActivityHelper.pulseAnimation;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.view.ViewCompat;
@@ -33,6 +36,7 @@ import jwtc.chess.board.BoardConstants;
 
 public class PuzzleActivity extends ChessBoardActivity implements MateCollection.Listener {
     private static final String TAG = "PuzzleActivity";
+    private static final Uri DOWNLOADS = Uri.parse("https://www.jwtc.nl/files/#puzzle-heading");
     private MateCollection mateCollection;
     private MateCollectionDefaults collectionDefaults;
     private boolean emptyCollection;
@@ -166,6 +170,12 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     private void onMenuItem(String item, ActivityResultLauncher<String[]> pickFile) {
         if (getString(R.string.pgntool_import_puzzle).equals(item)) {
             pickFile.launch(new String[] {"*/*"});
+        } else if (getString(R.string.study_download_collections).equals(item)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, DOWNLOADS));
+            } catch (ActivityNotFoundException error) {
+                Toast.makeText(this, DOWNLOADS.toString(), Toast.LENGTH_LONG).show();
+            }
         } else if (getString(R.string.collection_restore_defaults).equals(item)) {
             collectionDefaults.restoreDefaults();
         } else if (getString(R.string.pgntool_delete_puzzles).equals(item)) {

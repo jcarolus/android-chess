@@ -3,8 +3,10 @@ package jwtc.android.chess.practice;
 import static jwtc.android.chess.helpers.ActivityHelper.pulseAnimation;
 
 import android.app.Dialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -15,6 +17,7 @@ import android.view.View;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -41,6 +44,7 @@ import jwtc.chess.board.BoardConstants;
 
 public class PracticeActivity extends ChessBoardActivity implements MateCollection.Listener {
     private static final String TAG = "PracticeActivity";
+    private static final Uri DOWNLOADS = Uri.parse("https://www.jwtc.nl/files/#practice-heading");
     private MateCollection mateCollection;
     private MateCollectionDefaults collectionDefaults;
     private boolean emptyCollection;
@@ -224,6 +228,12 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         }
         if (getString(R.string.pgntool_import_practice).equals(item)) {
             pickFile.launch(new String[] {"*/*"});
+        } else if (getString(R.string.study_download_collections).equals(item)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, DOWNLOADS));
+            } catch (ActivityNotFoundException error) {
+                Toast.makeText(this, DOWNLOADS.toString(), Toast.LENGTH_LONG).show();
+            }
         } else if (getString(R.string.collection_restore_defaults).equals(item)) {
             collectionDefaults.restoreDefaults();
         } else if (getString(R.string.pgntool_delete_practice).equals(item)) {
