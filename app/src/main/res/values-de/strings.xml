@@ -567,7 +567,7 @@
     <string name="share_pgn">PGN teilen</string>
     <string name="share_chess_link">Teilen</string>
     <string name="share_invitation">Einladung teilen</string>
-    <string name="share_lichess_profile">Mein Lichess-Profil teilen</string>
+    <string name="share_lichess_profile">Profil teilen</string>
     <string name="app_link_invalid">Dieser Chess-Link ist ungültig oder wird nicht unterstützt.</string>
     <string name="app_link_too_large">Diese Partie ist zu groß für einen Link. Teile die vollständige Partie stattdessen als PGN.</string>
     <string name="share_failed">Die Partie konnte nicht geteilt werden. Bitte versuche es erneut.</string>

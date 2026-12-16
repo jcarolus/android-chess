@@ -592,7 +592,7 @@
     <string name="share_pgn">PGN delen</string>
     <string name="share_chess_link">Delen</string>
     <string name="share_invitation">Uitnodiging delen</string>
-    <string name="share_lichess_profile">Mijn Lichess-profiel delen</string>
+    <string name="share_lichess_profile">Profiel delen</string>
     <string name="app_link_invalid">Deze schaaklink is ongeldig of wordt niet ondersteund.</string>
     <string name="app_link_too_large">Deze partij is te groot om als link te delen. Deel de volledige partij als PGN.</string>
     <string name="share_failed">Delen is mislukt. Probeer het opnieuw.</string>

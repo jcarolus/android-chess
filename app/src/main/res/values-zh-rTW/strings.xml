@@ -586,7 +586,7 @@
     <string name="share_pgn">分享 PGN</string>
     <string name="share_chess_link">分享</string>
     <string name="share_invitation">分享邀請</string>
-    <string name="share_lichess_profile">分享我的 Lichess 個人資料</string>
+    <string name="share_lichess_profile">分享個人資料</string>
     <string name="app_link_invalid">這個西洋棋連結無效或不受支援。</string>
     <string name="app_link_too_large">這局棋太大，無法用連結分享。請改用 PGN 分享完整棋譜。</string>
     <string name="share_failed">無法分享棋局，請再試一次。</string>

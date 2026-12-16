@@ -616,7 +616,7 @@
     <string name="share_pgn">Share PGN</string>
     <string name="share_chess_link">Share</string>
     <string name="share_invitation">Share invitation</string>
-    <string name="share_lichess_profile">Share my Lichess profile</string>
+    <string name="share_lichess_profile">Share profile</string>
     <string name="app_link_invalid">This Chess link is invalid or unsupported.</string>
     <string name="app_link_too_large">This game is too large to share as a link. Share the complete game as PGN instead.</string>
     <string name="share_failed">Could not share the game. Please try again.</string>

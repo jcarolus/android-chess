@@ -25,12 +25,7 @@
                 android:layout_width="wrap_content"
                 style="@style/MyHeaderTextStyle" />
 
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_lobby_button_logout"
-                android:id="@+id/ButtonLogout"
-                android:layout_width="wrap_content"
 
-                style="?attr/chessButtonStyle" />
         </TableRow>
     </TableLayout>
 
@@ -86,6 +81,14 @@
                 android:text="@string/share_lichess_profile"
                 android:layout_width="wrap_content"
                 style="?attr/chessButtonStyle" />
+
+            <com.google.android.material.button.MaterialButton
+                android:text="@string/lichess_lobby_button_logout"
+                android:id="@+id/ButtonLogout"
+                android:layout_width="wrap_content"
+
+                style="?attr/chessButtonStyle" />
+
         </com.google.android.flexbox.FlexboxLayout>
 
         <TextView

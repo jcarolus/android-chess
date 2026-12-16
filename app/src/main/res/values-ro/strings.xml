@@ -560,7 +560,7 @@
     <string name="share_pgn">Distribuie PGN</string>
     <string name="share_chess_link">Partajează</string>
     <string name="share_invitation">Distribuie invitația</string>
-    <string name="share_lichess_profile">Distribuie profilul meu Lichess</string>
+    <string name="share_lichess_profile">Distribuie profilul</string>
     <string name="app_link_invalid">Acest link Chess este invalid sau incompatibil.</string>
     <string name="app_link_too_large">Partida este prea mare pentru un link. Distribuie partida completă în format PGN.</string>
     <string name="share_failed">Partida nu a putut fi distribuită. Încearcă din nou.</string>

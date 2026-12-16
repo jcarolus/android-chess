@@ -560,7 +560,7 @@
     <string name="share_pgn">Поделиться PGN</string>
     <string name="share_chess_link">Поделиться</string>
     <string name="share_invitation">Поделиться приглашением</string>
-    <string name="share_lichess_profile">Поделиться моим профилем Lichess</string>
+    <string name="share_lichess_profile">Поделиться профилем</string>
     <string name="app_link_invalid">Эта ссылка Chess недействительна или не поддерживается.</string>
     <string name="app_link_too_large">Эта партия слишком велика для ссылки. Поделитесь полной партией в формате PGN.</string>
     <string name="share_failed">Не удалось поделиться партией. Повторите попытку.</string>

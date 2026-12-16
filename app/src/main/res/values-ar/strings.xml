@@ -567,7 +567,7 @@
     <string name="share_pgn">مشاركة PGN</string>
     <string name="share_chess_link">مشاركة</string>
     <string name="share_invitation">مشاركة الدعوة</string>
-    <string name="share_lichess_profile">مشاركة ملفي على Lichess</string>
+    <string name="share_lichess_profile">مشاركة الملف الشخصي</string>
     <string name="app_link_invalid">رابط Chess هذا غير صالح أو غير مدعوم.</string>
     <string name="app_link_too_large">هذه المباراة أكبر من أن تتم مشاركتها كرابط. شارك المباراة كاملة بصيغة PGN بدلاً من ذلك.</string>
     <string name="share_failed">تعذرت مشاركة المباراة. يرجى المحاولة مجددًا.</string>
