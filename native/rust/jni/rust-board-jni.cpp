@@ -14,6 +14,7 @@ struct BoardResult {
 };
 extern "C" {
 struct BoardReplay;
+int32_t rust_board_is_mate_in_two(int32_t, const char*, BoardResult*);
 BoardReplay* rust_board_replay_create(int32_t, const char*, const char* const*, size_t, BoardResult*);
 void rust_board_replay_destroy(BoardReplay*);
 void rust_board_replay_turns(const BoardReplay*, BoardResult*);
@@ -221,4 +222,14 @@ Java_jwtc_android_chess_engine_RustBoardNative_attackers(JNIEnv* env, jclass, ji
                          byWhite, target.c_str(), &result);
     if (result.error[0]) { fail(env, result.error); return nullptr; }
     return toJava(env, result);
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_jwtc_android_chess_engine_RustBoardNative_isMateInTwo(JNIEnv* env, jclass, jint variant, jstring fen) {
+    std::string startingPosition;
+    if (!text(env, fen, startingPosition)) return JNI_FALSE;
+    BoardResult result{};
+    int32_t valid = rust_board_is_mate_in_two(variant, startingPosition.c_str(), &result);
+    if (result.error[0]) { fail(env, result.error); return JNI_FALSE; }
+    return valid ? JNI_TRUE : JNI_FALSE;
 }

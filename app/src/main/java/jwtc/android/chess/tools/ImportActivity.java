@@ -95,6 +95,10 @@ public class ImportActivity extends BaseActivity implements ImportListener {
         }
         _intent = getIntent();
         _mode = _intent.getIntExtra("mode", ImportService.IMPORT_GAMES);
+        if (_mode == ImportService.IMPORT_PUZZLES) {
+            ((TextView) findViewById(R.id.ImportFailedLabel))
+                    .setText(R.string.import_invalid_skipped);
+        }
         boolean tracksDuplicates =
                 _mode == ImportService.IMPORT_GAMES
                         || _mode == ImportService.IMPORT_PRACTICE

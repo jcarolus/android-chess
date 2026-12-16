@@ -682,4 +682,5 @@
     <string name="open_pgn_database">Importar a la base de partidas</string>
     <string name="open_pgn_practice">Importar como posiciones de práctica</string>
     <string name="open_pgn_puzzles">Importar como problemas de mate en dos</string>
+    <string name="import_invalid_skipped">Omitidos por no ser válidos</string>
 </resources>

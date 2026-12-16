@@ -690,4 +690,5 @@
     <string name="open_pgn_database">匯入棋局資料庫</string>
     <string name="open_pgn_practice">匯入為練習局面</string>
     <string name="open_pgn_puzzles">匯入為兩步殺棋題</string>
+    <string name="import_invalid_skipped">因無效而略過</string>
 </resources>

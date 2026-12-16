@@ -682,4 +682,5 @@
     <string name="open_pgn_database">In die Partiedatenbank importieren</string>
     <string name="open_pgn_practice">Als Übungsstellungen importieren</string>
     <string name="open_pgn_puzzles">Als Matt-in-zwei-Aufgaben importieren</string>
+    <string name="import_invalid_skipped">Als ungültig übersprungen</string>
 </resources>

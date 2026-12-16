@@ -48,6 +48,7 @@
                 <TableRow android:layout_margin="@dimen/control_gap">
 
                     <TextView
+                        android:id="@+id/ImportFailedLabel"
                         android:text="@string/import_ignored"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

@@ -675,4 +675,5 @@
     <string name="open_pgn_database">Импортировать в базу партий</string>
     <string name="open_pgn_practice">Импортировать как тренировочные позиции</string>
     <string name="open_pgn_puzzles">Импортировать как задачи на мат в два хода</string>
+    <string name="import_invalid_skipped">Пропущено как недопустимые</string>
 </resources>

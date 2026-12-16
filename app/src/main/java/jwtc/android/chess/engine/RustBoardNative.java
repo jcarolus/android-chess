@@ -11,6 +11,9 @@ public final class RustBoardNative {
         System.loadLibrary("rust-chess-jni");
     }
 
+    /** Blocking proof of mate in exactly two moves; callers must use a worker thread. */
+    public static native boolean isMateInTwo(int variant, String fen);
+
     static native long createReplay(int variant, String fen, String[] history);
 
     static native void destroyReplay(long handle);

@@ -723,4 +723,5 @@
     <string name="open_pgn_database">Importeren in partijdatabase</string>
     <string name="open_pgn_practice">Importeren als oefenstellingen</string>
     <string name="open_pgn_puzzles">Importeren als mat-in-tweepuzzels</string>
+    <string name="import_invalid_skipped">Overgeslagen als ongeldig</string>
 </resources>

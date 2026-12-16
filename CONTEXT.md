@@ -53,7 +53,7 @@ A position from the bundled local "Mate in two" collection with a fixed solution
 A position from the local database where any move sequence that leads to mate counts as solved, shown in `PracticeActivity`.
 
 **Mate Collection**:
-One of the two local collections, Mate-in-Two Puzzles or Practice Positions, together with its saved position and solving rule. A reply counts as correct when the Engine scores it as mate within the ply budget; the source PGNs are trusted to hold the intended solution. Only the Practice Positions collection keeps a score (played and solved).
+One of the two local collections, Mate-in-Two Puzzles or Practice Positions, together with its saved position and solving rule. A reply counts as correct when the Engine scores it as mate within the ply budget; Mate-in-Two Puzzle imports verify that the Starting Position has a forced mate in exactly two moves, excluding mate in one, independently of the recorded solution. Invalid entries are skipped and counted. Practice Position imports validate that the recorded Game ends in checkmate. Only the Practice Positions collection keeps a score (played and solved).
 _Avoid_: bare "puzzle collection"
 
 **Lichess Puzzle**:

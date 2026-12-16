@@ -682,4 +682,5 @@
     <string name="open_pgn_database">استيراد إلى قاعدة بيانات المباريات</string>
     <string name="open_pgn_practice">استيراد كوضعيات تدريب</string>
     <string name="open_pgn_puzzles">استيراد كمسائل مات في نقلتين</string>
+    <string name="import_invalid_skipped">تم تخطيها لعدم صلاحيتها</string>
 </resources>

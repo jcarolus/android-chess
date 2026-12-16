@@ -685,4 +685,5 @@
     <string name="open_pgn_database">وارد کردن به پایگاه دادهٔ بازی‌ها</string>
     <string name="open_pgn_practice">وارد کردن به‌عنوان موقعیت‌های تمرینی</string>
     <string name="open_pgn_puzzles">وارد کردن به‌عنوان معماهای مات در دو حرکت</string>
+    <string name="import_invalid_skipped">ردشده به دلیل نامعتبر بودن</string>
 </resources>

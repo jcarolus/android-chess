@@ -675,4 +675,5 @@
     <string name="open_pgn_database">Importă în baza de date de partide</string>
     <string name="open_pgn_practice">Importă ca poziții de antrenament</string>
     <string name="open_pgn_puzzles">Importă ca probleme de mat în două mutări</string>
+    <string name="import_invalid_skipped">Omise ca nevalide</string>
 </resources>

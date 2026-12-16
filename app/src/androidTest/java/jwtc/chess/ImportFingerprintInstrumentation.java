@@ -310,7 +310,8 @@ public final class ImportFingerprintInstrumentation {
 
     private static void verifyMateCollectionImports(Context context) {
         ContentResolver resolver = context.getContentResolver();
-        String pgn = "[FEN \"4k3/R7/1R6/8/8/8/8/4K3 w - - 0 4123\"]\n1. Rb8# 1-0";
+        String pgn =
+                "[FEN \"8/7B/5Q2/6p1/6k1/8/5K2/8 w - - 0 4123\"]\n4123. Qh8 Kf4 4124. Qd4# 1-0";
         String selection = "fingerprint = ?";
         String[] args = {PgnFingerprint.of(pgn)};
         boolean addedPuzzle = false;

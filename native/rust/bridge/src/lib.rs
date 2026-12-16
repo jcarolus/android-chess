@@ -663,6 +663,31 @@ pub unsafe extern "C" fn rust_board_attackers(
     }));
     report(output, result);
 }
+/// Proves mate in exactly two moves from a fresh starting position.
+///
+/// # Safety
+/// `fen` must be NUL-terminated and live for the call; `out` must be writable.
+#[no_mangle]
+pub unsafe extern "C" fn rust_board_is_mate_in_two(
+    variant: i32,
+    fen: *const c_char,
+    out: *mut BoardResult,
+) -> i32 {
+    if out.is_null() {
+        return 0;
+    }
+    let output = &mut *out;
+    *output = default_board_result();
+    let mut valid = false;
+    let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), Error> {
+        let position = Position::from_fen(parse_variant(variant)?, text(fen)?)?;
+        valid = position.is_mate_in_two();
+        Ok(())
+    }));
+    report(output, result);
+    i32::from(valid)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -701,6 +726,32 @@ mod tests {
             rust_board_apply_move(0, fen.as_ptr(), h, n, coordinate.as_ptr(), out)
         })
     }
+    #[test]
+    fn mate_in_two_proof_crosses_the_bridge_and_reports_bad_input() {
+        let mut out = Box::new(default_board_result());
+        for (fen, expected) in [
+            ("8/7B/5Q2/6p1/6k1/8/5K2/8 w - - 0 1", 1),
+            ("7k/8/5KQ1/8/8/8/8/8 w - - 0 1", 0),
+            (START, 0),
+        ] {
+            assert_eq!(
+                unsafe { rust_board_is_mate_in_two(0, c(fen).as_ptr(), &mut *out) },
+                expected
+            );
+            assert!(text_of(&out.error).is_empty());
+        }
+        assert_eq!(
+            unsafe { rust_board_is_mate_in_two(0, c("invalid").as_ptr(), &mut *out) },
+            0
+        );
+        assert!(!text_of(&out.error).is_empty());
+        assert_eq!(
+            unsafe { rust_board_is_mate_in_two(99, c(START).as_ptr(), &mut *out) },
+            0
+        );
+        assert!(!text_of(&out.error).is_empty());
+    }
+
     #[test]
     fn variant_ids_preserve_the_requested_rules_and_reject_unknown_ids() {
         for (id, variant) in [
