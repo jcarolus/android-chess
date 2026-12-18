@@ -31,6 +31,7 @@
 
         <RelativeLayout
             android:id="@+id/PracticeRegularProgress"
+            android:visibility="gone"
             android:layout_width="fill_parent"
             android:layout_height="wrap_content"
             android:gravity="center">
@@ -71,6 +72,8 @@
                 android:layout_centerVertical="true"
                 style="@style/MyHeaderTextStyle" />
         </RelativeLayout>
+
+        <include android:id="@+id/StartPracticeRegular" layout="@layout/start_item" />
 
         <include android:id="@+id/StartPracticeRush" layout="@layout/start_item" />
 

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="practice_no_rush">Gewoon oefenen, geen haast</string>
     <string name="practice_rush_start">5 minuten oefenrush</string>
     <string name="practice_rush_best">Te verbeteren score: %1$d</string>
     <string name="practice_rush_position_count">%1$d van %2$d</string>

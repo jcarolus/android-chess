@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="practice_no_rush">Просто практика, без спешки</string>
     <string name="practice_rush_start">Скоростная тренировка на 5 минут</string>
     <string name="practice_rush_best">Результат для побития: %1$d</string>
     <string name="practice_rush_position_count">%1$d из %2$d</string>

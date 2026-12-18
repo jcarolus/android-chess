@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="practice_no_rush">輕鬆練習，不趕時間</string>
     <string name="practice_rush_start">5分鐘限時練習</string>
     <string name="practice_rush_best">待超越的成績：%1$d</string>
     <string name="practice_rush_position_count">第 %1$d 個，共 %2$d 個</string>

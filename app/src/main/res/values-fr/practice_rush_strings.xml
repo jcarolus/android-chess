@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="practice_no_rush">Juste de la pratique, sans se presser</string>
     <string name="practice_rush_start">Rush d’entraînement de 5 minutes</string>
     <string name="practice_rush_best">Score à battre : %1$d</string>
     <string name="practice_rush_position_count">%1$d sur %2$d</string>

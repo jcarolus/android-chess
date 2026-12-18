@@ -18,8 +18,8 @@ the first two mistakes, and finish early when the collection ends.
    exact board and monotonic deadline across backgrounding and Android recreation.
    Time includes engine replies, later preparation and background time.
 5. Show a result dialog on timeout, three mistakes or collection completion. Store
-   a completed-run personal best in preferences. Dismissing returns to ordinary
-   practice at the reached index. Back confirms abandonment without recording a
+   a completed-run personal best in preferences. Dismissing returns to the mode
+   choices with an empty board. Back confirms abandonment without recording a
    best; collection-changing actions are unavailable during a rush.
 6. Run targeted pure logic tests, compilation and the repository lint script.
    Manually verify portrait/landscape, TalkBack/speech, transitions, timeout,
@@ -28,3 +28,15 @@ the first two mistakes, and finish early when the collection ends.
 Speech transitions wait for the app's queued utterances. For screen-reader-owned
 speech, use Android's recommended accessibility timeout; the platform exposes no
 TalkBack utterance-completion callback to this app.
+
+Practice opens with an empty board and two start tiles: “Just practice, no rush”
+with the percentage icon, followed by the rush tile. No collection position or
+Engine session is loaded until a mode is selected. Both tiles then disappear;
+ordinary practice shows retry, next and percentage controls, while rush shows its
+countdown and status. Sound, speech and the collection menu remain available on
+the entry screen. An empty collection retains its import/restore flow.
+
+Back from ordinary practice returns to the choices; Back from the choices exits.
+Ordinary practice also returns to the choices after backgrounding or recreation,
+retaining saved scores and collection progress. Rush alone restores the active
+run and timer. Completing or abandoning rush returns to the choices.

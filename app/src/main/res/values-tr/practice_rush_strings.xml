@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="practice_no_rush">Sadece pratik, acele yok</string>
     <string name="practice_rush_start">5 dakikalık hızlı antrenman</string>
     <string name="practice_rush_best">Geçilecek puan: %1$d</string>
     <string name="practice_rush_position_count">%1$d / %2$d</string>

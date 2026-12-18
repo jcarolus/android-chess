@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="practice_no_rush">فقط تمرین، بدون عجله</string>
     <string name="practice_rush_start">تمرین سریع ۵ دقیقه‌ای</string>
     <string name="practice_rush_best">امتیاز هدف: %1$d</string>
     <string name="practice_rush_position_count">%1$d از %2$d</string>

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="practice_no_rush">Só praticar, sem pressa</string>
     <string name="practice_rush_start">Prática rápida de 5 minutos</string>
     <string name="practice_rush_best">Pontuação a superar: %1$d</string>
     <string name="practice_rush_position_count">%1$d de %2$d</string>
