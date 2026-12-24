@@ -166,7 +166,7 @@
     <string name="ics_unfollow">UnFollow</string>
     <string name="last_black_move_description">%1$s. White\'s turn</string>
     <string name="last_white_move_description">%1$s. Black\'s turn</string>
-    <string name="lichess_challenge_by_cancelled">Challenge by %1$s cancelled"</string>
+    <string name="lichess_challenge_by_cancelled">Challenge by %1$s cancelled</string>
     <string name="lichess_challenge_by_declined">Challenge declined by %1$s</string>
     <string name="lichess_challenge_dialog_button_accept">Accept</string>
     <string name="lichess_challenge_dialog_button_decline">Decline</string>
@@ -175,7 +175,9 @@
     <string name="lichess_challenge_dialog_message_time_control">Time control: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">Unrated</string>
     <string name="lichess_challenge_dialog_message_variant">Variant: %1$s</string>
-    <string name="lichess_challenge_posted">Posted challenge</string>
+    <string name="lichess_challenge_posted">Challenge sent. Waiting for a response…</string>
+    <string name="lichess_challenge_sending">Sending challenge…</string>
+    <string name="lichess_challenge_failed">The challenge request failed. Please try again.</string>
     <string name="lichess_confirm_offer_draw">Confirm you want to offer a draw.</string>
     <string name="lichess_confirm_resign">Confirm you want to resign.</string>
     <string name="lichess_create_challenge_color">Color</string>
@@ -221,7 +223,9 @@
     <string name="lichess_opponent_offers_draw">Your opponent offers a draw. Tap Draw to accept.</string>
     <string name="lichess_play_button_draw">Draw</string>
     <string name="lichess_play_button_resign">Resign</string>
-    <string name="lichess_seek_posted">Posted seek</string>
+    <string name="lichess_seek_posted">Searching for an opponent…</string>
+    <string name="lichess_seek_sending">Submitting seek…</string>
+    <string name="lichess_seek_failed">Could not complete the search for an opponent. Please try again.</string>
     <string name="lichess_save_game_to_file">Save to file</string>
     <string name="lichess_save_game_to_database">Save to database</string>
     <string name="lichess_starting">Starting…</string>

@@ -12,12 +12,14 @@ import android.widget.SimpleAdapter;
 import android.widget.TextView;
 import android.widget.ViewAnimator;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.snackbar.Snackbar;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.ResultDialogListener;
 import jwtc.android.chess.lichess.models.Challenge;
 import jwtc.android.chess.lichess.models.Game;
@@ -40,7 +42,8 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
     private ChallengeDialog linkedChallengeDialog;
     private ViewAnimator viewAnimatorRoot;
-    private TextView textViewHandle, textViewLobbyStatus;
+    private TextView textViewHandle, textViewConnectionError;
+    private Snackbar lobbySnackbar;
     private View buttonSeek, buttonChallenge;
     private LinearLayout gamesContainer;
     private SimpleAdapter adapterGames;
@@ -63,7 +66,6 @@ public class LichessLobbyActivity extends LichessBaseActivity
                 if (!session.isConnected() || lichessApi == null) {
                     return;
                 }
-                textViewLobbyStatus.setText("");
                 lichessApi.event();
                 lichessApi.playing();
             };
@@ -84,7 +86,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
         viewAnimatorRoot = findViewById(R.id.ViewAnimatorRoot);
         textViewHandle = findViewById(R.id.TextViewHandle);
-        textViewLobbyStatus = findViewById(R.id.TextViewLobbyStatus);
+        textViewConnectionError = findViewById(R.id.TextViewLobbyConnectionError);
 
         bindLobbyTile(
                 R.id.ButtonChallenge,
@@ -180,12 +182,16 @@ public class LichessLobbyActivity extends LichessBaseActivity
     protected void onResume() {
         super.onResume();
         startLobbyRefreshLoop();
+        updateRequestButtons();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         stopLobbyRefreshLoop();
+        if (lobbySnackbar != null) {
+            lobbySnackbar.dismiss();
+        }
     }
 
     @Override
@@ -217,6 +223,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
         lichessApi.playing();
         viewAnimatorRoot.setDisplayedChild(VIEW_LOBBY);
         startLobbyRefreshLoop();
+        updateRequestButtons();
         showLinkedChallenge();
     }
 
@@ -309,7 +316,9 @@ public class LichessLobbyActivity extends LichessBaseActivity
     @Override
     public void onNowPlaying(List<Game> games, String me) {
         Log.d(TAG, "onNowPlaying " + games.size());
-        textViewLobbyStatus.setText("");
+        textViewConnectionError.setVisibility(View.GONE);
+        textViewConnectionError.setText("");
+        gamesContainer.setVisibility(View.VISIBLE);
         mapGames.clear();
         for (int i = 0; i < games.size(); i++) {
             Game game = games.get(i);
@@ -352,33 +361,99 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
     @Override
     public void onConnectionError() {
-        textViewLobbyStatus.setText(R.string.lichess_games_connection_error_retry);
+        gamesContainer.setVisibility(View.GONE);
+        textViewConnectionError.setVisibility(View.VISIBLE);
+        textViewConnectionError.setText(R.string.lichess_games_connection_error_retry);
         lobbyRefreshHandler.removeCallbacks(connectionRetryRunnable);
         lobbyRefreshHandler.postDelayed(connectionRetryRunnable, 5000);
     }
 
     @Override
     public void onChallengeCancelled(Challenge challenge) {
-        textViewLobbyStatus.setText(
+        showLobbyMessage(
                 getString(R.string.lichess_challenge_by_cancelled, challenge.challenger.name));
     }
 
     @Override
     public void onChallengeDeclined(Challenge challenge) {
-        textViewLobbyStatus.setText(
-                getString(R.string.lichess_challenge_by_declined, challenge.challenger.name));
+        showLobbyMessage(
+                getString(R.string.lichess_challenge_by_declined, challenge.destUser.name));
     }
 
     @Override
     public void onMyChallengeCancelled() {
         buttonChallenge.setEnabled(true);
-        textViewLobbyStatus.setText(R.string.lichess_my_challenge_closed);
+        showLobbyUpdate(R.string.lichess_my_challenge_closed);
     }
 
     @Override
     public void onMySeekCancelled() {
         buttonSeek.setEnabled(true);
-        textViewLobbyStatus.setText(R.string.lichess_my_seek_closed);
+        showLobbyUpdate(R.string.lichess_my_seek_closed);
+    }
+
+    @Override
+    public void onChallengePosted() {
+        updateRequestButtons();
+        showLobbyUpdate(R.string.lichess_challenge_posted);
+    }
+
+    @Override
+    public void onSeekPosted() {
+        updateRequestButtons();
+        showLobbyUpdate(R.string.lichess_seek_posted);
+    }
+
+    @Override
+    public void onChallengeFailed(String error) {
+        buttonChallenge.setEnabled(true);
+        showRequestError(R.string.lichess_challenge_failed, error);
+    }
+
+    @Override
+    public void onSeekFailed(String error) {
+        buttonSeek.setEnabled(true);
+        showRequestError(R.string.lichess_seek_failed, error);
+    }
+
+    @Override
+    protected void onAutoOpenGameNotCompatible() {
+        showLobbyMessage(getString(R.string.lichess_game_not_board_compatible));
+    }
+
+    private void updateRequestButtons() {
+        if (lichessApi != null) {
+            buttonChallenge.setEnabled(!lichessApi.isChallengePending());
+            buttonSeek.setEnabled(!lichessApi.isSeekPending());
+        }
+    }
+
+    private void showLobbyUpdate(int messageId) {
+        if (lobbySnackbar != null) {
+            lobbySnackbar.dismiss();
+        }
+        lobbySnackbar = Snackbar.make(viewAnimatorRoot, messageId, Snackbar.LENGTH_LONG);
+        // Material also extends the timeout according to the user's accessibility settings.
+        lobbySnackbar.getView().setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        lobbySnackbar.show();
+    }
+
+    private void showRequestError(int messageId, String error) {
+        String message = getString(messageId);
+        if (error != null && !error.trim().isEmpty()) {
+            message += "\n\n" + error;
+        }
+        showLobbyMessage(message);
+    }
+
+    private void showLobbyMessage(String message) {
+        if (lobbySnackbar != null) {
+            lobbySnackbar.dismiss();
+        }
+        new ChessAlertDialogBuilder(this)
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     // --- Challenge / seek / puzzle dialog results ---
@@ -400,13 +475,15 @@ public class LichessLobbyActivity extends LichessBaseActivity
             return;
         }
         if (data == null) {
-            buttonSeek.setEnabled(true);
-        } else if (requestCode == ChallengeDialog.REQUEST_CHALLENGE) {
-            textViewLobbyStatus.setText(R.string.lichess_challenge_posted);
+            return;
+        }
+        if (requestCode == ChallengeDialog.REQUEST_CHALLENGE) {
+            buttonChallenge.setEnabled(false);
+            showLobbyUpdate(R.string.lichess_challenge_sending);
             lichessApi.challenge(data);
         } else {
             buttonSeek.setEnabled(false);
-            textViewLobbyStatus.setText(R.string.lichess_seek_posted);
+            showLobbyUpdate(R.string.lichess_seek_sending);
             lichessApi.seek(data);
         }
     }
@@ -415,7 +492,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
         if (game.compat == null || game.compat.board) {
             launchGame(game.gameId);
         } else {
-            textViewLobbyStatus.setText(R.string.lichess_game_not_board_compatible);
+            onAutoOpenGameNotCompatible();
         }
     }
 }

@@ -340,6 +340,14 @@ public class LichessApi extends GameApi {
 
         default void onChallengeDeclined(Challenge challenge) {}
 
+        default void onChallengePosted() {}
+
+        default void onChallengeFailed(String error) {}
+
+        default void onSeekPosted() {}
+
+        default void onSeekFailed(String error) {}
+
         default void onMyChallengeCancelled() {}
 
         default void onMySeekCancelled() {}
@@ -531,7 +539,12 @@ public class LichessApi extends GameApi {
                                             .fromJson(
                                                     jsonObject.get("challenge").getAsJsonObject(),
                                                     Challenge.class);
-                            if (apiListener != null) {
+                            if (apiListener != null
+                                    && user != null
+                                    && challenge.challenger != null
+                                    && challenge.destUser != null
+                                    && user.equalsIgnoreCase(challenge.challenger.id)) {
+                                // Only the sender needs to be notified of the opponent's decline.
                                 apiListener.onChallengeDeclined(challenge);
                             }
                         }
@@ -576,39 +589,105 @@ public class LichessApi extends GameApi {
                 });
     }
 
+    private boolean challengePending;
+    private boolean seekPending;
+
+    public boolean isChallengePending() {
+        return challengePending;
+    }
+
+    public boolean isSeekPending() {
+        return seekPending;
+    }
+
     public void challenge(Map<String, Object> payload) {
+        challengePending = true;
         this.auth.challenge(
                 payload,
                 new Auth.AuthResponseHandler() {
+                    private boolean posted;
+                    private String responseError;
+
                     @Override
                     public void onResponse(JsonObject result) {
-                        Log.d(TAG, "challenge response");
+                        if (result.has("error") && result.get("error").isJsonPrimitive()) {
+                            responseError = result.get("error").getAsString();
+                        } else if (!posted
+                                && (result.has("challenge")
+                                        || (result.has("id") && result.has("challenger")))) {
+                            posted = true;
+                            if (apiListener != null) {
+                                apiListener.onChallengePosted();
+                            }
+                        }
                     }
 
                     @Override
                     public void onClose(boolean success) {
-                        Log.d(TAG, "challenge closed " + success);
+                        onClose(success, null);
+                    }
+
+                    @Override
+                    public void onClose(boolean success, String error) {
+                        challengePending = false;
                         if (apiListener != null) {
-                            apiListener.onMyChallengeCancelled();
+                            if (success && responseError == null) {
+                                apiListener.onMyChallengeCancelled();
+                            } else {
+                                apiListener.onChallengeFailed(
+                                        responseError != null ? responseError : error);
+                            }
                         }
                     }
                 });
     }
 
     public void seek(Map<String, Object> payload) {
+        boolean correspondence = payload.containsKey("days");
+        seekPending = true;
         this.auth.seek(
                 payload,
                 new Auth.AuthResponseHandler() {
+                    private boolean posted;
+                    private String responseError;
+
+                    @Override
+                    public void onOpen() {
+                        // Real-time seeks keep the body open until pairing; HTTP acceptance is
+                        // the confirmation that the seek was posted.
+                        if (!correspondence && apiListener != null) {
+                            apiListener.onSeekPosted();
+                        }
+                    }
+
                     @Override
                     public void onResponse(JsonObject result) {
-                        Log.d(TAG, "seek response");
+                        if (result.has("error") && result.get("error").isJsonPrimitive()) {
+                            responseError = result.get("error").getAsString();
+                        } else if (result.has("id")) {
+                            posted = true;
+                        }
                     }
 
                     @Override
                     public void onClose(boolean success) {
-                        Log.d(TAG, "seek closed " + success);
+                        onClose(success, null);
+                    }
+
+                    @Override
+                    public void onClose(boolean success, String error) {
+                        seekPending = false;
                         if (apiListener != null) {
-                            apiListener.onMySeekCancelled();
+                            if (success && responseError == null && (!correspondence || posted)) {
+                                if (correspondence) {
+                                    apiListener.onSeekPosted();
+                                } else {
+                                    apiListener.onMySeekCancelled();
+                                }
+                            } else {
+                                apiListener.onSeekFailed(
+                                        responseError != null ? responseError : error);
+                            }
                         }
                     }
                 });

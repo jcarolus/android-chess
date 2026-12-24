@@ -71,9 +71,15 @@ public class Auth {
     Long expiresAt;
 
     public interface AuthResponseHandler {
+        default void onOpen() {}
+
         void onResponse(JsonObject jsonObject);
 
         void onClose(boolean success);
+
+        default void onClose(boolean success, String error) {
+            onClose(success);
+        }
     }
 
     public Auth(Context context) {
@@ -181,15 +187,32 @@ public class Auth {
                         payload,
                         new NdJsonStream.Handler() {
                             @Override
+                            public void onOpen() {
+                                mainHandler.post(
+                                        () -> {
+                                            if (challengeStream == self[0]) {
+                                                responseHandler.onOpen();
+                                            }
+                                        });
+                            }
+
+                            @Override
                             public void onResponse(JsonObject jsonObject) {
                                 mainHandler.post(
                                         () -> {
-                                            responseHandler.onResponse(jsonObject);
+                                            if (challengeStream == self[0]) {
+                                                responseHandler.onResponse(jsonObject);
+                                            }
                                         });
                             }
 
                             @Override
                             public void onClose(boolean success) {
+                                onClose(success, null);
+                            }
+
+                            @Override
+                            public void onClose(boolean success, String error) {
                                 mainHandler.post(
                                         () -> {
                                             if (challengeStream != null
@@ -199,7 +222,8 @@ public class Auth {
                                                 return;
                                             }
                                             challengeStream = null;
-                                            responseHandler.onClose(success);
+                                            responseHandler.onClose(
+                                                    success || self[0].isCanceled(), error);
                                         });
                             }
                         });
@@ -217,15 +241,32 @@ public class Auth {
                         payload,
                         new NdJsonStream.Handler() {
                             @Override
+                            public void onOpen() {
+                                mainHandler.post(
+                                        () -> {
+                                            if (seekStream == self[0]) {
+                                                responseHandler.onOpen();
+                                            }
+                                        });
+                            }
+
+                            @Override
                             public void onResponse(JsonObject jsonObject) {
                                 mainHandler.post(
                                         () -> {
-                                            responseHandler.onResponse(jsonObject);
+                                            if (seekStream == self[0]) {
+                                                responseHandler.onResponse(jsonObject);
+                                            }
                                         });
                             }
 
                             @Override
                             public void onClose(boolean success) {
+                                onClose(success, null);
+                            }
+
+                            @Override
+                            public void onClose(boolean success, String error) {
                                 mainHandler.post(
                                         () -> {
                                             if (seekStream != null && seekStream != self[0]) {
@@ -234,7 +275,8 @@ public class Auth {
                                                 return;
                                             }
                                             seekStream = null;
-                                            responseHandler.onClose(success);
+                                            responseHandler.onClose(
+                                                    success || self[0].isCanceled(), error);
                                         });
                             }
                         });

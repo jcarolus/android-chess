@@ -38,14 +38,6 @@
             android:orientation="vertical"
             android:padding="@dimen/panel_padding">
 
-            <TextView
-                android:id="@+id/TextViewLobbyStatus"
-                style="@style/MyPaneTextStyle2Lines"
-                android:layout_width="fill_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/control_gap"
-                android:accessibilityLiveRegion="polite" />
-
             <include
                 layout="@layout/lichess_lobby_content"
                 android:layout_width="match_parent"

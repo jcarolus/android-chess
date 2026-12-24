@@ -20,9 +20,15 @@ public class NdJsonStream {
     private static final String TAG = "lichess.NdJsonStream";
 
     public interface Handler {
+        default void onOpen() {}
+
         void onResponse(JsonObject jsonObject);
 
         void onClose(boolean success);
+
+        default void onClose(boolean success, String error) {
+            onClose(success);
+        }
     }
 
     public static class Stream {
@@ -30,6 +36,10 @@ public class NdJsonStream {
 
         Stream(Call call) {
             this.call = call;
+        }
+
+        public boolean isCanceled() {
+            return call.isCanceled();
         }
 
         public void close() {
@@ -49,9 +59,22 @@ public class NdJsonStream {
                 () -> {
                     try (Response response = call.execute()) {
                         if (!response.isSuccessful()) {
-                            throw new IOException("Unexpected code " + response);
+                            String error = null;
+                            try {
+                                JsonObject body =
+                                        JsonParser.parseString(response.body().string())
+                                                .getAsJsonObject();
+                                if (body.has("error") && body.get("error").isJsonPrimitive()) {
+                                    error = body.get("error").getAsString();
+                                }
+                            } catch (RuntimeException ignored) {
+                                // Non-JSON errors use the caller's fallback message.
+                            }
+                            handler.onClose(false, error);
+                            return;
                         }
 
+                        handler.onOpen();
                         InputStream inputStream = response.body().byteStream();
                         BufferedReader reader =
                                 new BufferedReader(
@@ -71,10 +94,10 @@ public class NdJsonStream {
                                 }
                             }
                         }
-                        handler.onClose(true);
+                        handler.onClose(true, null);
                     } catch (IOException e) {
                         Log.d(TAG, "Exception " + e);
-                        handler.onClose(false);
+                        handler.onClose(false, null);
                     }
                 });
 
