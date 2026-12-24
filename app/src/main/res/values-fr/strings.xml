@@ -505,6 +505,7 @@
     <string name="lichess_team_members">%1$d membres</string>
     <string name="lichess_swiss_players">%1$d joueurs</string>
     <string name="lichess_swiss_starts_at">Commence %1$s</string>
+    <string name="lichess_swiss_next_round_at">La prochaine ronde commence %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · ronde %2$d/%3$d · %4$d joueurs</string>
     <string name="lichess_swiss_no_teams">Vous ne faites encore partie d\'aucune équipe. Touchez « Toutes les équipes » pour en trouver une à rejoindre.</string>
     <string name="lichess_swiss_no_tournaments">Aucun tournoi trouvé.</string>

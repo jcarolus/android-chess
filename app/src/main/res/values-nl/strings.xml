@@ -545,6 +545,7 @@
     <string name="lichess_team_members">%1$d leden</string>
     <string name="lichess_swiss_players">%1$d spelers</string>
     <string name="lichess_swiss_starts_at">begint %1$s</string>
+    <string name="lichess_swiss_next_round_at">volgende ronde begint %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · ronde %2$d/%3$d · %4$d spelers</string>
     <string name="lichess_swiss_no_teams">Je bent nog geen lid van een team. Tik op \"Alle teams\" om een team te zoeken.</string>
     <string name="lichess_swiss_no_tournaments">Geen toernooien gevonden.</string>

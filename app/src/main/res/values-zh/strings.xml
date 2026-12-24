@@ -505,6 +505,7 @@
     <string name="lichess_team_members">%1$d 名成员</string>
     <string name="lichess_swiss_players">%1$d 名棋手</string>
     <string name="lichess_swiss_starts_at">开始于 %1$s</string>
+    <string name="lichess_swiss_next_round_at">下一轮开始于 %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · 第 %2$d/%3$d 轮 · %4$d 名棋手</string>
     <string name="lichess_swiss_no_teams">你尚未加入任何团队。点击“所有团队”查找可加入的团队。</string>
     <string name="lichess_swiss_no_tournaments">未找到锦标赛。</string>

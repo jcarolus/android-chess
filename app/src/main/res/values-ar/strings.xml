@@ -512,6 +512,7 @@
     <string name="lichess_team_members">%1$d أعضاء</string>
     <string name="lichess_swiss_players">%1$d لاعبين</string>
     <string name="lichess_swiss_starts_at">تبدأ %1$s</string>
+    <string name="lichess_swiss_next_round_at">تبدأ الجولة التالية %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · الجولة %2$d/%3$d · %4$d لاعبين</string>
     <string name="lichess_swiss_no_teams">لست عضوًا في أي فريق بعد. اضغط على «كل الفرق» للعثور على فريق للانضمام إليه.</string>
     <string name="lichess_swiss_no_tournaments">لم يتم العثور على بطولات.</string>

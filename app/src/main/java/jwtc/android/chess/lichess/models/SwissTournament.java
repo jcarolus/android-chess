@@ -10,7 +10,12 @@ public class SwissTournament {
     public boolean rated;
     public String variant; // e.g. "standard"
     public String startsAt;
+    public NextRound nextRound;
     public Clock clock;
+
+    public static class NextRound {
+        public String at;
+    }
 
     public static class Clock {
         public int limit; // seconds

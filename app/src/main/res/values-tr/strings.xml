@@ -505,6 +505,7 @@
     <string name="lichess_team_members">%1$d üye</string>
     <string name="lichess_swiss_players">%1$d oyuncu</string>
     <string name="lichess_swiss_starts_at">Başlangıç: %1$s</string>
+    <string name="lichess_swiss_next_round_at">Sonraki tur başlangıcı: %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · tur %2$d/%3$d · %4$d oyuncu</string>
     <string name="lichess_swiss_no_teams">Henüz hiçbir takımda değilsiniz. Katılacak bir takım bulmak için “Tüm takımlar”a dokunun.</string>
     <string name="lichess_swiss_no_tournaments">Turnuva bulunamadı.</string>

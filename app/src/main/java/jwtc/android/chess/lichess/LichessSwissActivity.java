@@ -433,14 +433,27 @@ public class LichessSwissActivity extends LichessBaseActivity
         return -1;
     }
 
-    /** Local start time (e.g. "starts 23:30") for a tournament, or null if unknown. */
-    private String swissStartTime(String startsAt) {
+    /** Local date and time for the tournament start or its next scheduled round. */
+    private String swissStartTime(SwissTournament tournament) {
+        String startsAt;
+        int label;
+        if ("created".equals(tournament.status)) {
+            startsAt = tournament.startsAt;
+            label = R.string.lichess_swiss_starts_at;
+        } else if ("started".equals(tournament.status) && tournament.nextRound != null) {
+            startsAt = tournament.nextRound.at;
+            label = R.string.lichess_swiss_next_round_at;
+        } else {
+            return null;
+        }
         long startMs = parseIsoToMillis(startsAt);
         if (startMs <= 0) {
             return null;
         }
+        Date start = new Date(startMs);
+        java.text.DateFormat dateFormat = android.text.format.DateFormat.getMediumDateFormat(this);
         java.text.DateFormat timeFormat = android.text.format.DateFormat.getTimeFormat(this);
-        return getString(R.string.lichess_swiss_starts_at, timeFormat.format(new Date(startMs)));
+        return getString(label, dateFormat.format(start) + " " + timeFormat.format(start));
     }
 
     private boolean swissBack() {
@@ -558,11 +571,9 @@ public class LichessSwissActivity extends LichessBaseActivity
             HashMap<String, String> row = new HashMap<>();
             row.put("text_swiss_name", t.name != null ? t.name : t.id);
             List<String> info = new ArrayList<>();
-            if ("created".equals(t.status)) {
-                String startsAt = swissStartTime(t.startsAt);
-                if (startsAt != null) {
-                    info.add(startsAt);
-                }
+            String startsAt = swissStartTime(t);
+            if (startsAt != null) {
+                info.add(startsAt);
             }
             if (t.clock != null) {
                 info.add(t.clock.limit / 60 + "+" + t.clock.increment);
@@ -591,6 +602,10 @@ public class LichessSwissActivity extends LichessBaseActivity
                         tournament.round,
                         tournament.nbRounds,
                         tournament.nbPlayers);
+        String startsAt = swissStartTime(tournament);
+        if (startsAt != null) {
+            info += "\n" + startsAt;
+        }
         if (!tournament.isBoardCompatible()) {
             info += "\n" + getString(R.string.lichess_swiss_not_board_compatible);
         }
