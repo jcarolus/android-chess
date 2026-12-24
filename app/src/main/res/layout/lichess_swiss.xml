@@ -35,6 +35,14 @@
                 style="?attr/chessToggleButtonStyle" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
 
+        <TextView
+            android:id="@+id/TextViewTeamCreateNote"
+            style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/control_gap"
+            android:text="@string/lichess_team_create_website_note" />
+
         <LinearLayout
             android:id="@+id/LayoutSwissTeamSearch"
             android:visibility="gone"
@@ -144,6 +152,14 @@
                 android:layout_width="wrap_content"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonSwissCreate"
+            style="?attr/chessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/swiss_create_title" />
 
         <TextView
             style="@style/MyPaneTextStyle"

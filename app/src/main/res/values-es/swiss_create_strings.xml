@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">Crear torneo</string>
+    <string name="swiss_create_name">Nombre (opcional)</string>
+    <string name="swiss_create_name_help">Déjalo vacío para usar el nombre de un gran maestro al azar.</string>
+    <string name="swiss_create_base">Tiempo inicial (minutos)</string>
+    <string name="swiss_create_rounds">Número de rondas</string>
+    <string name="swiss_create_date">Elegir fecha de inicio</string>
+    <string name="swiss_create_time">Elegir hora de inicio</string>
+    <string name="swiss_create_description">Descripción (opcional)</string>
+    <string name="swiss_create_password">Contraseña (opcional)</string>
+    <string name="swiss_create_auto_rounds">Las rondas comienzan automáticamente a intervalos elegidos por Lichess.</string>
+    <string name="swiss_create_creating">Creando torneo…</string>
+    <string name="swiss_create_start_summary">Comienza %1$s (%2$s)</string>
+    <string name="swiss_create_clock_summary">Ritmo: %1$s. Solo rápido o clásico.</string>
+    <string name="swiss_create_clock_invalid">Este ritmo es demasiado rápido. Aumenta el tiempo inicial o el incremento para usar rápido o clásico.</string>
+    <string name="swiss_create_name_invalid">Introduce de 2 a 30 caracteres o déjalo vacío.</string>
+    <string name="swiss_create_rounds_invalid">Introduce un número del 3 al 100.</string>
+    <string name="swiss_create_start_future">Elige una fecha y hora futuras.</string>
+    <string name="swiss_create_invalid_local_time">Esta hora local no existe en esta zona horaria. Elige otra hora.</string>
+    <string name="swiss_create_failed">No se pudo crear el torneo</string>
+    <string name="swiss_create_uncertain">El resultado es desconocido. Revisa los próximos torneos del equipo en Lichess antes de intentarlo de nuevo para evitar duplicados.</string>
+    <string name="swiss_create_discard_prompt">¿Descartar el borrador del torneo?</string>
+    <string name="swiss_create_discard">Descartar</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">Créer un tournoi</string>
+    <string name="swiss_create_name">Nom (facultatif)</string>
+    <string name="swiss_create_name_help">Laisser vide pour un nom de grand maître aléatoire.</string>
+    <string name="swiss_create_base">Temps initial (minutes)</string>
+    <string name="swiss_create_rounds">Nombre de rondes</string>
+    <string name="swiss_create_date">Choisir la date de début</string>
+    <string name="swiss_create_time">Choisir l’heure de début</string>
+    <string name="swiss_create_description">Description (facultative)</string>
+    <string name="swiss_create_password">Mot de passe (facultatif)</string>
+    <string name="swiss_create_auto_rounds">Les rondes démarrent automatiquement à des intervalles choisis par Lichess.</string>
+    <string name="swiss_create_creating">Création du tournoi…</string>
+    <string name="swiss_create_start_summary">Début %1$s (%2$s)</string>
+    <string name="swiss_create_clock_summary">Cadence : %1$s. Rapide ou classique uniquement.</string>
+    <string name="swiss_create_clock_invalid">Cette cadence est trop rapide. Augmentez le temps initial ou l’incrément pour une cadence rapide ou classique.</string>
+    <string name="swiss_create_name_invalid">Saisissez 2 à 30 caractères ou laissez vide.</string>
+    <string name="swiss_create_rounds_invalid">Saisissez un nombre de 3 à 100.</string>
+    <string name="swiss_create_start_future">Choisissez une date et une heure futures.</string>
+    <string name="swiss_create_invalid_local_time">Cette heure locale n’existe pas dans ce fuseau. Choisissez une autre heure.</string>
+    <string name="swiss_create_failed">Impossible de créer le tournoi</string>
+    <string name="swiss_create_uncertain">Le résultat est inconnu. Vérifiez les prochains tournois de l’équipe sur Lichess avant de réessayer pour éviter un doublon.</string>
+    <string name="swiss_create_discard_prompt">Abandonner le brouillon du tournoi ?</string>
+    <string name="swiss_create_discard">Abandonner</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

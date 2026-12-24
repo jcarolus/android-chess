@@ -499,6 +499,7 @@
     <string name="lichess_team_search_hint">Buscar equipos…</string>
     <string name="lichess_team_search_results">Búsqueda: %1$s</string>
     <string name="lichess_swiss_my_teams">Mis equipos</string>
+    <string name="lichess_team_create_website_note">Los equipos solo se pueden crear en el sitio web lichess.org.</string>
     <string name="lichess_swiss_all_teams">Todos los equipos</string>
     <string name="lichess_swiss_tournaments">Torneos suizos</string>
     <string name="lichess_swiss_back">Atrás</string>

@@ -513,6 +513,7 @@
     <string name="lichess_team_search_hint">搜尋團隊…</string>
     <string name="lichess_team_search_results">搜尋：%1$s</string>
     <string name="lichess_swiss_my_teams">我的團隊</string>
+    <string name="lichess_team_create_website_note">只能在 lichess.org 網站上建立團隊。</string>
     <string name="lichess_swiss_all_teams">所有團隊</string>
     <string name="lichess_swiss_tournaments">瑞士制比賽</string>
     <string name="lichess_swiss_back">返回</string>

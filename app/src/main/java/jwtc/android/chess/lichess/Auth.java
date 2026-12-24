@@ -71,6 +71,14 @@ public class Auth {
     private final Map<String, NdJsonStream.Stream> challengeStreamsById = new HashMap<>();
     private final OkHttpClient challengeClient =
             httpClient.newBuilder().callTimeout(30, TimeUnit.SECONDS).build();
+    private final OkHttpClient swissCreateClient =
+            httpClient
+                    .newBuilder()
+                    .callTimeout(30, TimeUnit.SECONDS)
+                    .retryOnConnectionFailure(false)
+                    .followRedirects(false)
+                    .followSslRedirects(false)
+                    .build();
     private static final String KEY_CHALLENGE_READ = "challenge_read_authorized";
     private Object loginRequest;
     private static final String KEY_LAST_LOGIN_STATE = "last_login_state";
@@ -567,6 +575,67 @@ public class Auth {
                             }
                         });
         swissResultsStream = self[0];
+    }
+
+    /** Creation is not idempotent: never retry a request whose outcome is unknown. */
+    public void createSwiss(
+            String teamId,
+            Map<String, Object> fields,
+            OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        Request request =
+                LichessWriteRequestFactory.swissCreate(LICHESS_HOST, accessToken, teamId, fields);
+        swissCreateClient
+                .newCall(request)
+                .enqueue(
+                        new Callback() {
+                            private void uncertain() {
+                                JsonObject error = new JsonObject();
+                                error.addProperty("uncertain", true);
+                                mainHandler.post(() -> callback.onError(error));
+                            }
+
+                            @Override
+                            public void onFailure(Call call, IOException e) {
+                                uncertain();
+                            }
+
+                            @Override
+                            public void onResponse(Call call, Response response) {
+                                try (Response closed = response) {
+                                    if (closed.code() >= 500) {
+                                        uncertain();
+                                        return;
+                                    }
+                                    JsonObject result;
+                                    try {
+                                        result =
+                                                JsonParser.parseString(closed.body().string())
+                                                        .getAsJsonObject();
+                                    } catch (RuntimeException e) {
+                                        if (closed.isSuccessful()) {
+                                            uncertain();
+                                            return;
+                                        }
+                                        result = new JsonObject();
+                                        result.addProperty("error", "HTTP " + closed.code());
+                                    }
+                                    final JsonObject body = result;
+                                    if (closed.isSuccessful()) {
+                                        if (!body.has("id")
+                                                || !body.get("id").isJsonPrimitive()
+                                                || body.get("id").getAsString().isEmpty()) {
+                                            uncertain();
+                                            return;
+                                        }
+                                        mainHandler.post(() -> callback.onSuccess(body));
+                                    } else {
+                                        mainHandler.post(() -> callback.onError(body));
+                                    }
+                                } catch (IOException e) {
+                                    uncertain();
+                                }
+                            }
+                        });
     }
 
     public void joinSwiss(

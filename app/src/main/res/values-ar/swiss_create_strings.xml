@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">إنشاء بطولة</string>
+    <string name="swiss_create_name">الاسم (اختياري)</string>
+    <string name="swiss_create_name_help">اتركه فارغًا لاختيار اسم أستاذ كبير عشوائيًا.</string>
+    <string name="swiss_create_base">الوقت الأساسي (دقائق)</string>
+    <string name="swiss_create_rounds">عدد الجولات</string>
+    <string name="swiss_create_date">اختيار تاريخ البدء</string>
+    <string name="swiss_create_time">اختيار وقت البدء</string>
+    <string name="swiss_create_description">الوصف (اختياري)</string>
+    <string name="swiss_create_password">كلمة المرور (اختيارية)</string>
+    <string name="swiss_create_auto_rounds">تبدأ الجولات تلقائيًا بفواصل يختارها ليتشيس.</string>
+    <string name="swiss_create_creating">جارٍ إنشاء البطولة…</string>
+    <string name="swiss_create_start_summary">تبدأ %1$s (%2$s)</string>
+    <string name="swiss_create_clock_summary">الوقت: %1$s. سريع أو كلاسيكي فقط.</string>
+    <string name="swiss_create_clock_invalid">هذا الوقت سريع جدًا. زد الوقت الأساسي أو الزيادة لاستخدام السريع أو الكلاسيكي.</string>
+    <string name="swiss_create_name_invalid">أدخل من حرفين إلى 30 حرفًا أو اتركه فارغًا.</string>
+    <string name="swiss_create_rounds_invalid">أدخل عددًا من 3 إلى 100.</string>
+    <string name="swiss_create_start_future">اختر تاريخ ووقت بدء في المستقبل.</string>
+    <string name="swiss_create_invalid_local_time">هذا الوقت المحلي غير موجود في هذه المنطقة الزمنية. اختر وقتًا آخر.</string>
+    <string name="swiss_create_failed">تعذر إنشاء البطولة</string>
+    <string name="swiss_create_uncertain">النتيجة غير معروفة. تحقق من بطولات الفريق القادمة على ليتشيس قبل المحاولة مجددًا لتجنب إنشاء نسخة مكررة.</string>
+    <string name="swiss_create_discard_prompt">تجاهل مسودة البطولة؟</string>
+    <string name="swiss_create_discard">تجاهل</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

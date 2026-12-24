@@ -492,6 +492,7 @@
     <string name="lichess_team_search_hint">Caută echipe…</string>
     <string name="lichess_team_search_results">Căutare: %1$s</string>
     <string name="lichess_swiss_my_teams">Echipele mele</string>
+    <string name="lichess_team_create_website_note">Echipele pot fi create doar pe site-ul lichess.org.</string>
     <string name="lichess_swiss_all_teams">Toate echipele</string>
     <string name="lichess_swiss_tournaments">Turnee elvețiene</string>
     <string name="lichess_swiss_back">Înapoi</string>

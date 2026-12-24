@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">Crea torneo</string>
+    <string name="swiss_create_name">Nome (facoltativo)</string>
+    <string name="swiss_create_name_help">Lascia vuoto per un nome casuale di un grande maestro.</string>
+    <string name="swiss_create_base">Tempo iniziale (minuti)</string>
+    <string name="swiss_create_rounds">Numero di turni</string>
+    <string name="swiss_create_date">Scegli data di inizio</string>
+    <string name="swiss_create_time">Scegli ora di inizio</string>
+    <string name="swiss_create_description">Descrizione (facoltativa)</string>
+    <string name="swiss_create_password">Password (facoltativa)</string>
+    <string name="swiss_create_auto_rounds">I turni iniziano automaticamente a intervalli scelti da Lichess.</string>
+    <string name="swiss_create_creating">Creazione del torneo…</string>
+    <string name="swiss_create_start_summary">Inizio %1$s (%2$s)</string>
+    <string name="swiss_create_clock_summary">Cadenza: %1$s. Solo rapid o classica.</string>
+    <string name="swiss_create_clock_invalid">Questa cadenza è troppo veloce. Aumenta il tempo iniziale o l’incremento per usare rapid o classica.</string>
+    <string name="swiss_create_name_invalid">Inserisci da 2 a 30 caratteri o lascia vuoto.</string>
+    <string name="swiss_create_rounds_invalid">Inserisci un numero da 3 a 100.</string>
+    <string name="swiss_create_start_future">Scegli data e ora future.</string>
+    <string name="swiss_create_invalid_local_time">Questa ora locale non esiste in questo fuso. Scegli un’altra ora.</string>
+    <string name="swiss_create_failed">Impossibile creare il torneo</string>
+    <string name="swiss_create_uncertain">Il risultato è sconosciuto. Controlla i prossimi tornei della squadra su Lichess prima di riprovare per evitare duplicati.</string>
+    <string name="swiss_create_discard_prompt">Eliminare la bozza del torneo?</string>
+    <string name="swiss_create_discard">Elimina</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

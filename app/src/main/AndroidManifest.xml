@@ -312,6 +312,11 @@
                 android:value=".lichess.LichessLobbyActivity" />
         </activity>
         <activity
+            android:name=".lichess.LichessSwissCreateActivity"
+            android:label="@string/swiss_create_title"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".study.StudiesActivity"
             android:label="@string/studies"
             android:exported="false" />

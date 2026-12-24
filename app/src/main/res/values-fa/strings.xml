@@ -499,6 +499,7 @@
     <string name="lichess_puzzle_solved_hint_rated">با اشتباه حل شد. ریتینگ %1$s</string>
     <string name="lichess_lobby_button_teams">تیم‌ها</string>
     <string name="lichess_swiss_my_teams">تیم‌های من</string>
+    <string name="lichess_team_create_website_note">تیم‌ها فقط در وب‌سایت lichess.org قابل ایجاد هستند.</string>
     <string name="lichess_swiss_all_teams">همه‌ی تیم‌ها</string>
     <string name="lichess_swiss_tournaments">تورنمنت‌های سوئیسی</string>
     <string name="lichess_swiss_back">بازگشت</string>

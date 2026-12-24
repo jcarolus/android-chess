@@ -1522,6 +1522,13 @@ public class LichessApi extends GameApi {
                 });
     }
 
+    public void createSwiss(
+            String teamId,
+            Map<String, Object> fields,
+            OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        auth.createSwiss(teamId, fields, callback);
+    }
+
     public void joinSwiss(String id, String password) {
         Map<String, Object> body = new HashMap<>();
         if (password != null && !password.isEmpty()) {

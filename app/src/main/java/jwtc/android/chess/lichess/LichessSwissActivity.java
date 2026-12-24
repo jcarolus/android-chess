@@ -1,5 +1,6 @@
 package jwtc.android.chess.lichess;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,8 +15,11 @@ import android.widget.SimpleAdapter;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.gson.Gson;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -65,6 +69,7 @@ public class LichessSwissActivity extends LichessBaseActivity
     private EditText editTextTeamSearch;
     private LinearLayout layoutSwissPaging, layoutSwissTeamSearch;
     private TextView textViewSwissTeamsStatus,
+            textViewTeamCreateNote,
             textViewSwissTeamName,
             textViewSwissListStatus,
             textViewSwissName,
@@ -75,6 +80,37 @@ public class LichessSwissActivity extends LichessBaseActivity
     private Team currentTeam;
     private SwissTournament currentSwiss;
     private boolean initialized = false;
+    private final ActivityResultLauncher<Intent> createTournament =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        Intent data = result.getData();
+                        if (result.getResultCode() != RESULT_OK || data == null) {
+                            return;
+                        }
+                        currentTeam =
+                                new Gson()
+                                        .fromJson(
+                                                data.getStringExtra(
+                                                        LichessSwissCreateActivity.EXTRA_TEAM),
+                                                Team.class);
+                        SwissTournament created =
+                                new Gson()
+                                        .fromJson(
+                                                data.getStringExtra(
+                                                        LichessSwissCreateActivity
+                                                                .EXTRA_TOURNAMENT),
+                                                SwissTournament.class);
+                        textViewSwissTeamName.setText(
+                                currentTeam.name != null ? currentTeam.name : currentTeam.id);
+                        refreshTeamJoinLeaveButton();
+                        swissDetailRefresh = false;
+                        onSwissDetail(created, Collections.emptyList());
+                        initialized = false;
+                        if (lichessApi != null) {
+                            onLichessApiConnected(lichessApi);
+                        }
+                    });
 
     private final Handler swissRefreshHandler = new Handler(Looper.getMainLooper());
     // Set true only for a background poll of the detail screen, so onSwissDetail refreshes
@@ -104,6 +140,38 @@ public class LichessSwissActivity extends LichessBaseActivity
         setContentView(R.layout.lichess_swiss);
         ActivityHelper.fixPaddings(this, findViewById(R.id.ViewAnimatorSwiss));
         setupSwissViews();
+        if (savedInstanceState != null) {
+            currentTeam =
+                    new Gson().fromJson(savedInstanceState.getString("swissTeam"), Team.class);
+            currentSwiss =
+                    new Gson()
+                            .fromJson(
+                                    savedInstanceState.getString("swissTournament"),
+                                    SwissTournament.class);
+            ArrayList<String> memberships =
+                    savedInstanceState.getStringArrayList("swissMemberships");
+            if (memberships != null) {
+                myTeamIds.addAll(memberships);
+            }
+            swissStatusFilter = savedInstanceState.getString("swissFilter", "started");
+            toggleSwissStatus.check(
+                    "created".equals(swissStatusFilter)
+                            ? R.id.ButtonSwissFilterCreated
+                            : "finished".equals(swissStatusFilter)
+                                    ? R.id.ButtonSwissFilterFinished
+                                    : R.id.ButtonSwissFilterStarted);
+            if (currentTeam != null) {
+                textViewSwissTeamName.setText(
+                        currentTeam.name != null ? currentTeam.name : currentTeam.id);
+                refreshTeamJoinLeaveButton();
+                viewAnimatorSwiss.setDisplayedChild(
+                        savedInstanceState.getInt("swissPage", VIEW_SWISS_LIST));
+                if (viewAnimatorSwiss.getDisplayedChild() == VIEW_SWISS_DETAIL
+                        && currentSwiss != null) {
+                    onSwissDetail(currentSwiss, Collections.emptyList());
+                }
+            }
+        }
         getOnBackPressedDispatcher()
                 .addCallback(
                         this,
@@ -122,8 +190,27 @@ public class LichessSwissActivity extends LichessBaseActivity
         // the user's place on every reconnect.
         if (!initialized) {
             initialized = true;
-            showMyTeams();
+            if (viewAnimatorSwiss.getDisplayedChild() == VIEW_SWISS_DETAIL
+                    && currentSwiss != null) {
+                swissDetailRefresh = true;
+                lichessApi.fetchSwissDetail(currentSwiss.id);
+            } else if (viewAnimatorSwiss.getDisplayedChild() == VIEW_SWISS_LIST
+                    && currentTeam != null) {
+                showSwissStatus(swissStatusFilter);
+            } else {
+                showMyTeams();
+            }
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putString("swissTeam", new Gson().toJson(currentTeam));
+        state.putString("swissTournament", new Gson().toJson(currentSwiss));
+        state.putStringArrayList("swissMemberships", new ArrayList<>(myTeamIds));
+        state.putString("swissFilter", swissStatusFilter);
+        state.putInt("swissPage", viewAnimatorSwiss.getDisplayedChild());
+        super.onSaveInstanceState(state);
     }
 
     @Override
@@ -148,6 +235,7 @@ public class LichessSwissActivity extends LichessBaseActivity
         viewAnimatorSwiss = findViewById(R.id.ViewAnimatorSwiss);
 
         textViewSwissTeamsStatus = findViewById(R.id.TextViewSwissTeamsStatus);
+        textViewTeamCreateNote = findViewById(R.id.TextViewTeamCreateNote);
         textViewSwissTeamName = findViewById(R.id.TextViewSwissTeamName);
         textViewSwissListStatus = findViewById(R.id.TextViewSwissListStatus);
         textViewSwissName = findViewById(R.id.TextViewSwissName);
@@ -193,6 +281,17 @@ public class LichessSwissActivity extends LichessBaseActivity
 
         buttonTeamJoinLeave = findViewById(R.id.ButtonTeamJoinLeave);
         buttonTeamJoinLeave.setOnClickListener(v -> onTeamJoinLeaveClicked());
+        findViewById(R.id.ButtonSwissCreate)
+                .setOnClickListener(
+                        v -> {
+                            if (currentTeam != null) {
+                                createTournament.launch(
+                                        new Intent(this, LichessSwissCreateActivity.class)
+                                                .putExtra(
+                                                        LichessSwissCreateActivity.EXTRA_TEAM,
+                                                        new Gson().toJson(currentTeam)));
+                            }
+                        });
 
         toggleSwissStatus = findViewById(R.id.ToggleSwissStatusGroup);
         toggleSwissStatus.addOnButtonCheckedListener(
@@ -285,6 +384,7 @@ public class LichessSwissActivity extends LichessBaseActivity
 
     private void showMyTeams() {
         showingAllTeams = false;
+        textViewTeamCreateNote.setVisibility(View.VISIBLE);
         toggleSwissTeams.check(R.id.ButtonSwissMyTeams);
         layoutSwissPaging.setVisibility(View.GONE);
         layoutSwissTeamSearch.setVisibility(View.GONE);
@@ -298,6 +398,7 @@ public class LichessSwissActivity extends LichessBaseActivity
             page = 1;
         }
         showingAllTeams = true;
+        textViewTeamCreateNote.setVisibility(View.GONE);
         allTeamsPage = page;
         layoutSwissPaging.setVisibility(View.VISIBLE);
         layoutSwissTeamSearch.setVisibility(View.VISIBLE);

@@ -529,6 +529,7 @@
     <string name="lichess_puzzle_solved_hint_rated">Opgelost met fouten. Rating %1$s</string>
     <string name="lichess_lobby_button_teams">Teams</string>
     <string name="lichess_swiss_my_teams">Mijn teams</string>
+    <string name="lichess_team_create_website_note">Teams kunnen alleen op de website lichess.org worden aangemaakt.</string>
     <string name="lichess_swiss_all_teams">Alle teams</string>
     <string name="lichess_team_search">Zoeken</string>
     <string name="lichess_team_search_hint">Teams zoeken…</string>
