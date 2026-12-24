@@ -45,6 +45,9 @@ public class LichessSession {
                 @Override
                 public void onServiceConnected(ComponentName className, IBinder service) {
                     Log.i(TAG, "onServiceConnected");
+                    if (!bound) {
+                        return;
+                    }
                     connected = true;
                     LichessApi api =
                             ((LichessService.LocalBinder) service).getService().getLichessApi();
@@ -54,6 +57,9 @@ public class LichessSession {
                 @Override
                 public void onServiceDisconnected(ComponentName className) {
                     Log.i(TAG, "onServiceDisconnected");
+                    if (!bound) {
+                        return;
+                    }
                     connected = false;
                     callbacks.onLichessApiLost();
                 }
@@ -87,6 +93,10 @@ public class LichessSession {
 
     public void setPendingData(Intent data) {
         pendingData = data;
+    }
+
+    public Intent getPendingData() {
+        return pendingData;
     }
 
     public boolean hasPendingData() {

@@ -44,7 +44,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
     private ViewAnimator viewAnimatorRoot;
     private TextView textViewHandle, textViewConnectionError;
     private Snackbar lobbySnackbar;
-    private View buttonSeek, buttonChallenge;
+    private View buttonSeek, buttonChallenge, buttonCancelChallenges, buttonCancelSeek;
     private LinearLayout gamesContainer;
     private SimpleAdapter adapterGames;
     private final ArrayList<HashMap<String, String>> mapGames = new ArrayList<>();
@@ -58,22 +58,31 @@ public class LichessLobbyActivity extends LichessBaseActivity
                         return;
                     }
                     lichessApi.playing();
+                    lichessApi.event();
+                    lichessApi.refreshChallenges();
+                    lichessApi.refreshIncomingChallenges();
                     lobbyRefreshHandler.postDelayed(this, LOBBY_REFRESH_INTERVAL_MS);
                 }
             };
     private final Runnable connectionRetryRunnable =
             () -> {
-                if (!session.isConnected() || lichessApi == null) {
+                if (!isLobbyVisible()) {
                     return;
                 }
                 lichessApi.event();
                 lichessApi.playing();
+                lichessApi.refreshChallenges();
+                lichessApi.refreshIncomingChallenges();
             };
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
+            Intent loginData = savedInstanceState.getParcelable("pendingLoginData");
+            if (loginData != null) {
+                session.setPendingData(loginData);
+            }
             getIntent().removeExtra(LinkActivity.EXTRA_USER);
             String user = savedInstanceState.getString(LinkActivity.EXTRA_USER);
             if (user != null) {
@@ -131,6 +140,22 @@ public class LichessLobbyActivity extends LichessBaseActivity
                 v -> openChallengeDialog(ChallengeDialog.REQUEST_CHALLENGE));
         buttonSeek = findViewById(R.id.ButtonSeek);
         buttonSeek.setOnClickListener(v -> openChallengeDialog(ChallengeDialog.REQUEST_SEEK));
+        buttonCancelChallenges = findViewById(R.id.ButtonCancelChallenges);
+        buttonCancelChallenges.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        buttonCancelChallenges.setOnClickListener(
+                v -> {
+                    if (lichessApi != null) {
+                        lichessApi.cancelChallenges();
+                    }
+                });
+        buttonCancelSeek = findViewById(R.id.ButtonCancelSeek);
+        buttonCancelSeek.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        buttonCancelSeek.setOnClickListener(
+                v -> {
+                    if (lichessApi != null) {
+                        lichessApi.cancelSeek();
+                    }
+                });
 
         View buttonPuzzle = findViewById(R.id.ButtonPuzzle);
         buttonPuzzle.setOnClickListener(v -> openPuzzleDialog());
@@ -158,24 +183,37 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
     private void bindLobbyTile(int viewId, int titleId, int iconId) {
         View tile = findViewById(viewId);
-        ((TextView) tile.findViewById(R.id.start_item_title)).setText(titleId);
-        ((ImageView) tile.findViewById(R.id.start_item_icon)).setImageResource(iconId);
-        tile.setContentDescription(getString(titleId));
+        String title = getString(titleId);
+        if (!title.contentEquals(
+                tile.getContentDescription() == null ? "" : tile.getContentDescription())) {
+            ((TextView) tile.findViewById(R.id.start_item_title)).setText(title);
+            ((ImageView) tile.findViewById(R.id.start_item_icon)).setImageResource(iconId);
+            tile.setContentDescription(title);
+        }
         androidx.core.view.ViewCompat.setScreenReaderFocusable(tile, true);
     }
 
     // The lobby owns OAuth, so it overrides the base auth flow: it must show the login screen (not
     // finish) when unauthenticated, and it may have a pending login redirect to complete.
     @Override
-    public void onLichessApiReady(LichessApi api) {
-        lichessApi = api;
+    protected void resumeLichessApi() {
         lichessApi.setApiListener(this);
         if (session.hasPendingData()) {
-            api.handleLoginData(session.consumePendingData());
+            viewAnimatorRoot.setDisplayedChild(VIEW_WAITING);
+            lichessApi.handleLoginData(session.consumePendingData());
+        } else if (lichessApi.getUser() != null) {
+            onAuthenticate(lichessApi.getUser());
         } else {
-            api.resume();
+            viewAnimatorRoot.setDisplayedChild(VIEW_WAITING);
+            lichessApi.resume();
         }
-        // Both paths drive onAuthenticate, which shows either the login screen or the lobby.
+    }
+
+    @Override
+    public void onLichessApiLost() {
+        super.onLichessApiLost();
+        stopLobbyRefreshLoop();
+        viewAnimatorRoot.setDisplayedChild(VIEW_WAITING);
     }
 
     @Override
@@ -183,6 +221,9 @@ public class LichessLobbyActivity extends LichessBaseActivity
         super.onResume();
         startLobbyRefreshLoop();
         updateRequestButtons();
+        if (isLobbyVisible()) {
+            showLinkedChallenge();
+        }
     }
 
     @Override
@@ -209,6 +250,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        state.putParcelable("pendingLoginData", session.getPendingData());
         state.putString(
                 LinkActivity.EXTRA_USER, getIntent().getStringExtra(LinkActivity.EXTRA_USER));
     }
@@ -224,6 +266,10 @@ public class LichessLobbyActivity extends LichessBaseActivity
         viewAnimatorRoot.setDisplayedChild(VIEW_LOBBY);
         startLobbyRefreshLoop();
         updateRequestButtons();
+        lichessApi.event();
+        lichessApi.refreshChallenges();
+        lichessApi.refreshIncomingChallenges();
+        openPendingGameStart();
         showLinkedChallenge();
     }
 
@@ -265,7 +311,8 @@ public class LichessLobbyActivity extends LichessBaseActivity
     }
 
     private boolean isLobbyVisible() {
-        return session.isConnected()
+        return isLichessResumed()
+                && session.isConnected()
                 && lichessApi != null
                 && viewAnimatorRoot != null
                 && viewAnimatorRoot.getDisplayedChild() == VIEW_LOBBY;
@@ -285,6 +332,9 @@ public class LichessLobbyActivity extends LichessBaseActivity
     }
 
     protected void openChallengeDialog(int requestCode) {
+        if (!isLobbyVisible()) {
+            return;
+        }
         ChallengeDialog dlg = new ChallengeDialog(this, this, requestCode, getPrefs());
         dlg.show();
     }
@@ -298,6 +348,9 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
     @Override
     public void onAuthenticate(String user) {
+        if (!isLichessResumed()) {
+            return;
+        }
         Log.d(TAG, "onAuthenticate " + user);
         if (user != null) {
             textViewHandle.setText(user);
@@ -370,25 +423,53 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
     @Override
     public void onChallengeCancelled(Challenge challenge) {
+        super.onChallengeCancelled(challenge);
         showLobbyMessage(
                 getString(R.string.lichess_challenge_by_cancelled, challenge.challenger.name));
     }
 
     @Override
     public void onChallengeDeclined(Challenge challenge) {
+        super.onChallengeDeclined(challenge);
         showLobbyMessage(
                 getString(R.string.lichess_challenge_by_declined, challenge.destUser.name));
     }
 
     @Override
-    public void onMyChallengeCancelled() {
-        buttonChallenge.setEnabled(true);
-        showLobbyUpdate(R.string.lichess_my_challenge_closed);
+    public void onLobbyRequestsChanged() {
+        updateRequestButtons();
+    }
+
+    @Override
+    public void onChallengesCancelled(int count) {
+        updateRequestButtons();
+        showLobbyUpdate(
+                count == 1
+                        ? R.string.lichess_challenge_cancelled
+                        : R.string.lichess_challenges_cancelled);
+    }
+
+    @Override
+    public void onChallengeCancellationFailed(String error) {
+        updateRequestButtons();
+        showRequestError(R.string.lichess_challenge_cancel_failed, error);
+    }
+
+    @Override
+    public void onChallengeRecoveryFailed(String error) {
+        updateRequestButtons();
+        showRequestError(R.string.lichess_challenge_check_failed, error);
+    }
+
+    @Override
+    public void onSeekCancelled() {
+        updateRequestButtons();
+        showLobbyUpdate(R.string.lichess_seek_cancelled);
     }
 
     @Override
     public void onMySeekCancelled() {
-        buttonSeek.setEnabled(true);
+        updateRequestButtons();
         showLobbyUpdate(R.string.lichess_my_seek_closed);
     }
 
@@ -406,13 +487,13 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
     @Override
     public void onChallengeFailed(String error) {
-        buttonChallenge.setEnabled(true);
+        updateRequestButtons();
         showRequestError(R.string.lichess_challenge_failed, error);
     }
 
     @Override
     public void onSeekFailed(String error) {
-        buttonSeek.setEnabled(true);
+        updateRequestButtons();
         showRequestError(R.string.lichess_seek_failed, error);
     }
 
@@ -422,9 +503,49 @@ public class LichessLobbyActivity extends LichessBaseActivity
     }
 
     private void updateRequestButtons() {
-        if (lichessApi != null) {
-            buttonChallenge.setEnabled(!lichessApi.isChallengePending());
-            buttonSeek.setEnabled(!lichessApi.isSeekPending());
+        if (lichessApi == null) {
+            return;
+        }
+        buttonChallenge.setEnabled(true);
+        buttonSeek.setEnabled(!lichessApi.isSeekPending());
+        int count = lichessApi.pendingChallengeCount();
+        boolean checking = lichessApi.isCheckingChallenges();
+        boolean cancelling = lichessApi.isCancellingChallenges();
+        boolean showCancel = count > 0 || checking || cancelling;
+        buttonCancelChallenges.setVisibility(showCancel ? View.VISIBLE : View.GONE);
+        if (showCancel) {
+            int title;
+            if (cancelling) {
+                title =
+                        count > 1
+                                ? R.string.lichess_challenges_cancelling
+                                : R.string.lichess_challenge_cancelling;
+            } else if (checking) {
+                title =
+                        count > 1
+                                ? R.string.lichess_challenges_checking
+                                : R.string.lichess_challenge_checking;
+            } else if (lichessApi.needsChallengeCheck()) {
+                title = R.string.lichess_challenges_check;
+            } else {
+                title =
+                        count == 1
+                                ? R.string.lichess_cancel_challenge
+                                : R.string.lichess_cancel_challenges;
+            }
+            bindLobbyTile(R.id.ButtonCancelChallenges, title, R.drawable.people_minus);
+            buttonCancelChallenges.setEnabled(!checking && !cancelling);
+        }
+        boolean showCancelSeek = lichessApi.isSeekActive() || lichessApi.isSeekCancelling();
+        buttonCancelSeek.setVisibility(showCancelSeek ? View.VISIBLE : View.GONE);
+        if (showCancelSeek) {
+            bindLobbyTile(
+                    R.id.ButtonCancelSeek,
+                    lichessApi.isSeekCancelling()
+                            ? R.string.lichess_seek_cancelling
+                            : R.string.lichess_cancel_seek,
+                    R.drawable.sign_stop);
+            buttonCancelSeek.setEnabled(!lichessApi.isSeekCancelling());
         }
     }
 
@@ -474,11 +595,10 @@ public class LichessLobbyActivity extends LichessBaseActivity
             }
             return;
         }
-        if (data == null) {
+        if (data == null || !isLobbyVisible()) {
             return;
         }
         if (requestCode == ChallengeDialog.REQUEST_CHALLENGE) {
-            buttonChallenge.setEnabled(false);
             showLobbyUpdate(R.string.lichess_challenge_sending);
             lichessApi.challenge(data);
         } else {

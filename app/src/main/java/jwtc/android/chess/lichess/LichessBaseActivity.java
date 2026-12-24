@@ -3,8 +3,15 @@ package jwtc.android.chess.lichess;
 import android.content.Intent;
 import android.util.Log;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.BaseActivity;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.lichess.models.Challenge;
 
 /**
@@ -24,6 +31,39 @@ public abstract class LichessBaseActivity extends BaseActivity
 
     protected final LichessSession session = new LichessSession(this);
     protected LichessApi lichessApi;
+    private boolean lichessResumed;
+    private final Map<String, AlertDialog> incomingDialogs = new HashMap<>();
+    private final Set<String> dismissedIncoming = new HashSet<>();
+
+    protected final boolean isLichessResumed() {
+        return lichessResumed;
+    }
+
+    private void dismissIncomingDialogs() {
+        for (AlertDialog dialog : new ArrayList<>(incomingDialogs.values())) {
+            dialog.dismiss();
+        }
+        incomingDialogs.clear();
+    }
+
+    @Override
+    public void onIncomingChallengeClosed(String id) {
+        dismissedIncoming.remove(id);
+        AlertDialog dialog = incomingDialogs.remove(id);
+        if (dialog != null) {
+            dialog.dismiss();
+        }
+    }
+
+    @Override
+    public void onChallengeCancelled(Challenge challenge) {
+        onIncomingChallengeClosed(challenge.id);
+    }
+
+    @Override
+    public void onChallengeDeclined(Challenge challenge) {
+        onIncomingChallengeClosed(challenge.id);
+    }
 
     @Override
     protected void onStart() {
@@ -38,18 +78,21 @@ public abstract class LichessBaseActivity extends BaseActivity
     @Override
     protected void onResume() {
         super.onResume();
+        lichessResumed = true;
+        dismissedIncoming.clear();
         if (lichessApi != null) {
-            lichessApi.setApiListener(this);
-            openPendingGameStart();
+            resumeLichessApi();
         }
     }
 
     @Override
     protected void onPause() {
-        super.onPause();
+        lichessResumed = false;
+        dismissIncomingDialogs();
         if (lichessApi != null) {
-            lichessApi.setApiListener(null);
+            lichessApi.clearApiListener(this);
         }
+        super.onPause();
     }
 
     @Override
@@ -62,22 +105,29 @@ public abstract class LichessBaseActivity extends BaseActivity
     @Override
     public void onLichessApiReady(LichessApi api) {
         lichessApi = api;
+        if (lichessResumed) {
+            resumeLichessApi();
+        }
+    }
+
+    protected void resumeLichessApi() {
         lichessApi.setApiListener(this);
-        // The shared api is (re)created unauthenticated when the service starts. Only once it has a
-        // user may this screen load. If it isn't authenticated yet, restore tokens (async) and let
-        // onAuthenticate drive onLichessApiConnected; on failure we finish back to the lobby.
-        if (api.getUser() != null) {
-            onLichessApiConnected(api);
-            openPendingGameStart();
+        if (lichessApi.getUser() != null) {
+            onAuthenticate(lichessApi.getUser());
         } else {
-            api.resume();
+            lichessApi.resume();
         }
     }
 
     @Override
     public void onAuthenticate(String user) {
+        if (!lichessResumed) {
+            return;
+        }
         if (user != null && lichessApi != null) {
             onLichessApiConnected(lichessApi);
+            lichessApi.event();
+            lichessApi.refreshIncomingChallenges();
             openPendingGameStart();
         } else {
             // No session; the lobby owns login, so bail back to it.
@@ -88,8 +138,10 @@ public abstract class LichessBaseActivity extends BaseActivity
     @Override
     public void onLichessApiLost() {
         if (lichessApi != null) {
-            lichessApi.setApiListener(null);
+            lichessApi.clearApiListener(this);
         }
+        lichessApi = null;
+        dismissIncomingDialogs();
     }
 
     /** The shared api is connected and authenticated. Subclasses load their data here. */
@@ -100,7 +152,7 @@ public abstract class LichessBaseActivity extends BaseActivity
         openPendingGameStart();
     }
 
-    private void openPendingGameStart() {
+    protected final void openPendingGameStart() {
         if (lichessApi == null) {
             return;
         }
@@ -127,6 +179,16 @@ public abstract class LichessBaseActivity extends BaseActivity
 
     @Override
     public void onChallenge(Challenge challenge) {
+        if (!lichessResumed
+                || lichessApi == null
+                || incomingDialogs.containsKey(challenge.id)
+                || dismissedIncoming.contains(challenge.id)
+                || challenge.challenger == null
+                || challenge.timeControl == null
+                || challenge.variant == null) {
+            return;
+        }
+        final LichessApi api = lichessApi;
         int minutes = challenge.timeControl.limit / 60;
         String message =
                 challenge.challenger.name
@@ -152,11 +214,40 @@ public abstract class LichessBaseActivity extends BaseActivity
                                 ? getString(R.string.lichess_challenge_dialog_message_rated)
                                 : getString(R.string.lichess_challenge_dialog_message_unrated));
 
-        openConfirmDialog(
-                message,
-                getString(R.string.lichess_challenge_dialog_button_accept),
-                getString(R.string.lichess_challenge_dialog_button_decline),
-                () -> lichessApi.acceptChallenge(challenge),
-                () -> lichessApi.declineChallenge(challenge));
+        AlertDialog dialog =
+                new ChessAlertDialogBuilder(this)
+                        .setMessage(message)
+                        .setPositiveButton(
+                                R.string.lichess_challenge_dialog_button_accept,
+                                (ignored, which) -> {
+                                    if (lichessResumed
+                                            && lichessApi == api
+                                            && api.isIncomingChallengePending(challenge.id)) {
+                                        api.acceptChallenge(challenge);
+                                    }
+                                })
+                        .setNegativeButton(
+                                R.string.lichess_challenge_dialog_button_decline,
+                                (ignored, which) -> {
+                                    if (lichessResumed
+                                            && lichessApi == api
+                                            && api.isIncomingChallengePending(challenge.id)) {
+                                        api.declineChallenge(challenge);
+                                    }
+                                })
+                        .create();
+        dialog.setOnDismissListener(
+                ignored -> {
+                    if (incomingDialogs.get(challenge.id) == dialog) {
+                        incomingDialogs.remove(challenge.id);
+                        if (lichessResumed
+                                && lichessApi == api
+                                && api.isIncomingChallengePending(challenge.id)) {
+                            dismissedIncoming.add(challenge.id);
+                        }
+                    }
+                });
+        incomingDialogs.put(challenge.id, dialog);
+        dialog.show();
     }
 }

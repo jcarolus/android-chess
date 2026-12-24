@@ -13,7 +13,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import jwtc.android.chess.helpers.Utils;
 import okhttp3.Call;
@@ -31,6 +35,7 @@ public class Auth {
     private static final String[] SCOPES =
             new String[] {
                 "board:play",
+                "challenge:read",
                 "puzzle:read",
                 "puzzle:write",
                 "tournament:write",
@@ -61,12 +66,14 @@ public class Auth {
                     .readTimeout(0, TimeUnit.MILLISECONDS) // infinite timeout
                     .build();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
-    NdJsonStream.Stream eventStream,
-            gameStream,
-            challengeStream,
-            seekStream,
-            swissListStream,
-            swissResultsStream;
+    NdJsonStream.Stream eventStream, gameStream, seekStream, swissListStream, swissResultsStream;
+    private final Set<NdJsonStream.Stream> challengeStreams = new HashSet<>();
+    private final Map<String, NdJsonStream.Stream> challengeStreamsById = new HashMap<>();
+    private final OkHttpClient challengeClient =
+            httpClient.newBuilder().callTimeout(30, TimeUnit.SECONDS).build();
+    private static final String KEY_CHALLENGE_READ = "challenge_read_authorized";
+    private Object loginRequest;
+    private static final String KEY_LAST_LOGIN_STATE = "last_login_state";
     private String accessToken, refreshToken;
     Long expiresAt;
 
@@ -102,6 +109,9 @@ public class Auth {
     }
 
     public void logout() {
+        loginRequest = null;
+        accessToken = null;
+        refreshToken = null;
         // /api/token`, { method: 'DELETE' });
         clearTokens();
     }
@@ -133,12 +143,27 @@ public class Auth {
     public void handleLoginResponse(
             Intent data, OAuth2AuthCodePKCE.Callback<String, Exception> callback) {
         Log.d(TAG, "handleLoginResponse");
+        final Object request = new Object();
+        loginRequest = request;
+        net.openid.appauth.AuthorizationResponse response =
+                data == null ? null : net.openid.appauth.AuthorizationResponse.fromIntent(data);
+        final String state = response == null ? null : response.state;
+        SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (state != null && state.equals(prefs.getString(KEY_LAST_LOGIN_STATE, null))) {
+            // A saved activity result may already have completed before activity recreation.
+            restoreTokens();
+            authenticateWithToken(callback);
+            return;
+        }
 
         oauth.handleAuthResponse(
                 data,
                 new OAuth2AuthCodePKCE.Callback<net.openid.appauth.TokenResponse, Exception>() {
                     @Override
                     public void onSuccess(net.openid.appauth.TokenResponse result) {
+                        if (loginRequest != request) {
+                            return;
+                        }
                         Log.d(TAG, "handleLoginResponse.onSuccess");
 
                         accessToken = result.accessToken;
@@ -146,7 +171,7 @@ public class Auth {
                         expiresAt = result.accessTokenExpirationTime;
 
                         saveTokens();
-
+                        prefs.edit().putString(KEY_LAST_LOGIN_STATE, state).apply();
                         authenticate(callback);
                     }
 
@@ -165,7 +190,8 @@ public class Auth {
     }
 
     public void challenge(Map<String, Object> payload, AuthResponseHandler responseHandler) {
-        Object usernameValue = payload.get("username");
+        Map<String, Object> body = new HashMap<>(payload);
+        Object usernameValue = body.remove("username");
         String username =
                 usernameValue instanceof String
                         ? Utils.getTrimmedOrNull((String) usernameValue)
@@ -174,35 +200,32 @@ public class Auth {
             mainHandler.post(() -> responseHandler.onClose(false));
             return;
         }
-        payload.remove("username");
-        payload.put("keepAliveStream", true);
-
-        if (challengeStream != null) {
-            challengeStream.close();
-        }
+        body.put("keepAliveStream", true);
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
                         "/api/challenge/" + username,
-                        payload,
+                        body,
                         new NdJsonStream.Handler() {
                             @Override
-                            public void onOpen() {
+                            public void onResponse(JsonObject result) {
                                 mainHandler.post(
                                         () -> {
-                                            if (challengeStream == self[0]) {
-                                                responseHandler.onOpen();
+                                            if (!challengeStreams.contains(self[0])) {
+                                                return;
                                             }
-                                        });
-                            }
-
-                            @Override
-                            public void onResponse(JsonObject jsonObject) {
-                                mainHandler.post(
-                                        () -> {
-                                            if (challengeStream == self[0]) {
-                                                responseHandler.onResponse(jsonObject);
+                                            JsonObject detail =
+                                                    result.has("challenge")
+                                                                    && result.get("challenge")
+                                                                            .isJsonObject()
+                                                            ? result.getAsJsonObject("challenge")
+                                                            : result;
+                                            if (detail.has("id")
+                                                    && detail.get("id").isJsonPrimitive()) {
+                                                challengeStreamsById.put(
+                                                        detail.get("id").getAsString(), self[0]);
                                             }
+                                            responseHandler.onResponse(result);
                                         });
                             }
 
@@ -215,19 +238,109 @@ public class Auth {
                             public void onClose(boolean success, String error) {
                                 mainHandler.post(
                                         () -> {
-                                            if (challengeStream != null
-                                                    && challengeStream != self[0]) {
-                                                // Replaced by a newer stream; this close is
-                                                // intentional.
+                                            if (!challengeStreams.remove(self[0])) {
                                                 return;
                                             }
-                                            challengeStream = null;
-                                            responseHandler.onClose(
-                                                    success || self[0].isCanceled(), error);
+                                            challengeStreamsById
+                                                    .values()
+                                                    .removeIf(stream -> stream == self[0]);
+                                            responseHandler.onClose(success, error);
                                         });
                             }
                         });
-        challengeStream = self[0];
+        challengeStreams.add(self[0]);
+    }
+
+    public Set<String> savedChallengeIds(String account) {
+        return new HashSet<>(
+                context.getSharedPreferences("LichessChallenges", Context.MODE_PRIVATE)
+                        .getStringSet(account.toLowerCase(Locale.ROOT), new HashSet<>()));
+    }
+
+    public void saveChallengeIds(String account, Set<String> ids) {
+        context.getSharedPreferences("LichessChallenges", Context.MODE_PRIVATE)
+                .edit()
+                .putStringSet(account.toLowerCase(Locale.ROOT), new HashSet<>(ids))
+                .apply();
+    }
+
+    public void challengeStatus(
+            String id, OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        challengeRequest(id, false, callback);
+    }
+
+    public void cancelChallenge(
+            String id, OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        challengeRequest(id, true, callback);
+    }
+
+    public void closeChallengeStream(String id) {
+        NdJsonStream.Stream stream = challengeStreamsById.remove(id);
+        if (stream != null) {
+            challengeStreams.remove(stream);
+            stream.close();
+        }
+    }
+
+    private void challengeRequest(
+            String id,
+            boolean cancel,
+            OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
+        Request.Builder request =
+                new Request.Builder()
+                        .url(
+                                okhttp3.HttpUrl.get(LICHESS_HOST)
+                                        .newBuilder()
+                                        .addPathSegment("api")
+                                        .addPathSegment("challenge")
+                                        .addPathSegment(id)
+                                        .addPathSegment(cancel ? "cancel" : "show")
+                                        .build())
+                        .header("Authorization", "Bearer " + accessToken)
+                        .header("Accept", "application/json");
+        if (cancel) {
+            request.post(RequestBody.create(new byte[0]));
+        }
+        challengeClient
+                .newCall(request.build())
+                .enqueue(
+                        new Callback() {
+                            @Override
+                            public void onFailure(Call call, IOException exception) {
+                                mainHandler.post(() -> callback.onError(new JsonObject()));
+                            }
+
+                            @Override
+                            public void onResponse(Call call, Response response) {
+                                try (Response closedResponse = response) {
+                                    JsonObject result;
+                                    String body = response.body().string();
+                                    try {
+                                        result =
+                                                body.trim().isEmpty()
+                                                        ? new JsonObject()
+                                                        : JsonParser.parseString(body)
+                                                                .getAsJsonObject();
+                                    } catch (RuntimeException exception) {
+                                        if (response.isSuccessful()) {
+                                            mainHandler.post(
+                                                    () -> callback.onError(new JsonObject()));
+                                            return;
+                                        }
+                                        result = new JsonObject();
+                                    }
+                                    final JsonObject data = result;
+                                    if (response.isSuccessful()) {
+                                        mainHandler.post(() -> callback.onSuccess(data));
+                                    } else {
+                                        data.addProperty("httpStatus", response.code());
+                                        mainHandler.post(() -> callback.onError(data));
+                                    }
+                                } catch (IOException exception) {
+                                    mainHandler.post(() -> callback.onError(new JsonObject()));
+                                }
+                            }
+                        });
     }
 
     public void seek(Map<String, Object> payload, AuthResponseHandler responseHandler) {
@@ -281,13 +394,6 @@ public class Auth {
                             }
                         });
         seekStream = self[0];
-    }
-
-    public void cancelChallenge() {
-        if (challengeStream != null) {
-            challengeStream.close();
-            challengeStream = null;
-        }
     }
 
     public void cancelSeek() {
@@ -644,6 +750,7 @@ public class Auth {
     public void saveTokens() {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
+                .putBoolean(KEY_CHALLENGE_READ, true)
                 .putString(KEY_ACCESS_TOKEN, accessToken)
                 .putString(KEY_REFRESH_TOKEN, refreshToken)
                 .putLong(KEY_EXPIRES_AT, expiresAt != null ? expiresAt : 0L)
@@ -656,7 +763,10 @@ public class Auth {
 
     public void restoreTokens() {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        accessToken = prefs.getString(KEY_ACCESS_TOKEN, null);
+        accessToken =
+                prefs.getBoolean(KEY_CHALLENGE_READ, false)
+                        ? prefs.getString(KEY_ACCESS_TOKEN, null)
+                        : null;
         expiresAt = prefs.getLong(KEY_EXPIRES_AT, 0L);
         if (expiresAt > 0 && System.currentTimeMillis() > expiresAt) {
             accessToken = null; // expired, force refresh or re-login
@@ -670,9 +780,11 @@ public class Auth {
             eventStream.close();
             eventStream = null;
         }
-        if (challengeStream != null) {
-            challengeStream.close();
-            challengeStream = null;
+        Set<NdJsonStream.Stream> streams = new HashSet<>(challengeStreams);
+        challengeStreams.clear();
+        challengeStreamsById.clear();
+        for (NdJsonStream.Stream stream : streams) {
+            stream.close();
         }
         if (seekStream != null) {
             seekStream.close();
@@ -689,6 +801,7 @@ public class Auth {
     }
 
     public void destroy() {
+        loginRequest = null;
         closeStreams();
         oauth.dispose();
     }

@@ -279,7 +279,7 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onLichessApiLost() {
         moveEntry.update(null, null);
         if (lichessApi != null) {
-            lichessApi.setApiListener(null);
+            lichessApi.clearApiListener(this);
         }
     }
 
@@ -390,7 +390,7 @@ public class LichessGameActivity extends ChessBoardActivity
                     lichessApi.getUser() != null
                             && currentGameId != null
                             && !lichessApi.isGameFinished(currentGameId);
-            lichessApi.setApiListener(null);
+            lichessApi.clearApiListener(this);
         }
         SharedPreferences.Editor editor = getPrefs().edit();
         editor.putBoolean("lichess_confirm_moves", switchConfirmMoves.isChecked());

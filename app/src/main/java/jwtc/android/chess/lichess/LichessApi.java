@@ -336,6 +336,8 @@ public class LichessApi extends GameApi {
 
         default void onChallenge(Challenge challenge) {}
 
+        default void onIncomingChallengeClosed(String id) {}
+
         default void onChallengeCancelled(Challenge challenge) {}
 
         default void onChallengeDeclined(Challenge challenge) {}
@@ -348,7 +350,15 @@ public class LichessApi extends GameApi {
 
         default void onSeekFailed(String error) {}
 
-        default void onMyChallengeCancelled() {}
+        default void onLobbyRequestsChanged() {}
+
+        default void onChallengesCancelled(int count) {}
+
+        default void onChallengeCancellationFailed(String error) {}
+
+        default void onChallengeRecoveryFailed(String error) {}
+
+        default void onSeekCancelled() {}
 
         default void onMySeekCancelled() {}
 
@@ -402,6 +412,8 @@ public class LichessApi extends GameApi {
     private boolean puzzleMoveFailed;
     private final Handler puzzleHandler = new Handler(Looper.getMainLooper());
     private String user;
+    private boolean destroyed;
+    private Object authenticationRequest;
 
     public LichessApi() {
         super();
@@ -415,7 +427,18 @@ public class LichessApi extends GameApi {
         this.apiListener = apiListener;
     }
 
+    public void clearApiListener(LichessApiListener listener) {
+        if (apiListener == listener) {
+            apiListener = null;
+        }
+    }
+
     public void resume() {
+        if (destroyed) {
+            return;
+        }
+        final Object request = new Object();
+        authenticationRequest = request;
         Log.d(TAG, "resume");
 
         auth.restoreTokens();
@@ -427,12 +450,18 @@ public class LichessApi extends GameApi {
                     new OAuth2AuthCodePKCE.Callback<String, Exception>() {
                         @Override
                         public void onSuccess(String result) {
+                            if (destroyed || authenticationRequest != request) {
+                                return;
+                            }
                             Log.d(TAG, "Logged in with token");
                             onAuthenticate(result);
                         }
 
                         @Override
                         public void onError(Exception e) {
+                            if (destroyed || authenticationRequest != request) {
+                                return;
+                            }
                             Log.d(TAG, "Auth failed: " + e.getMessage());
                             onAuthenticate(null);
                         }
@@ -447,7 +476,14 @@ public class LichessApi extends GameApi {
     }
 
     void destroy() {
+        destroyed = true;
+        authenticationRequest = null;
         apiListener = null;
+        incomingChallenges = new IncomingChallenges();
+        checkingIncomingChallenges = false;
+        outgoingChallenges = null;
+        seekRequest = null;
+        user = null;
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
@@ -455,24 +491,46 @@ public class LichessApi extends GameApi {
     }
 
     public void logout() {
+        authenticationRequest = null;
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
+        incomingChallenges = new IncomingChallenges();
+        checkingIncomingChallenges = false;
+        outgoingChallenges = null;
+        seekRequest = null;
+        checkingChallenges = false;
+        cancellingChallenges = false;
+        challengeCheckNeeded = false;
+        seekPending = false;
+        seekActive = false;
+        seekCancelling = false;
+        user = null;
+        eventStreamOpen = false;
+        this.auth.closeStreams();
         this.auth.logout();
     }
 
     public void handleLoginData(Intent data) {
+        final Object request = new Object();
+        authenticationRequest = request;
         auth.handleLoginResponse(
                 data,
                 new OAuth2AuthCodePKCE.Callback<String, Exception>() {
                     @Override
                     public void onSuccess(String result) {
+                        if (destroyed || authenticationRequest != request) {
+                            return;
+                        }
                         Log.d(TAG, "Logged in!" + result);
                         onAuthenticate(result);
                     }
 
                     @Override
                     public void onError(Exception e) {
+                        if (destroyed || authenticationRequest != request) {
+                            return;
+                        }
                         Log.d(TAG, "Auth failed: " + e.getMessage());
                         onAuthenticate(null);
                     }
@@ -485,10 +543,14 @@ public class LichessApi extends GameApi {
             return;
         }
         eventStreamOpen = true;
+        final String account = user;
         this.auth.event(
                 new Auth.AuthResponseHandler() {
                     @Override
                     public void onResponse(JsonObject jsonObject) {
+                        if (!account.equals(user)) {
+                            return;
+                        }
                         String type = jsonObject.get("type").getAsString();
                         Log.d(TAG, "event " + jsonObject.get("type").getAsString());
                         if (type.equals("gameStart")) {
@@ -504,6 +566,8 @@ public class LichessApi extends GameApi {
                             // false and would
                             // 4xx on the game stream. Treat a missing compat as compatible so
                             // nothing else breaks.
+                            closeIncomingChallenge(ongoingGame.gameId);
+                            removeOutgoingChallenge(ongoingGame.gameId);
                             boolean boardCompatible =
                                     ongoingGame.compat == null || ongoingGame.compat.board;
                             if (queuePendingGameStart(ongoingGame.gameId, boardCompatible)
@@ -518,11 +582,16 @@ public class LichessApi extends GameApi {
                                             .fromJson(
                                                     jsonObject.get("challenge").getAsJsonObject(),
                                                     Challenge.class);
-                            if (apiListener != null
-                                    && !user.equals(challenge.challenger.id)
+                            if (challenge != null
+                                    && challenge.challenger != null
+                                    && !user.equalsIgnoreCase(challenge.challenger.id)
+                                    && challenge.variant != null
                                     && LichessVariant.isSupported(challenge.variant.key)) {
-                                // ignore own challenge and variants we do not support
-                                apiListener.onChallenge(challenge);
+                                incomingChallenges.receive(challenge);
+                                if (apiListener != null
+                                        && incomingChallenges.contains(challenge.id)) {
+                                    apiListener.onChallenge(challenge);
+                                }
                             }
                         } else if (type.equals("challengeCanceled")) {
                             Challenge challenge =
@@ -530,7 +599,12 @@ public class LichessApi extends GameApi {
                                             .fromJson(
                                                     jsonObject.get("challenge").getAsJsonObject(),
                                                     Challenge.class);
-                            if (apiListener != null) {
+                            closeIncomingChallenge(challenge.id);
+                            removeOutgoingChallenge(challenge.id);
+                            if (apiListener != null
+                                    && user != null
+                                    && challenge.challenger != null
+                                    && !user.equalsIgnoreCase(challenge.challenger.id)) {
                                 apiListener.onChallengeCancelled(challenge);
                             }
                         } else if (type.equals("challengeDeclined")) {
@@ -539,6 +613,8 @@ public class LichessApi extends GameApi {
                                             .fromJson(
                                                     jsonObject.get("challenge").getAsJsonObject(),
                                                     Challenge.class);
+                            closeIncomingChallenge(challenge.id);
+                            removeOutgoingChallenge(challenge.id);
                             if (apiListener != null
                                     && user != null
                                     && challenge.challenger != null
@@ -552,6 +628,9 @@ public class LichessApi extends GameApi {
 
                     @Override
                     public void onClose(boolean success) {
+                        if (!account.equals(user)) {
+                            return;
+                        }
                         eventStreamOpen = false;
                         Log.d(TAG, "event closed " + success);
                         if (apiListener != null && !success) {
@@ -589,35 +668,270 @@ public class LichessApi extends GameApi {
                 });
     }
 
-    private boolean challengePending;
-    private boolean seekPending;
+    private IncomingChallenges incomingChallenges = new IncomingChallenges();
+    private boolean checkingIncomingChallenges;
 
-    public boolean isChallengePending() {
-        return challengePending;
+    public boolean isIncomingChallengePending(String id) {
+        return incomingChallenges.contains(id);
+    }
+
+    private void closeIncomingChallenge(String id) {
+        if (incomingChallenges.remove(id) && apiListener != null) {
+            apiListener.onIncomingChallengeClosed(id);
+        }
+    }
+
+    public void refreshIncomingChallenges() {
+        if (user == null || checkingIncomingChallenges) {
+            return;
+        }
+        final IncomingChallenges current = incomingChallenges;
+        final java.util.Iterator<Challenge> pending = current.snapshot().iterator();
+        if (!pending.hasNext()) {
+            return;
+        }
+        checkingIncomingChallenges = true;
+        class Recovery {
+            void next() {
+                if (incomingChallenges != current) {
+                    return;
+                }
+                Challenge candidate = null;
+                while (pending.hasNext() && candidate == null) {
+                    Challenge next = pending.next();
+                    if (current.isCurrent(next)) {
+                        candidate = next;
+                    }
+                }
+                if (candidate == null) {
+                    checkingIncomingChallenges = false;
+                    return;
+                }
+                final Challenge expected = candidate;
+                auth.challengeStatus(
+                        expected.id,
+                        new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
+                            @Override
+                            public void onSuccess(JsonObject result) {
+                                if (incomingChallenges != current) {
+                                    return;
+                                }
+                                try {
+                                    Challenge checked = OutgoingChallenges.fromResponse(result);
+                                    if (current.reconcile(expected, checked)
+                                            && apiListener != null) {
+                                        if (current.contains(expected.id)) {
+                                            apiListener.onChallenge(checked);
+                                        } else {
+                                            apiListener.onIncomingChallengeClosed(expected.id);
+                                        }
+                                    }
+                                } catch (RuntimeException exception) {
+                                    // Invalid responses cannot restore an actionable prompt.
+                                }
+                                next();
+                            }
+
+                            @Override
+                            public void onError(JsonObject result) {
+                                if (incomingChallenges != current) {
+                                    return;
+                                }
+                                if (current.isCurrent(expected)
+                                        && result.has("httpStatus")
+                                        && result.get("httpStatus").getAsInt() == 404) {
+                                    closeIncomingChallenge(expected.id);
+                                }
+                                next();
+                            }
+                        });
+            }
+        }
+        new Recovery().next();
+    }
+
+    private OutgoingChallenges outgoingChallenges;
+    private boolean checkingChallenges;
+    private boolean challengeCheckNeeded;
+    private boolean cancellingChallenges;
+    private boolean seekPending;
+    private boolean seekActive;
+    private boolean seekCancelling;
+    private Object seekRequest;
+
+    public int pendingChallengeCount() {
+        return outgoingChallenges == null ? 0 : outgoingChallenges.size();
+    }
+
+    public boolean isCheckingChallenges() {
+        return checkingChallenges;
+    }
+
+    public boolean needsChallengeCheck() {
+        return challengeCheckNeeded;
+    }
+
+    public boolean isCancellingChallenges() {
+        return cancellingChallenges;
     }
 
     public boolean isSeekPending() {
         return seekPending;
     }
 
+    public boolean isSeekActive() {
+        return seekActive;
+    }
+
+    public boolean isSeekCancelling() {
+        return seekCancelling;
+    }
+
+    private void lobbyRequestsChanged() {
+        if (apiListener != null) {
+            apiListener.onLobbyRequestsChanged();
+        }
+    }
+
+    private void saveChallenges() {
+        if (outgoingChallenges != null) {
+            auth.saveChallengeIds(outgoingChallenges.account, outgoingChallenges.snapshot());
+        }
+    }
+
+    private void removeOutgoingChallenge(String id) {
+        if (outgoingChallenges != null && outgoingChallenges.remove(id)) {
+            auth.closeChallengeStream(id);
+            saveChallenges();
+            lobbyRequestsChanged();
+        }
+    }
+
+    private static String requestError(JsonObject result) {
+        return result.has("error") && result.get("error").isJsonPrimitive()
+                ? result.get("error").getAsString()
+                : null;
+    }
+
+    public void refreshChallenges() {
+        refreshChallenges(true);
+    }
+
+    private void refreshChallenges(boolean reportFailure) {
+        final OutgoingChallenges current = outgoingChallenges;
+        if (current == null || checkingChallenges || cancellingChallenges) {
+            return;
+        }
+        final java.util.Iterator<String> ids = current.snapshot().iterator();
+        if (!ids.hasNext()) {
+            challengeCheckNeeded = false;
+            lobbyRequestsChanged();
+            return;
+        }
+        checkingChallenges = true;
+        lobbyRequestsChanged();
+        // Check saved challenges one at a time to avoid bursts of requests.
+        class Recovery {
+            private boolean failed;
+            private String error;
+
+            void next() {
+                if (outgoingChallenges != current) {
+                    return;
+                }
+                if (!ids.hasNext()) {
+                    saveChallenges();
+                    checkingChallenges = false;
+                    challengeCheckNeeded = failed;
+                    lobbyRequestsChanged();
+                    if (failed && reportFailure && apiListener != null) {
+                        apiListener.onChallengeRecoveryFailed(error);
+                    }
+                    return;
+                }
+                String id = ids.next();
+                auth.challengeStatus(
+                        id,
+                        new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
+                            @Override
+                            public void onSuccess(JsonObject result) {
+                                if (outgoingChallenges != current) {
+                                    return;
+                                }
+                                try {
+                                    if (current.contains(id)
+                                            && !current.reconcile(
+                                                    id, OutgoingChallenges.fromResponse(result))) {
+                                        failed = true;
+                                    }
+                                    if (!current.contains(id)) {
+                                        auth.closeChallengeStream(id);
+                                    }
+                                } catch (RuntimeException exception) {
+                                    failed = true;
+                                }
+                                saveChallenges();
+                                next();
+                            }
+
+                            @Override
+                            public void onError(JsonObject result) {
+                                if (outgoingChallenges != current) {
+                                    return;
+                                }
+                                if (result.has("httpStatus")
+                                        && result.get("httpStatus").getAsInt() == 404) {
+                                    current.remove(id);
+                                    auth.closeChallengeStream(id);
+                                } else if (current.contains(id)) {
+                                    failed = true;
+                                    error = requestError(result);
+                                }
+                                saveChallenges();
+                                next();
+                            }
+                        });
+            }
+        }
+        new Recovery().next();
+    }
+
     public void challenge(Map<String, Object> payload) {
-        challengePending = true;
+        final OutgoingChallenges current = outgoingChallenges;
+        if (current == null) {
+            return;
+        }
         this.auth.challenge(
                 payload,
                 new Auth.AuthResponseHandler() {
-                    private boolean posted;
+                    private String id;
                     private String responseError;
+                    private boolean finished;
 
                     @Override
                     public void onResponse(JsonObject result) {
-                        if (result.has("error") && result.get("error").isJsonPrimitive()) {
-                            responseError = result.get("error").getAsString();
-                        } else if (!posted
-                                && (result.has("challenge")
-                                        || (result.has("id") && result.has("challenger")))) {
-                            posted = true;
-                            if (apiListener != null) {
-                                apiListener.onChallengePosted();
+                        if (outgoingChallenges != current) {
+                            return;
+                        }
+                        if (result.has("error")) {
+                            responseError = requestError(result);
+                        } else if (result.has("done")) {
+                            finished = true;
+                            removeOutgoingChallenge(id);
+                        } else if (id == null) {
+                            try {
+                                Challenge challenge = OutgoingChallenges.fromResponse(result);
+                                if (current.add(challenge)
+                                        || (challenge != null && current.contains(challenge.id))) {
+                                    id = challenge.id;
+                                    saveChallenges();
+                                    lobbyRequestsChanged();
+                                    if (apiListener != null) {
+                                        apiListener.onChallengePosted();
+                                    }
+                                }
+                            } catch (RuntimeException exception) {
+                                // An unrecognized creation response cannot confirm submission.
                             }
                         }
                     }
@@ -629,22 +943,112 @@ public class LichessApi extends GameApi {
 
                     @Override
                     public void onClose(boolean success, String error) {
-                        challengePending = false;
-                        if (apiListener != null) {
-                            if (success && responseError == null) {
-                                apiListener.onMyChallengeCancelled();
-                            } else {
-                                apiListener.onChallengeFailed(
-                                        responseError != null ? responseError : error);
-                            }
+                        if (outgoingChallenges != current || finished) {
+                            return;
+                        }
+                        // Losing the keepalive stream does not cancel a challenge on the server.
+                        if (id != null && current.contains(id)) {
+                            challengeCheckNeeded = true;
+                            refreshChallenges(false);
+                        }
+                        if ((!success || id == null || responseError != null)
+                                && apiListener != null) {
+                            apiListener.onChallengeFailed(
+                                    responseError != null ? responseError : error);
                         }
                     }
                 });
     }
 
+    public void cancelChallenges() {
+        final OutgoingChallenges current = outgoingChallenges;
+        if (current == null || cancellingChallenges || checkingChallenges) {
+            return;
+        }
+        if (challengeCheckNeeded) {
+            refreshChallenges();
+            return;
+        }
+        final java.util.Iterator<String> ids = current.snapshot().iterator();
+        if (!ids.hasNext()) {
+            return;
+        }
+        cancellingChallenges = true;
+        lobbyRequestsChanged();
+        class Cancellation {
+            private int cancelled;
+            private boolean failed;
+            private String error;
+
+            void next() {
+                if (outgoingChallenges != current) {
+                    return;
+                }
+                String id = null;
+                while (ids.hasNext() && id == null) {
+                    String candidate = ids.next();
+                    if (current.contains(candidate)) {
+                        id = candidate;
+                    }
+                }
+                if (id == null) {
+                    cancellingChallenges = false;
+                    challengeCheckNeeded = failed;
+                    lobbyRequestsChanged();
+                    if (apiListener != null) {
+                        if (failed) {
+                            apiListener.onChallengeCancellationFailed(error);
+                        } else if (cancelled > 0) {
+                            apiListener.onChallengesCancelled(cancelled);
+                        }
+                    }
+                    if (failed) {
+                        refreshChallenges(false);
+                    }
+                    return;
+                }
+                final String requestedId = id;
+                auth.cancelChallenge(
+                        requestedId,
+                        new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
+                            @Override
+                            public void onSuccess(JsonObject result) {
+                                if (outgoingChallenges != current) {
+                                    return;
+                                }
+                                cancelled++;
+                                removeOutgoingChallenge(requestedId);
+                                next();
+                            }
+
+                            @Override
+                            public void onError(JsonObject result) {
+                                if (outgoingChallenges != current) {
+                                    return;
+                                }
+                                if (current.contains(requestedId)) {
+                                    failed = true;
+                                    error = requestError(result);
+                                }
+                                next();
+                            }
+                        });
+            }
+        }
+        new Cancellation().next();
+    }
+
     public void seek(Map<String, Object> payload) {
+        if (seekPending) {
+            return;
+        }
         boolean correspondence = payload.containsKey("days");
+        final Object request = new Object();
+        seekRequest = request;
         seekPending = true;
+        seekActive = false;
+        seekCancelling = false;
+        lobbyRequestsChanged();
         this.auth.seek(
                 payload,
                 new Auth.AuthResponseHandler() {
@@ -653,15 +1057,25 @@ public class LichessApi extends GameApi {
 
                     @Override
                     public void onOpen() {
+                        if (seekRequest != request) {
+                            return;
+                        }
                         // Real-time seeks keep the body open until pairing; HTTP acceptance is
                         // the confirmation that the seek was posted.
-                        if (!correspondence && apiListener != null) {
-                            apiListener.onSeekPosted();
+                        if (!correspondence) {
+                            seekActive = true;
+                            lobbyRequestsChanged();
+                            if (apiListener != null) {
+                                apiListener.onSeekPosted();
+                            }
                         }
                     }
 
                     @Override
                     public void onResponse(JsonObject result) {
+                        if (seekRequest != request) {
+                            return;
+                        }
                         if (result.has("error") && result.get("error").isJsonPrimitive()) {
                             responseError = result.get("error").getAsString();
                         } else if (result.has("id")) {
@@ -676,10 +1090,20 @@ public class LichessApi extends GameApi {
 
                     @Override
                     public void onClose(boolean success, String error) {
+                        if (seekRequest != request) {
+                            return;
+                        }
+                        seekRequest = null;
+                        boolean cancelled = seekCancelling;
                         seekPending = false;
+                        seekActive = false;
+                        seekCancelling = false;
+                        lobbyRequestsChanged();
                         if (apiListener != null) {
                             if (success && responseError == null && (!correspondence || posted)) {
-                                if (correspondence) {
+                                if (cancelled) {
+                                    apiListener.onSeekCancelled();
+                                } else if (correspondence) {
                                     apiListener.onSeekPosted();
                                 } else {
                                     apiListener.onMySeekCancelled();
@@ -1144,12 +1568,12 @@ public class LichessApi extends GameApi {
                 });
     }
 
-    public void cancelChallenge() {
-        this.auth.cancelChallenge();
-    }
-
     public void cancelSeek() {
-        this.auth.cancelSeek();
+        if (seekActive && !seekCancelling) {
+            seekCancelling = true;
+            lobbyRequestsChanged();
+            this.auth.cancelSeek();
+        }
     }
 
     public void acceptChallenge(Challenge challenge) {
@@ -1498,8 +1922,31 @@ public class LichessApi extends GameApi {
     }
 
     private void onAuthenticate(String result) {
+        if (destroyed) {
+            return;
+        }
+        if (result == null || (user != null && !user.equalsIgnoreCase(result))) {
+            incomingChallenges = new IncomingChallenges();
+            checkingIncomingChallenges = false;
+            outgoingChallenges = null;
+            seekRequest = null;
+            checkingChallenges = false;
+            cancellingChallenges = false;
+            challengeCheckNeeded = false;
+            seekPending = false;
+            seekActive = false;
+            seekCancelling = false;
+            eventStreamOpen = false;
+            auth.closeStreams();
+        }
         user = result;
         if (user != null) {
+            if (outgoingChallenges == null || !outgoingChallenges.account.equalsIgnoreCase(user)) {
+                outgoingChallenges = new OutgoingChallenges(user, auth.savedChallengeIds(user));
+                checkingChallenges = false;
+                cancellingChallenges = false;
+                challengeCheckNeeded = outgoingChallenges.size() > 0;
+            }
             event();
         }
         if (apiListener != null) {
