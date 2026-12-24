@@ -610,6 +610,9 @@ public class LichessSwissActivity extends LichessBaseActivity
             row.put("text_rank", "" + s.rank);
             String player =
                     s.title != null && !s.title.isEmpty() ? s.title + " " + s.username : s.username;
+            if (s.rating > 0) {
+                player += " (" + s.rating + ")";
+            }
             row.put("text_player", player);
             row.put("text_points", "" + s.points);
             mapSwissStandings.add(row);

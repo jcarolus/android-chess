@@ -192,12 +192,10 @@ public abstract class LichessBaseActivity extends BaseActivity
         int minutes = challenge.timeControl.limit / 60;
         String message =
                 challenge.challenger.name
-                        + (challenge.rated
-                                ? " "
-                                        + getString(
-                                                R.string.lichess_challenge_dialog_message_rating)
-                                        + "\n"
-                                : "\n")
+                        + (challenge.challenger.rating > 0
+                                ? " (" + challenge.challenger.rating + ")"
+                                : "")
+                        + "\n"
                         + getString(
                                 R.string.lichess_challenge_dialog_message_variant,
                                 challenge.variant.name)

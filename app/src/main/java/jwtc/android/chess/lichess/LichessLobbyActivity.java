@@ -376,6 +376,10 @@ public class LichessLobbyActivity extends LichessBaseActivity
         for (int i = 0; i < games.size(); i++) {
             Game game = games.get(i);
             HashMap<String, String> gameMap = new HashMap<>();
+            String opponent = game.opponent.username;
+            if (game.opponent.rating > 0) {
+                opponent += " (" + game.opponent.rating + ")";
+            }
             if (game.color.equals("white")) {
                 gameMap.put(
                         "image_turn_white",
@@ -384,7 +388,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
                         "image_turn_black",
                         "" + (game.isMyTurn ? R.drawable.turnempty : R.drawable.turnblack));
                 gameMap.put("text_white", me);
-                gameMap.put("text_black", game.opponent.username);
+                gameMap.put("text_black", opponent);
             } else {
                 gameMap.put(
                         "image_turn_white",
@@ -392,7 +396,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
                 gameMap.put(
                         "image_turn_black",
                         "" + (game.isMyTurn ? R.drawable.turnblack : R.drawable.turnempty));
-                gameMap.put("text_white", game.opponent.username);
+                gameMap.put("text_white", opponent);
                 gameMap.put("text_black", me);
             }
             mapGames.add(gameMap);
