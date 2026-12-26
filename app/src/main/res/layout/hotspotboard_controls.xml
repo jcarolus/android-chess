@@ -107,7 +107,7 @@
             android:layout_marginTop="@dimen/control_gap"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
+            <jwtc.android.chess.views.WrappingButtonToggleGroup
                 android:id="@+id/colorToggleGroup"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -128,7 +128,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/hotspot_black" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+            </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonNew"

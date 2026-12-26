@@ -47,7 +47,7 @@
             app:flexWrap="wrap"
             app:alignItems="center">
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
+            <jwtc.android.chess.views.WrappingButtonToggleGroup
                 android:id="@+id/RadioGroupSetup"
                 android:orientation="horizontal"
                 style="@style/MyRowStyle"
@@ -71,7 +71,7 @@
                     android:layout_height="wrap_content"
                     style="?attr/chessToggleButtonStyle"
                 />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+            </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
             <jwtc.android.chess.views.FixedDropdownView
                 android:id="@+id/SpinnerOptionsEnPassant"

@@ -13,7 +13,8 @@
         <item name="android:tint">@color/primaryTextColor</item>
         <item name="android:backgroundTint">@color/imagebutton_background</item>
         <item name="rippleColor">@color/secondaryVariantColor</item>
-        <item name="android:layout_height">@dimen/image_button_size</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/image_button_size</item>
         <item name="android:layout_margin">@dimen/compact_control_gap</item>
         <item name="android:paddingLeft">12dp</item>
         <item name="android:paddingRight">12dp</item>
@@ -86,7 +87,8 @@
         <item name="rippleColor">@android:color/transparent</item>
         <item name="android:stateListAnimator">@null</item>
         <item name="elevation">0dp</item>
-        <item name="android:layout_height">@dimen/image_button_size</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/image_button_size</item>
         <item name="android:layout_margin">@dimen/compact_control_gap</item>
     </style>
 

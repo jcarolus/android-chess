@@ -9,7 +9,7 @@
         style="@style/MyFormContainer"
         android:layout_width="match_parent">
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:id="@+id/ToggleOpponentGroup"
             android:orientation="vertical"
             android:layout_width="match_parent"
@@ -35,14 +35,14 @@
                 android:id="@+id/radioHuman"
                 style="?attr/chessToggleButtonStyle"
             />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
     </FrameLayout>
 
     <FrameLayout
         style="@style/MyFormContainer"
         android:layout_width="match_parent">
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:id="@+id/ToggleColorGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -67,6 +67,6 @@
                 android:id="@+id/radioBlack"
                 style="?attr/chessToggleButtonStyle"
             />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
     </FrameLayout>
 </LinearLayout>

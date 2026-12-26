@@ -1,20 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:layout_margin="@dimen/control_gap"
-    android:gravity="center">
+    android:gravity="center_vertical">
 
     <TableLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:stretchColumns="2">
+        android:paddingStart="@dimen/compact_row_padding"
+        android:stretchColumns="2"
+        android:shrinkColumns="2">
 
         <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:paddingTop="@dimen/row_padding"
             android:paddingBottom="@dimen/compact_row_padding"
-            android:paddingStart="@dimen/compact_row_padding"
-            android:gravity="center">
+            android:gravity="center_vertical">
 
             <ImageView
                 android:id="@+id/image_turn_white"
@@ -27,7 +30,8 @@
                 android:id="@+id/text_time_white"
                 android:textSize="16sp"
                 android:text="@string/placeholder_clock_time"
-                android:layout_width="64dp"
+                android:layout_width="wrap_content"
+                android:minWidth="64dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/compact_control_gap" />
 
@@ -40,10 +44,11 @@
         </TableRow>
 
         <TableRow
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:paddingTop="@dimen/compact_row_padding"
             android:paddingBottom="@dimen/row_padding"
-            android:paddingStart="@dimen/compact_row_padding"
-            android:gravity="center">
+            android:gravity="center_vertical">
 
             <ImageView
                 android:id="@+id/image_turn_black"
@@ -56,7 +61,8 @@
                 android:id="@+id/text_time_black"
                 android:textSize="16sp"
                 android:text="@string/placeholder_clock_time"
-                android:layout_width="64dp"
+                android:layout_width="wrap_content"
+                android:minWidth="64dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/compact_control_gap" />
 

@@ -12,7 +12,7 @@
         android:orientation="vertical"
         android:layout_margin="@dimen/control_gap">
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/ToggleSwissTeamsGroup"
@@ -23,17 +23,19 @@
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_my_teams"
                 android:id="@+id/ButtonSwissMyTeams"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
                 style="?attr/chessToggleButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_all_teams"
                 android:id="@+id/ButtonSwissAllTeams"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
+                android:layout_weight="1"
                 android:layout_height="wrap_content"
                 style="?attr/chessToggleButtonStyle" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
         <TextView
             android:id="@+id/TextViewTeamCreateNote"
@@ -168,7 +170,7 @@
             android:layout_marginTop="@dimen/control_gap"
             android:text="@string/lichess_swiss_tournaments" />
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/control_gap"
@@ -200,7 +202,7 @@
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 style="?attr/chessToggleButtonStyle" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
         <TextView
             android:id="@+id/TextViewSwissListStatus"

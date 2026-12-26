@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
     android:layout_height="fill_parent"
-    android:gravity="center"
+    android:fillViewport="true"
     android:padding="@dimen/panel_padding">
 
     <FrameLayout
-        android:layout_width="320dip"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:padding="@dimen/panel_padding">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
             android:orientation="vertical">
 
             <ImageView
@@ -25,11 +26,9 @@
 
             <TextView
                 android:layout_width="fill_parent"
-                android:layout_height="fill_parent"
+                android:layout_height="wrap_content"
                 android:layout_margin="@dimen/control_gap"
-                android:lines="2"
                 android:minLines="2"
-                android:maxLines="10"
                 android:scrollHorizontally="false"
                 android:ellipsize="none"
                 android:text="@string/lichess_login_intro" />
@@ -41,4 +40,4 @@
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
     </FrameLayout>
-</RelativeLayout>
+</ScrollView>

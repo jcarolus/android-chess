@@ -35,39 +35,37 @@
 
             <TextView
                 android:id="@+id/TextViewSeed"
-                android:layout_width="48dp"
+                android:layout_width="wrap_content"
+                android:minWidth="48dp"
                 android:layout_height="wrap_content"
                 style="@style/MyHeaderTextStyle"></TextView>
         </TableRow>
     </TableLayout>
 
-    <TableLayout
+    <com.google.android.flexbox.FlexboxLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/board_control_gap"
-        android:stretchColumns="*">
+        app:flexWrap="wrap"
+        app:alignItems="center">
 
-        <TableRow style="@style/MyRowStyle">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonSetupOptionsCancel"
+            android:text="@string/button_cancel"
+            android:layout_width="wrap_content"
+            style="?attr/chessButtonStyle" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonSetupOptionsCancel"
-                android:text="@string/button_cancel"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonSetupOptionsRandom"
+            android:text="@string/choice_random"
+            android:layout_width="wrap_content"
+            style="?attr/chessButtonStyle" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonSetupOptionsRandom"
-                android:text="@string/choice_random"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/ButtonSetupOptionsOk"
-                android:text="@string/button_ok"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-        </TableRow>
-
-    </TableLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonSetupOptionsOk"
+            android:text="@string/button_ok"
+            android:layout_width="wrap_content"
+            style="?attr/chessButtonStyle" />
+    </com.google.android.flexbox.FlexboxLayout>
 
 </LinearLayout>
