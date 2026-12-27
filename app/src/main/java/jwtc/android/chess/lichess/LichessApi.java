@@ -377,7 +377,7 @@ public class LichessApi extends GameApi {
         /** No next puzzle; the current one, if any, is unchanged. The error may be null. */
         default void onPuzzleRequestFailed(String error) {}
 
-        /** The result of the previous Rated puzzle; the next one is already on the board. */
+        /** The result of the last Rated puzzle; the next one, if it loaded, is on the board. */
         default void onPuzzleSolve(PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {}
 
         default void onPuzzleMoveCorrect() {}
@@ -426,7 +426,12 @@ public class LichessApi extends GameApi {
     private PuzzleAndGame ongoingPuzzle;
     private int puzzleMoveIndex = 0;
     private String currentPuzzleAngle = PUZZLE_ANGLE_DEFAULT;
+    private String currentPuzzleDifficulty, currentPuzzleColor;
     private boolean currentPuzzleRated = true;
+    // Whether Lichess has the result of the current puzzle. It must not get it twice, even when
+    // the next puzzle fails to load.
+    private boolean puzzleResultSent;
+    private PuzzleBatchSolveResponse puzzleResult;
     private boolean puzzleSolvedCleanly = true;
     private boolean hasPendingWrongMove = false;
     private boolean puzzleComputerMovePending = false;
@@ -1180,6 +1185,8 @@ public class LichessApi extends GameApi {
     public void fetchPuzzle(String angle, String difficulty, String color, boolean rated) {
         String puzzleAngle = angle == null || angle.isEmpty() ? PUZZLE_ANGLE_DEFAULT : angle;
         currentPuzzleAngle = puzzleAngle;
+        currentPuzzleDifficulty = difficulty;
+        currentPuzzleColor = color;
         currentPuzzleRated = rated;
         int puzzleCount = 1;
         // The puzzle takes the place of an earlier game from here on, so that a failed or repeated
@@ -1213,8 +1220,11 @@ public class LichessApi extends GameApi {
                                 reportPuzzleRequestFailed(null);
                             } else if (apiListener != null) {
                                 ongoingPuzzle = response.puzzles.get(0);
+                                puzzleResultSent = false;
+                                // The screen is reset first, so that it then shows the new board.
                                 apiListener.onPuzzle(ongoingPuzzle);
                                 processPuzzle(true);
+                                reportPuzzleResult();
                             }
                         } catch (Exception ex) {
                             Log.d(TAG, "fetchPuzzleBatch parse error " + ex);
@@ -1239,21 +1249,19 @@ public class LichessApi extends GameApi {
         if (!completed && !hasPuzzleMoveFailed()) {
             return;
         }
-        if (currentPuzzleRated && completed) {
-            solvePuzzle(currentPuzzleAngle, ongoingPuzzle.puzzle.id, puzzleSolvedCleanly, true);
+        if (currentPuzzleRated && completed && !puzzleResultSent) {
+            solvePuzzle(ongoingPuzzle.puzzle.id, puzzleSolvedCleanly);
         } else {
-            fetchPuzzle(currentPuzzleAngle, null, null, currentPuzzleRated);
+            fetchNextPuzzle();
         }
     }
 
-    public void solvePuzzle(String angle, String puzzleId, boolean win, boolean rated) {
-        String puzzleAngle = angle == null || angle.isEmpty() ? PUZZLE_ANGLE_DEFAULT : angle;
-        int puzzleCount = 1;
-
+    /** Sends the result of a Rated puzzle, then fetches the next one with the chosen options. */
+    private void solvePuzzle(String puzzleId, boolean win) {
         PuzzleBatchSolveRequest.Solution solution = new PuzzleBatchSolveRequest.Solution();
         solution.id = puzzleId;
         solution.win = win;
-        solution.rated = rated;
+        solution.rated = true;
 
         List<PuzzleBatchSolveRequest.Solution> solutions = new ArrayList<>();
         solutions.add(solution);
@@ -1264,8 +1272,9 @@ public class LichessApi extends GameApi {
         puzzleRequest = request;
 
         this.auth.puzzleBatchSolve(
-                puzzleAngle,
-                puzzleCount,
+                currentPuzzleAngle,
+                // The response can hold new puzzles too, but not of a chosen difficulty.
+                0,
                 payload,
                 new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
                     @Override
@@ -1273,29 +1282,14 @@ public class LichessApi extends GameApi {
                         if (puzzleRequest != request) {
                             return;
                         }
-                        puzzleRequest = null;
+                        puzzleResultSent = true;
                         try {
-                            PuzzleBatchSolveResponse response =
+                            puzzleResult =
                                     (new Gson()).fromJson(result, PuzzleBatchSolveResponse.class);
-                            if (!response.puzzles.isEmpty() && !response.rounds.isEmpty()) {
-                                ongoingPuzzle = response.puzzles.get(0);
-                                ongoingGameFull = null;
-                                // The screen is reset first, so that it then shows the new board.
-                                if (apiListener != null) {
-                                    apiListener.onPuzzle(ongoingPuzzle);
-                                }
-                                processPuzzle(true);
-                                if (apiListener != null) {
-                                    apiListener.onPuzzleSolve(
-                                            response.rounds.get(0), response.glicko);
-                                }
-                            } else {
-                                reportPuzzleRequestFailed(null);
-                            }
                         } catch (Exception ex) {
                             Log.d(TAG, "solvePuzzleBatch parse error " + ex);
-                            reportPuzzleRequestFailed(null);
                         }
+                        fetchNextPuzzle();
                     }
 
                     @Override
@@ -1308,6 +1302,26 @@ public class LichessApi extends GameApi {
                         handlePuzzleError(e);
                     }
                 });
+    }
+
+    private void fetchNextPuzzle() {
+        fetchPuzzle(
+                currentPuzzleAngle,
+                currentPuzzleDifficulty,
+                currentPuzzleColor,
+                currentPuzzleRated);
+    }
+
+    /** Reports the result of the last Rated puzzle once the screen no longer resets its texts. */
+    private void reportPuzzleResult() {
+        PuzzleBatchSolveResponse result = puzzleResult;
+        if (result == null || apiListener == null) {
+            return;
+        }
+        puzzleResult = null;
+        if (result.rounds != null && !result.rounds.isEmpty()) {
+            apiListener.onPuzzleSolve(result.rounds.get(0), result.glicko);
+        }
     }
 
     private boolean applyUciMoveToBoard(String uciMove) {
@@ -1417,6 +1431,7 @@ public class LichessApi extends GameApi {
     }
 
     private void reportPuzzleRequestFailed(String error) {
+        reportPuzzleResult();
         if (apiListener != null) {
             apiListener.onPuzzleRequestFailed(error);
         }
@@ -1909,6 +1924,8 @@ public class LichessApi extends GameApi {
     private void closePuzzle() {
         puzzleHandler.removeCallbacksAndMessages(null);
         puzzleRequest = null;
+        puzzleResult = null;
+        puzzleResultSent = false;
         ongoingPuzzle = null;
     }
 
