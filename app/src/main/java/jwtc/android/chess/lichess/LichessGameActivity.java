@@ -216,7 +216,13 @@ public class LichessGameActivity extends ChessBoardActivity
         buttonPuzzleShow = findViewById(R.id.ButtonPuzzleShow);
         buttonPuzzleShow.setOnClickListener(v -> lichessApi.showNextSolutionMove());
         buttonPuzzleNext = findViewById(R.id.ButtonPuzzleNext);
-        buttonPuzzleNext.setOnClickListener(v -> lichessApi.nextPuzzle());
+        buttonPuzzleNext.setOnClickListener(
+                v -> {
+                    if (lichessApi != null) {
+                        lichessApi.nextPuzzle();
+                        updatePuzzleNext();
+                    }
+                });
         buttonPuzzleRetry = findViewById(R.id.ButtonPuzzleRetry);
         buttonPuzzleRetry.setVisibility(View.GONE);
         buttonPuzzleRetry.setOnClickListener(v -> lichessApi.retryPuzzle());
@@ -655,6 +661,7 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onPuzzleRequestFailed(String error) {
         String message = error == null ? getString(R.string.ics_error) : error;
         if (lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE) {
+            updatePuzzleNext();
             Toast.makeText(this, message, Toast.LENGTH_LONG).show();
             return;
         }
@@ -697,7 +704,7 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onPuzzleMoveFailed() {
         buttonPuzzleShow.setEnabled(false);
         buttonPuzzleRetry.setVisibility(View.VISIBLE);
-        buttonPuzzleNext.setEnabled(true);
+        updatePuzzleNext();
         updateGameStateMessage(getString(R.string.lichess_puzzle_move_failed));
     }
 
@@ -720,7 +727,14 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onPuzzleCompleted(int toPos) {
         correctPosition = toPos;
         rebuildBoard();
-        buttonPuzzleNext.setEnabled(true);
+        updatePuzzleNext();
+    }
+
+    /** Next is unavailable while the puzzle is unsolved and while its successor is loading. */
+    private void updatePuzzleNext() {
+        buttonPuzzleNext.setEnabled(
+                !lichessApi.isPuzzleLoading()
+                        && (lichessApi.isPuzzleComplete() || lichessApi.hasPuzzleMoveFailed()));
     }
 
     private void restorePuzzleProgress() {

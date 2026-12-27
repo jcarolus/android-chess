@@ -1246,7 +1246,7 @@ public class LichessApi extends GameApi {
 
     public void nextPuzzle() {
         boolean completed = isPuzzleComplete();
-        if (!completed && !hasPuzzleMoveFailed()) {
+        if (isPuzzleLoading() || (!completed && !hasPuzzleMoveFailed())) {
             return;
         }
         if (currentPuzzleRated && completed && !puzzleResultSent) {
