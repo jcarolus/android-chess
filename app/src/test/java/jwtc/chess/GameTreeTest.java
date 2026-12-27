@@ -359,6 +359,77 @@ public class GameTreeTest {
         assertEquals(BoardConstants.WHITE_FORFEIT_TIME, tree.getRoot().getFinalState());
     }
 
+    private Node addWithState(Node parent, String san, int move, int boardState) {
+        return tree.append(parent, new PGNEntry(san, "", move, -1), boardState, 0, false);
+    }
+
+    @Test
+    public void aTimeForfeitEndsTheMainLineWhateverVariationsExist() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+        Node e5 = addWithState(e4, "e5", 2, BoardConstants.CHECK);
+        Node c5 = addWithState(e4, "c5", 3, BoardConstants.PLAY);
+
+        assertTrue(tree.forfeitOnTime(BoardConstants.WHITE));
+
+        assertEquals(BoardConstants.WHITE_FORFEIT_TIME, e5.getFinalState());
+        assertEquals(-1, e4.getFinalState());
+        assertEquals(-1, c5.getFinalState());
+        assertSame(e5, tree.mainLineEnd());
+    }
+
+    @Test
+    public void aTimeForfeitIsRecordedOnceForThePlayerWhoLost() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+
+        assertTrue(tree.forfeitOnTime(BoardConstants.BLACK));
+        assertFalse(tree.forfeitOnTime(BoardConstants.BLACK));
+        assertFalse(tree.forfeitOnTime(BoardConstants.WHITE));
+
+        assertEquals(BoardConstants.BLACK_FORFEIT_TIME, e4.getFinalState());
+    }
+
+    @Test
+    public void aTimeForfeitDoesNotReplaceAnEarlierResult() {
+        Node mate = addWithState(tree.getRoot(), "Qh7#", 1, BoardConstants.MATE);
+        assertFalse(tree.forfeitOnTime(BoardConstants.WHITE));
+        assertEquals(-1, mate.getFinalState());
+
+        Node resigned = addWithState(mate, "e5", 2, BoardConstants.PLAY);
+        tree.setFinalState(resigned, BoardConstants.BLACK_RESIGNED);
+        assertFalse(tree.forfeitOnTime(BoardConstants.WHITE));
+        assertEquals(BoardConstants.BLACK_RESIGNED, resigned.getFinalState());
+    }
+
+    @Test
+    public void takingMovesBackAfterATimeForfeitResumesTheGame() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+        addWithState(e4, "e5", 2, BoardConstants.PLAY);
+        tree.forfeitOnTime(BoardConstants.WHITE);
+
+        Node c5 =
+                tree.replaceContinuation(e4, new PGNEntry("c5", "", 3, -1), BoardConstants.PLAY, 0);
+
+        assertSame(c5, tree.mainLineEnd());
+        assertEquals(-1, c5.getFinalState());
+        assertTrue(tree.forfeitOnTime(BoardConstants.WHITE));
+    }
+
+    @Test
+    public void withdrawingATimeForfeitKeepsOtherResults() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+        assertFalse(tree.withdrawTimeForfeit());
+
+        for (int player : new int[] {BoardConstants.WHITE, BoardConstants.BLACK}) {
+            tree.forfeitOnTime(player);
+            assertTrue(tree.withdrawTimeForfeit());
+            assertEquals(-1, e4.getFinalState());
+        }
+
+        tree.setFinalState(e4, BoardConstants.WHITE_RESIGNED);
+        assertFalse(tree.withdrawTimeForfeit());
+        assertEquals(BoardConstants.WHITE_RESIGNED, e4.getFinalState());
+    }
+
     @Test(expected = IllegalArgumentException.class)
     public void rejectsResultsOnDetachedNodes() {
         Node e4 = add(tree.getRoot(), "e4", 1);

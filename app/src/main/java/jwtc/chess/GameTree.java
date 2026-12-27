@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
+import jwtc.chess.board.BoardConstants;
 import jwtc.chess.board.BoardPosition;
 
 /**
@@ -160,6 +161,34 @@ public final class GameTree {
         }
         node.finalState = state;
         return true;
+    }
+
+    /**
+     * Records that the player ran out of time. The forfeit goes to the end of the main line, which
+     * holds the result of the Game, whichever Position is being viewed. Returns false, changing
+     * nothing, when the Game already has a result.
+     */
+    public boolean forfeitOnTime(int player) {
+        Node end = mainLineEnd();
+        boolean ongoing =
+                end.finalState == -1
+                        && (end.boardState == BoardConstants.PLAY
+                                || end.boardState == BoardConstants.CHECK);
+        return ongoing
+                && setFinalState(
+                        end,
+                        player == BoardConstants.WHITE
+                                ? BoardConstants.WHITE_FORFEIT_TIME
+                                : BoardConstants.BLACK_FORFEIT_TIME);
+    }
+
+    /** Lets a Game that was lost on time continue. Any other result stays. */
+    public boolean withdrawTimeForfeit() {
+        Node end = mainLineEnd();
+        boolean forfeited =
+                end.finalState == BoardConstants.WHITE_FORFEIT_TIME
+                        || end.finalState == BoardConstants.BLACK_FORFEIT_TIME;
+        return forfeited && setFinalState(end, -1);
     }
 
     public void setAnnotation(Node node, String text) {

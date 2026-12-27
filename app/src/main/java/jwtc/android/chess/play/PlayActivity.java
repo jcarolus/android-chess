@@ -465,6 +465,8 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     protected void onPause() {
+        // A flag that fell since the last clock tick has to be part of the stored Game.
+        forfeitFallenFlag();
         moveEntry.reset();
         super.onPause();
 
@@ -597,6 +599,9 @@ public class PlayActivity extends ChessBoardActivity
     public void OnEngineMove(int move, int duckMove, int value) {
         toggleEngineProgress(false);
         hideInfoBalloon();
+        if (gameApi.isEnded()) {
+            return;
+        }
 
         gameApi.move(move, duckMove);
         highlightedPositions.clear();
@@ -671,7 +676,24 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     public void onPlayerForfeitedOnTime(int color) {
         Log.d(TAG, "onPlayerForfeitedOnTime " + color);
+        stopEngine();
+        if (!gameApi.isEnded()) {
+            // An earlier Position is shown. An Engine move there would replace the end of the Game
+            // and its result, so the Engine only plays on when the user asks for it.
+            enginePausedForHistory = true;
+        }
+        selectedPosition = -1;
         feedbackPlayerForfeitedOnTime(color, textViewLastMove);
+    }
+
+    @Override
+    public void onGameResumed() {
+        super.onGameResumed();
+        updateLastMove();
+        if (engineSession != null) {
+            // A search that was cancelled when the Game ended may still be finishing.
+            engineSession.abort(this::playIfEngineMove);
+        }
     }
 
     @Override
@@ -684,14 +706,18 @@ public class PlayActivity extends ChessBoardActivity
 
     private void navigateHistory(Runnable navigation) {
         enginePausedForHistory = true;
+        stopEngine();
+        navigation.run();
+        updateTurnSwitchers();
+    }
+
+    private void stopEngine() {
         // Abort also invalidates results already queued for delivery on the main thread.
         if (engineSession != null) {
             engineSession.abort(null);
         }
         toggleEngineProgress(false);
         hideInfoBalloon();
-        navigation.run();
-        updateTurnSwitchers();
     }
 
     private void requestEngineMove() {
@@ -1048,18 +1074,14 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     public void OnClockTime() {
         updateClockViews();
+        forfeitFallenFlag();
+    }
 
-        if (localClock.isClockConfigured() && !gameApi.isEnded()) {
-            long white = localClock.getWhiteRemaining();
-            long black = localClock.getBlackRemaining();
-            if (white <= 0 || black <= 0) {
-                localClock.stopClock();
-                if (white <= 0) {
-                    gameApi.setFinalState(BoardConstants.WHITE_FORFEIT_TIME);
-                } else {
-                    gameApi.setFinalState(BoardConstants.BLACK_FORFEIT_TIME);
-                }
-            }
+    private void forfeitFallenFlag() {
+        int player = localClock.getFallenFlag();
+        if (player != -1) {
+            localClock.stopClock();
+            gameApi.forfeitOnTime(player);
         }
     }
 

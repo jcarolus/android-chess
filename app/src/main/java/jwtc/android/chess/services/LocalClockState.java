@@ -57,6 +57,21 @@ final class LocalClockState {
         running = false;
     }
 
+    /**
+     * The player whose time has run out, or -1. Only the active player's time runs, so the other
+     * one is out of time only when the clock was handed over after that flag fell.
+     */
+    int fallenFlag(long now) {
+        if (!configured) {
+            return -1;
+        }
+        int waiting = BoardConstants.WHITE + BoardConstants.BLACK - activePlayer;
+        if (remaining(activePlayer, now) == 0) {
+            return activePlayer;
+        }
+        return remaining(waiting, now) == 0 ? waiting : -1;
+    }
+
     int activePlayer() {
         return activePlayer;
     }

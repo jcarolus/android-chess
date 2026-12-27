@@ -110,4 +110,53 @@ public class LocalClockStateTest {
         assertEquals(58000, clock.remaining(BLACK, 5000));
         assertEquals(58000, clock.remaining(WHITE, 5000));
     }
+
+    @Test
+    public void onlyTheActivePlayersFlagFalls() {
+        for (int player : new int[] {WHITE, BLACK}) {
+            LocalClockState clock = new LocalClockState();
+            clock.start(2000, 5000, 5000, player, 1000, true);
+
+            assertEquals(-1, clock.fallenFlag(5999));
+            assertEquals(player, clock.fallenFlag(6000));
+            assertEquals(player, clock.fallenFlag(60000));
+        }
+    }
+
+    @Test
+    public void aMoveMadeAfterTheFlagFellStillLosesForTheMover() {
+        LocalClockState clock = new LocalClockState();
+        clock.start(2000, 100, 60000, WHITE, 1000, true);
+        clock.completeTurn(1200);
+
+        assertEquals(WHITE, clock.fallenFlag(200000));
+    }
+
+    @Test
+    public void timeSpentInTheBackgroundOnlyFlagsTheSavedPlayer() {
+        LocalClockState clock = new LocalClockState();
+        clock.start(0, 3000, 1000, BLACK, -60000, true);
+
+        assertEquals(BLACK, clock.fallenFlag(5000));
+    }
+
+    @Test
+    public void aFlagThatFellBeforeTheClockWasHandedOverStillCounts() {
+        LocalClockState clock = new LocalClockState();
+        clock.start(0, 5000, 5000, BLACK, 1000, true);
+        clock.setActivePlayer(WHITE, 7000);
+
+        assertEquals(BLACK, clock.fallenFlag(8000));
+        // With both times used up, the player to move is the one who is out of time now.
+        assertEquals(WHITE, clock.fallenFlag(20000));
+    }
+
+    @Test
+    public void aGameWithoutAClockHasNoFlagToFall() {
+        LocalClockState clock = new LocalClockState();
+        assertEquals(-1, clock.fallenFlag(1000));
+
+        clock.start(0, 0, 60000, WHITE, 1000, true);
+        assertEquals(-1, clock.fallenFlag(100000));
+    }
 }
