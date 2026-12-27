@@ -579,11 +579,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
         layoutSave.setVisibility(isStarted ? View.GONE : View.VISIBLE);
 
-        String stateMessage = gameStateToTranslated(gameFull.state.status);
-        if (gameFull.state.winner != null) {
-            stateMessage += ". " + getString(R.string.lichess_game_winner, gameFull.state.winner);
-        }
-        updateGameStateMessage(stateMessage);
+        updateGameStateMessage(gameResultMessage(gameFull));
 
         boolean isDrawOffer =
                 isStarted && (playAsWhite ? gameFull.state.bdraw : gameFull.state.wdraw);
@@ -1216,19 +1212,19 @@ public class LichessGameActivity extends ChessBoardActivity
         feedbackPlayerForfeitedOnTime(color, textViewStatus);
     }
 
-    protected String gameStateToTranslated(String state) {
-        if (state.equals("created")) {
-            return getString(R.string.lichess_game_state_created);
-        } else if (state.equals("started")) {
+    private String gameResultMessage(GameFull gameFull) {
+        LichessGameResult result =
+                LichessGameResult.of(
+                        gameFull.state.status, gameFull.state.winner, lichessApi.getEngineState());
+        if (result.message == 0) {
             return "";
-        } else if (state.equals("aborted")) {
-            return getString(R.string.lichess_game_state_aborted);
-        } else if (state.equals("mate")) {
-            return getString(R.string.lichess_game_state_mate);
-        } else if (state.equals("resign")) {
-            return getString(R.string.lichess_game_state_resigned);
         }
-        return "";
+        String message = getString(result.message);
+        return result.winner == 0
+                ? message
+                : message
+                        + ". "
+                        + getString(R.string.lichess_game_winner, getString(result.winner));
     }
 
     protected void updateGameStateMessage(String message) {
