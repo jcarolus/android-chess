@@ -405,6 +405,9 @@ public class LichessGameActivity extends ChessBoardActivity
                             && currentGameId != null
                             && !lichessApi.isGameFinished(currentGameId);
             lichessApi.clearApiListener(this);
+            if (isFinishing()) {
+                lichessApi.leaveBoard();
+            }
         }
         SharedPreferences.Editor editor = getPrefs().edit();
         editor.putBoolean("lichess_confirm_moves", switchConfirmMoves.isChecked());

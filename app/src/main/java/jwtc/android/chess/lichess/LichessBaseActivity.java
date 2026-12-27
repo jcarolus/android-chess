@@ -39,6 +39,12 @@ public abstract class LichessBaseActivity extends BaseActivity
         return lichessResumed;
     }
 
+    /** Adopts the api for a screen without a board, which only shows when no board is open. */
+    protected final void registerWithoutBoard() {
+        lichessApi.setApiListener(this);
+        lichessApi.leaveBoard();
+    }
+
     private void dismissIncomingDialogs() {
         for (AlertDialog dialog : new ArrayList<>(incomingDialogs.values())) {
             dialog.dismiss();
@@ -111,7 +117,7 @@ public abstract class LichessBaseActivity extends BaseActivity
     }
 
     protected void resumeLichessApi() {
-        lichessApi.setApiListener(this);
+        registerWithoutBoard();
         if (lichessApi.getUser() != null) {
             onAuthenticate(lichessApi.getUser());
         } else {

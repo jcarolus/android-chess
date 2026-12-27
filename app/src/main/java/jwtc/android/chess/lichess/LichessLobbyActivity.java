@@ -243,7 +243,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
     // finish) when unauthenticated, and it may have a pending login redirect to complete.
     @Override
     protected void resumeLichessApi() {
-        lichessApi.setApiListener(this);
+        registerWithoutBoard();
         if (session.hasPendingData()) {
             loginRequired = false;
             viewAnimatorRoot.setDisplayedChild(VIEW_WAITING);

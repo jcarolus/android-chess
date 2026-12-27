@@ -410,6 +410,8 @@ public class LichessApi extends GameApi {
     private boolean hasPendingWrongMove = false;
     private boolean puzzleComputerMovePending = false;
     private boolean puzzleMoveFailed;
+    // Identifies the puzzle request whose response may still replace the board.
+    private Object puzzleRequest;
     private final Handler puzzleHandler = new Handler(Looper.getMainLooper());
     private String user;
     private boolean destroyed;
@@ -499,7 +501,7 @@ public class LichessApi extends GameApi {
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
-        puzzleHandler.removeCallbacksAndMessages(null);
+        closePuzzle();
     }
 
     public void logout() {
@@ -1135,6 +1137,8 @@ public class LichessApi extends GameApi {
         currentPuzzleAngle = puzzleAngle;
         currentPuzzleRated = rated;
         int puzzleCount = 1;
+        final Object request = new Object();
+        puzzleRequest = request;
 
         this.auth.puzzleBatchSelect(
                 puzzleAngle,
@@ -1145,6 +1149,10 @@ public class LichessApi extends GameApi {
                 new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
                     @Override
                     public void onSuccess(JsonObject result) {
+                        if (puzzleRequest != request) {
+                            return;
+                        }
+                        puzzleRequest = null;
                         try {
                             PuzzleBatchSelectResponse response =
                                     (new Gson()).fromJson(result, PuzzleBatchSelectResponse.class);
@@ -1165,6 +1173,10 @@ public class LichessApi extends GameApi {
                     @Override
                     public void onError(JsonObject e) {
                         Log.d(TAG, "fetchPuzzleBatch onError " + e);
+                        if (puzzleRequest != request) {
+                            return;
+                        }
+                        puzzleRequest = null;
                         handlePuzzleError(e);
                     }
                 });
@@ -1196,6 +1208,8 @@ public class LichessApi extends GameApi {
 
         Map<String, Object> payload = new HashMap<>();
         payload.put("solutions", solutions);
+        final Object request = new Object();
+        puzzleRequest = request;
 
         this.auth.puzzleBatchSolve(
                 puzzleAngle,
@@ -1204,6 +1218,10 @@ public class LichessApi extends GameApi {
                 new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
                     @Override
                     public void onSuccess(JsonObject result) {
+                        if (puzzleRequest != request) {
+                            return;
+                        }
+                        puzzleRequest = null;
                         try {
                             PuzzleBatchSolveResponse response =
                                     (new Gson()).fromJson(result, PuzzleBatchSolveResponse.class);
@@ -1227,6 +1245,10 @@ public class LichessApi extends GameApi {
                     @Override
                     public void onError(JsonObject e) {
                         Log.d(TAG, "solvePuzzleBatch onError " + e);
+                        if (puzzleRequest != request) {
+                            return;
+                        }
+                        puzzleRequest = null;
                         handlePuzzleError(e);
                     }
                 });
@@ -1761,8 +1783,7 @@ public class LichessApi extends GameApi {
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
-        puzzleHandler.removeCallbacksAndMessages(null);
-        ongoingPuzzle = null;
+        closePuzzle();
         // Until the requested game arrives, no action may reach the game that was shown before it.
         // The same game keeps its last known state while it is loaded again.
         if (!gameId.equals(getOngoingGameId())) {
@@ -1772,6 +1793,22 @@ public class LichessApi extends GameApi {
         reset();
         dispatchState();
         openGameStream(gameId);
+    }
+
+    /**
+     * Forgets what the board screen was showing once the user has left it. A puzzle is only kept,
+     * and only holds back new games, while its screen exists; rotation and backgrounding do not
+     * count as leaving.
+     */
+    public void leaveBoard() {
+        loadingGameId = null;
+        closePuzzle();
+    }
+
+    private void closePuzzle() {
+        puzzleHandler.removeCallbacksAndMessages(null);
+        puzzleRequest = null;
+        ongoingPuzzle = null;
     }
 
     void openGameStream(String gameId) {
