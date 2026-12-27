@@ -1966,7 +1966,8 @@ public class LichessApi extends GameApi {
             ongoingGameFull = null;
         }
         loadingGameId = gameId;
-        openedGameIds.add(gameId);
+        gameBoardOpen = true;
+        announcedGameIds.add(gameId);
         if (pendingGameStart != null && gameId.equals(pendingGameStart.gameId)) {
             pendingGameStart = null;
         }
@@ -1976,12 +1977,13 @@ public class LichessApi extends GameApi {
     }
 
     /**
-     * Forgets what the board screen was showing once the user has left it. A puzzle is only kept,
-     * and only holds back new games, while its screen exists; rotation and backgrounding do not
-     * count as leaving.
+     * To be called once the user has left the board screen; rotation and backgrounding do not count
+     * as leaving. A game or puzzle only holds back new games while its screen exists. The puzzle is
+     * forgotten, but the game stays connected: its opponent sees that the user is still there.
      */
     public void leaveBoard() {
         loadingGameId = null;
+        gameBoardOpen = false;
         closePuzzle();
     }
 
@@ -2115,31 +2117,35 @@ public class LichessApi extends GameApi {
     }
 
     // gameStart events auto-open the board, but the event stream re-emits gameStart for every
-    // ongoing game whenever it (re)connects, also for games the user opened. This state lives in
-    // the
-    // service-owned api so both the dedupe history and an event received between activity listeners
-    // survive screen transitions.
-    private final Set<String> openedGameIds = new HashSet<>();
+    // ongoing game whenever it (re)connects. Only the first one of a game can open it, so that a
+    // reconnect does not bring up a game that the user opened before or was too busy for. This
+    // state lives in the service-owned api so both the dedupe history and an event received between
+    // activity listeners survive screen transitions.
+    private final Set<String> announcedGameIds = new HashSet<>();
     private PendingGameStart pendingGameStart;
     // The game being opened, from its selection until its gameFull arrives or its stream ends. It
     // blocks a gameStart of another game, unless a finished game is only being loaded again.
     private String loadingGameId;
+    // Whether the last requested game still has a board screen.
+    private boolean gameBoardOpen;
 
     private boolean queuePendingGameStart(Game game) {
         String gameId = game.gameId;
-        if (gameId == null || openedGameIds.contains(gameId)) {
+        if (gameId == null) {
             return false;
         }
-        if (pendingGameStart != null) {
-            return gameId.equals(pendingGameStart.gameId);
+        if (pendingGameStart != null && gameId.equals(pendingGameStart.gameId)) {
+            return true;
         }
-        if (getViewMode() == VIEW_PUZZLE) {
+        if (!announcedGameIds.add(gameId)
+                || pendingGameStart != null
+                || getViewMode() == VIEW_PUZZLE) {
             return false;
         }
-        if (isOngoingGameInProgress() && !gameId.equals(getOngoingGameId())) {
+        if (gameBoardOpen && isOngoingGameInProgress()) {
             return false;
         }
-        if (loadingGameId != null && ongoingGameFull == null && !gameId.equals(loadingGameId)) {
+        if (loadingGameId != null && (ongoingGameFull == null || !gameBoardOpen)) {
             return false;
         }
         pendingGameStart = new PendingGameStart(game);
@@ -2154,7 +2160,6 @@ public class LichessApi extends GameApi {
         PendingGameStart result = pendingGameStart;
         if (result != null) {
             pendingGameStart = null;
-            openedGameIds.add(result.gameId);
             if (result.canOpen()) {
                 loadingGameId = result.gameId;
             }
