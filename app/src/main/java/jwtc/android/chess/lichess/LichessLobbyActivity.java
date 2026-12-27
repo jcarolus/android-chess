@@ -1,6 +1,7 @@
 package jwtc.android.chess.lichess;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -127,7 +128,12 @@ public class LichessLobbyActivity extends LichessBaseActivity
         buttonLogin.setOnClickListener(
                 v -> {
                     if (lichessApi != null) {
-                        lichessApi.login(LichessLobbyActivity.this);
+                        try {
+                            lichessApi.login(LichessLobbyActivity.this);
+                        } catch (ActivityNotFoundException e) {
+                            Log.w(TAG, "No browser available for login", e);
+                            showLobbyUpdate(R.string.website_open_failed);
+                        }
                     }
                 });
 
