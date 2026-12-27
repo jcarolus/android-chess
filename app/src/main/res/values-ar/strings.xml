@@ -182,6 +182,7 @@
     <string name="lichess_game_disconnected">انقطع الاتصال باللعبة. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="lichess_unreachable">تعذر الوصول إلى Lichess. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="lichess_game_not_board_compatible">لا يمكن لعب هذه المباراة هنا. تسمح واجهة Lichess Board API بأنماط التحكم بالوقت السريع والكلاسيكي والمراسلة فقط، وليس البليتز أو الرصاصة. العبها على lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">لا يمكن لعب هذه المباراة هنا، لأن التطبيق لا يدعم نوع الشطرنج %1$s على Lichess. العبها على lichess.org.</string>
     <string name="lichess_swiss_not_playable">غير قابلة للعب هنا</string>
     <string name="lichess_swiss_not_board_compatible">لا يمكن لعب هذه البطولة هنا. تعمل مع واجهة Board API فقط بطولات السويسرية السريعة أو الكلاسيكية بنمط الشطرنج القياسي أو فيشر العشوائي / 960. انضم إليها والعبها على lichess.org.</string>
     <string name="lichess_game_state_aborted">تم إلغاء اللعبة</string>

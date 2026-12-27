@@ -182,7 +182,7 @@ public abstract class LichessBaseActivity extends BaseActivity
     protected void onLichessApiConnected(LichessApi api) {}
 
     @Override
-    public void onGameInit(String gameId, boolean boardCompatible) {
+    public void onGameInit() {
         openPendingGameStart();
     }
 
@@ -194,21 +194,30 @@ public abstract class LichessBaseActivity extends BaseActivity
         if (gameStart == null) {
             return;
         }
-        if (gameStart.boardCompatible) {
-            launchGame(gameStart.gameId);
+        openGame(gameStart.gameId, gameStart.boardCompatible, gameStart.unplayableVariant);
+    }
+
+    /** Opens the board, or explains why this game can only be played on lichess.org. */
+    protected final void openGame(
+            String gameId, boolean boardCompatible, String unplayableVariant) {
+        if (unplayableVariant != null) {
+            onGameNotPlayable(
+                    getString(R.string.lichess_game_variant_not_supported, unplayableVariant));
+        } else if (!boardCompatible) {
+            onGameNotPlayable(getString(R.string.lichess_game_not_board_compatible));
         } else {
-            onAutoOpenGameNotCompatible();
+            launchGame(gameId);
         }
     }
 
-    protected void launchGame(String gameId) {
+    protected final void launchGame(String gameId) {
         Intent intent = new Intent(this, LichessGameActivity.class);
         intent.putExtra(LichessGameActivity.EXTRA_GAME_ID, gameId);
         startActivity(intent);
     }
 
-    protected void onAutoOpenGameNotCompatible() {
-        Toast.makeText(this, R.string.lichess_game_not_board_compatible, Toast.LENGTH_LONG).show();
+    protected void onGameNotPlayable(String message) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
     @Override

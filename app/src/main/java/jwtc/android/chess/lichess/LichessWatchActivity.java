@@ -182,7 +182,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
     }
 
     @Override
-    public void onGameInit(String gameId, boolean compatible) {
+    public void onGameInit() {
         // Leave pending own-game navigation for the playing screens or lobby.
     }
 

@@ -311,7 +311,8 @@ public class LichessApi extends GameApi {
         /** There is a token, but Lichess could not be reached to check it. */
         default void onAccountUnreachable() {}
 
-        default void onGameInit(String gameId, boolean boardCompatible) {}
+        /** A game has started; see {@link #consumePendingGameStart()}. */
+        default void onGameInit() {}
 
         default void onGameUpdate(GameFull gameFull) {}
 
@@ -619,11 +620,8 @@ public class LichessApi extends GameApi {
                             // nothing else breaks.
                             closeIncomingChallenge(ongoingGame.gameId);
                             removeOutgoingChallenge(ongoingGame.gameId);
-                            boolean boardCompatible =
-                                    ongoingGame.compat == null || ongoingGame.compat.board;
-                            if (queuePendingGameStart(ongoingGame.gameId, boardCompatible)
-                                    && apiListener != null) {
-                                apiListener.onGameInit(ongoingGame.gameId, boardCompatible);
+                            if (queuePendingGameStart(ongoingGame) && apiListener != null) {
+                                apiListener.onGameInit();
                             }
                         } else if (type.equals("gameFinish")) {
                             // This stream reports every game of the account, not only the one on
@@ -2035,9 +2033,17 @@ public class LichessApi extends GameApi {
         public final String gameId;
         public final boolean boardCompatible;
 
-        private PendingGameStart(String gameId, boolean boardCompatible) {
-            this.gameId = gameId;
-            this.boardCompatible = boardCompatible;
+        /** The name of the variant when the board cannot play it, otherwise null. */
+        public final String unplayableVariant;
+
+        private PendingGameStart(Game game) {
+            gameId = game.gameId;
+            boardCompatible = game.isBoardCompatible();
+            unplayableVariant = game.unplayableVariant();
+        }
+
+        public boolean canOpen() {
+            return boardCompatible && unplayableVariant == null;
         }
     }
 
@@ -2052,7 +2058,8 @@ public class LichessApi extends GameApi {
     // blocks a gameStart of another game, unless a finished game is only being loaded again.
     private String loadingGameId;
 
-    private boolean queuePendingGameStart(String gameId, boolean boardCompatible) {
+    private boolean queuePendingGameStart(Game game) {
+        String gameId = game.gameId;
         if (gameId == null || openedGameIds.contains(gameId)) {
             return false;
         }
@@ -2068,7 +2075,7 @@ public class LichessApi extends GameApi {
         if (loadingGameId != null && ongoingGameFull == null && !gameId.equals(loadingGameId)) {
             return false;
         }
-        pendingGameStart = new PendingGameStart(gameId, boardCompatible);
+        pendingGameStart = new PendingGameStart(game);
         return true;
     }
 
@@ -2081,7 +2088,7 @@ public class LichessApi extends GameApi {
         if (result != null) {
             pendingGameStart = null;
             openedGameIds.add(result.gameId);
-            if (result.boardCompatible) {
+            if (result.canOpen()) {
                 loadingGameId = result.gameId;
             }
         }

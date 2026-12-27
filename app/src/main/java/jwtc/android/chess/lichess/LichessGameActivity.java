@@ -522,7 +522,7 @@ public class LichessGameActivity extends ChessBoardActivity
     // --- LichessApiListener (game + puzzle callbacks) ---
 
     @Override
-    public void onGameInit(String gameId, boolean boardCompatible) {
+    public void onGameInit() {
         // A new pairing (e.g. round N+1) while the board is up: switch to it if appropriate.
         openPendingGameStart();
     }
@@ -535,8 +535,16 @@ public class LichessGameActivity extends ChessBoardActivity
         if (gameStart == null) {
             return;
         }
-        if (gameStart.boardCompatible) {
+        if (gameStart.canOpen()) {
             openGame(gameStart.gameId);
+        } else if (gameStart.unplayableVariant != null) {
+            Toast.makeText(
+                            this,
+                            getString(
+                                    R.string.lichess_game_variant_not_supported,
+                                    gameStart.unplayableVariant),
+                            Toast.LENGTH_LONG)
+                    .show();
         } else {
             Toast.makeText(this, R.string.lichess_game_not_board_compatible, Toast.LENGTH_LONG)
                     .show();

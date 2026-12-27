@@ -182,6 +182,7 @@
     <string name="lichess_game_disconnected">Игра отключена. Проверьте интернет-соединение и попробуйте снова.</string>
     <string name="lichess_unreachable">Не удалось связаться с Lichess. Проверьте интернет-соединение и попробуйте снова.</string>
     <string name="lichess_game_not_board_compatible">В эту партию нельзя играть здесь. Board API Lichess поддерживает только контроль времени рапид, классику и игру по переписке, но не блиц или пулю. Играйте её на lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">В эту партию нельзя играть здесь: приложение не поддерживает вариант %1$s на Lichess. Играйте её на lichess.org.</string>
     <string name="lichess_swiss_not_playable">нельзя играть здесь</string>
     <string name="lichess_swiss_not_board_compatible">В этот турнир нельзя играть здесь. С Board API работают только швейцарские турниры с рапидом или классикой в стандартных шахматах или шахматах Фишера / 960. Присоединяйтесь и играйте на lichess.org.</string>
     <string name="lichess_game_state_aborted">Игра прервана</string>

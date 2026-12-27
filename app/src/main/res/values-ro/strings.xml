@@ -182,6 +182,7 @@
     <string name="lichess_game_disconnected">Partida s-a deconectat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="lichess_unreachable">Lichess nu a putut fi contactat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="lichess_game_not_board_compatible">Această partidă nu poate fi jucată aici. Board API de la Lichess permite doar cadențele rapid, clasic și prin corespondență, nu blitz sau bullet. Joac-o pe lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">Această partidă nu poate fi jucată aici, deoarece aplicația nu acceptă varianta %1$s pe Lichess. Joac-o pe lichess.org.</string>
     <string name="lichess_swiss_not_playable">nejucabil aici</string>
     <string name="lichess_swiss_not_board_compatible">Acest turneu nu poate fi jucat aici. Cu Board API funcționează doar turneele elvețiene rapid sau clasic în șah standard sau Fischer aleator / 960. Alătură-te și joacă pe lichess.org.</string>
     <string name="lichess_game_state_aborted">Partida anulată</string>

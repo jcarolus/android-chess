@@ -18,4 +18,17 @@ public class Game {
     public int secondsLeft;
     public Compat compat;
     public String id;
+
+    /** The Board API leaves out fast time controls. A missing value means no restriction. */
+    public boolean isBoardCompatible() {
+        return compat == null || compat.board;
+    }
+
+    /** The name of the variant when the board cannot play it, otherwise null. */
+    public String unplayableVariant() {
+        if (variant == null || LichessVariant.isPlayable(variant.key)) {
+            return null;
+        }
+        return variant.name != null ? variant.name : variant.key;
+    }
 }

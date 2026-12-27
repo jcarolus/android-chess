@@ -428,12 +428,12 @@ public class LichessLobbyActivity extends LichessBaseActivity
     }
 
     @Override
-    public void onGameInit(String gameId, boolean boardCompatible) {
+    public void onGameInit() {
         if (loginRequired) {
             return;
         }
         lichessApi.playing();
-        super.onGameInit(gameId, boardCompatible);
+        super.onGameInit();
     }
 
     @Override
@@ -572,8 +572,8 @@ public class LichessLobbyActivity extends LichessBaseActivity
     }
 
     @Override
-    protected void onAutoOpenGameNotCompatible() {
-        showLobbyMessage(getString(R.string.lichess_game_not_board_compatible));
+    protected void onGameNotPlayable(String message) {
+        showLobbyMessage(message);
     }
 
     private void updateRequestButtons() {
@@ -683,10 +683,6 @@ public class LichessLobbyActivity extends LichessBaseActivity
     }
 
     private void openGame(Game game) {
-        if (game.compat == null || game.compat.board) {
-            launchGame(game.gameId);
-        } else {
-            onAutoOpenGameNotCompatible();
-        }
+        openGame(game.gameId, game.isBoardCompatible(), game.unplayableVariant());
     }
 }

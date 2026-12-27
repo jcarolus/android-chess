@@ -196,6 +196,7 @@
     <string name="lichess_game_disconnected">De verbinding met de partij is verbroken. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="lichess_unreachable">Lichess is niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="lichess_game_not_board_compatible">Je kunt deze partij hier niet spelen. De Lichess Board API ondersteunt alleen rapid, klassiek en correspondentie. Speel blitz- en bulletpartijen op lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">Je kunt deze partij hier niet spelen, omdat de app de variant %1$s op Lichess niet ondersteunt. Speel de partij op lichess.org.</string>
     <string name="lichess_swiss_not_playable">hier niet speelbaar</string>
     <string name="lichess_swiss_not_board_compatible">Je kunt dit toernooi hier niet spelen. De Board API ondersteunt alleen Zwitserse toernooien in standaard of Fischer random / 960 met een rapid- of klassiek speeltempo. Meld je aan en speel op lichess.org.</string>
     <string name="lichess_game_state_aborted">Partij afgebroken</string>
