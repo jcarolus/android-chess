@@ -377,8 +377,8 @@ public class LichessApi extends GameApi {
         /** No next puzzle; the current one, if any, is unchanged. The error may be null. */
         default void onPuzzleRequestFailed(String error) {}
 
-        default void onPuzzleSolve(
-                PuzzleAndGame nextPuzzle, PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {}
+        /** The result of the previous Rated puzzle; the next one is already on the board. */
+        default void onPuzzleSolve(PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {}
 
         default void onPuzzleMoveCorrect() {}
 
@@ -1280,10 +1280,14 @@ public class LichessApi extends GameApi {
                             if (!response.puzzles.isEmpty() && !response.rounds.isEmpty()) {
                                 ongoingPuzzle = response.puzzles.get(0);
                                 ongoingGameFull = null;
+                                // The screen is reset first, so that it then shows the new board.
+                                if (apiListener != null) {
+                                    apiListener.onPuzzle(ongoingPuzzle);
+                                }
                                 processPuzzle(true);
                                 if (apiListener != null) {
                                     apiListener.onPuzzleSolve(
-                                            ongoingPuzzle, response.rounds.get(0), response.glicko);
+                                            response.rounds.get(0), response.glicko);
                                 }
                             } else {
                                 reportPuzzleRequestFailed(null);

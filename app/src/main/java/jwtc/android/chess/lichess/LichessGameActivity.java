@@ -670,9 +670,7 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     @Override
-    public void onPuzzleSolve(
-            PuzzleAndGame nextPuzzle, PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {
-        onPuzzle(nextPuzzle);
+    public void onPuzzleSolve(PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {
         if (glicko != null) {
             textViewRatingMe.setText(String.valueOf((int) glicko.rating));
             String diffStr =
