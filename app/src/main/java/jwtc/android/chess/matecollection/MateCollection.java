@@ -297,7 +297,7 @@ public final class MateCollection {
 
     /** Starts a Position by its zero-based index in the open collection. */
     public void selectPosition(int target) {
-        if (cursor == null || target < 0 || target >= total || target == position) {
+        if (cursor == null || !MateRules.contains(target, total) || target == position) {
             return;
         }
         position = target;
@@ -329,6 +329,25 @@ public final class MateCollection {
         gameApi.goTo(node);
         if (!gameApi.isEnded()) {
             requestReply();
+        }
+    }
+
+    /** The zero-based index of the open Position, or of the saved one while closed. */
+    public int currentPosition() {
+        return cursor != null
+                ? position
+                : MateRules.restore(
+                        prefs(context).getInt(kind.positionKey, 0), countPositions(context, kind));
+    }
+
+    /**
+     * Saves the zero-based index that {@link #resume} starts from and keeps the score. The
+     * collection must be paused, because {@link #pause} saves its own index. An index outside the
+     * collection is ignored.
+     */
+    public static void setSavedPosition(Context context, MateKind kind, int target) {
+        if (MateRules.contains(target, countPositions(context, kind))) {
+            prefs(context).edit().putInt(kind.positionKey, target).apply();
         }
     }
 

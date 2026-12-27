@@ -12,15 +12,19 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
 import android.view.accessibility.AccessibilityManager;
+import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -28,6 +32,7 @@ import java.util.Locale;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.matecollection.MateCollection;
 import jwtc.android.chess.matecollection.MateCollectionDefaults;
 import jwtc.android.chess.matecollection.MateCollectionMoveIntake;
@@ -69,6 +74,7 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
     private boolean foreground;
     private Dialog resultDialog;
     private Dialog abandonDialog;
+    private AlertDialog positionDialog;
     private View rushStart;
     private TextView rushStatus;
     private LinearProgressIndicator rushTimeBar;
@@ -263,6 +269,8 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
             }
         } else if (getString(R.string.collection_restore_defaults).equals(item)) {
             collectionDefaults.restoreDefaults();
+        } else if (getString(R.string.practice_choose_position).equals(item)) {
+            choosePosition();
         } else if (getString(R.string.pgntool_delete_practice).equals(item)) {
             confirmDeleteCollection();
         } else if (getString(R.string.pgntool_reset_practice).equals(item)) {
@@ -278,6 +286,70 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
                     },
                     null);
         }
+    }
+
+    private void choosePosition() {
+        int total = MateCollection.countPositions(this, MateKind.PRACTICE_POSITIONS);
+        if (total == 0) {
+            return;
+        }
+        String bounds = getString(R.string.import_range_bounds, total);
+        LinearLayout fields = new LinearLayout(this);
+        fields.setOrientation(LinearLayout.VERTICAL);
+        int padding = getResources().getDimensionPixelSize(R.dimen.screen_padding);
+        fields.setPadding(padding, 0, padding, 0);
+        TextView label = new TextView(this);
+        label.setText(bounds);
+        fields.addView(label);
+        EditText field = new EditText(this);
+        field.setId(View.generateViewId());
+        label.setLabelFor(field.getId());
+        field.setInputType(InputType.TYPE_CLASS_NUMBER);
+        field.setSingleLine(true);
+        field.setText(String.valueOf(mateCollection.currentPosition() + 1));
+        field.setSelectAllOnFocus(true);
+        fields.addView(field);
+
+        positionDialog =
+                new ChessAlertDialogBuilder(this)
+                        .setTitle(R.string.practice_choose_position)
+                        .setView(fields)
+                        .setPositiveButton(R.string.button_ok, null)
+                        .setNegativeButton(R.string.button_cancel, null)
+                        .create();
+        positionDialog.setOnDismissListener(dialog -> positionDialog = null);
+        positionDialog.show();
+        // Set after show, so that a number outside the collection keeps the dialog open.
+        positionDialog
+                .getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(
+                        v -> {
+                            if (goToPosition(field.getText().toString(), total)) {
+                                positionDialog.dismiss();
+                            } else {
+                                field.setError(bounds);
+                            }
+                        });
+    }
+
+    /** Takes the one-based number the user sees; false when the collection has no such position. */
+    private boolean goToPosition(String number, int total) {
+        int target;
+        try {
+            target = Integer.parseInt(number) - 1;
+        } catch (NumberFormatException error) {
+            return false;
+        }
+        if (target < 0 || target >= total) {
+            return false;
+        }
+        pauseCollection();
+        MateCollection.setSavedPosition(this, MateKind.PRACTICE_POSITIONS, target);
+        resumeSelectedPractice();
+        if (!regularPractice) {
+            doToast(getString(R.string.practice_rush_position_count, target + 1, total));
+        }
+        return true;
     }
 
     private void confirmDeleteCollection() {
@@ -336,6 +408,9 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         if (abandonDialog != null) {
             abandonDialog.dismiss();
             abandonDialog = null;
+        }
+        if (positionDialog != null) {
+            positionDialog.dismiss();
         }
         super.onPause();
 

@@ -30,7 +30,11 @@ final class MateRules {
 
     /** The saved position, or the first one when it is gone or past the end of the collection. */
     static int restore(int saved, int total) {
-        return saved < 0 || saved >= total ? 0 : saved;
+        return contains(saved, total) ? saved : 0;
+    }
+
+    static boolean contains(int position, int total) {
+        return position >= 0 && position < total;
     }
 
     static boolean hasNext(int position, int total) {

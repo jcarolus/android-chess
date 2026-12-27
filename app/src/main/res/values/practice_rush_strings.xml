@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="practice_no_rush">Just practice, no rush</string>
+    <string name="practice_choose_position">Choose practice position</string>
     <string name="practice_rush_start">5 minute practice rush</string>
     <string name="practice_rush_best">Number to beat: %1$d</string>
     <string name="practice_rush_position_count">%1$d of %2$d</string>
