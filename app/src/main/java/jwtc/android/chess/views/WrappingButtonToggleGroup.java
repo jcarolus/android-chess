@@ -14,6 +14,7 @@ import java.util.Map;
 /** Keeps toggle labels readable by stacking choices when a horizontal row does not fit. */
 public class WrappingButtonToggleGroup extends MaterialButtonToggleGroup {
     private final Map<View, LinearLayout.LayoutParams> horizontalParams = new IdentityHashMap<>();
+    private final Map<View, int[]> horizontalInsets = new IdentityHashMap<>();
     private int preferredOrientation = -1;
     private boolean stacked;
 
@@ -82,7 +83,7 @@ public class WrappingButtonToggleGroup extends MaterialButtonToggleGroup {
             if (shouldStack != stacked) {
                 setOrientation(shouldStack ? VERTICAL : HORIZONTAL);
                 for (int i = 0; i < getChildCount(); i++) {
-                    View child = getChildAt(i);
+                    MaterialButton child = (MaterialButton) getChildAt(i);
                     if (shouldStack) {
                         LinearLayout.LayoutParams params =
                                 (LinearLayout.LayoutParams) child.getLayoutParams();
@@ -92,8 +93,16 @@ public class WrappingButtonToggleGroup extends MaterialButtonToggleGroup {
                         vertical.height = LayoutParams.WRAP_CONTENT;
                         vertical.weight = 0;
                         child.setLayoutParams(vertical);
+                        // The vertical insets would show as gaps between stacked buttons.
+                        horizontalInsets.put(
+                                child, new int[] {child.getInsetTop(), child.getInsetBottom()});
+                        child.setInsetTop(0);
+                        child.setInsetBottom(0);
                     } else {
                         child.setLayoutParams(horizontalParams.remove(child));
+                        int[] insets = horizontalInsets.remove(child);
+                        child.setInsetTop(insets[0]);
+                        child.setInsetBottom(insets[1]);
                     }
                 }
                 stacked = shouldStack;
