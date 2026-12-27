@@ -385,9 +385,16 @@ public class LichessGameActivity extends ChessBoardActivity
         boolean puzzleActive = false;
         if (lichessApi != null) {
             lichessApi.setApiListener(this);
-            if (lichessApi.getUser() == null && !lichessApi.isAuthenticating()) {
-                // The outcome of the previous attempt had no screen to report to.
-                lichessApi.resume();
+            // The outcome of a request that ended while paused had no screen to report to.
+            if (lichessApi.getUser() == null) {
+                if (!lichessApi.isAuthenticating()) {
+                    lichessApi.resume();
+                }
+            } else if (firstConnect
+                    || (currentGameId == null
+                            && lichessApi.getViewMode() == LichessApi.VIEW_NONE
+                            && !lichessApi.isPuzzleLoading())) {
+                openInitialView();
             }
             puzzleActive = lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE;
             if (puzzleActive) {
@@ -642,6 +649,24 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     public void onPuzzle(PuzzleAndGame puzzle) {
         displayPuzzle();
+    }
+
+    @Override
+    public void onPuzzleRequestFailed(String error) {
+        String message = error == null ? getString(R.string.ics_error) : error;
+        if (lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE) {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            return;
+        }
+        retryDialog.show(
+                this,
+                message,
+                () -> {
+                    if (lichessApi != null) {
+                        openInitialView();
+                    }
+                },
+                this::finish);
     }
 
     @Override
@@ -991,6 +1016,11 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     public void onTakebackFailed() {
         Toast.makeText(this, R.string.lichess_takeback_failed, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onGameActionFailed(String error) {
+        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
     }
 
     private void updateGameActions() {

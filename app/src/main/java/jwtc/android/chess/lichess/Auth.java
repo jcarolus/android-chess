@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.Utils;
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -940,87 +941,85 @@ public class Auth {
         enqueueJsonResponse(reqBuilder.build(), callback);
     }
 
+    /** Reads a successful response body; throws when it is not what the request asked for. */
+    private interface BodyParser<T> {
+        T parse(String body);
+    }
+
     private void enqueueJsonResponse(
             Request request, OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
         enqueueJsonResponse(request, callback, false);
-    }
-
-    private void reportUncertainMove(OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
-        JsonObject error = new JsonObject();
-        error.addProperty("uncertain", true);
-        mainHandler.post(() -> callback.onError(error));
     }
 
     private void enqueueJsonResponse(
             Request request,
             OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback,
             boolean moveRequest) {
+        enqueue(
+                request,
+                body ->
+                        body.trim().isEmpty()
+                                ? new JsonObject()
+                                : JsonParser.parseString(body).getAsJsonObject(),
+                callback,
+                moveRequest);
+    }
+
+    /**
+     * Ends every request with exactly one callback on the main thread. A failure without a readable
+     * answer from Lichess gets a message for the user, or is marked uncertain for a move, which may
+     * have been played all the same.
+     */
+    private <T> void enqueue(
+            Request request,
+            BodyParser<T> parser,
+            OAuth2AuthCodePKCE.Callback<T, JsonObject> callback,
+            boolean moveRequest) {
         (moveRequest ? httpMoveClient : httpClient)
                 .newCall(request)
                 .enqueue(
                         new Callback() {
-                            @Override
-                            public void onFailure(Call call, IOException e) {
-                                Log.d(TAG, "onFailure " + e);
+                            private void failWithoutAnswer() {
+                                JsonObject error = new JsonObject();
                                 if (moveRequest) {
-                                    reportUncertainMove(callback);
+                                    error.addProperty("uncertain", true);
+                                } else {
+                                    error.addProperty(
+                                            "error",
+                                            context.getString(R.string.lichess_unreachable));
                                 }
+                                mainHandler.post(() -> callback.onError(error));
                             }
 
                             @Override
-                            public void onResponse(Call call, Response response)
-                                    throws IOException {
-                                if (moveRequest && response.code() >= 500) {
-                                    response.close();
-                                    reportUncertainMove(callback);
-                                    return;
-                                }
-                                if (!response.isSuccessful()) {
-                                    String responseBody = response.body().string();
-                                    try {
-                                        JsonObject jsonObject =
-                                                JsonParser.parseString(responseBody)
-                                                        .getAsJsonObject();
-                                        mainHandler.post(
-                                                () -> {
-                                                    callback.onError(jsonObject);
-                                                });
-                                    } catch (Exception ex) {
-                                        if (moveRequest) {
-                                            reportUncertainMove(callback);
-                                        }
-                                        Log.d(
-                                                TAG,
-                                                "could not parse "
-                                                        + response.code()
-                                                        + " => "
-                                                        + responseBody);
-                                    }
-                                    return;
-                                }
-                                Log.d(TAG, "wating for response...");
-                                String responseBody = response.body().string();
-                                Log.d(TAG, "responseBody " + responseBody);
-                                try {
-                                    String[] lines = responseBody.split("\r?\n");
-                                    for (String line : lines) {
-                                        if (line == null || line.trim().isEmpty()) {
-                                            continue;
-                                        }
+                            public void onFailure(Call call, IOException e) {
+                                Log.d(TAG, "onFailure " + e);
+                                failWithoutAnswer();
+                            }
 
-                                        JsonObject jsonObject =
-                                                JsonParser.parseString(line).getAsJsonObject();
-                                        mainHandler.post(
-                                                () -> {
-                                                    callback.onSuccess(jsonObject);
-                                                });
+                            @Override
+                            public void onResponse(Call call, Response response) {
+                                T result;
+                                try (Response closed = response) {
+                                    if (moveRequest && closed.code() >= 500) {
+                                        failWithoutAnswer();
+                                        return;
                                     }
-                                } catch (Exception ex) {
-                                    Log.d(TAG, "Caught " + ex);
-                                    if (moveRequest) {
-                                        reportUncertainMove(callback);
+                                    String body = closed.body().string();
+                                    Log.d(TAG, "response " + closed.code() + " " + body);
+                                    if (!closed.isSuccessful()) {
+                                        JsonObject error =
+                                                JsonParser.parseString(body).getAsJsonObject();
+                                        mainHandler.post(() -> callback.onError(error));
+                                        return;
                                     }
+                                    result = parser.parse(body);
+                                } catch (IOException | RuntimeException e) {
+                                    Log.d(TAG, "Unusable response " + e);
+                                    failWithoutAnswer();
+                                    return;
                                 }
+                                mainHandler.post(() -> callback.onSuccess(result));
                             }
                         });
     }
@@ -1033,128 +1032,25 @@ public class Auth {
             String path,
             boolean withToken,
             OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject> callback) {
-        Log.d(TAG, "get " + path);
-        Request.Builder reqBuilder =
-                new Request.Builder().url(LICHESS_HOST + path).addHeader("Accept", "*/*").get();
-
-        if (withToken) {
-            reqBuilder.addHeader("Authorization", "Bearer " + accessToken);
-        }
-
-        httpClient
-                .newCall(reqBuilder.build())
-                .enqueue(
-                        new Callback() {
-                            @Override
-                            public void onFailure(Call call, IOException e) {
-                                Log.d(TAG, "onFailure " + e);
-                                mainHandler.post(
-                                        () -> {
-                                            // callback.onError(e);
-                                            // @TODO general error
-                                        });
-                            }
-
-                            @Override
-                            public void onResponse(Call call, Response response)
-                                    throws IOException {
-                                if (!response.isSuccessful()) {
-                                    String responseBody = response.body().string();
-                                    try {
-                                        JsonObject jsonObject =
-                                                JsonParser.parseString(responseBody)
-                                                        .getAsJsonObject();
-                                        mainHandler.post(
-                                                () -> {
-                                                    callback.onError(jsonObject);
-                                                });
-                                    } catch (Exception ex) {
-                                        Log.d(
-                                                TAG,
-                                                "could not parse "
-                                                        + response.code()
-                                                        + " => "
-                                                        + responseBody);
-                                    }
-                                    return;
-                                }
-                                Log.d(TAG, "wating for response...");
-                                String responseBody = response.body().string();
-                                Log.d(TAG, "responseBody " + responseBody);
-                                try {
-                                    String[] lines = responseBody.split("\r?\n");
-                                    for (String line : lines) {
-                                        if (line == null || line.trim().isEmpty()) {
-                                            continue;
-                                        }
-
-                                        JsonObject jsonObject =
-                                                JsonParser.parseString(line).getAsJsonObject();
-                                        mainHandler.post(
-                                                () -> {
-                                                    callback.onSuccess(jsonObject);
-                                                });
-                                    }
-                                } catch (Exception ex) {
-                                    Log.d(TAG, "Caught " + ex);
-                                    mainHandler.post(
-                                            () -> {
-                                                // callback.onError(ex);
-                                                // @TODO another general error
-                                            });
-                                }
-                            }
-                        });
+        enqueueJsonResponse(getRequest(path, withToken), callback);
     }
 
     public void getArray(String path, OAuth2AuthCodePKCE.Callback<JsonArray, JsonObject> callback) {
-        Log.d(TAG, "getArray " + path);
-        Request req =
-                new Request.Builder()
-                        .url(LICHESS_HOST + path)
-                        .addHeader("Accept", "*/*")
-                        .addHeader("Authorization", "Bearer " + accessToken)
-                        .get()
-                        .build();
+        enqueue(
+                getRequest(path, true),
+                body -> JsonParser.parseString(body).getAsJsonArray(),
+                callback,
+                false);
+    }
 
-        httpClient
-                .newCall(req)
-                .enqueue(
-                        new Callback() {
-                            @Override
-                            public void onFailure(Call call, IOException e) {
-                                Log.d(TAG, "getArray onFailure " + e);
-                            }
-
-                            @Override
-                            public void onResponse(Call call, Response response)
-                                    throws IOException {
-                                String responseBody = response.body().string();
-                                if (!response.isSuccessful()) {
-                                    try {
-                                        JsonObject jsonObject =
-                                                JsonParser.parseString(responseBody)
-                                                        .getAsJsonObject();
-                                        mainHandler.post(() -> callback.onError(jsonObject));
-                                    } catch (Exception ex) {
-                                        Log.d(
-                                                TAG,
-                                                "getArray could not parse "
-                                                        + response.code()
-                                                        + " => "
-                                                        + responseBody);
-                                    }
-                                    return;
-                                }
-                                try {
-                                    JsonArray jsonArray =
-                                            JsonParser.parseString(responseBody).getAsJsonArray();
-                                    mainHandler.post(() -> callback.onSuccess(jsonArray));
-                                } catch (Exception ex) {
-                                    Log.d(TAG, "getArray parse error " + ex);
-                                }
-                            }
-                        });
+    private Request getRequest(String path, boolean withToken) {
+        Log.d(TAG, "get " + path);
+        Request.Builder reqBuilder =
+                new Request.Builder().url(LICHESS_HOST + path).addHeader("Accept", "*/*").get();
+        if (withToken) {
+            reqBuilder.addHeader("Authorization", "Bearer " + accessToken);
+        }
+        return reqBuilder.build();
     }
 
     public NdJsonStream.Stream openStream(

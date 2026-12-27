@@ -73,6 +73,16 @@ public abstract class LichessBaseActivity extends BaseActivity
     }
 
     @Override
+    public void onChallengeReplyFailed(Challenge challenge, String error) {
+        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
+        // Ask again if Lichess says that the challenge still stands.
+        dismissedIncoming.remove(challenge.id);
+        if (lichessApi != null) {
+            lichessApi.refreshIncomingChallenges();
+        }
+    }
+
+    @Override
     protected void onStart() {
         super.onStart();
         if (!session.bind(this)) {

@@ -330,6 +330,9 @@ public class LichessApi extends GameApi {
 
         default void onTakebackFailed() {}
 
+        /** Lichess did not accept the resignation or draw in the game on the board. */
+        default void onGameActionFailed(String error) {}
+
         default void onPremovesChanged() {}
 
         default void onPremovesCancelled() {}
@@ -345,6 +348,9 @@ public class LichessApi extends GameApi {
         default void onChallengeCancelled(Challenge challenge) {}
 
         default void onChallengeDeclined(Challenge challenge) {}
+
+        /** The answer to an incoming challenge did not reach Lichess or was refused. */
+        default void onChallengeReplyFailed(Challenge challenge, String error) {}
 
         default void onChallengePosted() {}
 
@@ -367,6 +373,9 @@ public class LichessApi extends GameApi {
         default void onMySeekCancelled() {}
 
         default void onPuzzle(PuzzleAndGame puzzle) {}
+
+        /** No next puzzle; the current one, if any, is unchanged. The error may be null. */
+        default void onPuzzleRequestFailed(String error) {}
 
         default void onPuzzleSolve(
                 PuzzleAndGame nextPuzzle, PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {}
@@ -676,6 +685,10 @@ public class LichessApi extends GameApi {
                         List<Game> gameList = new ArrayList<Game>();
 
                         JsonArray jsonArray = result.getAsJsonArray("nowPlaying");
+                        if (jsonArray == null) {
+                            onError(result);
+                            return;
+                        }
                         for (JsonElement jsonElement : jsonArray) {
                             JsonObject jsonObject = jsonElement.getAsJsonObject();
                             gameList.add((new Gson()).fromJson(jsonObject, Game.class));
@@ -1149,6 +1162,14 @@ public class LichessApi extends GameApi {
         currentPuzzleAngle = puzzleAngle;
         currentPuzzleRated = rated;
         int puzzleCount = 1;
+        // The puzzle takes the place of an earlier game from here on, so that a failed or repeated
+        // request does not bring that game back.
+        finishMoveSubmission();
+        discardPremoves();
+        clearMovePreview();
+        auth.closeGameStream();
+        loadingGameId = null;
+        ongoingGameFull = null;
         final Object request = new Object();
         puzzleRequest = request;
 
@@ -1168,17 +1189,16 @@ public class LichessApi extends GameApi {
                         try {
                             PuzzleBatchSelectResponse response =
                                     (new Gson()).fromJson(result, PuzzleBatchSelectResponse.class);
-                            if (!response.puzzles.isEmpty() && apiListener != null) {
+                            if (response.puzzles.isEmpty()) {
+                                reportPuzzleRequestFailed(null);
+                            } else if (apiListener != null) {
                                 ongoingPuzzle = response.puzzles.get(0);
                                 apiListener.onPuzzle(ongoingPuzzle);
-                                ongoingGameFull = null;
                                 processPuzzle(true);
                             }
                         } catch (Exception ex) {
                             Log.d(TAG, "fetchPuzzleBatch parse error " + ex);
-                            JsonObject error = new JsonObject();
-                            error.addProperty("error", "Could not parse puzzle batch response");
-                            // @TODO
+                            reportPuzzleRequestFailed(null);
                         }
                     }
 
@@ -1245,12 +1265,12 @@ public class LichessApi extends GameApi {
                                     apiListener.onPuzzleSolve(
                                             ongoingPuzzle, response.rounds.get(0), response.glicko);
                                 }
+                            } else {
+                                reportPuzzleRequestFailed(null);
                             }
                         } catch (Exception ex) {
                             Log.d(TAG, "solvePuzzleBatch parse error " + ex);
-                            JsonObject error = new JsonObject();
-                            error.addProperty("error", "Could not parse puzzle solve response");
-                            // @TODO
+                            reportPuzzleRequestFailed(null);
                         }
                     }
 
@@ -1367,7 +1387,19 @@ public class LichessApi extends GameApi {
     }
 
     private void handlePuzzleError(JsonObject e) {
-        handleScopeError(e);
+        if (!handleScopeError(e)) {
+            reportPuzzleRequestFailed(errorMessage(e));
+        }
+    }
+
+    private void reportPuzzleRequestFailed(String error) {
+        if (apiListener != null) {
+            apiListener.onPuzzleRequestFailed(error);
+        }
+    }
+
+    public boolean isPuzzleLoading() {
+        return puzzleRequest != null;
     }
 
     /** Returns true when the error was a missing-scope error and a re-login was triggered. */
@@ -1641,9 +1673,16 @@ public class LichessApi extends GameApi {
 
                     @Override
                     public void onError(JsonObject e) {
-                        Log.d(TAG, "challenge " + e);
+                        reportChallengeReplyFailed(challenge, e);
                     }
                 });
+    }
+
+    private void reportChallengeReplyFailed(Challenge challenge, JsonObject e) {
+        Log.d(TAG, "challenge " + e);
+        if (apiListener != null) {
+            apiListener.onChallengeReplyFailed(challenge, errorMessage(e));
+        }
     }
 
     public void declineChallenge(Challenge challenge) {
@@ -1652,12 +1691,12 @@ public class LichessApi extends GameApi {
                 new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
                     @Override
                     public void onSuccess(JsonObject result) {
-                        Log.d(TAG, "challenge accepted");
+                        Log.d(TAG, "challenge declined");
                     }
 
                     @Override
                     public void onError(JsonObject e) {
-                        Log.d(TAG, "challenge " + e);
+                        reportChallengeReplyFailed(challenge, e);
                     }
                 });
     }
@@ -1768,8 +1807,17 @@ public class LichessApi extends GameApi {
                     public void onSuccess(JsonObject result) {}
 
                     @Override
-                    public void onError(JsonObject e) {}
+                    public void onError(JsonObject e) {
+                        reportGameActionFailed(gameId, e);
+                    }
                 });
+    }
+
+    private void reportGameActionFailed(String gameId, JsonObject e) {
+        Log.d(TAG, "Resign or draw error " + e);
+        if (apiListener != null && gameId.equals(getOngoingGameId())) {
+            apiListener.onGameActionFailed(errorMessage(e));
+        }
     }
 
     /** Offers or accepts a draw in the game the user was asked about. */
@@ -1785,13 +1833,14 @@ public class LichessApi extends GameApi {
 
                     @Override
                     public void onError(JsonObject e) {
-                        Log.d(TAG, "Draw error " + e);
+                        reportGameActionFailed(gameId, e);
                     }
                 });
     }
 
     public void game(String gameId) {
         takebackResponseTracker.reset();
+        takebackRequest = null;
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
