@@ -35,6 +35,7 @@ public class Auth {
     private static final String[] SCOPES =
             new String[] {
                 "board:play",
+                "study:read",
                 "challenge:read",
                 "puzzle:read",
                 "puzzle:write",
@@ -79,6 +80,7 @@ public class Auth {
                     .followRedirects(false)
                     .followSslRedirects(false)
                     .build();
+    private static final String KEY_STUDY_READ = "study_read_authorized";
     private static final String KEY_CHALLENGE_READ = "challenge_read_authorized";
     private Object loginRequest;
     private static final String KEY_LAST_LOGIN_STATE = "last_login_state";
@@ -769,6 +771,22 @@ public class Auth {
         post("/api/board/game/" + gameId + "/takeback/" + (accept ? "yes" : "no"), null, callback);
     }
 
+    public boolean hasWatchScope() {
+        return hasAccessToken()
+                && context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .getBoolean(KEY_STUDY_READ, false);
+    }
+
+    public jwtc.android.chess.lichess.watch.WatchClient watchClient() {
+        return new jwtc.android.chess.lichess.watch.WatchClient(
+                (path, accept) ->
+                        new Request.Builder()
+                                .url(LICHESS_HOST + path)
+                                .header("Authorization", "Bearer " + accessToken)
+                                .header("Accept", accept)
+                                .build());
+    }
+
     public boolean hasAccessToken() {
         return accessToken != null;
     }
@@ -820,6 +838,7 @@ public class Auth {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean(KEY_CHALLENGE_READ, true)
+                .putBoolean(KEY_STUDY_READ, true)
                 .putString(KEY_ACCESS_TOKEN, accessToken)
                 .putString(KEY_REFRESH_TOKEN, refreshToken)
                 .putLong(KEY_EXPIRES_AT, expiresAt != null ? expiresAt : 0L)

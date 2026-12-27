@@ -153,6 +153,9 @@ public class LichessGameActivity extends ChessBoardActivity
         findViewById(R.id.ButtonAnalyseGame)
                 .setOnClickListener(
                         v -> {
+                            if (lichessApi == null || lichessApi.isOngoingGameInProgress()) {
+                                return;
+                            }
                             Intent analysisIntent = new Intent(this, AnalyzeActivity.class);
                             analysisIntent.putExtra(
                                     AnalyzeActivity.EXTRA_PGN, gameApi.exportFullPGN());

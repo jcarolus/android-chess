@@ -419,6 +419,14 @@ public class LichessApi extends GameApi {
         super();
     }
 
+    public boolean hasWatchScope() {
+        return auth != null && auth.hasWatchScope();
+    }
+
+    public jwtc.android.chess.lichess.watch.WatchClient watchClient() {
+        return auth.watchClient();
+    }
+
     public void setAuth(Auth auth) {
         this.auth = auth;
     }
@@ -469,6 +477,10 @@ public class LichessApi extends GameApi {
         } else {
             onAuthenticate(null);
         }
+    }
+
+    public boolean isAuthenticating() {
+        return authenticationRequest != null;
     }
 
     public void login(Activity activity) {
@@ -1932,6 +1944,7 @@ public class LichessApi extends GameApi {
         if (destroyed) {
             return;
         }
+        authenticationRequest = null;
         if (result == null || (user != null && !user.equalsIgnoreCase(result))) {
             incomingChallenges = new IncomingChallenges();
             checkingIncomingChallenges = false;

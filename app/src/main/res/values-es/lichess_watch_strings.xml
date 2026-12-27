@@ -1,0 +1,23 @@
+<resources>
+    <string name="watch_games">Ver partidas</string>
+    <string name="watch_loading">Cargando partidas…</string>
+    <string name="watch_refresh">Actualizar</string>
+    <string name="watch_round">Ronda retransmitida</string>
+    <string name="watch_live">En directo</string>
+    <string name="watch_upcoming">Próximamente</string>
+    <string name="watch_finished">Finalizado</string>
+    <string name="watch_empty">Aún no hay partidas ni eventos disponibles.</string>
+    <string name="watch_choose_game">Elegir partida</string>
+    <string name="watch_go_live">Volver al directo</string>
+    <string name="watch_following">Siguiendo las últimas jugadas</string>
+    <string name="watch_reviewing">Revisando jugadas anteriores</string>
+    <string name="watch_result">Finalizado · %1$s</string>
+    <string name="watch_reconnecting">Reconectando…</string>
+    <string name="watch_connection_error">No se pudieron cargar las partidas. Prueba a actualizar.</string>
+    <string name="watch_swiss_round">Ver ronda en curso</string>
+    <string name="watch_swiss_delay">Los espectadores reciben las jugadas con tres jugadas de retraso</string>
+    <string name="watch_player_not_playing">Este jugador no tiene ninguna partida en curso en este torneo.</string>
+    <string name="watch_own_game_engine_blocked">La evaluación del motor no está disponible para tu propia partida en curso.</string>
+    <string name="watch_choose_event">Elegir torneo</string>
+    <string name="watch_variant_unsupported">No se admite ver partidas de esta variante.</string>
+</resources>

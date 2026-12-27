@@ -79,6 +79,7 @@ public class LichessSwissActivity extends LichessBaseActivity
     private int allTeamsPage = 1, allTeamsNbPages = 1;
     private Team currentTeam;
     private SwissTournament currentSwiss;
+    private List<SwissStanding> watchStandings = new ArrayList<>();
     private boolean initialized = false;
     private final ActivityResultLauncher<Intent> createTournament =
             registerForActivityResult(
@@ -695,6 +696,22 @@ public class LichessSwissActivity extends LichessBaseActivity
     public void onSwissDetail(SwissTournament tournament, List<SwissStanding> standings) {
         progressBarSwissStandings.setVisibility(View.GONE);
         currentSwiss = tournament;
+        watchStandings = new ArrayList<>(standings);
+        View watch = findViewById(R.id.ButtonSwissWatch);
+        watch.setVisibility("started".equals(tournament.status) ? View.VISIBLE : View.GONE);
+        watch.setOnClickListener(
+                v -> startActivity(LichessWatchActivity.swissIntent(this, tournament.id, null)));
+        listViewSwissStandings.setOnItemClickListener(
+                (parent, view, position, id) -> {
+                    if ("started".equals(currentSwiss.status) && position < watchStandings.size()) {
+                        startActivity(
+                                LichessWatchActivity.swissIntent(
+                                        this,
+                                        currentSwiss.id,
+                                        watchStandings.get(position).username));
+                    }
+                });
+
         textViewSwissName.setText(tournament.name != null ? tournament.name : tournament.id);
         String info =
                 getString(

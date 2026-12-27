@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/WatchListRoot"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:padding="@dimen/control_gap" android:orientation="vertical">
+    <TextView android:id="@+id/WatchTitle" style="@style/MyHeaderTextStyle"
+        android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <Spinner android:id="@+id/WatchRounds" android:layout_width="match_parent"
+        android:layout_height="48dp" android:contentDescription="@string/watch_round"
+        android:visibility="gone" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/WatchRefresh"
+        style="?attr/chessButtonStyle" android:layout_width="wrap_content"
+        android:text="@string/watch_refresh" />
+    <TextView android:id="@+id/WatchStatus" style="@style/MyPaneTextStyle"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite" />
+    <ListView android:id="@+id/WatchList" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:id="@+id/WatchPaging" android:orientation="horizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.button.MaterialButton android:id="@+id/WatchPreviousPage"
+            style="?attr/chessButtonStyle" android:layout_width="wrap_content"
+            android:text="@string/lichess_swiss_prev" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/WatchNextPage"
+            style="?attr/chessButtonStyle" android:layout_width="wrap_content"
+            android:text="@string/lichess_swiss_next" />
+    </LinearLayout>
+</LinearLayout>

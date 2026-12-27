@@ -1,0 +1,23 @@
+<resources>
+    <string name="watch_games">觀看對局</string>
+    <string name="watch_loading">正在載入對局…</string>
+    <string name="watch_refresh">重新整理</string>
+    <string name="watch_round">轉播輪次</string>
+    <string name="watch_live">直播</string>
+    <string name="watch_upcoming">即將開始</string>
+    <string name="watch_finished">已結束</string>
+    <string name="watch_empty">暫無可用的對局或賽事。</string>
+    <string name="watch_choose_game">選擇對局</string>
+    <string name="watch_go_live">返回直播</string>
+    <string name="watch_following">跟隨最新著法</string>
+    <string name="watch_reviewing">回顧之前的著法</string>
+    <string name="watch_result">已結束 · %1$s</string>
+    <string name="watch_reconnecting">正在重新連線…</string>
+    <string name="watch_connection_error">無法載入對局。請嘗試重新整理。</string>
+    <string name="watch_swiss_round">觀看目前輪次</string>
+    <string name="watch_swiss_delay">觀眾看到的著法延遲三步</string>
+    <string name="watch_player_not_playing">該棋手在此賽事中沒有正在進行的對局。</string>
+    <string name="watch_own_game_engine_blocked">自己的對局尚未結束時無法使用引擎評估。</string>
+    <string name="watch_choose_event">選擇賽事</string>
+    <string name="watch_variant_unsupported">不支援觀看此西洋棋變體。</string>
+</resources>

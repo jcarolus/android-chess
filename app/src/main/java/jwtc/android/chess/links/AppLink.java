@@ -5,6 +5,8 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import jwtc.android.chess.lichess.watch.WatchAccess;
+import jwtc.chess.Pgn;
 
 /** Versioned, self-contained links. Fragments keep shared content out of server requests. */
 public final class AppLink {
@@ -30,6 +32,9 @@ public final class AppLink {
     }
 
     public static String game(String pgn, int[] path) {
+        if (!WatchAccess.fromTags(Pgn.readHeaderTags(pgn)).canPersist()) {
+            throw new IllegalArgumentException("An ongoing watched Game cannot be shared");
+        }
         StringBuilder selected = new StringBuilder();
         for (int index : path) {
             if (index < 0) {

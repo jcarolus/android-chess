@@ -78,6 +78,26 @@ public class AppLinkTest {
     }
 
     @Test
+    public void rejectsFullGameLinksForOngoingSwissAndBroadcasts() {
+        for (String source : new String[] {"swiss", "broadcast"}) {
+            String pgn =
+                    "[LichessWatchSource \""
+                            + source
+                            + "\"]\n"
+                            + "[LichessWatchOngoing \"true\"]\n[Result \"*\"]\n\n1. e4 *";
+            assertThrows(IllegalArgumentException.class, () -> AppLink.game(pgn, new int[0]));
+        }
+    }
+
+    @Test
+    public void completedSourceCanBeSharedEvenWhenALocalVariationHasNoResult() {
+        String pgn =
+                "[LichessWatchSource \"swiss\"]\n"
+                        + "[LichessWatchOngoing \"false\"]\n[Result \"*\"]\n\n1. e4 *";
+        assertEquals(pgn, AppLink.parse(AppLink.game(pgn, new int[0])).content);
+    }
+
+    @Test
     public void enforcesLimitOnEncodedUrlRatherThanRawText() {
         String prefix = "https://jwtc.nl/app/game/#v=1&pgn=";
         String suffix = "&path=";

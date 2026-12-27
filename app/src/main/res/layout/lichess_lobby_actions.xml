@@ -20,6 +20,7 @@
     <include
         android:id="@+id/ButtonPuzzle"
         layout="@layout/start_item" />
+    <include android:id="@+id/ButtonWatchGames" layout="@layout/start_item" />
     <include
         android:id="@+id/ButtonTeams"
         layout="@layout/start_item" />

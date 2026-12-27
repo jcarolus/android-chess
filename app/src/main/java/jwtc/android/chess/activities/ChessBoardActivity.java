@@ -34,6 +34,7 @@ import jwtc.android.chess.helpers.EinkMode;
 import jwtc.android.chess.helpers.HapticFeedback;
 import jwtc.android.chess.helpers.MagnifyingDragShadowBuilder;
 import jwtc.android.chess.helpers.Sounds;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.links.LinkSharing;
 import jwtc.android.chess.moveintake.DefaultMoveIntake;
 import jwtc.android.chess.moveintake.MoveCandidate;
@@ -347,6 +348,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     protected void copyGameToClipboard() {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canPersist()) {
+            return;
+        }
         Clipboard.stringToClipboard(
                 this, gameApi.exportFullPGN(), getString(R.string.copied_clipboard_success));
     }

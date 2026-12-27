@@ -277,6 +277,11 @@
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonSwissWatch" style="?attr/chessButtonStyle"
+            android:layout_width="wrap_content" android:text="@string/watch_swiss_round"
+            android:visibility="gone" app:icon="@drawable/tv" />
+
         <ProgressBar
             android:id="@+id/ProgressBarSwissStandings"
             android:layout_width="match_parent"

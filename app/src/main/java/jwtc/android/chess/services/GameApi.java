@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import jwtc.android.chess.engine.PgnReplay;
 import jwtc.android.chess.engine.RustBoard;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.chess.GameRecord;
 import jwtc.chess.GameTree;
 import jwtc.chess.GameTree.Node;
@@ -1230,6 +1231,7 @@ public class GameApi {
         try {
             pgnTags.clear();
             pgnTags.putAll(document.tags);
+            WatchAccess.capture(pgnTags);
             PgnReplay.StartingPosition start = PgnReplay.startingPosition(document);
             if (!board.initFEN(start.fen, start.variant)) {
                 throw new IllegalArgumentException("Invalid FEN");

@@ -16,6 +16,7 @@ import jwtc.android.chess.analyze.AnalysisResults.Saved;
 import jwtc.android.chess.engine.EngineEvaluation;
 import jwtc.android.chess.engine.EngineListener;
 import jwtc.android.chess.engine.EngineSession;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.services.GameApi.PositionMove;
 import jwtc.android.chess.services.GameApi.PositionSnapshot;
@@ -67,6 +68,11 @@ final class Analysis implements EngineListener {
     }
 
     void resume(String engine, int millis, Saved saved) {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canAnalyze()) {
+            pause();
+            listener.onEvaluation(null);
+            return;
+        }
         engine = effectiveEngine(engine);
         results.configure(engine, millis, saved);
         configuredEngine = engine;
@@ -133,6 +139,16 @@ final class Analysis implements EngineListener {
 
     Result result(PositionSnapshot position) {
         return results.result(position);
+    }
+
+    Float displayEvaluation() {
+        if (gameApi.hasPendingDuckMove()) {
+            return null;
+        }
+        PositionSnapshot current = position(gameApi.getCurrentNode());
+        Result cached = result(current);
+        return AnalysisResults.displayValue(
+                cached == null ? null : cached.evaluation, AnalysisResults.terminalWinner(current));
     }
 
     static final class Summary {
@@ -349,6 +365,11 @@ final class Analysis implements EngineListener {
     }
 
     void startNextAnalysis() {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canAnalyze()) {
+            pause();
+            listener.onEvaluation(null);
+            return;
+        }
         if (!analysisActive
                 || analysisDebouncing
                 || analysisSwitchPending

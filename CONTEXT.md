@@ -107,10 +107,16 @@ The running countdown for each side. On Online Games the Server is authoritative
 ### Lichess
 
 **Lichess Account**:
-The user's logged-in identity, proven by an OAuth2 (PKCE) token. The token may be absent.
+The user's logged-in identity, proven by an OAuth2 (PKCE) token. The token may be absent. Initial login, token restoration that requires sign-in, and additional broadcast permission all use the same Lichess login screen and redirect explanation; OAuth opens only when the user chooses Login.
 
 **Rated**:
 A flag saying whether an outcome counts toward the Lichess Account's rating. For Lichess Puzzles, rated requests send the token and unrated requests send none. Also applies to Challenges and Seeks.
+
+**Broadcast**:
+An official Lichess relay of an external chess event, organized into rounds and Games. **Watch games** in the Lichess lobby browses live, upcoming and recent Broadcasts. Swiss watching stays in the Swiss tournament’s ongoing round. Watching owns a separate read-only board and stream, follows new moves only at the end of the move line, and preserves earlier Positions during review. Broadcasts offer optional Engine evaluation using Analysis settings; Swiss watching has no Engine evaluation or Analysis shortcut.
+
+**Source completion**:
+Whether the source of a watched Game reports it as Unknown, Ongoing or Finished. It is captured when the Game is received or loaded and is independent of the editable PGN Result. Only Finished watched Games may be saved or shared as full Games, including through Analysis and database export. Finished Swiss snapshots may be analyzed outside the watcher; ongoing Swiss snapshots stay engine-free regardless of account. `WatchAccess` owns the shared source/completion policy. Older snapshot metadata is normalized at PGN loading, before local edits.
 
 **Rating**:
 A player's Lichess rating; the app has no local player ratings. Unrelated to the `rating` of a saved Game in the Game Database, which is the user's own mark for how good that Game is.

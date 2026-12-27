@@ -1,5 +1,6 @@
 package jwtc.android.chess.lichess;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -38,8 +39,12 @@ public class LichessLobbyActivity extends LichessBaseActivity
     private static final String TAG = "LichessLobbyActivity";
     private static final int VIEW_WAITING = 0, VIEW_LOGIN = 1, VIEW_LOBBY = 2;
     private static final int REQUEST_LOGIN = 1001;
+    private static final String EXTRA_LOGIN_REQUIRED = "lichessLoginRequired";
+    private static final String EXTRA_WATCH_AFTER_LOGIN = "lichessWatchAfterLogin";
     private static final long LOBBY_REFRESH_INTERVAL_MS = 60_000L;
 
+    private boolean loginRequired;
+    private boolean openWatchAfterLogin;
     private ChallengeDialog linkedChallengeDialog;
     private ViewAnimator viewAnimatorRoot;
     private TextView textViewHandle, textViewConnectionError;
@@ -89,6 +94,11 @@ public class LichessLobbyActivity extends LichessBaseActivity
                 getIntent().putExtra(LinkActivity.EXTRA_USER, user);
             }
         }
+        loginRequired =
+                savedInstanceState != null && savedInstanceState.getBoolean("loginRequired");
+        openWatchAfterLogin =
+                savedInstanceState != null && savedInstanceState.getBoolean("openWatchAfterLogin");
+        consumeLoginRequest(getIntent());
         Log.d(TAG, "onCreate");
         setContentView(R.layout.lichess_lobby_activity);
         ActivityHelper.fixPaddings(this, findViewById(R.id.ViewAnimatorRoot));
@@ -103,6 +113,8 @@ public class LichessLobbyActivity extends LichessBaseActivity
                 R.drawable.person_plus);
         bindLobbyTile(R.id.ButtonSeek, R.string.lichess_lobby_button_seek, R.drawable.ic_search);
         bindLobbyTile(R.id.ButtonPuzzle, R.string.lichess_lobby_button_puzzle, R.drawable.puzzle);
+        bindLobbyTile(R.id.ButtonWatchGames, R.string.watch_games, R.drawable.tv);
+        findViewById(R.id.ButtonWatchGames).setOnClickListener(v -> openWatchGames());
         bindLobbyTile(R.id.ButtonTeams, R.string.lichess_lobby_button_teams, R.drawable.people);
         bindLobbyTile(
                 R.id.ButtonShareProfile, R.string.share_lichess_profile, R.drawable.ic_share_fill);
@@ -181,6 +193,40 @@ public class LichessLobbyActivity extends LichessBaseActivity
         gamesContainer = findViewById(R.id.LobbyGames);
     }
 
+    /** All reauthorization uses the existing login screen; only its Login button opens OAuth. */
+    public static void requestLogin(Activity activity, boolean watchAfterLogin) {
+        activity.startActivity(
+                new Intent(activity, LichessLobbyActivity.class)
+                        .putExtra(EXTRA_LOGIN_REQUIRED, true)
+                        .putExtra(EXTRA_WATCH_AFTER_LOGIN, watchAfterLogin)
+                        .addFlags(
+                                Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+    }
+
+    private boolean consumeLoginRequest(Intent intent) {
+        if (!intent.getBooleanExtra(EXTRA_LOGIN_REQUIRED, false)) {
+            return false;
+        }
+        loginRequired = true;
+        openWatchAfterLogin = intent.getBooleanExtra(EXTRA_WATCH_AFTER_LOGIN, false);
+        intent.removeExtra(EXTRA_LOGIN_REQUIRED);
+        intent.removeExtra(EXTRA_WATCH_AFTER_LOGIN);
+        return true;
+    }
+
+    private void openWatchGames() {
+        if (lichessApi == null) {
+            return;
+        }
+        if (lichessApi.hasWatchScope()) {
+            startActivity(new Intent(this, LichessWatchActivity.class));
+        } else {
+            loginRequired = true;
+            openWatchAfterLogin = true;
+            displayLogin();
+        }
+    }
+
     private void bindLobbyTile(int viewId, int titleId, int iconId) {
         View tile = findViewById(viewId);
         String title = getString(titleId);
@@ -199,8 +245,13 @@ public class LichessLobbyActivity extends LichessBaseActivity
     protected void resumeLichessApi() {
         lichessApi.setApiListener(this);
         if (session.hasPendingData()) {
+            loginRequired = false;
             viewAnimatorRoot.setDisplayedChild(VIEW_WAITING);
             lichessApi.handleLoginData(session.consumePendingData());
+        } else if (lichessApi.isAuthenticating()) {
+            viewAnimatorRoot.setDisplayedChild(VIEW_WAITING);
+        } else if (loginRequired) {
+            displayLogin();
         } else if (lichessApi.getUser() != null) {
             onAuthenticate(lichessApi.getUser());
         } else {
@@ -239,10 +290,14 @@ public class LichessLobbyActivity extends LichessBaseActivity
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_LOGIN) {
-            if (session.isConnected() && lichessApi != null) {
-                lichessApi.handleLoginData(data);
-            } else {
-                session.setPendingData(data);
+            if (data == null || net.openid.appauth.AuthorizationResponse.fromIntent(data) == null) {
+                loginRequired = true;
+                displayLogin();
+                return;
+            }
+            session.setPendingData(data);
+            if (session.isConnected() && lichessApi != null && isLichessResumed()) {
+                resumeLichessApi();
             }
         }
     }
@@ -250,6 +305,8 @@ public class LichessLobbyActivity extends LichessBaseActivity
     @Override
     protected void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
+        state.putBoolean("loginRequired", loginRequired);
+        state.putBoolean("openWatchAfterLogin", openWatchAfterLogin);
         state.putParcelable("pendingLoginData", session.getPendingData());
         state.putString(
                 LinkActivity.EXTRA_USER, getIntent().getStringExtra(LinkActivity.EXTRA_USER));
@@ -258,6 +315,7 @@ public class LichessLobbyActivity extends LichessBaseActivity
     // --- View switching ---
 
     protected void displayLogin() {
+        stopLobbyRefreshLoop();
         viewAnimatorRoot.setDisplayedChild(VIEW_LOGIN);
     }
 
@@ -276,6 +334,10 @@ public class LichessLobbyActivity extends LichessBaseActivity
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (consumeLoginRequest(intent)) {
+            setIntent(intent);
+            displayLogin();
+        }
         if (intent.hasExtra(LinkActivity.EXTRA_USER)) {
             if (linkedChallengeDialog != null) {
                 linkedChallengeDialog.dismiss();
@@ -352,16 +414,24 @@ public class LichessLobbyActivity extends LichessBaseActivity
             return;
         }
         Log.d(TAG, "onAuthenticate " + user);
-        if (user != null) {
+        if (user != null && !loginRequired) {
             textViewHandle.setText(user);
             displayLobby();
+            if (openWatchAfterLogin && lichessApi.hasWatchScope()) {
+                openWatchAfterLogin = false;
+                startActivity(new Intent(this, LichessWatchActivity.class));
+            }
         } else {
+            loginRequired = true;
             displayLogin();
         }
     }
 
     @Override
     public void onGameInit(String gameId, boolean boardCompatible) {
+        if (loginRequired) {
+            return;
+        }
         lichessApi.playing();
         super.onGameInit(gameId, boardCompatible);
     }

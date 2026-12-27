@@ -10,6 +10,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.Utils;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.views.PGNDateView;
 import jwtc.chess.GameRecord;
@@ -46,7 +47,12 @@ public final class SaveGameDialog {
                         .setNegativeButton(R.string.button_cancel, null)
                         .create();
         dialog.setOnShowListener(
-                ignored -> dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(lGameID != 0));
+                ignored -> {
+                    boolean allowed = WatchAccess.fromTags(gameApi.pgnTags).canPersist();
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(allowed);
+                    dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+                            .setEnabled(allowed && lGameID != 0);
+                });
 
         editTextEvent = form.findViewById(R.id.EditTextSaveEvent);
         editTextTopic = form.findViewById(R.id.EditTextSaveTopic);
@@ -70,6 +76,9 @@ public final class SaveGameDialog {
     }
 
     protected void save(boolean bCopy) {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canPersist()) {
+            return;
+        }
         gameApi.pgnTags.put("Event", Utils.getTrimmedOrDefault(editTextEvent.getText(), "Event?"));
         String topic = Pgn.optionalTagValue(editTextTopic.getText().toString());
         prefs.edit().putString(PREF_LAST_SAVE_GAME_TOPIC, topic).apply();

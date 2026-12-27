@@ -1,0 +1,441 @@
+package jwtc.android.chess.lichess;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.View;
+import android.widget.AbsListView;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ListView;
+import android.widget.SimpleAdapter;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+import androidx.activity.OnBackPressedCallback;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import java.text.DateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import jwtc.android.chess.R;
+import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.lichess.watch.WatchAccess;
+import jwtc.android.chess.lichess.watch.WatchClient;
+import jwtc.android.chess.lichess.watch.WatchGame;
+
+/** Official broadcast discovery, or the ongoing games reached from a Swiss tournament. */
+public class LichessWatchActivity extends LichessBaseActivity {
+    public static final String EXTRA_SWISS_ID = "watchSwissId";
+    private static final String EXTRA_PLAYER = "watchPlayer";
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private WatchClient client;
+    private TextView title, status;
+    private Spinner roundPicker;
+    private ListView list;
+    private SimpleAdapter adapter;
+    private final List<Map<String, String>> rows = new ArrayList<>();
+    private final List<JsonObject> events = new ArrayList<>();
+    private final List<WatchGame> games = new ArrayList<>();
+    private final List<JsonObject> rounds = new ArrayList<>();
+    private String swissId, player, tournamentId, tournamentName, roundId;
+    private int page = 1;
+    private boolean morePages, loading, bindingRounds, autoOpen;
+    private int restoreScroll;
+    private final Runnable refresh = () -> load();
+
+    public static Intent swissIntent(Context context, String id, String player) {
+        return new Intent(context, LichessWatchActivity.class)
+                .putExtra(EXTRA_SWISS_ID, id)
+                .putExtra(EXTRA_PLAYER, player);
+    }
+
+    @Override
+    public void onCreate(Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.lichess_watch_list);
+        ActivityHelper.fixPaddings(this, findViewById(R.id.WatchListRoot));
+        title = findViewById(R.id.WatchTitle);
+        status = findViewById(R.id.WatchStatus);
+        roundPicker = findViewById(R.id.WatchRounds);
+        list = findViewById(R.id.WatchList);
+        adapter =
+                new SimpleAdapter(
+                        this,
+                        rows,
+                        android.R.layout.simple_list_item_2,
+                        new String[] {"title", "detail"},
+                        new int[] {android.R.id.text1, android.R.id.text2});
+        list.setAdapter(adapter);
+        list.setOnScrollListener(
+                new AbsListView.OnScrollListener() {
+                    public void onScrollStateChanged(AbsListView view, int state) {}
+
+                    public void onScroll(AbsListView view, int first, int visible, int total) {
+                        if (!loading) {
+                            restoreScroll = first;
+                        }
+                    }
+                });
+        swissId = getIntent().getStringExtra(EXTRA_SWISS_ID);
+        player = getIntent().getStringExtra(EXTRA_PLAYER);
+        autoOpen = state == null && player != null;
+        if (state != null) {
+            tournamentId = state.getString("tour");
+            tournamentName = state.getString("tourName");
+            roundId = state.getString("round");
+            page = state.getInt("page", 1);
+            restoreScroll = state.getInt("scroll");
+        }
+        findViewById(R.id.WatchRefresh).setOnClickListener(v -> load());
+        findViewById(R.id.WatchPreviousPage)
+                .setOnClickListener(
+                        v -> {
+                            page--;
+                            load();
+                        });
+        findViewById(R.id.WatchNextPage)
+                .setOnClickListener(
+                        v -> {
+                            page++;
+                            load();
+                        });
+        roundPicker.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent, View view, int position, long id) {
+                        if (!bindingRounds && position < rounds.size()) {
+                            String selected = WatchGame.string(rounds.get(position), "id");
+                            if (!selected.equals(roundId)) {
+                                roundId = selected;
+                                restoreScroll = 0;
+                                load();
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {}
+                });
+        list.setOnItemClickListener(
+                (parent, view, position, id) -> {
+                    restoreScroll = list.getFirstVisiblePosition();
+                    if (tournamentId == null && swissId == null) {
+                        JsonObject event = events.get(position);
+                        JsonObject tour = event.getAsJsonObject("tour");
+                        tournamentId = WatchGame.string(tour, "id");
+                        tournamentName = WatchGame.string(tour, "name");
+                        JsonObject round = event.getAsJsonObject("round");
+                        roundId = round == null ? null : WatchGame.string(round, "id");
+                        restoreScroll = 0;
+                        load();
+                    } else if (position < games.size()) {
+                        openGame(games.get(position));
+                    }
+                });
+        getOnBackPressedDispatcher()
+                .addCallback(
+                        this,
+                        new OnBackPressedCallback(true) {
+                            @Override
+                            public void handleOnBackPressed() {
+                                if (swissId == null && tournamentId != null) {
+                                    cancelRequests();
+                                    tournamentId = roundId = null;
+                                    rounds.clear();
+                                    restoreScroll = 0;
+                                    createClient();
+                                    load();
+                                } else {
+                                    finish();
+                                }
+                            }
+                        });
+    }
+
+    @Override
+    public void onAuthenticate(String user) {
+        if (!isLichessResumed()) {
+            return;
+        }
+        if (user == null) {
+            finish();
+        } else {
+            onLichessApiConnected(lichessApi);
+        }
+    }
+
+    @Override
+    public void onGameInit(String gameId, boolean compatible) {
+        // Leave pending own-game navigation for the playing screens or lobby.
+    }
+
+    @Override
+    protected void onLichessApiConnected(LichessApi api) {
+        createClient();
+        load();
+    }
+
+    private void createClient() {
+        if (client == null && lichessApi != null) {
+            client = lichessApi.watchClient();
+        }
+    }
+
+    private void cancelRequests() {
+        handler.removeCallbacksAndMessages(null);
+        if (client != null) {
+            client.close();
+            client = null;
+        }
+        loading = false;
+    }
+
+    @Override
+    protected void onPause() {
+        cancelRequests();
+        super.onPause();
+    }
+
+    @Override
+    public void onLichessApiLost() {
+        cancelRequests();
+        super.onLichessApiLost();
+        status.setText(R.string.lichess_service_unavailable);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("tour", tournamentId);
+        state.putString("tourName", tournamentName);
+        state.putString("round", roundId);
+        state.putInt("page", page);
+        state.putInt("scroll", list.getFirstVisiblePosition());
+    }
+
+    private void load() {
+        if (client == null || loading || !isLichessResumed()) {
+            return;
+        }
+        handler.removeCallbacks(refresh);
+        loading = true;
+        list.setEnabled(false);
+        roundPicker.setEnabled(false);
+        findViewById(R.id.WatchPreviousPage).setEnabled(false);
+        findViewById(R.id.WatchNextPage).setEnabled(false);
+        status.setText(R.string.watch_loading);
+        findViewById(R.id.WatchRefresh).setEnabled(false);
+        boolean root = swissId == null && tournamentId == null;
+        roundPicker.setVisibility(!root && swissId == null ? View.VISIBLE : View.GONE);
+        findViewById(R.id.WatchPaging).setVisibility(root ? View.VISIBLE : View.GONE);
+        title.setText(
+                swissId != null
+                        ? getString(R.string.watch_swiss_round)
+                        : root ? getString(R.string.watch_games) : tournamentName);
+        if (swissId != null) {
+            client.swiss(swissId, this::showGames, this::failed);
+        } else if (root) {
+            client.json("/api/broadcast/top?page=" + page, this::showEvents, this::failed);
+        } else if (rounds.isEmpty()) {
+            client.json("/api/broadcast/" + tournamentId, this::showTournament, this::failed);
+        } else {
+            client.round(roundId, this::showGames, this::failed);
+        }
+    }
+
+    private void showEvents(JsonObject response) {
+        events.clear();
+        rows.clear();
+        appendEvents(response.getAsJsonArray("active"), true);
+        JsonObject past = response.getAsJsonObject("past");
+        morePages =
+                page < 20
+                        && past != null
+                        && past.has("nextPage")
+                        && !past.get("nextPage").isJsonNull();
+        if (past != null) {
+            appendEvents(past.getAsJsonArray("currentPageResults"), false);
+        }
+        findViewById(R.id.WatchPreviousPage).setEnabled(page > 1);
+        findViewById(R.id.WatchNextPage).setEnabled(morePages);
+        finishLoad();
+    }
+
+    private void appendEvents(JsonArray array, boolean active) {
+        if (array == null) {
+            return;
+        }
+        // Keep Lichess's featured order within each group; place live events before upcoming ones.
+        for (int group = 0; group < (active ? 2 : 1); group++) {
+            for (JsonElement element : array) {
+                JsonObject event = element.getAsJsonObject();
+                JsonObject round = event.getAsJsonObject("round");
+                boolean live =
+                        round != null
+                                && round.has("ongoing")
+                                && round.get("ongoing").getAsBoolean();
+                if (active && live != (group == 0)) {
+                    continue;
+                }
+                JsonObject tour = event.getAsJsonObject("tour");
+                List<String> details = new ArrayList<>();
+                details.add(
+                        getString(
+                                active
+                                        ? live ? R.string.watch_live : R.string.watch_upcoming
+                                        : R.string.watch_finished));
+                if (round != null) {
+                    details.add(WatchGame.string(round, "name"));
+                    if (round.has("startsAt") && !round.get("startsAt").isJsonNull()) {
+                        details.add(
+                                DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                                        .format(new Date(round.get("startsAt").getAsLong())));
+                    }
+                }
+                events.add(event);
+                addRow(WatchGame.string(tour, "name"), TextUtils.join(" · ", details));
+            }
+        }
+    }
+
+    private void showTournament(JsonObject response) {
+        rounds.clear();
+        JsonArray array = response.getAsJsonArray("rounds");
+        if (array != null) {
+            for (JsonElement element : array) {
+                rounds.add(element.getAsJsonObject());
+            }
+        }
+        String defaultRound = WatchGame.string(response, "defaultRoundId");
+        if (roundId == null || roundId.isEmpty()) {
+            roundId = defaultRound;
+        }
+        if (rounds.isEmpty()) {
+            rows.clear();
+            finishLoad();
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        int selected = 0;
+        for (int i = 0; i < rounds.size(); i++) {
+            names.add(WatchGame.string(rounds.get(i), "name"));
+            if (WatchGame.string(rounds.get(i), "id").equals(roundId)) {
+                selected = i;
+            }
+        }
+        roundId = WatchGame.string(rounds.get(selected), "id");
+        bindingRounds = true;
+        roundPicker.setAdapter(
+                new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
+        roundPicker.setSelection(selected);
+        bindingRounds = false;
+        client.round(roundId, this::showGames, this::failed);
+    }
+
+    private void showGames(List<WatchGame> received) {
+        games.clear();
+        games.addAll(received);
+        rows.clear();
+        for (WatchGame game : games) {
+            String result = game.document.result == null ? "*" : game.document.result;
+            Long white = game.clock(true), black = game.clock(false);
+            String clocks =
+                    white == null && black == null
+                            ? ""
+                            : " · " + clock(white) + " / " + clock(black);
+            addRow(
+                    game.player("white") + " — " + game.player("black"),
+                    (game.isOngoing() ? getString(R.string.watch_live) : result) + clocks);
+        }
+        finishLoad();
+        if (autoOpen) {
+            autoOpen = false;
+            for (WatchGame game : games) {
+                if (game.isOwnGame(player)) {
+                    openGame(game);
+                    return;
+                }
+            }
+            status.setText(R.string.watch_player_not_playing);
+        }
+    }
+
+    static String clock(Long millis) {
+        if (millis == null) {
+            return "—";
+        }
+        long seconds = Math.max(0, millis / 1000);
+        return String.format(java.util.Locale.getDefault(), "%d:%02d", seconds / 60, seconds % 60);
+    }
+
+    private void addRow(String heading, String detail) {
+        Map<String, String> row = new HashMap<>();
+        row.put("title", heading);
+        row.put("detail", detail);
+        rows.add(row);
+    }
+
+    private void finishLoad() {
+        loading = false;
+        list.setEnabled(true);
+        roundPicker.setEnabled(true);
+        findViewById(R.id.WatchPreviousPage).setEnabled(page > 1);
+        findViewById(R.id.WatchNextPage).setEnabled(morePages);
+        findViewById(R.id.WatchRefresh).setEnabled(true);
+        adapter.notifyDataSetChanged();
+        list.setSelection(restoreScroll);
+        status.setText(
+                rows.isEmpty()
+                        ? R.string.watch_empty
+                        : swissId != null
+                                ? R.string.watch_swiss_delay
+                                : tournamentId == null
+                                        ? R.string.watch_choose_event
+                                        : R.string.watch_choose_game);
+        handler.postDelayed(refresh, swissId != null ? 30000 : 60000);
+    }
+
+    private void failed(int code) {
+        loading = false;
+        list.setEnabled(true);
+        roundPicker.setEnabled(true);
+        findViewById(R.id.WatchPreviousPage).setEnabled(page > 1);
+        findViewById(R.id.WatchNextPage).setEnabled(morePages);
+        findViewById(R.id.WatchRefresh).setEnabled(true);
+        if (code == 401 || code == 403) {
+            cancelRequests();
+            LichessLobbyActivity.requestLogin(this, swissId == null);
+            return;
+        }
+        status.setText(R.string.watch_connection_error);
+        handler.postDelayed(refresh, code == 429 ? 60000 : 30000);
+    }
+
+    private void openGame(WatchGame game) {
+        if (!game.supported()) {
+            Toast.makeText(this, R.string.watch_variant_unsupported, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (game.access.source == WatchAccess.Source.SWISS
+                && game.isOngoing()
+                && game.isOwnGame(lichessApi.getUser())) {
+            launchGame(game.id);
+            return;
+        }
+        startActivity(
+                new Intent(this, LichessWatchGameActivity.class)
+                        .putExtra("watchRoundId", roundId)
+                        .putExtra(EXTRA_SWISS_ID, swissId)
+                        .putExtra("watchGameId", game.id)
+                        .putExtra("watchPgn", game.pgn));
+    }
+}

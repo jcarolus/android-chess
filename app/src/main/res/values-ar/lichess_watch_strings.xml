@@ -1,0 +1,23 @@
+<resources>
+    <string name="watch_games">مشاهدة المباريات</string>
+    <string name="watch_loading">جارٍ تحميل المباريات…</string>
+    <string name="watch_refresh">تحديث</string>
+    <string name="watch_round">الجولة المنقولة</string>
+    <string name="watch_live">مباشر</string>
+    <string name="watch_upcoming">قريبًا</string>
+    <string name="watch_finished">انتهى</string>
+    <string name="watch_empty">لا توجد مباريات أو أحداث متاحة بعد.</string>
+    <string name="watch_choose_game">اختر مباراة</string>
+    <string name="watch_go_live">العودة إلى المباشر</string>
+    <string name="watch_following">متابعة أحدث النقلات</string>
+    <string name="watch_reviewing">مراجعة النقلات السابقة</string>
+    <string name="watch_result">انتهى · %1$s</string>
+    <string name="watch_reconnecting">جارٍ إعادة الاتصال…</string>
+    <string name="watch_connection_error">تعذر تحميل المباريات. حاول التحديث.</string>
+    <string name="watch_swiss_round">مشاهدة الجولة الجارية</string>
+    <string name="watch_swiss_delay">تُعرض النقلات للمشاهدين بتأخير ثلاث نقلات</string>
+    <string name="watch_player_not_playing">ليس لهذا اللاعب مباراة جارية في هذه البطولة.</string>
+    <string name="watch_own_game_engine_blocked">تقييم المحرك غير متاح لمباراتك الجارية.</string>
+    <string name="watch_choose_event">اختر بطولة</string>
+    <string name="watch_variant_unsupported">مشاهدة هذا النوع من الشطرنج غير مدعومة.</string>
+</resources>

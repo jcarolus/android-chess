@@ -1,0 +1,23 @@
+<resources>
+    <string name="watch_games">观看对局</string>
+    <string name="watch_loading">正在加载对局…</string>
+    <string name="watch_refresh">刷新</string>
+    <string name="watch_round">转播轮次</string>
+    <string name="watch_live">直播</string>
+    <string name="watch_upcoming">即将开始</string>
+    <string name="watch_finished">已结束</string>
+    <string name="watch_empty">暂无可用的对局或赛事。</string>
+    <string name="watch_choose_game">选择对局</string>
+    <string name="watch_go_live">返回直播</string>
+    <string name="watch_following">跟随最新着法</string>
+    <string name="watch_reviewing">回顾之前的着法</string>
+    <string name="watch_result">已结束 · %1$s</string>
+    <string name="watch_reconnecting">正在重新连接…</string>
+    <string name="watch_connection_error">无法加载对局。请尝试刷新。</string>
+    <string name="watch_swiss_round">观看当前轮次</string>
+    <string name="watch_swiss_delay">观众看到的着法延迟三步</string>
+    <string name="watch_player_not_playing">该棋手在此赛事中没有正在进行的对局。</string>
+    <string name="watch_own_game_engine_blocked">自己的对局尚未结束时无法使用引擎评估。</string>
+    <string name="watch_choose_event">选择赛事</string>
+    <string name="watch_variant_unsupported">不支持观看此国际象棋变体。</string>
+</resources>

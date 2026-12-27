@@ -311,6 +311,10 @@
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value=".lichess.LichessLobbyActivity" />
         </activity>
+        <activity android:name=".lichess.LichessWatchActivity" android:exported="false"
+            android:label="@string/watch_games" />
+        <activity android:name=".lichess.LichessWatchGameActivity" android:exported="false"
+            android:label="@string/watch_games" />
         <activity
             android:name=".lichess.LichessSwissCreateActivity"
             android:label="@string/swiss_create_title"

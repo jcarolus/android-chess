@@ -25,12 +25,12 @@ import java.util.Random;
 import java.util.UUID;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
-import jwtc.android.chess.engine.EngineEvaluation;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.EinkMode;
 import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.helpers.MoveRecyclerAdapter;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.links.LinkActivity;
 import jwtc.android.chess.links.LinkSharing;
 import jwtc.android.chess.moveintake.MoveCandidate;
@@ -40,7 +40,6 @@ import jwtc.android.chess.play.SaveGameDialog;
 import jwtc.android.chess.services.EcoService;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.services.GameApi.PositionMove;
-import jwtc.android.chess.services.GameApi.PositionSnapshot;
 import jwtc.android.chess.study.StudyMoveIntake;
 import jwtc.android.chess.study.StudyNavigation;
 import jwtc.android.chess.study.StudyStore;
@@ -267,6 +266,11 @@ public class AnalyzeActivity extends ChessBoardActivity {
                                             Arrays.asList(
                                                     getResources()
                                                             .getStringArray(R.array.analyze_menu)));
+                            if (!WatchAccess.fromTags(gameApi.pgnTags).canPersist()) {
+                                items.remove(getString(R.string.menu_save_game));
+                                items.remove(getString(R.string.menu_save_game_to_file));
+                                items.remove(getString(R.string.menu_clip_pgn));
+                            }
                             if (!isStudy() && lGameID <= 0) {
                                 items.remove(getString(R.string.title_delete_game));
                             }
@@ -323,6 +327,12 @@ public class AnalyzeActivity extends ChessBoardActivity {
 
     private void onMenuSelected(int requestCode, Bundle data) {
         String item = data.getString("item");
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canPersist()
+                && (getString(R.string.menu_save_game).equals(item)
+                        || getString(R.string.menu_save_game_to_file).equals(item)
+                        || getString(R.string.menu_clip_pgn).equals(item))) {
+            return;
+        }
         if (getString(R.string.analysis_settings).equals(item)) {
             AnalysisSettingsDialog.show(
                     this,
@@ -415,6 +425,9 @@ public class AnalyzeActivity extends ChessBoardActivity {
 
     @Override
     protected void saveGameFromDialog(SaveGameDialog.SaveGameResult result) {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canPersist()) {
+            return;
+        }
         lGameID = saveGame(result.getRecord(), result.createCopy, result.lGameID);
         getIntent().putExtra(EXTRA_GAME_ID, lGameID);
     }
@@ -520,6 +533,7 @@ public class AnalyzeActivity extends ChessBoardActivity {
             }
             sessionLoaded = true;
         }
+        updateEngineAccess();
         AnalysisResults.Saved saved = readAnalysisState(restoredSession);
         if (engineEnabled) {
             startEngine(saved);
@@ -603,7 +617,10 @@ public class AnalyzeActivity extends ChessBoardActivity {
         boolean onMainLine = gameApi.isOnMainLine();
         buttonBackToMain.setVisibility(onMainLine ? View.GONE : View.VISIBLE);
         findViewById(R.id.ButtonReport)
-                .setEnabled(!gameApi.hasPendingDuckMove() && !gameApi.getMainLineNodes().isEmpty());
+                .setEnabled(
+                        WatchAccess.fromTags(gameApi.pgnTags).canAnalyze()
+                                && !gameApi.hasPendingDuckMove()
+                                && !gameApi.getMainLineNodes().isEmpty());
         boolean changed = analysis.selectPosition();
         updateNavigation();
         updateMoveSummary();
@@ -631,6 +648,11 @@ public class AnalyzeActivity extends ChessBoardActivity {
     }
 
     private void updateEvaluation() {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canAnalyze()) {
+            evaluationView.clearEvaluation();
+            evaluationView.setVisibility(View.INVISIBLE);
+            return;
+        }
         if (engineEnabled) {
             evaluationView.setVisibility(View.VISIBLE);
             showCachedEvaluation();
@@ -650,26 +672,28 @@ public class AnalyzeActivity extends ChessBoardActivity {
     }
 
     private void showCachedEvaluation() {
-        if (gameApi.hasPendingDuckMove()) {
-            return;
+        Float value = analysis.displayEvaluation();
+        if (value != null) {
+            evaluationView.setEvaluation(value);
         }
-        PositionSnapshot current = analysis.position(gameApi.getCurrentNode());
-        AnalysisResults.Result result = analysis.result(current);
-        if (result == null || result.evaluation == null) {
-            return;
+    }
+
+    private void updateEngineAccess() {
+        boolean allowed = WatchAccess.fromTags(gameApi.pgnTags).canAnalyze();
+        if (!allowed) {
+            engineEnabled = false;
+            analysis.pause();
+            evaluationView.clearEvaluation();
+            switchEngine.setChecked(false);
         }
-        EngineEvaluation evaluation = result.evaluation;
-        int winner = AnalysisResults.terminalWinner(current);
-        float value =
-                evaluation.mate
-                        ? (winner != -1
-                                ? (winner == BoardConstants.WHITE ? 1000 : -1000)
-                                : evaluation.value > 0 ? 1000 : -1000)
-                        : evaluation.value / 100.0f;
-        evaluationView.setEvaluation(value);
+        switchEngine.setEnabled(allowed);
     }
 
     private void startEngine(AnalysisResults.Saved saved) {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canAnalyze()) {
+            updateEngineAccess();
+            return;
+        }
         SharedPreferences prefs = getPrefs();
         analysis.resume(
                 prefs.getString(AnalysisSettingsDialog.PREF_ENGINE, null),
@@ -680,6 +704,10 @@ public class AnalyzeActivity extends ChessBoardActivity {
 
     private void setEngineEnabled(boolean enabled) {
         if (enabled == engineEnabled) {
+            return;
+        }
+        if (enabled && !WatchAccess.fromTags(gameApi.pgnTags).canAnalyze()) {
+            updateEngineAccess();
             return;
         }
         engineEnabled = enabled;
@@ -697,6 +725,9 @@ public class AnalyzeActivity extends ChessBoardActivity {
     }
 
     private void showReport() {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canAnalyze()) {
+            return;
+        }
         if (!engineEnabled) {
             switchEngine.setChecked(true);
         }
@@ -1150,7 +1181,7 @@ public class AnalyzeActivity extends ChessBoardActivity {
         dismissReport();
         boardDescriptions.clear();
         analysis.pause();
-        if (sessionLoaded) {
+        if (sessionLoaded && WatchAccess.fromTags(gameApi.pgnTags).canPersist()) {
             if (isStudy()) {
                 saveStudy();
                 String key = studySelection().resumeKey();

@@ -1,0 +1,23 @@
+<resources>
+    <string name="watch_games">Partijen bekijken</string>
+    <string name="watch_loading">Partijen laden…</string>
+    <string name="watch_refresh">Vernieuwen</string>
+    <string name="watch_round">Uitzendronde</string>
+    <string name="watch_live">Live</string>
+    <string name="watch_upcoming">Binnenkort</string>
+    <string name="watch_finished">Afgelopen</string>
+    <string name="watch_empty">Er zijn nog geen partijen of evenementen beschikbaar.</string>
+    <string name="watch_choose_game">Partij kiezen</string>
+    <string name="watch_go_live">Naar livepositie</string>
+    <string name="watch_following">Nieuwste zetten volgen</string>
+    <string name="watch_reviewing">Eerdere zetten bekijken</string>
+    <string name="watch_result">Afgelopen · %1$s</string>
+    <string name="watch_reconnecting">Opnieuw verbinden…</string>
+    <string name="watch_connection_error">Partijen laden mislukt. Probeer te vernieuwen.</string>
+    <string name="watch_swiss_round">Lopende ronde bekijken</string>
+    <string name="watch_swiss_delay">Toeschouwers zien de zetten met drie zetten vertraging</string>
+    <string name="watch_player_not_playing">Deze speler heeft geen lopende partij in dit toernooi.</string>
+    <string name="watch_own_game_engine_blocked">Engine-evaluatie is niet beschikbaar voor je eigen lopende partij.</string>
+    <string name="watch_choose_event">Toernooi kiezen</string>
+    <string name="watch_variant_unsupported">Het bekijken van deze schaakvariant wordt niet ondersteund.</string>
+</resources>

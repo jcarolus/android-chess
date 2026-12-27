@@ -1,0 +1,24 @@
+<resources>
+    <string name="watch_games">Watch games</string>
+    <string name="watch_loading">Loading games…</string>
+    <string name="watch_refresh">Refresh</string>
+    <string name="watch_round">Broadcast round</string>
+    <string name="watch_live">Live</string>
+    <string name="watch_upcoming">Upcoming</string>
+    <string name="watch_finished">Finished</string>
+    <string name="watch_empty">No games or events available yet.</string>
+    <string name="watch_choose_game">Choose a game</string>
+    <string name="watch_go_live">Go live</string>
+    <string name="watch_following">Following latest moves</string>
+    <string name="watch_reviewing">Reviewing earlier moves</string>
+    <string name="watch_result">Finished · %1$s</string>
+    <string name="watch_reconnecting">Reconnecting…</string>
+    <string name="watch_connection_error">Could not load games. Try Refresh.</string>
+    <string name="watch_swiss_round">Watch ongoing round</string>
+    <string name="watch_swiss_delay">Spectator moves are delayed by three moves</string>
+    <string name="watch_player_not_playing">This player has no ongoing game in this tournament.</string>
+    <string name="watch_own_game_engine_blocked">Engine evaluation is unavailable for your own ongoing game.</string>
+    <string name="watch_choose_event">Choose a tournament</string>
+    <string name="watch_variant_unsupported">Watching this chess variant is not supported.</string>
+    <string name="watch_player_clocks" translatable="false">%1$s  %2$s\n%3$s  %4$s</string>
+</resources>

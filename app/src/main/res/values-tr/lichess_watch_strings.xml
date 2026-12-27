@@ -1,0 +1,23 @@
+<resources>
+    <string name="watch_games">Oyunları izle</string>
+    <string name="watch_loading">Oyunlar yükleniyor…</string>
+    <string name="watch_refresh">Yenile</string>
+    <string name="watch_round">Yayınlanan tur</string>
+    <string name="watch_live">Canlı</string>
+    <string name="watch_upcoming">Yaklaşan</string>
+    <string name="watch_finished">Bitti</string>
+    <string name="watch_empty">Henüz oyun veya etkinlik yok.</string>
+    <string name="watch_choose_game">Oyun seç</string>
+    <string name="watch_go_live">Canlı konuma dön</string>
+    <string name="watch_following">Son hamleler takip ediliyor</string>
+    <string name="watch_reviewing">Önceki hamleler inceleniyor</string>
+    <string name="watch_result">Bitti · %1$s</string>
+    <string name="watch_reconnecting">Yeniden bağlanılıyor…</string>
+    <string name="watch_connection_error">Oyunlar yüklenemedi. Yenilemeyi deneyin.</string>
+    <string name="watch_swiss_round">Devam eden turu izle</string>
+    <string name="watch_swiss_delay">İzleyici hamleleri üç hamle gecikmeli gösterilir</string>
+    <string name="watch_player_not_playing">Bu oyuncunun bu turnuvada devam eden oyunu yok.</string>
+    <string name="watch_own_game_engine_blocked">Kendi devam eden oyununuzda motor değerlendirmesi kullanılamaz.</string>
+    <string name="watch_choose_event">Turnuva seç</string>
+    <string name="watch_variant_unsupported">Bu satranç türünü izlemek desteklenmiyor.</string>
+</resources>
