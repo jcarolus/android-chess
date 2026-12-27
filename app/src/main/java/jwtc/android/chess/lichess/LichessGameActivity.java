@@ -387,7 +387,7 @@ public class LichessGameActivity extends ChessBoardActivity
         super.onResume();
         SharedPreferences prefs = getPrefs();
         hideMoveConfirmation();
-        layoutSave.setVisibility(View.GONE);
+        layoutSave.setVisibility(isFinishedGameOnBoard() ? View.VISIBLE : View.GONE);
         boolean puzzleActive = false;
         if (lichessApi != null) {
             lichessApi.setApiListener(this);
@@ -419,6 +419,14 @@ public class LichessGameActivity extends ChessBoardActivity
         updateTakebackControls();
         moveEntryActive = true;
         updateMoveEntry();
+    }
+
+    private boolean isFinishedGameOnBoard() {
+        return lichessApi != null
+                && lichessApi.getViewMode() == LichessApi.VIEW_PLAY
+                && currentGameId != null
+                && currentGameId.equals(lichessApi.getOngoingGameId())
+                && lichessApi.isGameFinished(currentGameId);
     }
 
     @Override
