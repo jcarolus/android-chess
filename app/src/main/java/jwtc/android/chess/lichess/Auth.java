@@ -130,10 +130,40 @@ public class Auth {
 
     public void logout() {
         loginRequest = null;
+        if (accessToken != null) {
+            revokeToken(accessToken);
+        }
         accessToken = null;
         refreshToken = null;
-        // /api/token`, { method: 'DELETE' });
         clearTokens();
+    }
+
+    /**
+     * Ends the access the token gives to the account. Logging out on this device does not wait for
+     * it, and also succeeds without a connection.
+     */
+    private void revokeToken(String token) {
+        Request request =
+                new Request.Builder()
+                        .url(LICHESS_HOST + "/api/token")
+                        .delete()
+                        .header("Authorization", "Bearer " + token)
+                        .build();
+        httpClient
+                .newCall(request)
+                .enqueue(
+                        new Callback() {
+                            @Override
+                            public void onFailure(Call call, IOException e) {
+                                Log.d(TAG, "revokeToken onFailure " + e);
+                            }
+
+                            @Override
+                            public void onResponse(Call call, Response response) {
+                                Log.d(TAG, "revokeToken response " + response.code());
+                                response.close();
+                            }
+                        });
     }
 
     public void authenticateWithToken(OAuth2AuthCodePKCE.Callback<String, Exception> callback) {
