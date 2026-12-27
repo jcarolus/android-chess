@@ -20,6 +20,7 @@
     <string name="button_next_move_description">下一步</string>
     <string name="button_next_position">下一個局面</string>
     <string name="button_ok">確定</string>
+    <string name="button_retry">重試</string>
     <string name="button_previous_move_description">上一步</string>
     <string name="button_previous_position">上一個局面</string>
     <string name="button_register">註冊</string>
@@ -180,6 +181,7 @@
     <string name="lichess_game_confirm_move">確認 %1$s</string>
     <string name="lichess_game_confirm_moves">確認棋步</string>
     <string name="lichess_game_disconnected">棋局連線中斷。請檢查網路連線後再試一次。</string>
+    <string name="lichess_unreachable">無法連線到 Lichess。請檢查網路連線後再試一次。</string>
     <string name="lichess_game_not_board_compatible">這局棋無法在這裡下。Lichess Board API 只支援快棋、慢棋與通訊棋，不支援閃電棋與子彈棋。請到 lichess.org 下這局棋。</string>
     <string name="lichess_swiss_not_playable">無法在這裡下</string>
     <string name="lichess_swiss_not_board_compatible">這場比賽無法在這裡下。Board API 只支援快棋或慢棋的標準西洋棋或費雪隨機棋／960 瑞士制比賽。請到 lichess.org 報名並下棋。</string>

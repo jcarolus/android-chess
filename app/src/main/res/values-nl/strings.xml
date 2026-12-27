@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Volgende zet</string>
     <string name="button_next_position">Volgende stelling</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Opnieuw proberen</string>
     <string name="button_previous_move_description">Vorige zet</string>
     <string name="button_previous_position">Vorige stelling</string>
     <string name="button_register">Registreren</string>
@@ -193,6 +194,7 @@
     <string name="lichess_game_confirm_move">%1$s bevestigen</string>
     <string name="lichess_game_confirm_moves">Zetten bevestigen</string>
     <string name="lichess_game_disconnected">De verbinding met de partij is verbroken. Controleer je internetverbinding en probeer het opnieuw.</string>
+    <string name="lichess_unreachable">Lichess is niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="lichess_game_not_board_compatible">Je kunt deze partij hier niet spelen. De Lichess Board API ondersteunt alleen rapid, klassiek en correspondentie. Speel blitz- en bulletpartijen op lichess.org.</string>
     <string name="lichess_swiss_not_playable">hier niet speelbaar</string>
     <string name="lichess_swiss_not_board_compatible">Je kunt dit toernooi hier niet spelen. De Board API ondersteunt alleen Zwitserse toernooien in standaard of Fischer random / 960 met een rapid- of klassiek speeltempo. Meld je aan en speel op lichess.org.</string>

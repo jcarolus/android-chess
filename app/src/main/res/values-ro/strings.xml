@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Mutare următoare</string>
     <string name="button_next_position">Poziție următoare</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Reîncearcă</string>
     <string name="button_previous_move_description">Mutare anterioară</string>
     <string name="button_previous_position">Poziție anterioară</string>
     <string name="button_register">Înregistrare</string>
@@ -179,6 +180,7 @@
     <string name="lichess_game_confirm_move">Confirmă %1$s</string>
     <string name="lichess_game_confirm_moves">Confirmă mutările</string>
     <string name="lichess_game_disconnected">Partida s-a deconectat. Verifică conexiunea la internet și încearcă din nou.</string>
+    <string name="lichess_unreachable">Lichess nu a putut fi contactat. Verifică conexiunea la internet și încearcă din nou.</string>
     <string name="lichess_game_not_board_compatible">Această partidă nu poate fi jucată aici. Board API de la Lichess permite doar cadențele rapid, clasic și prin corespondență, nu blitz sau bullet. Joac-o pe lichess.org.</string>
     <string name="lichess_swiss_not_playable">nejucabil aici</string>
     <string name="lichess_swiss_not_board_compatible">Acest turneu nu poate fi jucat aici. Cu Board API funcționează doar turneele elvețiene rapid sau clasic în șah standard sau Fischer aleator / 960. Alătură-te și joacă pe lichess.org.</string>

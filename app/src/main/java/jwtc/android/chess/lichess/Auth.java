@@ -791,6 +791,14 @@ public class Auth {
         return accessToken != null;
     }
 
+    /** Lichess gave no verdict on the token, so the account may well still be signed in. */
+    static final class UnreachableException extends IOException {
+        UnreachableException(Exception cause) {
+            super(cause);
+        }
+    }
+
+    /** Fails with {@link UnreachableException} unless Lichess itself rejected the token. */
     public void authenticate(OAuth2AuthCodePKCE.Callback<String, Exception> callback) {
         Request req =
                 new Request.Builder()
@@ -802,34 +810,40 @@ public class Auth {
                 .newCall(req)
                 .enqueue(
                         new Callback() {
-                            @Override
-                            public void onFailure(Call call, IOException e) {
-                                mainHandler.post(
-                                        () -> {
-                                            callback.onError(e);
-                                        });
+                            private void fail(Exception e) {
+                                mainHandler.post(() -> callback.onError(e));
                             }
 
                             @Override
-                            public void onResponse(Call call, Response response)
-                                    throws IOException {
-                                if (!response.isSuccessful()) {
-                                    mainHandler.post(
-                                            () -> {
-                                                callback.onError(
-                                                        new IOException("HTTP " + response.code()));
-                                            });
-                                    return;
-                                }
+                            public void onFailure(Call call, IOException e) {
+                                fail(new UnreachableException(e));
+                            }
 
-                                String json = response.body().string();
-                                JsonObject jsonObject =
-                                        JsonParser.parseString(json).getAsJsonObject();
-                                Log.d(TAG, json);
-                                mainHandler.post(
-                                        () -> {
-                                            callback.onSuccess(jsonObject.get("id").getAsString());
-                                        });
+                            @Override
+                            public void onResponse(Call call, Response response) {
+                                try (Response closed = response) {
+                                    if (closed.code() == 401) {
+                                        fail(new IOException("HTTP 401"));
+                                        return;
+                                    }
+                                    if (!closed.isSuccessful()) {
+                                        fail(
+                                                new UnreachableException(
+                                                        new IOException("HTTP " + closed.code())));
+                                        return;
+                                    }
+                                    String json = closed.body().string();
+                                    Log.d(TAG, json);
+                                    String id =
+                                            JsonParser.parseString(json)
+                                                    .getAsJsonObject()
+                                                    .get("id")
+                                                    .getAsString();
+                                    mainHandler.post(() -> callback.onSuccess(id));
+                                } catch (IOException | RuntimeException e) {
+                                    // For example the sign-in page of a public network.
+                                    fail(new UnreachableException(e));
+                                }
                             }
                         });
     }

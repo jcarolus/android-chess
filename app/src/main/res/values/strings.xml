@@ -30,6 +30,7 @@
     <string name="button_next_move_description">Next move</string>
     <string name="button_next_position">Next position</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Retry</string>
     <string name="button_previous_move_description">Previous move</string>
     <string name="button_previous_position">Previous position</string>
     <string name="button_register">Register</string>
@@ -203,6 +204,7 @@
     <string name="lichess_game_confirm_move">Confirm %1$s</string>
     <string name="lichess_game_confirm_moves">Confirm moves</string>
     <string name="lichess_game_disconnected">Game disconnected. Check your internet connection and try again.</string>
+    <string name="lichess_unreachable">Could not reach Lichess. Check your internet connection and try again.</string>
     <string name="lichess_game_not_board_compatible">This game can\'t be played here. The Lichess Board API only allows rapid, classical and correspondence time controls, not blitz or bullet. Play it on lichess.org.</string>
     <string name="lichess_swiss_not_playable">not playable here</string>
     <string name="lichess_swiss_not_board_compatible">This tournament can\'t be played here. Only rapid or classical Standard or Fischer random / 960 Swiss games work with the Board API. Join and play it on lichess.org.</string>

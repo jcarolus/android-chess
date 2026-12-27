@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Mossa successiva</string>
     <string name="button_next_position">Posizione successiva</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Riprova</string>
     <string name="button_previous_move_description">Mossa precedente</string>
     <string name="button_previous_position">Posizione precedente</string>
     <string name="button_register">Registrati</string>
@@ -179,6 +180,7 @@
     <string name="lichess_game_confirm_move">Conferma %1$s</string>
     <string name="lichess_game_confirm_moves">Conferma mosse</string>
     <string name="lichess_game_disconnected">Partita disconnessa. Controlla la connessione internet e riprova.</string>
+    <string name="lichess_unreachable">Impossibile raggiungere Lichess. Controlla la connessione internet e riprova.</string>
     <string name="lichess_game_not_board_compatible">Questa partita non può essere giocata qui. La Board API di Lichess consente solo i tempi rapid, classical e per corrispondenza, non blitz o bullet. Giocala su lichess.org.</string>
     <string name="lichess_swiss_not_playable">non giocabile qui</string>
     <string name="lichess_swiss_not_board_compatible">Questo torneo non può essere giocato qui. Con la Board API funzionano solo i tornei svizzeri rapid o classical in scacchi standard o Fischer casuale / 960. Iscriviti e giocalo su lichess.org.</string>

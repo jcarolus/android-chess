@@ -34,6 +34,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
     private static final String PREF_ENGINE = "watchEngineEnabled";
     private final LichessSession session = new LichessSession(this);
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final LichessRetryDialog retryDialog = new LichessRetryDialog();
     private LichessApi accountApi;
     private WatchClient client;
     private WatchEvaluation evaluation;
@@ -187,7 +188,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         resumed = true;
         handler.post(tick);
         if (accountApi != null) {
-            connect();
+            onLichessApiReady(accountApi);
         }
         rebuildBoard();
     }
@@ -196,6 +197,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
     protected void onPause() {
         resumed = false;
         verified = connected = false;
+        retryDialog.dismiss();
         handler.removeCallbacksAndMessages(null);
         closeClient();
         if (evaluation != null) {
@@ -239,6 +241,25 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         } else if (resumed) {
             connect();
         }
+    }
+
+    @Override
+    public void onAccountUnreachable() {
+        if (accountApi != null) {
+            accountApi.clearApiListener(this);
+        }
+        if (!resumed) {
+            return;
+        }
+        retryDialog.show(
+                this,
+                getString(R.string.lichess_unreachable),
+                () -> {
+                    if (accountApi != null) {
+                        onLichessApiReady(accountApi);
+                    }
+                },
+                this::finish);
     }
 
     @Override

@@ -305,7 +305,11 @@ public class LichessApi extends GameApi {
     // Default no-op methods so each screen (lobby / game / swiss) overrides only the callbacks it
     // owns. The single registered listener is always the foreground activity.
     public interface LichessApiListener {
+        /** A null user means that there is no account signed in. */
         default void onAuthenticate(String user) {}
+
+        /** There is a token, but Lichess could not be reached to check it. */
+        default void onAccountUnreachable() {}
 
         default void onGameInit(String gameId, boolean boardCompatible) {}
 
@@ -473,7 +477,7 @@ public class LichessApi extends GameApi {
                                 return;
                             }
                             Log.d(TAG, "Auth failed: " + e.getMessage());
-                            onAuthenticate(null);
+                            onAuthenticationFailed(e);
                         }
                     });
         } else {
@@ -547,7 +551,7 @@ public class LichessApi extends GameApi {
                             return;
                         }
                         Log.d(TAG, "Auth failed: " + e.getMessage());
-                        onAuthenticate(null);
+                        onAuthenticationFailed(e);
                     }
                 });
     }
@@ -1990,25 +1994,43 @@ public class LichessApi extends GameApi {
         return user;
     }
 
+    private void onAuthenticationFailed(Exception error) {
+        if (!(error instanceof Auth.UnreachableException)) {
+            onAuthenticate(null);
+            return;
+        }
+        // The token is kept, so that a later resume() can still restore the account.
+        authenticationRequest = null;
+        endAccountSession();
+        user = null;
+        if (apiListener != null) {
+            apiListener.onAccountUnreachable();
+        }
+    }
+
+    private void endAccountSession() {
+        incomingChallenges = new IncomingChallenges();
+        checkingIncomingChallenges = false;
+        outgoingChallenges = null;
+        seekRequest = null;
+        checkingChallenges = false;
+        cancellingChallenges = false;
+        challengeCheckNeeded = false;
+        seekPending = false;
+        seekActive = false;
+        seekCancelling = false;
+        eventStreamOpen = false;
+        loadingGameId = null;
+        auth.closeStreams();
+    }
+
     private void onAuthenticate(String result) {
         if (destroyed) {
             return;
         }
         authenticationRequest = null;
         if (result == null || (user != null && !user.equalsIgnoreCase(result))) {
-            incomingChallenges = new IncomingChallenges();
-            checkingIncomingChallenges = false;
-            outgoingChallenges = null;
-            seekRequest = null;
-            checkingChallenges = false;
-            cancellingChallenges = false;
-            challengeCheckNeeded = false;
-            seekPending = false;
-            seekActive = false;
-            seekCancelling = false;
-            eventStreamOpen = false;
-            loadingGameId = null;
-            auth.closeStreams();
+            endAccountSession();
         }
         user = result;
         if (user != null) {

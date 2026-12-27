@@ -56,6 +56,7 @@ public class LichessGameActivity extends ChessBoardActivity
     public static final String EXTRA_PUZZLE_RATED = "puzzleRated";
 
     private final LichessSession session = new LichessSession(this);
+    private final LichessRetryDialog retryDialog = new LichessRetryDialog();
     private LichessApi lichessApi;
     private LocalClockApi localClockApi;
     private String clockGameId;
@@ -290,6 +291,19 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     @Override
+    public void onAccountUnreachable() {
+        retryDialog.show(
+                this,
+                getString(R.string.lichess_unreachable),
+                () -> {
+                    if (lichessApi != null) {
+                        lichessApi.resume();
+                    }
+                },
+                this::finish);
+    }
+
+    @Override
     public void onLichessApiLost() {
         moveEntry.update(null, null);
         if (lichessApi != null) {
@@ -371,6 +385,10 @@ public class LichessGameActivity extends ChessBoardActivity
         boolean puzzleActive = false;
         if (lichessApi != null) {
             lichessApi.setApiListener(this);
+            if (lichessApi.getUser() == null && !lichessApi.isAuthenticating()) {
+                // The outcome of the previous attempt had no screen to report to.
+                lichessApi.resume();
+            }
             puzzleActive = lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE;
             if (puzzleActive) {
                 restorePuzzleProgress();
@@ -393,6 +411,7 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     protected void onPause() {
         moveEntryActive = false;
+        retryDialog.dismiss();
         cancelMoveConfirmation();
         moveEntry.reset();
         textToSpeech.cancelRequestedSpeech();

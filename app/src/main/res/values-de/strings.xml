@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Nächster Zug</string>
     <string name="button_next_position">Nächste Stellung</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Wiederholen</string>
     <string name="button_previous_move_description">Vorheriger Zug</string>
     <string name="button_previous_position">Vorherige Stellung</string>
     <string name="button_register">Registrieren</string>
@@ -179,6 +180,7 @@
     <string name="lichess_game_confirm_move">%1$s bestätigen</string>
     <string name="lichess_game_confirm_moves">Züge bestätigen</string>
     <string name="lichess_game_disconnected">Verbindung zur Partie getrennt. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="lichess_unreachable">Lichess konnte nicht erreicht werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="lichess_game_not_board_compatible">Diese Partie kann hier nicht gespielt werden. Die Lichess Board API erlaubt nur die Zeitkontrollen Schnellschach, Klassisch und Fernschach, nicht Blitz oder Bullet. Spiele sie auf lichess.org.</string>
     <string name="lichess_swiss_not_playable">hier nicht spielbar</string>
     <string name="lichess_swiss_not_board_compatible">Dieses Turnier kann hier nicht gespielt werden. Nur Schweizer Turniere mit Schnellschach oder Klassisch in Standard oder Fischer-Zufallsschach / 960 funktionieren mit der Board API. Tritt bei und spiele auf lichess.org.</string>

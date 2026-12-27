@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Siguiente movimiento</string>
     <string name="button_next_position">Siguiente posición</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Reintentar</string>
     <string name="button_previous_move_description">Movimiento anterior</string>
     <string name="button_previous_position">Posición anterior</string>
     <string name="button_register">Registrar</string>
@@ -179,6 +180,7 @@
     <string name="lichess_game_confirm_move">Confirmar %1$s</string>
     <string name="lichess_game_confirm_moves">Confirmar movimientos</string>
     <string name="lichess_game_disconnected">Partida desconectada. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="lichess_unreachable">No se pudo conectar con Lichess. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
     <string name="lichess_game_not_board_compatible">Esta partida no se puede jugar aquí. La Board API de Lichess solo permite los ritmos rápido, clásico y por correspondencia, no blitz ni bullet. Juégala en lichess.org.</string>
     <string name="lichess_swiss_not_playable">no jugable aquí</string>
     <string name="lichess_swiss_not_board_compatible">Este torneo no se puede jugar aquí. Con la Board API solo funcionan los torneos suizos de ritmo rápido o clásico en ajedrez estándar o Fischer aleatorio / 960. Únete y juégalo en lichess.org.</string>

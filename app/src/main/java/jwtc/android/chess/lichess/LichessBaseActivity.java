@@ -31,6 +31,7 @@ public abstract class LichessBaseActivity extends BaseActivity
 
     protected final LichessSession session = new LichessSession(this);
     protected LichessApi lichessApi;
+    private final LichessRetryDialog retryDialog = new LichessRetryDialog();
     private boolean lichessResumed;
     private final Map<String, AlertDialog> incomingDialogs = new HashMap<>();
     private final Set<String> dismissedIncoming = new HashSet<>();
@@ -95,6 +96,7 @@ public abstract class LichessBaseActivity extends BaseActivity
     protected void onPause() {
         lichessResumed = false;
         dismissIncomingDialogs();
+        retryDialog.dismiss();
         if (lichessApi != null) {
             lichessApi.clearApiListener(this);
         }
@@ -139,6 +141,22 @@ public abstract class LichessBaseActivity extends BaseActivity
             // No session; the lobby owns login, so bail back to it.
             finish();
         }
+    }
+
+    @Override
+    public void onAccountUnreachable() {
+        if (!lichessResumed) {
+            return;
+        }
+        retryDialog.show(
+                this,
+                getString(R.string.lichess_unreachable),
+                () -> {
+                    if (lichessApi != null) {
+                        lichessApi.resume();
+                    }
+                },
+                this::finish);
     }
 
     @Override
