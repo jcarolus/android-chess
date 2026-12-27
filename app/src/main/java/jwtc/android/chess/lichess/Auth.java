@@ -67,6 +67,15 @@ public class Auth {
                     .writeTimeout(30, TimeUnit.SECONDS)
                     .readTimeout(0, TimeUnit.MILLISECONDS) // infinite timeout
                     .build();
+
+    /**
+     * For streams on which Lichess sends an empty line at least every 10 seconds: longer silence
+     * means that the connection is gone. Challenge streams can be silent for much longer, and the
+     * Swiss streams have no such line at all.
+     */
+    private final OkHttpClient httpKeepAliveStreamClient =
+            httpStreamClient.newBuilder().readTimeout(30, TimeUnit.SECONDS).build();
+
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     NdJsonStream.Stream eventStream, gameStream, seekStream, swissListStream, swissResultsStream;
     private final Set<NdJsonStream.Stream> challengeStreams = new HashSet<>();
@@ -215,6 +224,7 @@ public class Auth {
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
+                        httpStreamClient,
                         "/api/challenge/" + username,
                         body,
                         new NdJsonStream.Handler() {
@@ -361,6 +371,7 @@ public class Auth {
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
+                        httpKeepAliveStreamClient,
                         "/api/board/seek",
                         payload,
                         new NdJsonStream.Handler() {
@@ -431,9 +442,20 @@ public class Auth {
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
+                        httpKeepAliveStreamClient,
                         "/api/stream/event",
                         null,
                         new NdJsonStream.Handler() {
+                            @Override
+                            public void onOpen() {
+                                mainHandler.post(
+                                        () -> {
+                                            if (eventStream == self[0]) {
+                                                responseHandler.onOpen();
+                                            }
+                                        });
+                            }
+
                             @Override
                             public void onResponse(JsonObject jsonObject) {
                                 mainHandler.post(
@@ -505,6 +527,7 @@ public class Auth {
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
+                        httpStreamClient,
                         "/api/team/" + teamId + "/swiss?status=" + status,
                         null,
                         new NdJsonStream.Handler() {
@@ -551,6 +574,7 @@ public class Auth {
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
+                        httpStreamClient,
                         "/api/swiss/" + id + "/results?nb=50",
                         null,
                         new NdJsonStream.Handler() {
@@ -695,6 +719,7 @@ public class Auth {
         final NdJsonStream.Stream[] self = new NdJsonStream.Stream[1];
         self[0] =
                 openStream(
+                        httpKeepAliveStreamClient,
                         "/api/board/game/stream/" + gameId,
                         null,
                         new NdJsonStream.Handler() {
@@ -1053,8 +1078,11 @@ public class Auth {
         return reqBuilder.build();
     }
 
-    public NdJsonStream.Stream openStream(
-            String path, Map<String, Object> jsonBody, NdJsonStream.Handler handler) {
+    private NdJsonStream.Stream openStream(
+            OkHttpClient client,
+            String path,
+            Map<String, Object> jsonBody,
+            NdJsonStream.Handler handler) {
         Log.d(TAG, "openStream " + path);
         Request.Builder reqBuilder =
                 new Request.Builder()
@@ -1072,6 +1100,6 @@ public class Auth {
 
         Request request = reqBuilder.build();
 
-        return NdJsonStream.readStream("STREAM " + path, httpStreamClient, request, handler);
+        return NdJsonStream.readStream("STREAM " + path, client, request, handler);
     }
 }

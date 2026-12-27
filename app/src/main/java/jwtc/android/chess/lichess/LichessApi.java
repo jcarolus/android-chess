@@ -281,7 +281,7 @@ public class LichessApi extends GameApi {
             apiListener.onMoveSubmissionUncertain();
         }
         openGameStream(submittedPosition.gameId);
-        // The stream has no read timeout, so a dead connection would never deliver the baseline.
+        // A dead connection would only be noticed after the longer read timeout of the stream.
         moveSubmissionHandler.postDelayed(
                 () -> abandonResync(submission), MOVE_CONFIRMATION_TIMEOUT_MS);
     }
@@ -413,6 +413,14 @@ public class LichessApi extends GameApi {
     private LichessApiListener apiListener;
     private boolean eventStreamOpen = false;
 
+    private static final long EVENT_RETRY_MIN_MS = 5000;
+
+    /** Lichess asks clients that send too many requests to wait a minute. */
+    private static final long EVENT_RETRY_MAX_MS = 60000;
+
+    private final Handler eventRetryHandler = new Handler(Looper.getMainLooper());
+    private long eventRetryDelay = EVENT_RETRY_MIN_MS;
+
     private GameFull ongoingGameFull;
     private LichessGameStateSnapshot lastGameStateSnapshot;
     private PuzzleAndGame ongoingPuzzle;
@@ -511,6 +519,7 @@ public class LichessApi extends GameApi {
         outgoingChallenges = null;
         seekRequest = null;
         user = null;
+        eventRetryHandler.removeCallbacksAndMessages(null);
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
@@ -565,15 +574,24 @@ public class LichessApi extends GameApi {
                 });
     }
 
-    /** Ensure the account event stream is running. Safe to call after every authentication. */
+    /**
+     * Ensure the account event stream is running. Safe to call after every authentication. A stream
+     * that ends is opened again for as long as the account is signed in, whichever screen is shown.
+     */
     public void event() {
         if (eventStreamOpen || user == null) {
             return;
         }
+        eventRetryHandler.removeCallbacksAndMessages(null);
         eventStreamOpen = true;
         final String account = user;
         this.auth.event(
                 new Auth.AuthResponseHandler() {
+                    @Override
+                    public void onOpen() {
+                        eventRetryDelay = EVENT_RETRY_MIN_MS;
+                    }
+
                     @Override
                     public void onResponse(JsonObject jsonObject) {
                         if (!account.equals(user)) {
@@ -669,6 +687,8 @@ public class LichessApi extends GameApi {
                         }
                         eventStreamOpen = false;
                         Log.d(TAG, "event closed " + success);
+                        eventRetryHandler.postDelayed(LichessApi.this::event, eventRetryDelay);
+                        eventRetryDelay = Math.min(eventRetryDelay * 2, EVENT_RETRY_MAX_MS);
                         if (apiListener != null && !success) {
                             apiListener.onConnectionError();
                         }
@@ -1851,6 +1871,10 @@ public class LichessApi extends GameApi {
             ongoingGameFull = null;
         }
         loadingGameId = gameId;
+        openedGameIds.add(gameId);
+        if (pendingGameStart != null && gameId.equals(pendingGameStart.gameId)) {
+            pendingGameStart = null;
+        }
         reset();
         dispatchState();
         openGameStream(gameId);
@@ -1900,12 +1924,17 @@ public class LichessApi extends GameApi {
                     public void onClose(boolean success) {
                         Log.d(TAG, "game closed " + success);
                         loadingGameId = null;
-                        if (!success) {
-                            finishMoveSubmission();
-                            discardPremoves();
-                            clearMovePreview();
+                        // Only a finished game has nothing more to send. Before that, even a clean
+                        // end means that updates would be missed.
+                        if (receivedGameFull
+                                && ongoingGameFull != null
+                                && !currentGameSnapshot().isStarted()) {
+                            return;
                         }
-                        if (apiListener != null && !success) {
+                        finishMoveSubmission();
+                        discardPremoves();
+                        clearMovePreview();
+                        if (apiListener != null) {
                             apiListener.onGameDisconnected();
                         }
                     }
@@ -1980,16 +2009,18 @@ public class LichessApi extends GameApi {
     }
 
     // gameStart events auto-open the board, but the event stream re-emits gameStart for every
-    // ongoing game whenever it (re)connects. This state lives in the service-owned api so both the
-    // dedupe history and an event received between activity listeners survive screen transitions.
-    private final Set<String> autoOpenedGameIds = new HashSet<>();
+    // ongoing game whenever it (re)connects, also for games the user opened. This state lives in
+    // the
+    // service-owned api so both the dedupe history and an event received between activity listeners
+    // survive screen transitions.
+    private final Set<String> openedGameIds = new HashSet<>();
     private PendingGameStart pendingGameStart;
     // The game being opened, from its selection until its gameFull arrives or its stream ends. It
     // blocks a gameStart of another game, unless a finished game is only being loaded again.
     private String loadingGameId;
 
     private boolean queuePendingGameStart(String gameId, boolean boardCompatible) {
-        if (gameId == null || autoOpenedGameIds.contains(gameId)) {
+        if (gameId == null || openedGameIds.contains(gameId)) {
             return false;
         }
         if (pendingGameStart != null) {
@@ -2016,7 +2047,7 @@ public class LichessApi extends GameApi {
         PendingGameStart result = pendingGameStart;
         if (result != null) {
             pendingGameStart = null;
-            autoOpenedGameIds.add(result.gameId);
+            openedGameIds.add(result.gameId);
             if (result.boardCompatible) {
                 loadingGameId = result.gameId;
             }
