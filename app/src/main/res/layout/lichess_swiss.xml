@@ -12,6 +12,28 @@
         android:orientation="vertical"
         android:layout_margin="@dimen/control_gap">
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="@dimen/control_gap"
+                android:importantForAccessibility="no"
+                android:src="@drawable/people" />
+
+            <TextView
+                style="@style/MyTitleTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/lichess_lobby_button_teams" />
+        </LinearLayout>
+
         <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -139,12 +161,18 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="@dimen/control_gap"
+                android:importantForAccessibility="no"
+                android:src="@drawable/people" />
+
             <TextView
                 android:id="@+id/TextViewSwissTeamName"
-                style="@style/MyHeaderTextStyle"
+                style="@style/MyTitleTextStyle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginStart="@dimen/control_gap"
                 android:layout_height="wrap_content"
                 android:text="" />
 
@@ -206,6 +234,7 @@
 
         <TextView
             android:id="@+id/TextViewSwissListStatus"
+            style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text=""
@@ -241,12 +270,18 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="@dimen/control_gap"
+                android:importantForAccessibility="no"
+                android:src="@drawable/people" />
+
             <TextView
                 android:id="@+id/TextViewSwissName"
-                style="@style/MyHeaderTextStyle"
+                style="@style/MyTitleTextStyle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginStart="@dimen/control_gap"
                 android:layout_height="wrap_content"
                 android:text="" />
         </LinearLayout>

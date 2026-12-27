@@ -42,6 +42,6 @@
     <dimen name="image_button_size">48dp</dimen>
     <dimen name="body_text_size">16sp</dimen>
     <dimen name="header_text_size">16sp</dimen>
-    <dimen name="title_text_size">30sp</dimen>
+    <dimen name="title_text_size">20sp</dimen>
     <dimen name="switch_label_gap">10dp</dimen>
 </resources>

@@ -3,8 +3,15 @@
     android:id="@+id/WatchListRoot"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:padding="@dimen/control_gap" android:orientation="vertical">
-    <TextView android:id="@+id/WatchTitle" style="@style/MyHeaderTextStyle"
-        android:layout_width="match_parent" android:layout_height="wrap_content" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:layout_width="32dp" android:layout_height="32dp"
+            android:layout_marginStart="@dimen/control_gap"
+            android:importantForAccessibility="no" android:src="@drawable/tv" />
+        <TextView android:id="@+id/WatchTitle" style="@style/MyTitleTextStyle"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" />
+    </LinearLayout>
     <Spinner android:id="@+id/WatchRounds" android:layout_width="match_parent"
         android:layout_height="48dp" android:contentDescription="@string/watch_round"
         android:visibility="gone" />

@@ -17,10 +17,10 @@
 
         <TextView
             android:id="@+id/TextViewEngineBackendHint"
+            style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="@dimen/control_padding"
-            android:textSize="12sp"
             android:visibility="gone" />
         <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:id="@+id/ToggleLevelModeGroup"
@@ -70,6 +70,7 @@
 
         <TextView
             android:id="@+id/TextViewEloHint"
+            style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"

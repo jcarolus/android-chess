@@ -13,7 +13,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            style="@style/MyHeaderTextStyle"
+            style="@style/MyTitleTextStyle"
             android:text="@string/swiss_create_title" />
         <TextView
             android:id="@+id/SwissCreateTeam"
@@ -79,6 +79,7 @@
                 android:saveEnabled="false" />
             <TextView
                 android:id="@+id/SwissCreateClockInfo"
+                style="@style/MyPaneTextStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityLiveRegion="polite" />
@@ -104,6 +105,7 @@
                 android:text="@string/lichess_create_challenge_rated" />
             <TextView
                 android:id="@+id/SwissCreateStartInfo"
+                style="@style/MyPaneTextStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityLiveRegion="polite" />
@@ -152,12 +154,14 @@
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
             <TextView
+                style="@style/MyPaneTextStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/swiss_create_auto_rounds" />
         </LinearLayout>
         <TextView
             android:id="@+id/SwissCreateProgress"
+            style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"
