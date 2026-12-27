@@ -309,6 +309,7 @@ public class PlayActivity extends ChessBoardActivity
 
         buttonEco.setEnabled(false);
 
+        boolean imported = false;
         if (!externalImportHandled
                 && ((Intent.ACTION_SEND.equals(action) && type != null) || uri != null)) {
             externalImportHandled = true;
@@ -332,9 +333,8 @@ public class PlayActivity extends ChessBoardActivity
                     contents =
                             isFen ? readInputStream(uri, GameApi.MAX_PGN_SIZE) : readFirstGame(uri);
                 }
-                if (contents != null) {
-                    sFEN = isFen ? contents.trim() : null;
-                    sPGN = isFen ? null : contents.trim();
+                imported = loadImport(gameApi, contents, isFen);
+                if (imported) {
                     lGameID = 0;
                 } else {
                     doToast(getString(R.string.gameslist_load_failed));
@@ -348,12 +348,14 @@ public class PlayActivity extends ChessBoardActivity
                         + " "
                         + (sPGN != null ? "PGN " : " ")
                         + (sFEN != null ? "FEN" : ""));
-        if (lGameID > 0 && loadGame()) {
+        if (imported) {
+            Log.d(TAG, "Loaded import");
+        } else if (lGameID > 0 && loadGame()) {
             Log.d(TAG, "Loaded game " + lGameID);
-        } else if (sPGN != null) {
-            gameApi.loadPGN(sPGN);
-        } else if (sFEN != null) {
-            gameApi.initFEN(sFEN, true);
+        } else if (sPGN != null && gameApi.loadPGN(sPGN)) {
+            Log.d(TAG, "Loaded stored PGN");
+        } else if (sFEN != null && gameApi.initFEN(sFEN, true)) {
+            Log.d(TAG, "Loaded stored FEN");
         } else {
             gameApi.newGame();
         }
@@ -366,6 +368,36 @@ public class PlayActivity extends ChessBoardActivity
     protected void onSaveInstanceState(Bundle outState) {
         outState.putBoolean(STATE_EXTERNAL_IMPORT_HANDLED, externalImportHandled);
         super.onSaveInstanceState(outState);
+    }
+
+    /**
+     * Loads a PGN or FEN from outside the app. Returns false, leaving the Game in {@code target} as
+     * it was, when the contents are missing or invalid. Blank text parses as a PGN without moves,
+     * but is not a Game to open.
+     */
+    private static boolean loadImport(GameApi target, String contents, boolean isFen) {
+        String text = contents == null ? "" : contents.trim();
+        if (text.isEmpty()) {
+            return false;
+        }
+        return isFen ? target.initFEN(text, true) : target.loadPGN(text);
+    }
+
+    /**
+     * Makes a PGN or FEN the stored Game, which {@link #onResume} loads. Invalid contents are
+     * reported and leave the stored Game in place.
+     */
+    private void storeImport(String contents, boolean isFen) {
+        if (!loadImport(new GameApi(), contents, isFen)) {
+            doToast(getString(R.string.gameslist_load_failed));
+            return;
+        }
+        SharedPreferences.Editor editor = this.getPrefs().edit();
+        editor.putLong("game_id", 0);
+        editor.putInt("boardNum", 0);
+        editor.putString("FEN", isFen ? contents : null);
+        editor.putString("game_pgn", isFen ? null : contents);
+        editor.commit();
     }
 
     private String readFirstGame(Uri uri) {
@@ -497,12 +529,7 @@ public class PlayActivity extends ChessBoardActivity
                     String contents = data.getStringExtra("SCAN_RESULT");
                     // String format = data.getStringExtra("SCAN_RESULT_FORMAT");
 
-                    SharedPreferences.Editor editor = this.getPrefs().edit();
-                    editor.putLong("game_id", 0);
-                    editor.putInt("boardNum", 0);
-                    editor.putString("FEN", contents);
-                    editor.putString("game_pgn", null);
-                    editor.commit();
+                    storeImport(contents, true);
                 }
             } else if (requestCode == REQUEST_SAVE_POSITION_TO_FILE) {
                 if (uri != null) {
@@ -513,24 +540,14 @@ public class PlayActivity extends ChessBoardActivity
                     String sFEN = readInputStream(uri, 1000);
                     Log.d(TAG, "got FEN " + sFEN);
 
-                    SharedPreferences.Editor editor = this.getPrefs().edit();
-                    editor.putLong("game_id", 0);
-                    editor.putInt("boardNum", 0);
-                    editor.putString("FEN", sFEN);
-                    editor.putString("game_pgn", null);
-                    editor.commit();
+                    storeImport(sFEN, true);
                 }
             } else if (requestCode == REQUEST_OPEN_GAME_FILE) {
                 if (uri != null) {
                     String sPGN = readInputStream(uri, GameApi.MAX_PGN_SIZE);
                     Log.d(TAG, "got PGN " + sPGN);
 
-                    SharedPreferences.Editor editor = this.getPrefs().edit();
-                    editor.putLong("game_id", 0);
-                    editor.putInt("boardNum", 0);
-                    editor.putString("FEN", null);
-                    editor.putString("game_pgn", sPGN);
-                    editor.commit();
+                    storeImport(sPGN, false);
                 }
             }
         }
