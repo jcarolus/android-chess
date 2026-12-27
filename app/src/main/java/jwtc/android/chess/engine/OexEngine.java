@@ -495,7 +495,10 @@ public class OexEngine extends EngineApi {
         Log.w(TAG, reason);
         completeDiscovery(null);
         closeProcess();
-        sendErrorMessageFromThread();
+        // Nobody waits for a cancelled search, so its failure is discarded like its move.
+        if (search == null || !search.cancelled) {
+            sendErrorMessageFromThread();
+        }
         finishSearch();
     }
 

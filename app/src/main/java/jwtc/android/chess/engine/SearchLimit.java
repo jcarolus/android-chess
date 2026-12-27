@@ -18,6 +18,18 @@ public final class SearchLimit {
         return new SearchLimit(0, millis);
     }
 
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof SearchLimit
+                && ply == ((SearchLimit) other).ply
+                && millis == ((SearchLimit) other).millis;
+    }
+
+    @Override
+    public int hashCode() {
+        return 31 * ply + millis;
+    }
+
     void applyTo(EngineApi engine) {
         if (ply > 0) {
             engine.setPly(ply);

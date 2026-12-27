@@ -19,6 +19,7 @@ import android.widget.ImageView;
 import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
@@ -29,6 +30,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
@@ -87,6 +90,7 @@ public class PlayActivity extends ChessBoardActivity
     private EngineSession engineSession;
     private boolean enginePausedForHistory;
     private SearchLimit searchLimit = SearchLimit.millis(1000);
+    private List<?> engineTurnSettings;
     private EcoService ecoService;
     private long lGameID;
     private boolean externalImportHandled;
@@ -565,8 +569,7 @@ public class PlayActivity extends ChessBoardActivity
         updateGUI();
         updateLastMove();
 
-        // The engine may still be finishing its move callback before it can search again.
-        new Handler(Looper.getMainLooper()).post(this::playIfEngineMove);
+        restartEngine();
     }
 
     @Override
@@ -575,7 +578,7 @@ public class PlayActivity extends ChessBoardActivity
 
         updateGUI();
 
-        playIfEngineMove();
+        restartEngine();
     }
 
     @Override
@@ -593,6 +596,7 @@ public class PlayActivity extends ChessBoardActivity
         textToSpeech.cancelRequestedSpeech();
 
         updateLastMove();
+        restartEngine();
     }
 
     @Override
@@ -657,6 +661,7 @@ public class PlayActivity extends ChessBoardActivity
         feedbackNewGameStarted(myTurn, textViewLastMove);
 
         updateForNewGame();
+        restartEngine();
     }
 
     @Override
@@ -676,7 +681,7 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     public void onPlayerForfeitedOnTime(int color) {
         Log.d(TAG, "onPlayerForfeitedOnTime " + color);
-        stopEngine();
+        stopEngine(null);
         if (!gameApi.isEnded()) {
             // An earlier Position is shown. An Engine move there would replace the end of the Game
             // and its result, so the Engine only plays on when the user asks for it.
@@ -690,10 +695,7 @@ public class PlayActivity extends ChessBoardActivity
     public void onGameResumed() {
         super.onGameResumed();
         updateLastMove();
-        if (engineSession != null) {
-            // A search that was cancelled when the Game ended may still be finishing.
-            engineSession.abort(this::playIfEngineMove);
-        }
+        restartEngine();
     }
 
     @Override
@@ -706,18 +708,29 @@ public class PlayActivity extends ChessBoardActivity
 
     private void navigateHistory(Runnable navigation) {
         enginePausedForHistory = true;
-        stopEngine();
+        stopEngine(null);
         navigation.run();
         updateTurnSwitchers();
     }
 
-    private void stopEngine() {
+    /** Cancels the search; onDone may be null and runs once a new search may start. */
+    private void stopEngine(Runnable onDone) {
         // Abort also invalidates results already queued for delivery on the main thread.
         if (engineSession != null) {
-            engineSession.abort(null);
+            engineSession.abort(onDone);
         }
         toggleEngineProgress(false);
         hideInfoBalloon();
+    }
+
+    /**
+     * Cancels a search that no longer fits the Position or the settings, then lets the Engine move
+     * if it is its turn. A new search cannot start before the cancelled one has finished.
+     */
+    private void restartEngine() {
+        // While the Game is being restored, onResume starts the Engine itself after a short delay.
+        boolean resumed = getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
+        stopEngine(resumed ? this::playIfEngineMove : null);
     }
 
     private void requestEngineMove() {
@@ -1051,14 +1064,19 @@ public class PlayActivity extends ChessBoardActivity
                                     : BoardConstants.BLACK;
                     lGameID = 0;
                     gameApi.newGame(variant);
-                    playIfEngineMove();
                 }
                 break;
 
             case REQUEST_GAME_SETTINGS:
+                List<?> previousSettings = engineTurnSettings;
                 updateGameSettingsByPrefs();
                 updateGUI();
-                playIfEngineMove();
+                if (engineTurnSettings.equals(previousSettings)) {
+                    // A search that is running stays valid and is left alone.
+                    playIfEngineMove();
+                } else {
+                    restartEngine();
+                }
                 break;
 
             case REQUEST_ECO:
@@ -1215,10 +1233,11 @@ public class PlayActivity extends ChessBoardActivity
         int mode = prefs.getInt("levelMode", EngineApi.LEVEL_TIME);
         String engineId = prefs.getString("oexEngineId", "");
         String eloKey = "oexElo:" + engineId;
-        engineSession.setTargetElo(
+        Integer targetElo =
                 prefs.getBoolean("oexEloEnabled:" + engineId, false) && prefs.contains(eloKey)
                         ? prefs.getInt(eloKey, 1500)
-                        : null);
+                        : null;
+        engineSession.setTargetElo(targetElo);
 
         int levelTime = prefs.getInt("level", 2);
         int levelPly = prefs.getInt("levelPly", 2);
@@ -1234,6 +1253,16 @@ public class PlayActivity extends ChessBoardActivity
                 mode != EngineApi.LEVEL_PLY
                         ? SearchLimit.millis(secs[levelTime - 1] * 1000)
                         : SearchLimit.ply(levelPly);
+
+        // Only what the active Engine uses: who plays, which Engine, and how it searches.
+        engineTurnSettings =
+                engineSession.isBuiltin()
+                        ? Arrays.asList(
+                                vsCPU,
+                                myTurn,
+                                searchLimit,
+                                prefs.getBoolean("quiescentSearchOn", true))
+                        : Arrays.asList(vsCPU, myTurn, searchLimit, engineId, targetElo);
 
         updateBoardRotation();
         updateLastMove();
