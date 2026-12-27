@@ -137,8 +137,12 @@ public final class WatchGame {
         return matches(account, whiteIdentity) || matches(account, blackIdentity);
     }
 
-    public boolean engineAllowed(String account) {
+    public boolean canEvaluateInWatcher(String account) {
         return access.canEvaluateInWatcher() && ownershipAllowsAnalysis(account);
+    }
+
+    public boolean canOpenAnalysis(String account) {
+        return access.canAnalyze() && ownershipAllowsAnalysis(account);
     }
 
     public boolean saveAllowed() {

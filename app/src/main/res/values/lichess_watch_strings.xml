@@ -14,11 +14,11 @@
     <string name="watch_result">Finished · %1$s</string>
     <string name="watch_reconnecting">Reconnecting…</string>
     <string name="watch_connection_error">Could not load games. Try Refresh.</string>
-    <string name="watch_swiss_round">Watch ongoing round</string>
+    <string name="watch_swiss_games">Tournament games</string>
     <string name="watch_swiss_delay">Spectator moves are delayed by three moves</string>
-    <string name="watch_player_not_playing">This player has no ongoing game in this tournament.</string>
     <string name="watch_own_game_engine_blocked">Engine evaluation is unavailable for your own ongoing game.</string>
     <string name="watch_choose_event">Choose a tournament</string>
     <string name="watch_variant_unsupported">Watching this chess variant is not supported.</string>
     <string name="watch_player_clocks" translatable="false">%1$s  %2$s\n%3$s  %4$s</string>
+    <string name="watch_game_round">Round %1$s</string>
 </resources>

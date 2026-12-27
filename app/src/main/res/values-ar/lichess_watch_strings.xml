@@ -14,10 +14,10 @@
     <string name="watch_result">انتهى · %1$s</string>
     <string name="watch_reconnecting">جارٍ إعادة الاتصال…</string>
     <string name="watch_connection_error">تعذر تحميل المباريات. حاول التحديث.</string>
-    <string name="watch_swiss_round">مشاهدة الجولة الجارية</string>
+    <string name="watch_swiss_games">مباريات البطولة</string>
     <string name="watch_swiss_delay">تُعرض النقلات للمشاهدين بتأخير ثلاث نقلات</string>
-    <string name="watch_player_not_playing">ليس لهذا اللاعب مباراة جارية في هذه البطولة.</string>
     <string name="watch_own_game_engine_blocked">تقييم المحرك غير متاح لمباراتك الجارية.</string>
     <string name="watch_choose_event">اختر بطولة</string>
     <string name="watch_variant_unsupported">مشاهدة هذا النوع من الشطرنج غير مدعومة.</string>
+    <string name="watch_game_round">الجولة %1$s</string>
 </resources>

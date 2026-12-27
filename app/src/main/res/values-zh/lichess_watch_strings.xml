@@ -14,10 +14,10 @@
     <string name="watch_result">已结束 · %1$s</string>
     <string name="watch_reconnecting">正在重新连接…</string>
     <string name="watch_connection_error">无法加载对局。请尝试刷新。</string>
-    <string name="watch_swiss_round">观看当前轮次</string>
+    <string name="watch_swiss_games">赛事对局</string>
     <string name="watch_swiss_delay">观众看到的着法延迟三步</string>
-    <string name="watch_player_not_playing">该棋手在此赛事中没有正在进行的对局。</string>
     <string name="watch_own_game_engine_blocked">自己的对局尚未结束时无法使用引擎评估。</string>
     <string name="watch_choose_event">选择赛事</string>
     <string name="watch_variant_unsupported">不支持观看此国际象棋变体。</string>
+    <string name="watch_game_round">第 %1$s 轮</string>
 </resources>

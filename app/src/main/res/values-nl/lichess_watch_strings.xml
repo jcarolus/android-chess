@@ -14,10 +14,10 @@
     <string name="watch_result">Afgelopen · %1$s</string>
     <string name="watch_reconnecting">Opnieuw verbinden…</string>
     <string name="watch_connection_error">Partijen laden mislukt. Probeer te vernieuwen.</string>
-    <string name="watch_swiss_round">Lopende ronde bekijken</string>
+    <string name="watch_swiss_games">Toernooipartijen</string>
     <string name="watch_swiss_delay">Toeschouwers zien de zetten met drie zetten vertraging</string>
-    <string name="watch_player_not_playing">Deze speler heeft geen lopende partij in dit toernooi.</string>
     <string name="watch_own_game_engine_blocked">Engine-evaluatie is niet beschikbaar voor je eigen lopende partij.</string>
     <string name="watch_choose_event">Toernooi kiezen</string>
     <string name="watch_variant_unsupported">Het bekijken van deze schaakvariant wordt niet ondersteund.</string>
+    <string name="watch_game_round">Ronde %1$s</string>
 </resources>

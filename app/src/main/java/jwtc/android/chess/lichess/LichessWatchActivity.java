@@ -27,14 +27,18 @@ import java.util.List;
 import java.util.Map;
 import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.lichess.models.SwissTournament;
+import jwtc.android.chess.lichess.watch.SwissGames;
 import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.lichess.watch.WatchClient;
 import jwtc.android.chess.lichess.watch.WatchGame;
 
-/** Official broadcast discovery, or the ongoing games reached from a Swiss tournament. */
+/** Official broadcast discovery, or ongoing and completed games from a Swiss tournament. */
 public class LichessWatchActivity extends LichessBaseActivity {
     public static final String EXTRA_SWISS_ID = "watchSwissId";
     private static final String EXTRA_PLAYER = "watchPlayer";
+    private static final String EXTRA_SWISS_FINISHED = "watchSwissFinished";
+    private static final String EXTRA_SWISS_NAME = "watchSwissName";
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WatchClient client;
     private TextView title, status;
@@ -47,13 +51,15 @@ public class LichessWatchActivity extends LichessBaseActivity {
     private final List<JsonObject> rounds = new ArrayList<>();
     private String swissId, player, tournamentId, tournamentName, roundId;
     private int page = 1;
-    private boolean morePages, loading, bindingRounds, autoOpen;
+    private boolean morePages, loading, bindingRounds, autoOpen, swissFinished;
     private int restoreScroll;
     private final Runnable refresh = () -> load();
 
-    public static Intent swissIntent(Context context, String id, String player) {
+    public static Intent swissIntent(Context context, SwissTournament tournament, String player) {
         return new Intent(context, LichessWatchActivity.class)
-                .putExtra(EXTRA_SWISS_ID, id)
+                .putExtra(EXTRA_SWISS_ID, tournament.id)
+                .putExtra(EXTRA_SWISS_NAME, tournament.name)
+                .putExtra(EXTRA_SWISS_FINISHED, "finished".equals(tournament.status))
                 .putExtra(EXTRA_PLAYER, player);
     }
 
@@ -86,6 +92,8 @@ public class LichessWatchActivity extends LichessBaseActivity {
                 });
         swissId = getIntent().getStringExtra(EXTRA_SWISS_ID);
         player = getIntent().getStringExtra(EXTRA_PLAYER);
+        swissFinished = getIntent().getBooleanExtra(EXTRA_SWISS_FINISHED, false);
+        tournamentName = getIntent().getStringExtra(EXTRA_SWISS_NAME);
         autoOpen = state == null && player != null;
         if (state != null) {
             tournamentId = state.getString("tour");
@@ -239,7 +247,9 @@ public class LichessWatchActivity extends LichessBaseActivity {
         findViewById(R.id.WatchPaging).setVisibility(root ? View.VISIBLE : View.GONE);
         title.setText(
                 swissId != null
-                        ? getString(R.string.watch_swiss_round)
+                        ? tournamentName == null
+                                ? getString(R.string.watch_swiss_games)
+                                : tournamentName
                         : root ? getString(R.string.watch_games) : tournamentName);
         if (swissId != null) {
             client.swiss(swissId, this::showGames, this::failed);
@@ -343,7 +353,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
 
     private void showGames(List<WatchGame> received) {
         games.clear();
-        games.addAll(received);
+        games.addAll(swissId == null ? received : SwissGames.select(received, player));
         rows.clear();
         for (WatchGame game : games) {
             String result = game.document.result == null ? "*" : game.document.result;
@@ -352,20 +362,22 @@ public class LichessWatchActivity extends LichessBaseActivity {
                     white == null && black == null
                             ? ""
                             : " · " + clock(white) + " / " + clock(black);
-            addRow(
-                    game.player("white") + " — " + game.player("black"),
-                    (game.isOngoing() ? getString(R.string.watch_live) : result) + clocks);
+            String detail = (game.isOngoing() ? getString(R.string.watch_live) : result) + clocks;
+            String round = game.document.tags.get("Round");
+            if (swissId != null && round != null && !round.isEmpty() && !"?".equals(round)) {
+                detail = getString(R.string.watch_game_round, round) + " · " + detail;
+            }
+            addRow(game.player("white") + " — " + game.player("black"), detail);
         }
         finishLoad();
         if (autoOpen) {
             autoOpen = false;
             for (WatchGame game : games) {
-                if (game.isOwnGame(player)) {
+                if (game.isOngoing() && game.isOwnGame(player)) {
                     openGame(game);
                     return;
                 }
             }
-            status.setText(R.string.watch_player_not_playing);
         }
     }
 
@@ -397,11 +409,15 @@ public class LichessWatchActivity extends LichessBaseActivity {
                 rows.isEmpty()
                         ? R.string.watch_empty
                         : swissId != null
-                                ? R.string.watch_swiss_delay
+                                ? games.stream().anyMatch(WatchGame::isOngoing)
+                                        ? R.string.watch_swiss_delay
+                                        : R.string.watch_choose_game
                                 : tournamentId == null
                                         ? R.string.watch_choose_event
                                         : R.string.watch_choose_game);
-        handler.postDelayed(refresh, swissId != null ? 30000 : 60000);
+        if (!swissFinished) {
+            handler.postDelayed(refresh, swissId != null ? 30000 : 60000);
+        }
     }
 
     private void failed(int code) {

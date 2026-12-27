@@ -90,7 +90,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
                     if (bindingEngine) {
                         return;
                     }
-                    if (checked && !canAnalyze()) {
+                    if (checked && !canEvaluateInWatcher()) {
                         switchEngine.setChecked(false);
                         return;
                     }
@@ -106,7 +106,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
                                 this,
                                 gameApi,
                                 value -> {
-                                    if (!resumed || !engineEnabled || !canAnalyze()) {
+                                    if (!resumed || !engineEnabled || !canEvaluateInWatcher()) {
                                         evaluationView.clearEvaluation();
                                     } else if (value == null) {
                                         evaluationView.clearEvaluation();
@@ -144,7 +144,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         findViewById(R.id.ButtonAnalyseGame)
                 .setOnClickListener(
                         v -> {
-                            if (canAnalyze()) {
+                            if (canOpenAnalysis()) {
                                 startActivity(
                                         new Intent(this, AnalyzeActivity.class)
                                                 .putExtra(
@@ -520,8 +520,15 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         finish();
     }
 
-    private boolean canAnalyze() {
-        return swissId == null && verified && received != null && received.engineAllowed(account);
+    private boolean canEvaluateInWatcher() {
+        return swissId == null
+                && verified
+                && received != null
+                && received.canEvaluateInWatcher(account);
+    }
+
+    private boolean canOpenAnalysis() {
+        return verified && received != null && received.canOpenAnalysis(account);
     }
 
     private boolean canSave() {
@@ -529,7 +536,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
     }
 
     private void updateEvaluation() {
-        boolean allowed = canAnalyze();
+        boolean allowed = canEvaluateInWatcher();
         bindingEngine = true;
         switchEngine.setChecked(allowed && engineEnabled);
         bindingEngine = false;
@@ -538,7 +545,10 @@ public class LichessWatchGameActivity extends ChessBoardActivity
             evaluationView.setVisibility(engineEnabled && allowed ? View.VISIBLE : View.INVISIBLE);
             evaluation.update(getPrefs(), resumed && allowed && engineEnabled);
         }
-        findViewById(R.id.ButtonAnalyseGame).setEnabled(allowed);
+        boolean analysisAllowed = canOpenAnalysis();
+        View analysisButton = findViewById(R.id.ButtonAnalyseGame);
+        analysisButton.setVisibility(swissId == null || analysisAllowed ? View.VISIBLE : View.GONE);
+        analysisButton.setEnabled(analysisAllowed);
         findViewById(R.id.ButtonSaveToDatabase).setEnabled(canSave());
     }
 

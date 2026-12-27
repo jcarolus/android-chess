@@ -698,17 +698,17 @@ public class LichessSwissActivity extends LichessBaseActivity
         currentSwiss = tournament;
         watchStandings = new ArrayList<>(standings);
         View watch = findViewById(R.id.ButtonSwissWatch);
-        watch.setVisibility("started".equals(tournament.status) ? View.VISIBLE : View.GONE);
+        boolean canBrowseGames =
+                "started".equals(tournament.status) || "finished".equals(tournament.status);
+        watch.setVisibility(canBrowseGames ? View.VISIBLE : View.GONE);
         watch.setOnClickListener(
-                v -> startActivity(LichessWatchActivity.swissIntent(this, tournament.id, null)));
+                v -> startActivity(LichessWatchActivity.swissIntent(this, tournament, null)));
         listViewSwissStandings.setOnItemClickListener(
                 (parent, view, position, id) -> {
-                    if ("started".equals(currentSwiss.status) && position < watchStandings.size()) {
+                    if (canBrowseGames && position < watchStandings.size()) {
                         startActivity(
                                 LichessWatchActivity.swissIntent(
-                                        this,
-                                        currentSwiss.id,
-                                        watchStandings.get(position).username));
+                                        this, currentSwiss, watchStandings.get(position).username));
                     }
                 });
 

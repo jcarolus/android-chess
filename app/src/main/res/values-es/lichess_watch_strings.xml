@@ -14,10 +14,10 @@
     <string name="watch_result">Finalizado · %1$s</string>
     <string name="watch_reconnecting">Reconectando…</string>
     <string name="watch_connection_error">No se pudieron cargar las partidas. Prueba a actualizar.</string>
-    <string name="watch_swiss_round">Ver ronda en curso</string>
+    <string name="watch_swiss_games">Partidas del torneo</string>
     <string name="watch_swiss_delay">Los espectadores reciben las jugadas con tres jugadas de retraso</string>
-    <string name="watch_player_not_playing">Este jugador no tiene ninguna partida en curso en este torneo.</string>
     <string name="watch_own_game_engine_blocked">La evaluación del motor no está disponible para tu propia partida en curso.</string>
     <string name="watch_choose_event">Elegir torneo</string>
     <string name="watch_variant_unsupported">No se admite ver partidas de esta variante.</string>
+    <string name="watch_game_round">Ronda %1$s</string>
 </resources>

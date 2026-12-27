@@ -14,10 +14,10 @@
     <string name="watch_result">Încheiat · %1$s</string>
     <string name="watch_reconnecting">Reconectare…</string>
     <string name="watch_connection_error">Partidele nu au putut fi încărcate. Încearcă să reîmprospătezi.</string>
-    <string name="watch_swiss_round">Urmărește runda în curs</string>
+    <string name="watch_swiss_games">Partidele din turneu</string>
     <string name="watch_swiss_delay">Mutările pentru spectatori au o întârziere de trei mutări</string>
-    <string name="watch_player_not_playing">Acest jucător nu are nicio partidă în curs în acest turneu.</string>
     <string name="watch_own_game_engine_blocked">Evaluarea motorului nu este disponibilă pentru propria partidă în curs.</string>
     <string name="watch_choose_event">Alege un turneu</string>
     <string name="watch_variant_unsupported">Urmărirea acestei variante de șah nu este acceptată.</string>
+    <string name="watch_game_round">Runda %1$s</string>
 </resources>

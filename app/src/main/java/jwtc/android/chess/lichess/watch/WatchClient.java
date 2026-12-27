@@ -79,9 +79,7 @@ public final class WatchClient implements AutoCloseable {
                         if (!line.trim().isEmpty()) {
                             WatchGame game =
                                     WatchGame.swiss(JsonParser.parseString(line).getAsJsonObject());
-                            if (game.isOngoing()) {
-                                games.add(game);
-                            }
+                            games.add(game);
                         }
                     }
                     post(() -> success.accept(games));

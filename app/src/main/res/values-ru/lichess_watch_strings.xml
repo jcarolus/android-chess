@@ -14,10 +14,10 @@
     <string name="watch_result">Завершено · %1$s</string>
     <string name="watch_reconnecting">Переподключение…</string>
     <string name="watch_connection_error">Не удалось загрузить партии. Попробуйте обновить.</string>
-    <string name="watch_swiss_round">Смотреть текущий тур</string>
+    <string name="watch_swiss_games">Партии турнира</string>
     <string name="watch_swiss_delay">Ходы для зрителей показываются с задержкой в три хода</string>
-    <string name="watch_player_not_playing">У этого игрока нет текущей партии в данном турнире.</string>
     <string name="watch_own_game_engine_blocked">Оценка движка недоступна для вашей собственной незавершённой партии.</string>
     <string name="watch_choose_event">Выбрать турнир</string>
     <string name="watch_variant_unsupported">Просмотр этого варианта шахмат не поддерживается.</string>
+    <string name="watch_game_round">Тур %1$s</string>
 </resources>

@@ -14,10 +14,10 @@
     <string name="watch_result">پایان‌یافته · %1$s</string>
     <string name="watch_reconnecting">در حال اتصال مجدد…</string>
     <string name="watch_connection_error">بارگیری بازی‌ها ممکن نشد. تازه‌سازی را امتحان کنید.</string>
-    <string name="watch_swiss_round">تماشای دور جاری</string>
+    <string name="watch_swiss_games">بازی‌های مسابقات</string>
     <string name="watch_swiss_delay">حرکت‌ها برای تماشاگران با سه حرکت تأخیر نمایش داده می‌شوند</string>
-    <string name="watch_player_not_playing">این بازیکن در این مسابقات بازی جاری ندارد.</string>
     <string name="watch_own_game_engine_blocked">ارزیابی موتور برای بازی جاری خودتان در دسترس نیست.</string>
     <string name="watch_choose_event">انتخاب مسابقات</string>
     <string name="watch_variant_unsupported">تماشای این گونهٔ شطرنج پشتیبانی نمی‌شود.</string>
+    <string name="watch_game_round">دور %1$s</string>
 </resources>

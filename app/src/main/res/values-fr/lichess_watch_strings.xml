@@ -14,10 +14,10 @@
     <string name="watch_result">Terminé · %1$s</string>
     <string name="watch_reconnecting">Reconnexion…</string>
     <string name="watch_connection_error">Impossible de charger les parties. Essayez d’actualiser.</string>
-    <string name="watch_swiss_round">Regarder la ronde en cours</string>
+    <string name="watch_swiss_games">Parties du tournoi</string>
     <string name="watch_swiss_delay">Les coups sont diffusés avec un retard de trois coups</string>
-    <string name="watch_player_not_playing">Ce joueur n’a aucune partie en cours dans ce tournoi.</string>
     <string name="watch_own_game_engine_blocked">L’évaluation du moteur est indisponible pour votre propre partie en cours.</string>
     <string name="watch_choose_event">Choisir un tournoi</string>
     <string name="watch_variant_unsupported">Le visionnage de cette variante n’est pas pris en charge.</string>
+    <string name="watch_game_round">Ronde %1$s</string>
 </resources>

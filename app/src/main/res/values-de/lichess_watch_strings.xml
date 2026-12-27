@@ -14,10 +14,10 @@
     <string name="watch_result">Beendet · %1$s</string>
     <string name="watch_reconnecting">Verbindung wird wiederhergestellt…</string>
     <string name="watch_connection_error">Partien konnten nicht geladen werden. Bitte aktualisieren.</string>
-    <string name="watch_swiss_round">Laufende Runde ansehen</string>
+    <string name="watch_swiss_games">Turnierpartien</string>
     <string name="watch_swiss_delay">Zuschauer sehen die Züge mit drei Zügen Verzögerung</string>
-    <string name="watch_player_not_playing">Dieser Spieler hat keine laufende Partie in diesem Turnier.</string>
     <string name="watch_own_game_engine_blocked">Für deine eigene laufende Partie ist keine Engine-Bewertung verfügbar.</string>
     <string name="watch_choose_event">Turnier auswählen</string>
     <string name="watch_variant_unsupported">Diese Schachvariante kann nicht angesehen werden.</string>
+    <string name="watch_game_round">Runde %1$s</string>
 </resources>

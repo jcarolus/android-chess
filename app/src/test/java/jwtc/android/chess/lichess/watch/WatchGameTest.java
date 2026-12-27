@@ -38,7 +38,7 @@ public class WatchGameTest {
                 new String[] {"created", "started", "mate", "draw", "", "unrecognized"}) {
             WatchGame game = swiss(status);
             for (String account : new String[] {"alice", "bob", "spectator", null}) {
-                assertFalse(game.engineAllowed(account));
+                assertFalse(game.canEvaluateInWatcher(account));
             }
             assertEquals(Source.SWISS, game.access.source);
         }
@@ -65,15 +65,51 @@ public class WatchGameTest {
     }
 
     @Test
+    public void swissAnalysisOpensOnlyAfterTheServerConfirmsCompletion() {
+        for (String status : new String[] {"created", "started", "", "unrecognized"}) {
+            WatchGame game = swiss(status);
+            for (String account : new String[] {"alice", "bob", "spectator"}) {
+                assertFalse(game.canOpenAnalysis(account));
+                assertFalse(game.canEvaluateInWatcher(account));
+            }
+        }
+        for (String status : new String[] {"mate", "resign", "draw"}) {
+            WatchGame game = swiss(status);
+            assertTrue(game.canOpenAnalysis("alice"));
+            assertTrue(game.canOpenAnalysis("spectator"));
+            assertFalse(game.canEvaluateInWatcher("alice"));
+            assertFalse(game.canEvaluateInWatcher("spectator"));
+        }
+    }
+
+    @Test
+    public void finishedLookingPgnCannotOverrideAnOngoingSwissServerStatus() {
+        JsonObject source = new JsonObject();
+        source.addProperty("id", "abcdefgh");
+        source.addProperty("status", "started");
+        source.addProperty(
+                "pgn", "[White \"Alice\"]\n[Black \"Bob\"]\n[Result \"1-0\"]\n\n1. e4 e5 1-0");
+        WatchGame game = WatchGame.swiss(source);
+        assertTrue(game.isOngoing());
+        assertFalse(game.canOpenAnalysis("spectator"));
+        assertFalse(game.canEvaluateInWatcher("spectator"));
+        assertFalse(game.saveAllowed());
+    }
+
+    @Test
     public void broadcastEngineChecksOwnershipAndAccountButSavingChecksCompletion() {
         WatchGame game = broadcast("GM Alice", "Bob", "*");
-        assertFalse(game.engineAllowed("alice"));
-        assertFalse(game.engineAllowed("BOB"));
-        assertFalse(game.engineAllowed(null));
-        assertFalse(game.engineAllowed(""));
-        assertTrue(game.engineAllowed("spectator"));
+        assertFalse(game.canEvaluateInWatcher("alice"));
+        assertFalse(game.canEvaluateInWatcher("BOB"));
+        assertFalse(game.canEvaluateInWatcher(null));
+        assertFalse(game.canEvaluateInWatcher(""));
+        assertTrue(game.canEvaluateInWatcher("spectator"));
+        assertTrue(game.canOpenAnalysis("spectator"));
+        assertFalse(game.canOpenAnalysis("alice"));
         assertFalse(game.saveAllowed());
-        assertFalse(WatchGame.broadcast("[Black \"Bob\"]\n\n1. e4 *").engineAllowed("spectator"));
+        assertFalse(
+                WatchGame.broadcast("[Black \"Bob\"]\n\n1. e4 *")
+                        .canEvaluateInWatcher("spectator"));
     }
 
     @Test
