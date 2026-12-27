@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Alege un turneu</string>
     <string name="watch_variant_unsupported">Urmărirea acestei variante de șah nu este acceptată.</string>
     <string name="watch_game_round">Runda %1$s</string>
+    <string name="watch_ongoing">În desfășurare</string>
+    <string name="watch_search_hint">Caută eveniment sau jucător</string>
+    <string name="watch_search_empty">Nu s-a găsit nicio transmisiune.</string>
 </resources>

@@ -20,4 +20,7 @@
     <string name="watch_choose_event">选择赛事</string>
     <string name="watch_variant_unsupported">不支持观看此国际象棋变体。</string>
     <string name="watch_game_round">第 %1$s 轮</string>
+    <string name="watch_ongoing">进行中</string>
+    <string name="watch_search_hint">搜索赛事或棋手</string>
+    <string name="watch_search_empty">未找到转播。</string>
 </resources>

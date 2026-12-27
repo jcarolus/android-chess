@@ -491,8 +491,7 @@
     <string name="lichess_puzzle_title">Получить задачу</string>
     <string name="lichess_puzzle_difficulty">Сложность</string>
     <string name="lichess_puzzle_angle">Тема</string>
-    <string name="lichess_team_search">Поиск</string>
-    <string name="lichess_team_search_hint">Поиск команд…</string>
+    <string name="lichess_team_search_hint">Поиск команд</string>
     <string name="lichess_team_search_results">Поиск: %1$s</string>
     <string name="lichess_swiss_my_teams">Мои команды</string>
     <string name="lichess_team_create_website_note">Команды можно создавать только на сайте lichess.org.</string>

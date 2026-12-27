@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Turnuva seç</string>
     <string name="watch_variant_unsupported">Bu satranç türünü izlemek desteklenmiyor.</string>
     <string name="watch_game_round">Tur %1$s</string>
+    <string name="watch_ongoing">Devam ediyor</string>
+    <string name="watch_search_hint">Etkinlik veya oyuncu ara</string>
+    <string name="watch_search_empty">Yayın bulunamadı.</string>
 </resources>

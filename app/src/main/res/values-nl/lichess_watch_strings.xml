@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Toernooi kiezen</string>
     <string name="watch_variant_unsupported">Het bekijken van deze schaakvariant wordt niet ondersteund.</string>
     <string name="watch_game_round">Ronde %1$s</string>
+    <string name="watch_ongoing">Bezig</string>
+    <string name="watch_search_hint">Evenement of speler zoeken</string>
+    <string name="watch_search_empty">Geen uitzendingen gevonden.</string>
 </resources>

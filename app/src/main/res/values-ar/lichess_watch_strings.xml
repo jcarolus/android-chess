@@ -20,4 +20,7 @@
     <string name="watch_choose_event">اختر بطولة</string>
     <string name="watch_variant_unsupported">مشاهدة هذا النوع من الشطرنج غير مدعومة.</string>
     <string name="watch_game_round">الجولة %1$s</string>
+    <string name="watch_ongoing">جارٍ</string>
+    <string name="watch_search_hint">ابحث عن حدث أو لاعب</string>
+    <string name="watch_search_empty">لم يتم العثور على أي بث.</string>
 </resources>

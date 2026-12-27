@@ -67,31 +67,14 @@
             android:layout_marginTop="@dimen/control_gap"
             android:text="@string/lichess_team_create_website_note" />
 
-        <LinearLayout
-            android:id="@+id/LayoutSwissTeamSearch"
+        <jwtc.android.chess.views.SearchFieldView
+            android:id="@+id/SwissTeamSearch"
             android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:layout_marginTop="@dimen/control_gap"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/EditTextTeamSearch"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:inputType="text"
-                android:imeOptions="actionSearch"
-                android:maxLines="1"
-                android:hint="@string/lichess_team_search_hint" />
-
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_team_search"
-                android:id="@+id/ButtonSwissSearch"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-        </LinearLayout>
+            android:layout_marginStart="@dimen/control_gap"
+            android:layout_marginEnd="@dimen/control_gap"
+            android:hint="@string/lichess_team_search_hint" />
 
         <TextView
             android:id="@+id/TextViewSwissTeamsStatus"

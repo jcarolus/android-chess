@@ -498,8 +498,7 @@
     <string name="lichess_puzzle_title">Aufgabe abrufen</string>
     <string name="lichess_puzzle_difficulty">Schwierigkeit</string>
     <string name="lichess_puzzle_angle">Thema</string>
-    <string name="lichess_team_search">Suchen</string>
-    <string name="lichess_team_search_hint">Teams suchen…</string>
+    <string name="lichess_team_search_hint">Teams suchen</string>
     <string name="lichess_team_search_results">Suche: %1$s</string>
     <string name="lichess_swiss_my_teams">Meine Teams</string>
     <string name="lichess_team_create_website_note">Teams können nur auf der Website lichess.org erstellt werden.</string>

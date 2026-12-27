@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Scegli un torneo</string>
     <string name="watch_variant_unsupported">La visione di questa variante non è supportata.</string>
     <string name="watch_game_round">Turno %1$s</string>
+    <string name="watch_ongoing">In corso</string>
+    <string name="watch_search_hint">Cerca evento o giocatore</string>
+    <string name="watch_search_empty">Nessuna trasmissione trovata.</string>
 </resources>

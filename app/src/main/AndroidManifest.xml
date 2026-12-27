@@ -312,7 +312,8 @@
                 android:value=".lichess.LichessLobbyActivity" />
         </activity>
         <activity android:name=".lichess.LichessWatchActivity" android:exported="false"
-            android:label="@string/watch_games" />
+            android:label="@string/watch_games"
+            android:windowSoftInputMode="stateHidden" />
         <activity android:name=".lichess.LichessWatchGameActivity" android:exported="false"
             android:label="@string/watch_games" />
         <activity

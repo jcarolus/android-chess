@@ -512,8 +512,7 @@
     <string name="lichess_puzzle_title">取得棋題</string>
     <string name="lichess_puzzle_difficulty">難度</string>
     <string name="lichess_puzzle_angle">主題</string>
-    <string name="lichess_team_search">搜尋</string>
-    <string name="lichess_team_search_hint">搜尋團隊…</string>
+    <string name="lichess_team_search_hint">搜尋團隊</string>
     <string name="lichess_team_search_results">搜尋：%1$s</string>
     <string name="lichess_swiss_my_teams">我的團隊</string>
     <string name="lichess_team_create_website_note">只能在 lichess.org 網站上建立團隊。</string>

@@ -20,4 +20,7 @@
     <string name="watch_choose_event">選擇賽事</string>
     <string name="watch_variant_unsupported">不支援觀看此西洋棋變體。</string>
     <string name="watch_game_round">第 %1$s 輪</string>
+    <string name="watch_ongoing">進行中</string>
+    <string name="watch_search_hint">搜尋賽事或棋手</string>
+    <string name="watch_search_empty">找不到轉播。</string>
 </resources>

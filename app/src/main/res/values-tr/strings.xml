@@ -491,8 +491,7 @@
     <string name="lichess_puzzle_title">Bulmaca al</string>
     <string name="lichess_puzzle_difficulty">Zorluk</string>
     <string name="lichess_puzzle_angle">Tema</string>
-    <string name="lichess_team_search">Ara</string>
-    <string name="lichess_team_search_hint">Takım ara…</string>
+    <string name="lichess_team_search_hint">Takım ara</string>
     <string name="lichess_team_search_results">Arama: %1$s</string>
     <string name="lichess_swiss_my_teams">Takımlarım</string>
     <string name="lichess_team_create_website_note">Takımlar yalnızca lichess.org web sitesinde oluşturulabilir.</string>

@@ -550,8 +550,7 @@
     <string name="lichess_swiss_my_teams">My teams</string>
     <string name="lichess_team_create_website_note">Teams can only be created on the lichess.org website.</string>
     <string name="lichess_swiss_all_teams">All teams</string>
-    <string name="lichess_team_search">Search</string>
-    <string name="lichess_team_search_hint">Search teams…</string>
+    <string name="lichess_team_search_hint">Search teams</string>
     <string name="lichess_team_search_results">Search: %1$s</string>
     <string name="lichess_swiss_tournaments">Swiss tournaments</string>
     <string name="lichess_swiss_back">Back</string>

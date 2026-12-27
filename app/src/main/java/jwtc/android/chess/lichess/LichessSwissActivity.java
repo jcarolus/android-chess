@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -37,6 +36,7 @@ import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.lichess.models.SwissStanding;
 import jwtc.android.chess.lichess.models.SwissTournament;
 import jwtc.android.chess.lichess.models.Team;
+import jwtc.android.chess.views.SearchFieldView;
 
 /**
  * Team browser + Swiss tournament list/detail. A boardless Lichess screen launched from the lobby;
@@ -60,14 +60,15 @@ public class LichessSwissActivity extends LichessBaseActivity
     private List<SwissTournament> swissTournaments = new ArrayList<>();
     private final Set<String> myTeamIds = new HashSet<>();
     private MaterialButtonToggleGroup toggleSwissTeams;
-    private MaterialButton buttonSwissSearch,
-            buttonSwissPrevPage,
-            buttonSwissNextPage,
-            buttonTeamJoinLeave;
+    private MaterialButton buttonSwissPrevPage, buttonSwissNextPage, buttonTeamJoinLeave;
     private MaterialButtonToggleGroup toggleSwissStatus;
     private String swissStatusFilter = "started";
-    private EditText editTextTeamSearch;
-    private LinearLayout layoutSwissPaging, layoutSwissTeamSearch;
+    private SearchFieldView teamSearchField;
+
+    /** The submitted team search, or empty while browsing all teams. */
+    private String teamSearch = "";
+
+    private LinearLayout layoutSwissPaging;
     private TextView textViewSwissTeamsStatus,
             textViewTeamCreateNote,
             textViewSwissTeamName,
@@ -243,7 +244,6 @@ public class LichessSwissActivity extends LichessBaseActivity
         textViewSwissInfo = findViewById(R.id.TextViewSwissInfo);
         textViewSwissPage = findViewById(R.id.TextViewSwissPage);
         layoutSwissPaging = findViewById(R.id.LayoutSwissPaging);
-        layoutSwissTeamSearch = findViewById(R.id.LayoutSwissTeamSearch);
 
         progressBarSwissTeams = findViewById(R.id.ProgressBarSwissTeams);
         progressBarSwissList = findViewById(R.id.ProgressBarSwissList);
@@ -258,22 +258,22 @@ public class LichessSwissActivity extends LichessBaseActivity
                     if (checkedId == R.id.ButtonSwissMyTeams && showingAllTeams) {
                         showMyTeams();
                     } else if (checkedId == R.id.ButtonSwissAllTeams && !showingAllTeams) {
-                        editTextTeamSearch.setText("");
+                        teamSearch = "";
+                        teamSearchField.clear();
                         showAllTeams(1);
                     }
                 });
 
-        editTextTeamSearch = findViewById(R.id.EditTextTeamSearch);
-        editTextTeamSearch.setOnEditorActionListener(
-                (v, actionId, event) -> {
-                    if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                        searchTeams();
-                        return true;
+        teamSearchField = findViewById(R.id.SwissTeamSearch);
+        teamSearchField.setOnSearchListener(
+                text -> {
+                    if (showingAllTeams
+                            && lichessApi != null
+                            && !(text.isEmpty() && teamSearch.isEmpty())) {
+                        teamSearch = text;
+                        showAllTeams(1);
                     }
-                    return false;
                 });
-        buttonSwissSearch = findViewById(R.id.ButtonSwissSearch);
-        buttonSwissSearch.setOnClickListener(v -> searchTeams());
 
         buttonSwissPrevPage = findViewById(R.id.ButtonSwissPrevPage);
         buttonSwissPrevPage.setOnClickListener(v -> showAllTeams(allTeamsPage - 1));
@@ -377,18 +377,12 @@ public class LichessSwissActivity extends LichessBaseActivity
         swissRefreshHandler.removeCallbacks(swissRefreshRunnable);
     }
 
-    private void searchTeams() {
-        if (showingAllTeams && lichessApi != null) {
-            showAllTeams(1);
-        }
-    }
-
     private void showMyTeams() {
         showingAllTeams = false;
         textViewTeamCreateNote.setVisibility(View.VISIBLE);
         toggleSwissTeams.check(R.id.ButtonSwissMyTeams);
         layoutSwissPaging.setVisibility(View.GONE);
-        layoutSwissTeamSearch.setVisibility(View.GONE);
+        teamSearchField.setVisibility(View.GONE);
         textViewSwissTeamsStatus.setVisibility(View.GONE);
         progressBarSwissTeams.setVisibility(View.VISIBLE);
         lichessApi.fetchMyTeams();
@@ -402,15 +396,14 @@ public class LichessSwissActivity extends LichessBaseActivity
         textViewTeamCreateNote.setVisibility(View.GONE);
         allTeamsPage = page;
         layoutSwissPaging.setVisibility(View.VISIBLE);
-        layoutSwissTeamSearch.setVisibility(View.VISIBLE);
-        String search = editTextTeamSearch.getText().toString().trim();
-        textViewSwissTeamsStatus.setVisibility(search.isEmpty() ? View.GONE : View.VISIBLE);
-        if (!search.isEmpty()) {
+        teamSearchField.setVisibility(View.VISIBLE);
+        textViewSwissTeamsStatus.setVisibility(teamSearch.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!teamSearch.isEmpty()) {
             textViewSwissTeamsStatus.setText(
-                    getString(R.string.lichess_team_search_results, search));
+                    getString(R.string.lichess_team_search_results, teamSearch));
         }
         progressBarSwissTeams.setVisibility(View.VISIBLE);
-        lichessApi.fetchAllTeams(page, search);
+        lichessApi.fetchAllTeams(page, teamSearch);
     }
 
     private void populateTeams(List<Team> teams) {
@@ -813,6 +806,7 @@ public class LichessSwissActivity extends LichessBaseActivity
     @Override
     public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
         if (parent == listViewSwissTeams && swissTeams.size() > position) {
+            teamSearchField.hideKeyboard();
             openTeamDetail(swissTeams.get(position));
         } else if (parent == listViewSwissList && swissTournaments.size() > position) {
             swissDetailRefresh = false;

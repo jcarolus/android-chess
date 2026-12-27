@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Choisir un tournoi</string>
     <string name="watch_variant_unsupported">Le visionnage de cette variante n’est pas pris en charge.</string>
     <string name="watch_game_round">Ronde %1$s</string>
+    <string name="watch_ongoing">En cours</string>
+    <string name="watch_search_hint">Rechercher un événement ou un joueur</string>
+    <string name="watch_search_empty">Aucune retransmission trouvée.</string>
 </resources>

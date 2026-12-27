@@ -2,10 +2,12 @@ package jwtc.android.chess.lichess;
 
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
+import android.text.format.DateUtils;
 import android.view.View;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
@@ -28,10 +30,12 @@ import java.util.Map;
 import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.lichess.models.SwissTournament;
+import jwtc.android.chess.lichess.watch.BroadcastSearch;
 import jwtc.android.chess.lichess.watch.SwissGames;
 import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.lichess.watch.WatchClient;
 import jwtc.android.chess.lichess.watch.WatchGame;
+import jwtc.android.chess.views.SearchFieldView;
 
 /** Official broadcast discovery, or ongoing and completed games from a Swiss tournament. */
 public class LichessWatchActivity extends LichessBaseActivity {
@@ -42,6 +46,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private WatchClient client;
     private TextView title, status;
+    private SearchFieldView search;
     private Spinner roundPicker;
     private ListView list;
     private SimpleAdapter adapter;
@@ -50,6 +55,10 @@ public class LichessWatchActivity extends LichessBaseActivity {
     private final List<WatchGame> games = new ArrayList<>();
     private final List<JsonObject> rounds = new ArrayList<>();
     private String swissId, player, tournamentId, tournamentName, roundId;
+
+    /** The submitted search, or null while browsing all broadcasts. */
+    private String query;
+
     private int page = 1;
     private boolean morePages, loading, bindingRounds, autoOpen, swissFinished;
     private int restoreScroll;
@@ -70,6 +79,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
         ActivityHelper.fixPaddings(this, findViewById(R.id.WatchListRoot));
         title = findViewById(R.id.WatchTitle);
         status = findViewById(R.id.WatchStatus);
+        search = findViewById(R.id.WatchSearch);
         roundPicker = findViewById(R.id.WatchRounds);
         list = findViewById(R.id.WatchList);
         adapter =
@@ -99,9 +109,18 @@ public class LichessWatchActivity extends LichessBaseActivity {
             tournamentId = state.getString("tour");
             tournamentName = state.getString("tourName");
             roundId = state.getString("round");
+            query = state.getString("query");
             page = state.getInt("page", 1);
             restoreScroll = state.getInt("scroll");
         }
+        search.setOnSearchListener(
+                text -> {
+                    if (!text.isEmpty()) {
+                        search(text);
+                    } else if (query != null) {
+                        search(null);
+                    }
+                });
         findViewById(R.id.WatchRefresh).setOnClickListener(v -> load());
         findViewById(R.id.WatchPreviousPage)
                 .setOnClickListener(
@@ -142,8 +161,13 @@ public class LichessWatchActivity extends LichessBaseActivity {
                         tournamentId = WatchGame.string(tour, "id");
                         tournamentName = WatchGame.string(tour, "name");
                         JsonObject round = event.getAsJsonObject("round");
-                        roundId = round == null ? null : WatchGame.string(round, "id");
+                        // A search result may carry a later round, so let the event choose one.
+                        roundId =
+                                round == null || query != null
+                                        ? null
+                                        : WatchGame.string(round, "id");
                         restoreScroll = 0;
+                        search.hideKeyboard();
                         load();
                     } else if (position < games.size()) {
                         openGame(games.get(position));
@@ -226,8 +250,21 @@ public class LichessWatchActivity extends LichessBaseActivity {
         state.putString("tour", tournamentId);
         state.putString("tourName", tournamentName);
         state.putString("round", roundId);
+        state.putString("query", query);
         state.putInt("page", page);
         state.putInt("scroll", list.getFirstVisiblePosition());
+    }
+
+    private void search(String text) {
+        cancelRequests();
+        query = text;
+        page = 1;
+        restoreScroll = 0;
+        events.clear();
+        rows.clear();
+        adapter.notifyDataSetChanged();
+        createClient();
+        load();
     }
 
     private void load() {
@@ -243,6 +280,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
         status.setText(R.string.watch_loading);
         findViewById(R.id.WatchRefresh).setEnabled(false);
         boolean root = swissId == null && tournamentId == null;
+        search.setVisibility(root ? View.VISIBLE : View.GONE);
         roundPicker.setVisibility(!root && swissId == null ? View.VISIBLE : View.GONE);
         findViewById(R.id.WatchPaging).setVisibility(root ? View.VISIBLE : View.GONE);
         title.setText(
@@ -253,6 +291,11 @@ public class LichessWatchActivity extends LichessBaseActivity {
                         : root ? getString(R.string.watch_games) : tournamentName);
         if (swissId != null) {
             client.swiss(swissId, this::showGames, this::failed);
+        } else if (root && query != null) {
+            client.json(
+                    "/api/broadcast/search?q=" + Uri.encode(query) + "&page=" + page,
+                    this::showSearchResults,
+                    this::failed);
         } else if (root) {
             client.json("/api/broadcast/top?page=" + page, this::showEvents, this::failed);
         } else if (rounds.isEmpty()) {
@@ -267,16 +310,59 @@ public class LichessWatchActivity extends LichessBaseActivity {
         rows.clear();
         appendEvents(response.getAsJsonArray("active"), true);
         JsonObject past = response.getAsJsonObject("past");
-        morePages =
-                page < 20
-                        && past != null
-                        && past.has("nextPage")
-                        && !past.get("nextPage").isJsonNull();
+        morePages = hasNextPage(past);
         if (past != null) {
             appendEvents(past.getAsJsonArray("currentPageResults"), false);
         }
         findViewById(R.id.WatchPreviousPage).setEnabled(page > 1);
         findViewById(R.id.WatchNextPage).setEnabled(morePages);
+        finishLoad();
+    }
+
+    private boolean hasNextPage(JsonObject results) {
+        return page < 20
+                && results != null
+                && results.has("nextPage")
+                && !results.get("nextPage").isJsonNull();
+    }
+
+    private void showSearchResults(JsonObject response) {
+        events.clear();
+        rows.clear();
+        morePages = hasNextPage(response);
+        long now = System.currentTimeMillis();
+        for (JsonElement element : response.getAsJsonArray("currentPageResults")) {
+            JsonObject event = element.getAsJsonObject();
+            JsonObject tour = event.getAsJsonObject("tour");
+            List<String> details = new ArrayList<>();
+            switch (BroadcastSearch.status(event, now)) {
+                case UPCOMING:
+                    details.add(getString(R.string.watch_upcoming));
+                    break;
+                case ONGOING:
+                    details.add(getString(R.string.watch_ongoing));
+                    break;
+                case FINISHED:
+                    details.add(getString(R.string.watch_finished));
+                    break;
+                default:
+                    break;
+            }
+            long[] dates = BroadcastSearch.dates(tour);
+            if (dates != null) {
+                // An end at exactly midnight would be shown as the day before.
+                details.add(
+                        DateUtils.formatDateRange(
+                                this,
+                                dates[0],
+                                dates[1] + 1000,
+                                DateUtils.FORMAT_SHOW_DATE
+                                        | DateUtils.FORMAT_SHOW_YEAR
+                                        | DateUtils.FORMAT_ABBREV_MONTH));
+            }
+            events.add(event);
+            addRow(WatchGame.string(tour, "name"), TextUtils.join(" · ", details));
+        }
         finishLoad();
     }
 
@@ -353,7 +439,10 @@ public class LichessWatchActivity extends LichessBaseActivity {
 
     private void showGames(List<WatchGame> received) {
         games.clear();
-        games.addAll(swissId == null ? received : SwissGames.select(received, player));
+        games.addAll(
+                swissId == null
+                        ? BroadcastSearch.matchesFirst(received, query)
+                        : SwissGames.select(received, player));
         rows.clear();
         for (WatchGame game : games) {
             String result = game.document.result == null ? "*" : game.document.result;
@@ -405,9 +494,10 @@ public class LichessWatchActivity extends LichessBaseActivity {
         findViewById(R.id.WatchRefresh).setEnabled(true);
         adapter.notifyDataSetChanged();
         list.setSelection(restoreScroll);
+        boolean searchResults = query != null && swissId == null && tournamentId == null;
         status.setText(
                 rows.isEmpty()
-                        ? R.string.watch_empty
+                        ? searchResults ? R.string.watch_search_empty : R.string.watch_empty
                         : swissId != null
                                 ? games.stream().anyMatch(WatchGame::isOngoing)
                                         ? R.string.watch_swiss_delay
@@ -415,7 +505,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
                                 : tournamentId == null
                                         ? R.string.watch_choose_event
                                         : R.string.watch_choose_game);
-        if (!swissFinished) {
+        if (!swissFinished && !searchResults) {
             handler.postDelayed(refresh, swissId != null ? 30000 : 60000);
         }
     }

@@ -20,4 +20,7 @@
     <string name="watch_choose_event">انتخاب مسابقات</string>
     <string name="watch_variant_unsupported">تماشای این گونهٔ شطرنج پشتیبانی نمی‌شود.</string>
     <string name="watch_game_round">دور %1$s</string>
+    <string name="watch_ongoing">در حال برگزاری</string>
+    <string name="watch_search_hint">جستجوی رویداد یا بازیکن</string>
+    <string name="watch_search_empty">هیچ پخشی پیدا نشد.</string>
 </resources>

@@ -491,8 +491,7 @@
     <string name="lichess_puzzle_title">Obține o problemă</string>
     <string name="lichess_puzzle_difficulty">Dificultate</string>
     <string name="lichess_puzzle_angle">Temă</string>
-    <string name="lichess_team_search">Caută</string>
-    <string name="lichess_team_search_hint">Caută echipe…</string>
+    <string name="lichess_team_search_hint">Caută echipe</string>
     <string name="lichess_team_search_results">Căutare: %1$s</string>
     <string name="lichess_swiss_my_teams">Echipele mele</string>
     <string name="lichess_team_create_website_note">Echipele pot fi create doar pe site-ul lichess.org.</string>

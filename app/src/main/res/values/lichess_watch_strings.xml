@@ -21,4 +21,7 @@
     <string name="watch_variant_unsupported">Watching this chess variant is not supported.</string>
     <string name="watch_player_clocks" translatable="false">%1$s  %2$s\n%3$s  %4$s</string>
     <string name="watch_game_round">Round %1$s</string>
+    <string name="watch_ongoing">Ongoing</string>
+    <string name="watch_search_hint">Search event or player</string>
+    <string name="watch_search_empty">No broadcasts found.</string>
 </resources>

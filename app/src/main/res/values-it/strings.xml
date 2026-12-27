@@ -491,8 +491,7 @@
     <string name="lichess_puzzle_title">Ottieni un problema</string>
     <string name="lichess_puzzle_difficulty">Difficoltà</string>
     <string name="lichess_puzzle_angle">Tema</string>
-    <string name="lichess_team_search">Cerca</string>
-    <string name="lichess_team_search_hint">Cerca squadre…</string>
+    <string name="lichess_team_search_hint">Cerca squadre</string>
     <string name="lichess_team_search_results">Ricerca: %1$s</string>
     <string name="lichess_swiss_my_teams">Le mie squadre</string>
     <string name="lichess_team_create_website_note">Le squadre possono essere create solo sul sito lichess.org.</string>

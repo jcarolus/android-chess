@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Elegir torneo</string>
     <string name="watch_variant_unsupported">No se admite ver partidas de esta variante.</string>
     <string name="watch_game_round">Ronda %1$s</string>
+    <string name="watch_ongoing">En curso</string>
+    <string name="watch_search_hint">Buscar evento o jugador</string>
+    <string name="watch_search_empty">No se encontraron retransmisiones.</string>
 </resources>

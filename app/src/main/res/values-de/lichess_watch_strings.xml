@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Turnier auswählen</string>
     <string name="watch_variant_unsupported">Diese Schachvariante kann nicht angesehen werden.</string>
     <string name="watch_game_round">Runde %1$s</string>
+    <string name="watch_ongoing">Läuft</string>
+    <string name="watch_search_hint">Veranstaltung oder Spieler suchen</string>
+    <string name="watch_search_empty">Keine Übertragungen gefunden.</string>
 </resources>

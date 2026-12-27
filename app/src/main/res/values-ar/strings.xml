@@ -498,8 +498,7 @@
     <string name="hotspot_status_waiting_observer">في انتظار اتصال المراقبين</string>
     <string name="hotspot_start_hosting">بدء الاستضافة</string>
     <string name="hotspot_stop_share">إيقاف المشاركة</string>
-    <string name="lichess_team_search">بحث</string>
-    <string name="lichess_team_search_hint">ابحث عن الفرق…</string>
+    <string name="lichess_team_search_hint">ابحث عن الفرق</string>
     <string name="lichess_team_search_results">بحث: %1$s</string>
     <string name="lichess_swiss_my_teams">فرقي</string>
     <string name="lichess_team_create_website_note">يمكن إنشاء الفرق فقط على موقع lichess.org.</string>

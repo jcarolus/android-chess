@@ -20,4 +20,7 @@
     <string name="watch_choose_event">Выбрать турнир</string>
     <string name="watch_variant_unsupported">Просмотр этого варианта шахмат не поддерживается.</string>
     <string name="watch_game_round">Тур %1$s</string>
+    <string name="watch_ongoing">Идёт</string>
+    <string name="watch_search_hint">Поиск события или игрока</string>
+    <string name="watch_search_empty">Трансляции не найдены.</string>
 </resources>

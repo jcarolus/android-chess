@@ -534,8 +534,7 @@
     <string name="lichess_swiss_my_teams">Mijn teams</string>
     <string name="lichess_team_create_website_note">Teams kunnen alleen op de website lichess.org worden aangemaakt.</string>
     <string name="lichess_swiss_all_teams">Alle teams</string>
-    <string name="lichess_team_search">Zoeken</string>
-    <string name="lichess_team_search_hint">Teams zoeken…</string>
+    <string name="lichess_team_search_hint">Teams zoeken</string>
     <string name="lichess_team_search_results">Zoeken: %1$s</string>
     <string name="lichess_swiss_tournaments">Zwitserse toernooien</string>
     <string name="lichess_swiss_back">Terug</string>
