@@ -401,7 +401,12 @@ public class LichessApi extends GameApi {
 
         default void onSwissList(List<SwissTournament> tournaments) {}
 
+        /** The list or details could not be loaded; what is on screen is still the last answer. */
+        default void onSwissListFailed() {}
+
         default void onSwissDetail(SwissTournament tournament, List<SwissStanding> standings) {}
+
+        default void onSwissDetailFailed(String error) {}
 
         default void onSwissJoined(String id) {}
 
@@ -1593,8 +1598,14 @@ public class LichessApi extends GameApi {
                                         + success
                                         + " count "
                                         + tournaments.size());
-                        if (apiListener != null) {
+                        if (apiListener == null) {
+                            return;
+                        }
+                        // An interrupted stream may have delivered only a part of the list.
+                        if (success) {
                             apiListener.onSwissList(tournaments);
+                        } else {
+                            apiListener.onSwissListFailed();
                         }
                     }
                 });
@@ -1621,8 +1632,13 @@ public class LichessApi extends GameApi {
 
                                     @Override
                                     public void onClose(boolean success) {
-                                        if (apiListener != null) {
+                                        if (apiListener == null) {
+                                            return;
+                                        }
+                                        if (success) {
                                             apiListener.onSwissDetail(tournament, standings);
+                                        } else {
+                                            apiListener.onSwissDetailFailed(null);
                                         }
                                     }
                                 });
@@ -1632,7 +1648,7 @@ public class LichessApi extends GameApi {
                     public void onError(JsonObject e) {
                         Log.d(TAG, "fetchSwissDetail onError " + e);
                         if (apiListener != null) {
-                            apiListener.onSwissError(errorMessage(e));
+                            apiListener.onSwissDetailFailed(errorMessage(e));
                         }
                     }
                 });

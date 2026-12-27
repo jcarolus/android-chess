@@ -543,10 +543,8 @@ public class Auth {
                             public void onClose(boolean success) {
                                 mainHandler.post(
                                         () -> {
-                                            if (swissListStream != null
-                                                    && swissListStream != self[0]) {
-                                                // Replaced by a newer stream; this close is
-                                                // intentional.
+                                            if (swissListStream != self[0]) {
+                                                // Replaced or closed on purpose.
                                                 return;
                                             }
                                             // Clear the reference to this (now finished) stream
@@ -590,10 +588,8 @@ public class Auth {
                             public void onClose(boolean success) {
                                 mainHandler.post(
                                         () -> {
-                                            if (swissResultsStream != null
-                                                    && swissResultsStream != self[0]) {
-                                                // Replaced by a newer stream; this close is
-                                                // intentional.
+                                            if (swissResultsStream != self[0]) {
+                                                // Replaced or closed on purpose.
                                                 return;
                                             }
                                             swissResultsStream = null;

@@ -760,6 +760,32 @@ public class LichessSwissActivity extends LichessBaseActivity
     }
 
     @Override
+    public void onSwissListFailed() {
+        reportSwissLoadFailure(progressBarSwissList, null);
+    }
+
+    @Override
+    public void onSwissDetailFailed(String error) {
+        reportSwissLoadFailure(progressBarSwissStandings, error);
+    }
+
+    /**
+     * Only a load the user asked for shows its progress. A failed background refresh says nothing
+     * and leaves the last answer on screen, because the next one follows shortly.
+     */
+    private void reportSwissLoadFailure(ProgressBar progress, String error) {
+        if (progress.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        progress.setVisibility(View.GONE);
+        Toast.makeText(
+                        this,
+                        error == null ? getString(R.string.lichess_unreachable) : error,
+                        Toast.LENGTH_LONG)
+                .show();
+    }
+
+    @Override
     public void onSwissJoined(String id) {
         Toast.makeText(this, R.string.lichess_swiss_joined, Toast.LENGTH_SHORT).show();
         swissDetailRefresh = false;
