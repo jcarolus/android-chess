@@ -44,9 +44,15 @@ checked against the live position captured at dispatch, even when analyzing a
 different recorded position.
 
 Core scores are searched-side centipawns, with +/-100000 indicating mate without a
-mate distance. The C ABI converts scores to White's perspective. Java adapts
-analysis callbacks back to the existing side-to-move listener contract; the
-Analysis view performs its usual White-perspective conversion. Fixed-depth limits are 1–15; quiescence has the native five-ply
+mate distance. Inside the search a mate score does count the plies to the mating
+move, so the winning side prefers the shorter mate and the losing side the longer
+defense; the transposition table stores that distance from the entry's own node.
+The length of the principal variation gives the distance to callers. A timed search
+stops early on a win once no shorter one can exist. Fifty-move and repetition draws
+are scored at every node, quiescence included. The C ABI converts scores to White's
+perspective. Java adapts analysis callbacks back to the existing side-to-move
+listener contract; the Analysis view performs its usual White-perspective
+conversion. Fixed-depth limits are 1–15; quiescence has the native five-ply
 limit. Timed searches retain only a completed iteration. Stop interrupts the
 owned worker; abort also invalidates Java result delivery. A native failure or
 invalid request reports an error.
@@ -66,11 +72,13 @@ history from cutoffs and can reuse a legal complete turn from the same piece
 position with a different duck square. Narrow child searches can skip late quiet
 placements and reuse an already searched opponent reply. Legal turn generation
 exposes every valid empty placement square. The JNI result buffers accommodate
-promotion-plus-placement coordinates and fifteen full PV turns.
+promotion-plus-placement coordinates and the longest line: fifteen full turns and a
+king capture in Duck, twenty plies in the other variants.
 
 The principal variation tracks the selected line separately from the per-ply
 best-move ordering heuristic, without changing move ordering or tie-breaking.
-It includes searched main-line plies, excluding quiescence continuations.
+It includes searched main-line plies. A quiescence continuation is included only
+when it ends in mate, so that a line with a mate score always reaches the mate.
 
 Stop retains the last completed depth (no move if interrupted before completion).
 Abort invalidates the search identity before stopping. A worker destroys its

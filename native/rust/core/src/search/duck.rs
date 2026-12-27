@@ -1,4 +1,6 @@
-use super::{ordered_scores, pick, pv_tail, Entry, Worker, MATE};
+use super::{
+    is_mate, mate_distance_cutoff, ordered_scores, pick, pv_tail, Entry, Worker, MATE, MATE_BOUND,
+};
 use crate::position::*;
 
 /// History for all placements and for quiet moves with the same piece type and destination.
@@ -263,7 +265,7 @@ impl Worker<'_> {
         let alpha_start = alpha;
         let key = p.search_key();
         let entry = (depth > 0).then(|| self.table.probe(key)).flatten();
-        if let Some(score) = entry.and_then(|e| e.cutoff(self.repetition_key, depth, alpha, beta)) {
+        if let Some(score) = self.table_cutoff(entry, depth, ply, (alpha, beta)) {
             return score;
         }
         let mut generated;
@@ -276,13 +278,17 @@ impl Worker<'_> {
         };
         if moves.is_empty() {
             self.nodes += 1;
-            return MATE;
+            return MATE - ply as i32;
         }
         let enemy_king = p.king(p.turn ^ 1);
         if let Some(&capture) = moves.iter().find(|m| m.to == enemy_king && m.capture) {
             self.nodes += 1;
             self.pv[ply].push(capture);
-            return MATE;
+            return MATE - (ply + 1) as i32;
+        }
+        // Without a capture now, the next win is a stalemate two plies on, or the opponent's reply.
+        if let Some(score) = mate_distance_cutoff(ply, (2, 1), (alpha, beta)) {
+            return score;
         }
         if depth == 0 {
             self.nodes += 1;
@@ -303,7 +309,7 @@ impl Worker<'_> {
         // identical even if the duck started on a different square.
         if beta == alpha + 1 && ply > 0 {
             if let Some((entry, _)) = duckless_entry.filter(|(_, m)| p.is_irreversible(*m)) {
-                if let Some(score) = entry.cutoff(self.repetition_key, depth, alpha, beta) {
+                if let Some(score) = self.table_cutoff(Some(entry), depth, ply, (alpha, beta)) {
                     return score;
                 }
             }
@@ -311,7 +317,8 @@ impl Worker<'_> {
         let duckless_hint = duckless_entry.map(|(entry, _)| entry.best_move);
         let table_hint = table_move.or(duckless_hint);
         let mut scores = ordered_scores(p, moves, pv_move, table_hint, self.best_at_ply[ply], None);
-        let selective = ply > 0 && depth <= 8 && beta == alpha + 1 && alpha > -MATE && beta < MATE;
+        let selective =
+            ply > 0 && depth <= 8 && beta == alpha + 1 && !is_mate(alpha) && !is_mate(beta);
         let mut best = -MATE - 1;
         let mut first_turn = true;
         let mut counts = PlacementCounts::new();
@@ -355,7 +362,7 @@ impl Worker<'_> {
                     // Keep all tactical and hinted placements. Heuristic limits
                     // are only useful after searching a non-losing placement.
                     if selective
-                        && best_duck > -MATE
+                        && best_duck > -MATE_BOUND
                         && !drawn
                         && hint != Some(square)
                         && placements.tactical & mask == 0
@@ -374,7 +381,8 @@ impl Worker<'_> {
                             0
                         } else {
                             self.nodes += 1;
-                            -MATE
+                            // The opponent captures the king with the next move.
+                            (ply + 2) as i32 - MATE
                         }
                     } else {
                         // Count distinct piece moves so placements of one move
@@ -391,7 +399,7 @@ impl Worker<'_> {
                                 (-beta, -alpha),
                                 tail,
                             );
-                            if value <= -MATE {
+                            if value <= -MATE_BOUND {
                                 // A reduced search cannot establish a forced loss.
                                 value = alpha + 1;
                             }
@@ -423,7 +431,7 @@ impl Worker<'_> {
                         best_duck = value;
                         m = turn;
                         line.clone_from(&self.pv[ply + 1]);
-                        if value == -MATE && !drawn && !safe {
+                        if !drawn && !safe {
                             let king = duck_board.king(p.turn);
                             line.extend(
                                 duck_board
@@ -461,7 +469,7 @@ impl Worker<'_> {
         }
         // A move from the same piece position can be reused for ordering once
         // both parts of the turn have been checked against the current duck.
-        if !self.interrupted && best > alpha_start && best.abs() < MATE {
+        if !self.interrupted && best > alpha_start && !is_mate(best) {
             if let Some(&best_move) = self.pv[ply].first().filter(|m| m.duck.is_some()) {
                 self.table.store(Entry::new(
                     duckless_key,
@@ -594,7 +602,7 @@ mod tests {
         let mut worker = Worker::new(&control, Instant::now(), None, false, &p, &mut table);
         assert_eq!(
             worker.alpha_beta_duck(&p, None, 0, 0, FULL_WINDOW, &[]),
-            MATE
+            MATE - 1
         );
         let capture = worker.pv[0][0].coordinate();
         assert_eq!(capture.as_str(), "e2e1");
