@@ -410,6 +410,8 @@ public class LichessApi extends GameApi {
 
         default void onSwissJoined(String id) {}
 
+        default void onSwissWithdrawn(String id) {}
+
         default void onSwissError(String message) {}
     }
 
@@ -1695,6 +1697,9 @@ public class LichessApi extends GameApi {
                     @Override
                     public void onSuccess(JsonObject result) {
                         Log.d(TAG, "withdrawSwiss success " + id);
+                        if (apiListener != null) {
+                            apiListener.onSwissWithdrawn(id);
+                        }
                     }
 
                     @Override

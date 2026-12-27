@@ -525,6 +525,7 @@
     <string name="lichess_team_joined">به %1$s پیوستید</string>
     <string name="lichess_team_left">%1$s را ترک کردید</string>
     <string name="lichess_swiss_joined">به تورنمنت پیوستید</string>
+    <string name="lichess_swiss_withdrawn">از تورنمنت انصراف دادید</string>
     <string name="lichess_swiss_status_created">پیش‌رو</string>
     <string name="lichess_swiss_status_started">در جریان</string>
     <string name="lichess_swiss_status_finished">پایان‌یافته</string>

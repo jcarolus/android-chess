@@ -518,6 +518,7 @@
     <string name="lichess_team_joined">%1$s takımına katıldınız</string>
     <string name="lichess_team_left">%1$s takımından ayrıldınız</string>
     <string name="lichess_swiss_joined">Turnuvaya katıldınız</string>
+    <string name="lichess_swiss_withdrawn">Turnuvadan çekildiniz</string>
     <string name="lichess_swiss_status_created">Yaklaşan</string>
     <string name="lichess_swiss_status_started">Devam ediyor</string>
     <string name="lichess_swiss_status_finished">Tamamlandı</string>

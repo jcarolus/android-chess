@@ -518,6 +518,7 @@
     <string name="lichess_team_joined">Te-ai alăturat echipei %1$s</string>
     <string name="lichess_team_left">Ai părăsit echipa %1$s</string>
     <string name="lichess_swiss_joined">Te-ai înscris în turneu</string>
+    <string name="lichess_swiss_withdrawn">Te-ai retras din turneu</string>
     <string name="lichess_swiss_status_created">Urmează</string>
     <string name="lichess_swiss_status_started">În desfășurare</string>
     <string name="lichess_swiss_status_finished">Încheiat</string>

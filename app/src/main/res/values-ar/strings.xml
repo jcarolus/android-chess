@@ -525,6 +525,7 @@
     <string name="lichess_team_joined">انضممت إلى %1$s</string>
     <string name="lichess_team_left">غادرت %1$s</string>
     <string name="lichess_swiss_joined">انضممت إلى البطولة</string>
+    <string name="lichess_swiss_withdrawn">انسحبت من البطولة</string>
     <string name="lichess_swiss_status_created">قادمة</string>
     <string name="lichess_swiss_status_started">جارية</string>
     <string name="lichess_swiss_status_finished">منتهية</string>

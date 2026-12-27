@@ -558,6 +558,7 @@
     <string name="lichess_team_joined">Lid geworden van %1$s</string>
     <string name="lichess_team_left">%1$s verlaten</string>
     <string name="lichess_swiss_joined">Aangemeld voor het toernooi</string>
+    <string name="lichess_swiss_withdrawn">Afgemeld voor het toernooi</string>
     <string name="lichess_swiss_status_created">Binnenkort</string>
     <string name="lichess_swiss_status_started">Bezig</string>
     <string name="lichess_swiss_status_finished">Afgelopen</string>

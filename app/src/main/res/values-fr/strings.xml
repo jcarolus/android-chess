@@ -518,6 +518,7 @@
     <string name="lichess_team_joined">Vous avez rejoint %1$s</string>
     <string name="lichess_team_left">Vous avez quitté %1$s</string>
     <string name="lichess_swiss_joined">Vous avez rejoint le tournoi</string>
+    <string name="lichess_swiss_withdrawn">Vous vous êtes retiré du tournoi</string>
     <string name="lichess_swiss_status_created">À venir</string>
     <string name="lichess_swiss_status_started">En cours</string>
     <string name="lichess_swiss_status_finished">Terminé</string>

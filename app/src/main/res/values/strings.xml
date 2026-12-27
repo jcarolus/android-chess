@@ -574,6 +574,7 @@
     <string name="lichess_team_joined">Joined %1$s</string>
     <string name="lichess_team_left">Left %1$s</string>
     <string name="lichess_swiss_joined">Joined tournament</string>
+    <string name="lichess_swiss_withdrawn">Withdrawn from tournament</string>
     <string name="lichess_swiss_status_created">Upcoming</string>
     <string name="lichess_swiss_status_started">Ongoing</string>
     <string name="lichess_swiss_status_finished">Finished</string>

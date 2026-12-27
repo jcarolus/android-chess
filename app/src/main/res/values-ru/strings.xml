@@ -518,6 +518,7 @@
     <string name="lichess_team_joined">Вы вступили в команду %1$s</string>
     <string name="lichess_team_left">Вы покинули команду %1$s</string>
     <string name="lichess_swiss_joined">Вы присоединились к турниру</string>
+    <string name="lichess_swiss_withdrawn">Вы покинули турнир</string>
     <string name="lichess_swiss_status_created">Предстоящий</string>
     <string name="lichess_swiss_status_started">Идёт</string>
     <string name="lichess_swiss_status_finished">Завершён</string>

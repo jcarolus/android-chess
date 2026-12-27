@@ -518,6 +518,7 @@
     <string name="lichess_team_joined">已加入 %1$s</string>
     <string name="lichess_team_left">已离开 %1$s</string>
     <string name="lichess_swiss_joined">已加入锦标赛</string>
+    <string name="lichess_swiss_withdrawn">已退出锦标赛</string>
     <string name="lichess_swiss_status_created">即将开始</string>
     <string name="lichess_swiss_status_started">进行中</string>
     <string name="lichess_swiss_status_finished">已结束</string>

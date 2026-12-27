@@ -787,8 +787,17 @@ public class LichessSwissActivity extends LichessBaseActivity
 
     @Override
     public void onSwissJoined(String id) {
-        Toast.makeText(this, R.string.lichess_swiss_joined, Toast.LENGTH_SHORT).show();
-        swissDetailRefresh = false;
+        onSwissEntryChanged(id, R.string.lichess_swiss_joined);
+    }
+
+    @Override
+    public void onSwissWithdrawn(String id) {
+        onSwissEntryChanged(id, R.string.lichess_swiss_withdrawn);
+    }
+
+    private void onSwissEntryChanged(String id, int message) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        swissDetailRefresh = true;
         progressBarSwissStandings.setVisibility(View.VISIBLE);
         lichessApi.fetchSwissDetail(id);
     }
