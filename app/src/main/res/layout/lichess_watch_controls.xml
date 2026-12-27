@@ -23,9 +23,6 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/WatchGoLive"
                 style="?attr/chessButtonStyle" android:layout_width="wrap_content"
                 android:text="@string/watch_go_live" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/WatchChooseGame"
-                style="?attr/chessButtonStyle" android:layout_width="wrap_content"
-                app:icon="@drawable/tv" android:text="@string/watch_choose_game" />
         </com.google.android.flexbox.FlexboxLayout>
         <com.google.android.flexbox.FlexboxLayout android:layout_width="match_parent"
             android:layout_height="wrap_content" app:flexWrap="wrap" app:alignItems="center">

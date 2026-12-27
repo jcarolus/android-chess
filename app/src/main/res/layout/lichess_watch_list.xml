@@ -13,6 +13,7 @@
         android:text="@string/watch_refresh" />
     <TextView android:id="@+id/WatchStatus" style="@style/MyPaneTextStyle"
         android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="@dimen/content_indent" android:paddingEnd="@dimen/content_indent"
         android:accessibilityLiveRegion="polite" />
     <ListView android:id="@+id/WatchList" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" />

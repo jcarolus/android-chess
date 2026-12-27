@@ -140,7 +140,6 @@ public class LichessWatchGameActivity extends ChessBoardActivity
                         });
         findViewById(R.id.ButtonNext).setOnClickListener(v -> gameApi.stepForward());
         findViewById(R.id.WatchGoLive).setOnClickListener(v -> goLive());
-        findViewById(R.id.WatchChooseGame).setOnClickListener(v -> finish());
         findViewById(R.id.ButtonSaveToDatabase).setOnClickListener(v -> saveSnapshot());
         findViewById(R.id.ButtonAnalyseGame)
                 .setOnClickListener(
