@@ -270,7 +270,6 @@ public class PlayActivity extends ChessBoardActivity
         moveAdapter = new MoveRecyclerAdapter(this, gameApi, this);
         historyRecyclerView.setAdapter(moveAdapter);
         historyRecyclerView.setHorizontalScrollBarEnabled(true);
-        EinkMode.applyTo(historyRecyclerView);
 
         ecoService.load(getAssets());
     }

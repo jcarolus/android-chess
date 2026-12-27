@@ -39,6 +39,18 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
         this.listener = listener;
     }
 
+    /**
+     * The move list never animates its rows. A move changes the selected row and scrolls the list
+     * in the same layout pass, and a new move can arrive while the previous animation still runs.
+     * RecyclerView then loses track of the rows it keeps for the animation and throws from a later
+     * layout pass.
+     */
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        recyclerView.setItemAnimator(null);
+    }
+
     public void update() {
         update(gameApi.getCurrentLineNodes());
     }

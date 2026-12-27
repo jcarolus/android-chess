@@ -27,7 +27,6 @@ import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
-import jwtc.android.chess.helpers.EinkMode;
 import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.helpers.MoveRecyclerAdapter;
 import jwtc.android.chess.lichess.watch.WatchAccess;
@@ -182,7 +181,6 @@ public class AnalyzeActivity extends ChessBoardActivity {
                             }
                         });
         historyRecyclerView.setAdapter(moveAdapter);
-        EinkMode.applyTo(historyRecyclerView);
         practiceMode = isStudy() && getPrefs().getBoolean(PREF_STUDY_PRACTICE_MODE, false);
         switchPracticeMode = findViewById(R.id.SwitchPracticeMode);
         switchPracticeMode.setVisibility(isStudy() ? View.VISIBLE : View.GONE);
