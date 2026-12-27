@@ -2454,8 +2454,14 @@ public class LichessApi extends GameApi {
         pgnTags.put("White", ongoingGameFull.white.name);
         pgnTags.put("Black", ongoingGameFull.black.name);
 
-        if (LichessVariant.toVariant(ongoingGameFull.variant.key) == Variant.CHESS_960) {
+        boolean isChess960 =
+                LichessVariant.toVariant(ongoingGameFull.variant.key) == Variant.CHESS_960;
+        boolean hasOwnStartingPosition =
+                isChess960 || !ongoingGameFull.initialFen.equals("startpos");
+        if (isChess960) {
             pgnTags.put("Variant", Variant.CHESS_960.pgnTag());
+        }
+        if (hasOwnStartingPosition) {
             pgnTags.put("Setup", "1");
             pgnTags.put("FEN", getFEN());
         }
