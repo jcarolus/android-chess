@@ -1206,9 +1206,11 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     protected void saveGameFromDialog(SaveGameDialog.SaveGameResult result) {
-        super.saveGameFromDialog(result);
+        long savedId = saveGame(result.getRecord(), result.createCopy, result.lGameID);
         if (!result.createCopy) {
-            loadGame();
+            // Saving again must update this Game instead of inserting another one.
+            lGameID = savedId;
+            updatePlayers();
         }
     }
 
