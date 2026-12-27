@@ -1785,8 +1785,20 @@ public class LichessApi extends GameApi {
             List<String> solution = ongoingPuzzle.puzzle.solution;
             if (!uciMove.equals(solution.get(puzzleMoveIndex))) {
                 Log.d(TAG, "Not equal " + uciMove + " = " + solution.get(puzzleMoveIndex));
+                boolean applied = applyUciMoveToBoard(uciMove);
+                if (applied && getEngineState() == BoardConstants.MATE) {
+                    // Lichess counts every checkmate as the solution, also one it does not list.
+                    int move = getMyMove();
+                    puzzleMoveIndex = solution.size();
+                    dispatchMove(move);
+                    if (apiListener != null) {
+                        apiListener.onPuzzleMoveCorrect();
+                        apiListener.onPuzzleCompleted(Move.getTo(move));
+                    }
+                    return;
+                }
                 puzzleSolvedCleanly = false;
-                if (applyUciMoveToBoard(uciMove)) {
+                if (applied) {
                     hasPendingWrongMove = true;
                     dispatchMove(getMyMove());
                     dispatchState();
