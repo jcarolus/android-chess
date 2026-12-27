@@ -28,6 +28,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.RequestBody;
 import okhttp3.Response;
+import okio.BufferedSink;
 
 public class Auth {
     private static final String TAG = "lichess.Auth";
@@ -106,6 +107,11 @@ public class Auth {
 
         default void onClose(boolean success, String error) {
             onClose(success);
+        }
+
+        /** The HTTP status is 0 when there was no answer or the connection broke. */
+        default void onClose(boolean success, int httpStatus, String error) {
+            onClose(success, error);
         }
     }
 
@@ -764,6 +770,11 @@ public class Auth {
 
                             @Override
                             public void onClose(boolean success) {
+                                onClose(success, 0, null);
+                            }
+
+                            @Override
+                            public void onClose(boolean success, int httpStatus, String error) {
                                 mainHandler.post(
                                         () -> {
                                             if (gameStream != self[0]) {
@@ -772,7 +783,7 @@ public class Auth {
                                                 return;
                                             }
                                             gameStream = null;
-                                            responseHandler.onClose(success);
+                                            responseHandler.onClose(success, httpStatus, error);
                                         });
                             }
                         });
@@ -786,6 +797,30 @@ public class Auth {
         }
     }
 
+    /**
+     * A move has no content. Being one-shot keeps OkHttp from sending it again when the connection
+     * breaks before the answer: the move may have been played, which only the game stream tells.
+     */
+    private static final class MoveRequestBody extends RequestBody {
+        @Override
+        public MediaType contentType() {
+            return null;
+        }
+
+        @Override
+        public long contentLength() {
+            return 0;
+        }
+
+        @Override
+        public boolean isOneShot() {
+            return true;
+        }
+
+        @Override
+        public void writeTo(BufferedSink sink) {}
+    }
+
     public void move(
             String gameId,
             String move,
@@ -795,7 +830,7 @@ public class Auth {
                         .url(LICHESS_HOST + "/api/board/game/" + gameId + "/move/" + move)
                         .addHeader("Accept", "*/*")
                         .addHeader("Authorization", "Bearer " + accessToken)
-                        .post(RequestBody.create(new byte[0]))
+                        .post(new MoveRequestBody())
                         .build();
         enqueueJsonResponse(request, callback, true);
     }

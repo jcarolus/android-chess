@@ -179,7 +179,6 @@
     <string name="lichess_game_cancel_move">إلغاء النقلة</string>
     <string name="lichess_game_confirm_move">تأكيد %1$s</string>
     <string name="lichess_game_confirm_moves">تأكيد النقلات</string>
-    <string name="lichess_game_disconnected">انقطع الاتصال باللعبة. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="lichess_unreachable">تعذر الوصول إلى Lichess. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="lichess_game_not_board_compatible">لا يمكن لعب هذه المباراة هنا. تسمح واجهة Lichess Board API بأنماط التحكم بالوقت السريع والكلاسيكي والمراسلة فقط، وليس البليتز أو الرصاصة. العبها على lichess.org.</string>
     <string name="lichess_game_variant_not_supported">لا يمكن لعب هذه المباراة هنا، لأن التطبيق لا يدعم نوع الشطرنج %1$s على Lichess. العبها على lichess.org.</string>

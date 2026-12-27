@@ -29,6 +29,11 @@ public class NdJsonStream {
         default void onClose(boolean success, String error) {
             onClose(success);
         }
+
+        /** The HTTP status is 0 when there was no answer or the connection broke. */
+        default void onClose(boolean success, int httpStatus, String error) {
+            onClose(success, error);
+        }
     }
 
     public static class Stream {
@@ -70,7 +75,7 @@ public class NdJsonStream {
                             } catch (RuntimeException ignored) {
                                 // Non-JSON errors use the caller's fallback message.
                             }
-                            handler.onClose(false, error);
+                            handler.onClose(false, response.code(), error);
                             return;
                         }
 
@@ -94,10 +99,10 @@ public class NdJsonStream {
                                 }
                             }
                         }
-                        handler.onClose(true, null);
+                        handler.onClose(true, response.code(), null);
                     } catch (IOException e) {
                         Log.d(TAG, "Exception " + e);
-                        handler.onClose(false, null);
+                        handler.onClose(false, 0, null);
                     }
                 });
 

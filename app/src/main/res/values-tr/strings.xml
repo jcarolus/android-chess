@@ -179,7 +179,6 @@
     <string name="lichess_game_cancel_move">Hamleyi iptal et</string>
     <string name="lichess_game_confirm_move">%1$s onayla</string>
     <string name="lichess_game_confirm_moves">Hamleleri onayla</string>
-    <string name="lichess_game_disconnected">Oyun bağlantısı kesildi. İnternet bağlantınızı kontrol edin ve tekrar deneyin.</string>
     <string name="lichess_unreachable">Lichess\'e ulaşılamadı. İnternet bağlantınızı kontrol edin ve tekrar deneyin.</string>
     <string name="lichess_game_not_board_compatible">Bu oyun burada oynanamaz. Lichess Board API yalnızca hızlı (rapid), klasik ve yazışmalı zaman kontrollerine izin verir, blitz veya bullet\'e değil. lichess.org üzerinde oyna.</string>
     <string name="lichess_game_variant_not_supported">Bu oyun burada oynanamaz, çünkü uygulama Lichess\'te %1$s varyantını desteklemiyor. lichess.org üzerinde oyna.</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_reconnecting">Nu există conexiune la Lichess. Reconectare…</string>
+    <string name="lichess_game_reconnected">Conexiunea la Lichess a fost restabilită.</string>
+    <string name="lichess_game_refused">Lichess nu oferă acces la această partidă.</string>
+</resources>

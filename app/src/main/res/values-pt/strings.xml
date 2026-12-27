@@ -179,7 +179,6 @@
     <string name="lichess_game_cancel_move">Cancelar lance</string>
     <string name="lichess_game_confirm_move">Confirmar %1$s</string>
     <string name="lichess_game_confirm_moves">Confirmar lances</string>
-    <string name="lichess_game_disconnected">Partida desconectada. Verifique sua conexão com a internet e tente novamente.</string>
     <string name="lichess_unreachable">Não foi possível conectar ao Lichess. Verifique sua conexão com a internet e tente novamente.</string>
     <string name="lichess_game_not_board_compatible">Esta partida não pode ser jogada aqui. A Board API do Lichess permite apenas os ritmos rápido, clássico e por correspondência, não blitz nem bullet. Jogue-a em lichess.org.</string>
     <string name="lichess_game_variant_not_supported">Esta partida não pode ser jogada aqui, porque o aplicativo não oferece suporte à variante %1$s no Lichess. Jogue-a em lichess.org.</string>

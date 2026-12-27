@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_reconnecting">Keine Verbindung zu Lichess. Verbindung wird wiederhergestellt…</string>
+    <string name="lichess_game_reconnected">Verbindung zu Lichess wiederhergestellt.</string>
+    <string name="lichess_game_refused">Lichess gewährt keinen Zugriff auf diese Partie.</string>
+</resources>

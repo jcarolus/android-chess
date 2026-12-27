@@ -124,7 +124,7 @@ public class LichessGameActivity extends ChessBoardActivity
                             getString(R.string.lichess_play_button_resign),
                             getString(R.string.button_cancel),
                             () -> {
-                                if (lichessApi != null) {
+                                if (canSendGameAction()) {
                                     lichessApi.resign(gameId);
                                 }
                             },
@@ -413,6 +413,7 @@ public class LichessGameActivity extends ChessBoardActivity
         }
         reconnectGameOnResume = false;
         updateGameActions();
+        showLostConnection();
         layoutPuzzleControls.setVisibility(puzzleActive ? View.VISIBLE : View.GONE);
         switchConfirmMoves.setChecked(prefs.getBoolean("lichess_confirm_moves", false));
         switchAllowTakebacks.setChecked(prefs.getBoolean(LichessApi.PREF_ALLOW_TAKEBACKS, false));
@@ -499,6 +500,7 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewClockMe.setVisibility(View.VISIBLE);
         updateGameActions();
         layoutPuzzleControls.setVisibility(View.GONE);
+        showLostConnection();
     }
 
     protected void displayPuzzle() {
@@ -628,9 +630,18 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     private void sendDraw(String gameId) {
-        if (lichessApi != null) {
+        if (canSendGameAction()) {
             lichessApi.draw(gameId, true);
         }
+    }
+
+    /** The connection can be lost while the user is still asked to confirm the action. */
+    private boolean canSendGameAction() {
+        if (isReconnecting()) {
+            Toast.makeText(this, R.string.lichess_game_reconnecting, Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return lichessApi != null;
     }
 
     @Override
@@ -644,13 +655,73 @@ public class LichessGameActivity extends ChessBoardActivity
         localClockApi.stopClock();
     }
 
+    /**
+     * The board stays open, but nothing can be sent until the game is updated again. The clock runs
+     * on, as it does on Lichess, and that update corrects it.
+     */
     @Override
-    public void onGameDisconnected() {
+    public void onGameConnectionLost() {
+        if (lichessApi.isMoveSubmissionPending()) {
+            onMoveSubmissionUncertain();
+        } else {
+            cancelMoveConfirmation();
+        }
+        moveEntry.reset();
+        clearPremove();
+        selectPosition(-1);
+        updateGameActions();
+        updateMoveEntry();
+        showLostConnection();
+    }
+
+    @Override
+    public void onGameConnectionRestored() {
+        updateConnectionMessage(R.string.lichess_game_reconnected);
+    }
+
+    @Override
+    public void onGameRefused() {
         cancelMoveConfirmation();
         moveEntry.reset();
         clearPremove();
-        Toast.makeText(this, R.string.lichess_game_disconnected, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.lichess_game_refused, Toast.LENGTH_LONG).show();
         finish();
+    }
+
+    private boolean isReconnecting() {
+        return lichessApi != null && lichessApi.isGameConnectionLost();
+    }
+
+    /** The next update of the game enables the buttons and removes the message. */
+    private void showLostConnection() {
+        if (isReconnecting()) {
+            buttonDraw.setEnabled(false);
+            buttonResign.setEnabled(false);
+            updateConnectionMessage(R.string.lichess_game_reconnecting);
+        }
+    }
+
+    /** Announces the message once, after the speech about the moves. */
+    private void updateConnectionMessage(int messageId) {
+        String message = getString(messageId);
+        if (message.equals(textViewStatus.getText().toString())) {
+            return;
+        }
+        textViewStatus.setAccessibilityLiveRegion(
+                textToSpeech.isEnabled()
+                        ? View.ACCESSIBILITY_LIVE_REGION_NONE
+                        : View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        textViewStatus.setText(message);
+        textToSpeech.queueSpeech(message);
+    }
+
+    @Override
+    protected void updateTextViewOrSpeech(TextView textView, String text) {
+        // The sound that precedes "game ready" can end after the connection has been lost.
+        if (textView == textViewStatus && isReconnecting()) {
+            return;
+        }
+        super.updateTextViewOrSpeech(textView, text);
     }
 
     @Override
@@ -780,7 +851,7 @@ public class LichessGameActivity extends ChessBoardActivity
             case LichessApi.VIEW_PLAY:
                 return new LichessGameMoveIntake(
                         lichessApi,
-                        lichessApi.isOngoingGameInProgress(),
+                        lichessApi.isOngoingGameInProgress() && !isReconnecting(),
                         confirmMoves,
                         !executingPremove);
             case LichessApi.VIEW_PUZZLE:
@@ -879,6 +950,7 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     protected boolean canEnterBoardMove() {
         return super.canEnterBoardMove()
+                && !isReconnecting()
                 && (!lichessApi.isMoveSubmissionPending() || lichessApi.isCollectingPremoves());
     }
 
@@ -1010,7 +1082,8 @@ public class LichessGameActivity extends ChessBoardActivity
         boolean busy =
                 play
                         && (lichessApi.isTakebackRequestPending()
-                                || lichessApi.isMoveSubmissionPending());
+                                || lichessApi.isMoveSubmissionPending()
+                                || lichessApi.isGameConnectionLost());
         buttonTakeback.setText(
                 state.opponentOffer
                         ? R.string.lichess_accept_takeback
@@ -1101,6 +1174,7 @@ public class LichessGameActivity extends ChessBoardActivity
         if (!moveEntryActive
                 || lichessApi == null
                 || pendingMove != null
+                || lichessApi.isGameConnectionLost()
                 || (lichessApi.isMoveSubmissionPending() && !lichessApi.isCollectingPremoves())
                 || !getPrefs().getBoolean(MoveEntry.PREF_MOVE_ENTRY, false)) {
             moveEntry.update(null, null);

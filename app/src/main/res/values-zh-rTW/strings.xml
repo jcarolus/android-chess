@@ -180,7 +180,6 @@
     <string name="lichess_game_cancel_move">取消這步棋</string>
     <string name="lichess_game_confirm_move">確認 %1$s</string>
     <string name="lichess_game_confirm_moves">確認棋步</string>
-    <string name="lichess_game_disconnected">棋局連線中斷。請檢查網路連線後再試一次。</string>
     <string name="lichess_unreachable">無法連線到 Lichess。請檢查網路連線後再試一次。</string>
     <string name="lichess_game_not_board_compatible">這局棋無法在這裡下。Lichess Board API 只支援快棋、慢棋與通訊棋，不支援閃電棋與子彈棋。請到 lichess.org 下這局棋。</string>
     <string name="lichess_game_variant_not_supported">這局棋無法在這裡下，因為本應用程式不支援 Lichess 上的 %1$s 變體。請到 lichess.org 下這局棋。</string>

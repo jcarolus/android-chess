@@ -203,7 +203,6 @@
     <string name="lichess_game_cancel_move">Cancel move</string>
     <string name="lichess_game_confirm_move">Confirm %1$s</string>
     <string name="lichess_game_confirm_moves">Confirm moves</string>
-    <string name="lichess_game_disconnected">Game disconnected. Check your internet connection and try again.</string>
     <string name="lichess_unreachable">Could not reach Lichess. Check your internet connection and try again.</string>
     <string name="lichess_game_not_board_compatible">This game can\'t be played here. The Lichess Board API only allows rapid, classical and correspondence time controls, not blitz or bullet. Play it on lichess.org.</string>
     <string name="lichess_game_variant_not_supported">This game can\'t be played here, because the app does not support the variant %1$s on Lichess. Play it on lichess.org.</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_reconnecting">未连接到 Lichess。正在重新连接…</string>
+    <string name="lichess_game_reconnected">已恢复与 Lichess 的连接。</string>
+    <string name="lichess_game_refused">Lichess 不允许访问此对局。</string>
+</resources>

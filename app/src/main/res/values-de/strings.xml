@@ -179,7 +179,6 @@
     <string name="lichess_game_cancel_move">Zug abbrechen</string>
     <string name="lichess_game_confirm_move">%1$s bestätigen</string>
     <string name="lichess_game_confirm_moves">Züge bestätigen</string>
-    <string name="lichess_game_disconnected">Verbindung zur Partie getrennt. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="lichess_unreachable">Lichess konnte nicht erreicht werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="lichess_game_not_board_compatible">Diese Partie kann hier nicht gespielt werden. Die Lichess Board API erlaubt nur die Zeitkontrollen Schnellschach, Klassisch und Fernschach, nicht Blitz oder Bullet. Spiele sie auf lichess.org.</string>
     <string name="lichess_game_variant_not_supported">Diese Partie kann hier nicht gespielt werden, weil die App die Variante %1$s auf Lichess nicht unterstützt. Spiele sie auf lichess.org.</string>

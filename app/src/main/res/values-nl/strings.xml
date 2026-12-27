@@ -193,7 +193,6 @@
     <string name="lichess_game_cancel_move">Zet annuleren</string>
     <string name="lichess_game_confirm_move">%1$s bevestigen</string>
     <string name="lichess_game_confirm_moves">Zetten bevestigen</string>
-    <string name="lichess_game_disconnected">De verbinding met de partij is verbroken. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="lichess_unreachable">Lichess is niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="lichess_game_not_board_compatible">Je kunt deze partij hier niet spelen. De Lichess Board API ondersteunt alleen rapid, klassiek en correspondentie. Speel blitz- en bulletpartijen op lichess.org.</string>
     <string name="lichess_game_variant_not_supported">Je kunt deze partij hier niet spelen, omdat de app de variant %1$s op Lichess niet ondersteunt. Speel de partij op lichess.org.</string>

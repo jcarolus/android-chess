@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_reconnecting">Nessuna connessione a Lichess. Riconnessione…</string>
+    <string name="lichess_game_reconnected">Connessione a Lichess ripristinata.</string>
+    <string name="lichess_game_refused">Lichess non consente l’accesso a questa partita.</string>
+</resources>

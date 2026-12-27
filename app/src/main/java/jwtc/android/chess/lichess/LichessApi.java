@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -91,6 +92,7 @@ public class LichessApi extends GameApi {
         if (!allowTakebacks
                 || getViewMode() != VIEW_PLAY
                 || isMoveSubmissionPending()
+                || gameConnectionLost
                 || takebackRequest != null
                 || (accept ? !state.canRequest && !state.opponentOffer : !state.opponentOffer)) {
             return;
@@ -101,6 +103,10 @@ public class LichessApi extends GameApi {
     private void handleDisabledTakebacks() {
         if (ongoingGameFull == null || !isOngoingGameInProgress()) {
             declinedTakeback = null;
+            return;
+        }
+        if (gameConnectionLost) {
+            // The offer may be gone by now; the update after reconnecting tells.
             return;
         }
         boolean opponentOffer =
@@ -179,6 +185,7 @@ public class LichessApi extends GameApi {
     public boolean isCollectingPremoves() {
         return getViewMode() == VIEW_PLAY
                 && isOngoingGameInProgress()
+                && !gameConnectionLost
                 && !hasMovePreview()
                 && !resyncingMove
                 && (!isMoveSubmissionPending() || (premoves.hasAny() && showPremoves))
@@ -280,22 +287,10 @@ public class LichessApi extends GameApi {
         if (apiListener != null) {
             apiListener.onMoveSubmissionUncertain();
         }
-        openGameStream(submittedPosition.gameId);
-        // A dead connection would only be noticed after the longer read timeout of the stream.
-        moveSubmissionHandler.postDelayed(
-                () -> abandonResync(submission), MOVE_CONFIRMATION_TIMEOUT_MS);
-    }
-
-    private void abandonResync(Object submission) {
-        if (moveSubmission != submission || !resyncingMove) {
-            return;
-        }
-        auth.closeGameStream();
-        finishMoveSubmission();
-        discardPremoves();
-        clearMovePreview();
-        if (apiListener != null) {
-            apiListener.onGameDisconnected();
+        // A stream that was requested before the move request ended may not know the move yet. When
+        // the next attempt to reconnect is still to come, that one is late enough.
+        if (gameStreamOpen) {
+            openGameStream(submittedPosition.gameId);
         }
     }
 
@@ -319,7 +314,17 @@ public class LichessApi extends GameApi {
         // void onDrawAccepted(boolean accepted);
         default void onGameFinish() {}
 
-        default void onGameDisconnected() {}
+        /**
+         * The game on the board gets no updates, and is being connected again. Called once until
+         * the connection is back; see {@link #isGameConnectionLost()}.
+         */
+        default void onGameConnectionLost() {}
+
+        /** The game on the board has been updated after a lost connection, and is not over. */
+        default void onGameConnectionRestored() {}
+
+        /** Lichess does not give access to the game on the board. */
+        default void onGameRefused() {}
 
         default void onInvalidMove(String reason) {}
 
@@ -433,6 +438,19 @@ public class LichessApi extends GameApi {
     private final Handler eventRetryHandler = new Handler(Looper.getMainLooper());
     private long eventRetryDelay = EVENT_RETRY_MIN_MS;
 
+    /** An attempt without an answer ends long before the read timeout of the stream. */
+    private static final long GAME_CONNECT_TIMEOUT_MS = 15000;
+
+    // Holds either the timeout of the current attempt or the next attempt.
+    private final Handler gameStreamHandler = new Handler(Looper.getMainLooper());
+    // Shared, so that a rate limit still counts when the service is created again.
+    private static final GameStreamRetry gameStreamRetry = new GameStreamRetry();
+    // The game whose stream is open or will be opened again.
+    private String streamedGameId;
+    private boolean gameStreamOpen;
+    // From the end of the stream of an unfinished game until the next gameFull.
+    private boolean gameConnectionLost;
+
     private GameFull ongoingGameFull;
     private LichessGameStateSnapshot lastGameStateSnapshot;
     private PuzzleAndGame ongoingPuzzle;
@@ -541,6 +559,7 @@ public class LichessApi extends GameApi {
         seekRequest = null;
         user = null;
         eventRetryHandler.removeCallbacksAndMessages(null);
+        stopGameStream();
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
@@ -565,6 +584,7 @@ public class LichessApi extends GameApi {
         user = null;
         eventStreamOpen = false;
         loadingGameId = null;
+        stopGameStream();
         this.auth.closeStreams();
         this.auth.logout();
     }
@@ -1207,7 +1227,7 @@ public class LichessApi extends GameApi {
         finishMoveSubmission();
         discardPremoves();
         clearMovePreview();
-        auth.closeGameStream();
+        stopGameStream();
         loadingGameId = null;
         ongoingGameFull = null;
         puzzleResultRequest = null;
@@ -1979,12 +1999,16 @@ public class LichessApi extends GameApi {
     /**
      * To be called once the user has left the board screen; rotation and backgrounding do not count
      * as leaving. A game or puzzle only holds back new games while its screen exists. The puzzle is
-     * forgotten, but the game stays connected: its opponent sees that the user is still there.
+     * forgotten, but the game stays connected: its opponent sees that the user is still there. Once
+     * that connection is lost, it is not opened again for a board that nobody sees.
      */
     public void leaveBoard() {
         loadingGameId = null;
         gameBoardOpen = false;
         closePuzzle();
+        if (streamedGameId != null && !gameStreamOpen) {
+            abandonGameStream();
+        }
     }
 
     private void closePuzzle() {
@@ -1996,7 +2020,39 @@ public class LichessApi extends GameApi {
         ongoingPuzzle = null;
     }
 
+    /**
+     * Whether the board no longer follows its game because the stream has ended. It is opened again
+     * until the game is over, Lichess refuses it or the user leaves. Until then nothing can be sent
+     * to the game, because the board could not show whether it arrived.
+     */
+    public boolean isGameConnectionLost() {
+        return gameConnectionLost;
+    }
+
+    /** Opens the stream of the game, in place of the current stream or a planned attempt. */
     void openGameStream(String gameId) {
+        gameStreamHandler.removeCallbacksAndMessages(null);
+        if (!gameId.equals(streamedGameId)) {
+            streamedGameId = gameId;
+            gameConnectionLost = false;
+            gameStreamRetry.startGame();
+        }
+        long rateLimit = gameStreamRetry.remainingRateLimit(SystemClock.elapsedRealtime());
+        if (rateLimit > 0) {
+            auth.closeGameStream();
+            gameStreamOpen = false;
+            // Posted, so that a screen that opens the game has set itself up first.
+            gameStreamHandler.post(this::loseGameConnection);
+            gameStreamHandler.postDelayed(() -> openGameStream(gameId), rateLimit);
+            return;
+        }
+        gameStreamOpen = true;
+        gameStreamHandler.postDelayed(
+                () -> {
+                    auth.closeGameStream();
+                    onGameStreamEnded(gameId, 0);
+                },
+                GAME_CONNECT_TIMEOUT_MS);
         this.auth.game(
                 gameId,
                 new Auth.AuthResponseHandler() {
@@ -2006,11 +2062,16 @@ public class LichessApi extends GameApi {
                     public void onResponse(JsonObject jsonObject) {
                         String type = jsonObject.get("type").getAsString();
                         Log.d(TAG, "game " + type);
+                        boolean restored = false;
                         if (type.equals("gameFull")) {
+                            restored = gameConnectionLost && ongoingGameFull != null;
                             ongoingGameFull = (new Gson()).fromJson(jsonObject, GameFull.class);
                             ongoingPuzzle = null;
                             loadingGameId = null;
                             receivedGameFull = true;
+                            gameStreamHandler.removeCallbacksAndMessages(null);
+                            gameStreamRetry.connected(SystemClock.elapsedRealtime());
+                            gameConnectionLost = false;
                         } else if (type.equals("gameState") && receivedGameFull) {
                             ongoingGameFull.state =
                                     (new Gson()).fromJson(jsonObject, GameState.class);
@@ -2018,27 +2079,85 @@ public class LichessApi extends GameApi {
                             return;
                         }
                         processGameState(type.equals("gameFull"));
+                        if (restored && isOngoingGameInProgress() && apiListener != null) {
+                            apiListener.onGameConnectionRestored();
+                        }
                     }
 
                     @Override
                     public void onClose(boolean success) {
-                        Log.d(TAG, "game closed " + success);
-                        loadingGameId = null;
+                        onClose(success, 0, null);
+                    }
+
+                    @Override
+                    public void onClose(boolean success, int httpStatus, String error) {
+                        Log.d(TAG, "game closed " + success + " " + httpStatus + " " + error);
                         // Only a finished game has nothing more to send. Before that, even a clean
                         // end means that updates would be missed.
                         if (receivedGameFull
                                 && ongoingGameFull != null
                                 && !currentGameSnapshot().isStarted()) {
+                            stopGameStream();
                             return;
                         }
-                        finishMoveSubmission();
-                        discardPremoves();
-                        clearMovePreview();
-                        if (apiListener != null) {
-                            apiListener.onGameDisconnected();
-                        }
+                        onGameStreamEnded(gameId, httpStatus);
                     }
                 });
+    }
+
+    private void onGameStreamEnded(String gameId, int httpStatus) {
+        gameStreamHandler.removeCallbacksAndMessages(null);
+        gameStreamOpen = false;
+        long delay = gameStreamRetry.delayAfterEnd(httpStatus, SystemClock.elapsedRealtime());
+        if (gameBoardOpen && delay != GameStreamRetry.GIVE_UP) {
+            gameStreamHandler.postDelayed(() -> openGameStream(gameId), delay);
+            loseGameConnection();
+            return;
+        }
+        loadingGameId = null;
+        abandonGameStream();
+        if (gameBoardOpen && apiListener != null) {
+            apiListener.onGameRefused();
+        }
+    }
+
+    /**
+     * A submitted move stays pending: only the next gameFull tells whether Lichess has played it.
+     * Everything the user had not sent yet is dropped, because the position may have changed.
+     */
+    private void loseGameConnection() {
+        if (gameConnectionLost) {
+            return;
+        }
+        gameConnectionLost = true;
+        boolean hadPremoves = premoves.count() > 0;
+        cancelPremoves();
+        if (hadPremoves) {
+            reportPremovesCancelled();
+        }
+        if (!isMoveSubmissionPending()) {
+            clearMovePreview();
+        }
+        if (apiListener != null) {
+            apiListener.onGameConnectionLost();
+        }
+    }
+
+    /** Ends the stream together with everything that waited for its next update. */
+    private void abandonGameStream() {
+        stopGameStream();
+        finishMoveSubmission();
+        discardPremoves();
+        clearMovePreview();
+    }
+
+    /** Closes the stream, if any, and does not open it again. */
+    private void stopGameStream() {
+        gameStreamHandler.removeCallbacksAndMessages(null);
+        streamedGameId = null;
+        gameStreamOpen = false;
+        gameConnectionLost = false;
+        auth.closeGameStream();
     }
 
     public String getPuzzleId() {
@@ -2123,7 +2242,7 @@ public class LichessApi extends GameApi {
     // activity listeners survive screen transitions.
     private final Set<String> announcedGameIds = new HashSet<>();
     private PendingGameStart pendingGameStart;
-    // The game being opened, from its selection until its gameFull arrives or its stream ends. It
+    // The game being opened, from its selection until its gameFull arrives or it is given up. It
     // blocks a gameStart of another game, unless a finished game is only being loaded again.
     private String loadingGameId;
     // Whether the last requested game still has a board screen.
@@ -2213,6 +2332,7 @@ public class LichessApi extends GameApi {
         seekCancelling = false;
         eventStreamOpen = false;
         loadingGameId = null;
+        stopGameStream();
         auth.closeStreams();
     }
 
@@ -2335,7 +2455,7 @@ public class LichessApi extends GameApi {
         clearMovePreview();
         Log.d(TAG, "ProcessPuzzle " + ongoingPuzzle);
         if (ongoingPuzzle != null) {
-            auth.closeGameStream();
+            stopGameStream();
             loadingGameId = null;
             puzzleMoveIndex = 0;
             puzzleSolvedCleanly = solvedCleanly;

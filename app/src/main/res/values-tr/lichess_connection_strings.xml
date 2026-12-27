@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_reconnecting">Lichess bağlantısı yok. Yeniden bağlanılıyor…</string>
+    <string name="lichess_game_reconnected">Lichess bağlantısı yeniden kuruldu.</string>
+    <string name="lichess_game_refused">Lichess bu oyuna erişim vermiyor.</string>
+</resources>
