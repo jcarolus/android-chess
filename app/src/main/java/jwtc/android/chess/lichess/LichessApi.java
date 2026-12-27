@@ -519,6 +519,7 @@ public class LichessApi extends GameApi {
         seekCancelling = false;
         user = null;
         eventStreamOpen = false;
+        loadingGameId = null;
         this.auth.closeStreams();
         this.auth.logout();
     }
@@ -1724,37 +1725,35 @@ public class LichessApi extends GameApi {
         promotionPiece = piece;
     }
 
-    public void resign() {
-        if (ongoingGameFull != null) {
-            this.auth.resign(
-                    ongoingGameFull.id,
-                    new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
-                        @Override
-                        public void onSuccess(JsonObject result) {}
+    /** Resigns the game the user was asked about, which need not be the one now on the board. */
+    public void resign(String gameId) {
+        this.auth.resign(
+                gameId,
+                new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
+                    @Override
+                    public void onSuccess(JsonObject result) {}
 
-                        @Override
-                        public void onError(JsonObject e) {}
-                    });
-        }
+                    @Override
+                    public void onError(JsonObject e) {}
+                });
     }
 
-    public void draw(boolean accept) {
-        if (ongoingGameFull != null) {
-            this.auth.draw(
-                    ongoingGameFull.id,
-                    accept ? "yes" : "no",
-                    new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
-                        @Override
-                        public void onSuccess(JsonObject result) {
-                            Log.d(TAG, "Draw success " + result);
-                        }
+    /** Offers or accepts a draw in the game the user was asked about. */
+    public void draw(String gameId, boolean accept) {
+        this.auth.draw(
+                gameId,
+                accept ? "yes" : "no",
+                new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
+                    @Override
+                    public void onSuccess(JsonObject result) {
+                        Log.d(TAG, "Draw success " + result);
+                    }
 
-                        @Override
-                        public void onError(JsonObject e) {
-                            Log.d(TAG, "Draw error " + e);
-                        }
-                    });
-        }
+                    @Override
+                    public void onError(JsonObject e) {
+                        Log.d(TAG, "Draw error " + e);
+                    }
+                });
     }
 
     public void game(String gameId) {
@@ -1764,6 +1763,12 @@ public class LichessApi extends GameApi {
         clearMovePreview();
         puzzleHandler.removeCallbacksAndMessages(null);
         ongoingPuzzle = null;
+        // Until the requested game arrives, no action may reach the game that was shown before it.
+        // The same game keeps its last known state while it is loaded again.
+        if (!gameId.equals(getOngoingGameId())) {
+            ongoingGameFull = null;
+        }
+        loadingGameId = gameId;
         reset();
         dispatchState();
         openGameStream(gameId);
@@ -1782,6 +1787,7 @@ public class LichessApi extends GameApi {
                         if (type.equals("gameFull")) {
                             ongoingGameFull = (new Gson()).fromJson(jsonObject, GameFull.class);
                             ongoingPuzzle = null;
+                            loadingGameId = null;
                             receivedGameFull = true;
                         } else if (type.equals("gameState") && receivedGameFull) {
                             ongoingGameFull.state =
@@ -1795,6 +1801,7 @@ public class LichessApi extends GameApi {
                     @Override
                     public void onClose(boolean success) {
                         Log.d(TAG, "game closed " + success);
+                        loadingGameId = null;
                         if (!success) {
                             finishMoveSubmission();
                             discardPremoves();
@@ -1879,9 +1886,9 @@ public class LichessApi extends GameApi {
     // dedupe history and an event received between activity listeners survive screen transitions.
     private final Set<String> autoOpenedGameIds = new HashSet<>();
     private PendingGameStart pendingGameStart;
-    // Blocks a second gameStart while the first selected game is still loading and ongoingGameFull
-    // has not arrived yet. Once that game is known to be finished, the next pairing may replace it.
-    private String autoOpeningGameId;
+    // The game being opened, from its selection until its gameFull arrives or its stream ends. It
+    // blocks a gameStart of another game, unless a finished game is only being loaded again.
+    private String loadingGameId;
 
     private boolean queuePendingGameStart(String gameId, boolean boardCompatible) {
         if (gameId == null || autoOpenedGameIds.contains(gameId)) {
@@ -1896,9 +1903,7 @@ public class LichessApi extends GameApi {
         if (isOngoingGameInProgress() && !gameId.equals(getOngoingGameId())) {
             return false;
         }
-        if (autoOpeningGameId != null
-                && ongoingGameFull == null
-                && !gameId.equals(autoOpeningGameId)) {
+        if (loadingGameId != null && ongoingGameFull == null && !gameId.equals(loadingGameId)) {
             return false;
         }
         pendingGameStart = new PendingGameStart(gameId, boardCompatible);
@@ -1915,7 +1920,7 @@ public class LichessApi extends GameApi {
             pendingGameStart = null;
             autoOpenedGameIds.add(result.gameId);
             if (result.boardCompatible) {
-                autoOpeningGameId = result.gameId;
+                loadingGameId = result.gameId;
             }
         }
         return result;
@@ -1957,6 +1962,7 @@ public class LichessApi extends GameApi {
             seekActive = false;
             seekCancelling = false;
             eventStreamOpen = false;
+            loadingGameId = null;
             auth.closeStreams();
         }
         user = result;
@@ -2071,6 +2077,7 @@ public class LichessApi extends GameApi {
         Log.d(TAG, "ProcessPuzzle " + ongoingPuzzle);
         if (ongoingPuzzle != null) {
             auth.closeGameStream();
+            loadingGameId = null;
             puzzleMoveIndex = 0;
             puzzleSolvedCleanly = solvedCleanly;
             puzzleComputerMovePending = false;

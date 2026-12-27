@@ -113,13 +113,23 @@ public class LichessGameActivity extends ChessBoardActivity
 
         buttonResign = findViewById(R.id.ButtonResign);
         buttonResign.setOnClickListener(
-                v ->
-                        openConfirmDialog(
-                                getString(R.string.lichess_confirm_resign),
-                                getString(R.string.lichess_play_button_resign),
-                                getString(R.string.button_cancel),
-                                () -> lichessApi.resign(),
-                                null));
+                v -> {
+                    String gameId = lichessApi == null ? null : lichessApi.getOngoingGameId();
+                    if (gameId == null) {
+                        return;
+                    }
+                    openConfirmDialog(
+                            getString(R.string.lichess_confirm_resign),
+                            getString(R.string.lichess_play_button_resign),
+                            getString(R.string.button_cancel),
+                            () -> {
+                                if (lichessApi != null) {
+                                    lichessApi.resign(gameId);
+                                }
+                            },
+                            null);
+                });
+        buttonResign.setEnabled(false);
 
         buttonCancelMove = findViewById(R.id.ButtonCancelMove);
         buttonCancelMove.setOnClickListener(
@@ -138,6 +148,7 @@ public class LichessGameActivity extends ChessBoardActivity
                     onPremovesCancelled();
                 });
         buttonDraw = findViewById(R.id.ButtonDraw);
+        buttonDraw.setEnabled(false);
         buttonConfirmMove = findViewById(R.id.ButtonConfirmMove);
 
         MaterialButton buttonSaveToFile = findViewById(R.id.ButtonSaveToFile);
@@ -427,6 +438,9 @@ public class LichessGameActivity extends ChessBoardActivity
         moveEntry.reset();
         clearPremove();
         currentGameId = gameId;
+        // The first update of the requested game enables these again.
+        buttonDraw.setEnabled(false);
+        buttonResign.setEnabled(false);
         updateGameActions();
         layoutPuzzleControls.setVisibility(View.GONE);
         lichessApi.game(gameId);
@@ -550,7 +564,7 @@ public class LichessGameActivity extends ChessBoardActivity
                 sounds.playNotification(() -> textToSpeech.queueSpeech(message));
             }
             pulseAnimation(buttonDraw, 1.05f, 1);
-            buttonDraw.setOnClickListener(v -> lichessApi.draw(true));
+            buttonDraw.setOnClickListener(v -> sendDraw(gameFull.id));
         } else {
             textViewOfferDraw.setText("");
             buttonDraw.setOnClickListener(
@@ -559,11 +573,17 @@ public class LichessGameActivity extends ChessBoardActivity
                                     getString(R.string.lichess_confirm_offer_draw),
                                     getString(R.string.lichess_play_button_draw),
                                     getString(R.string.button_cancel),
-                                    () -> lichessApi.draw(true),
+                                    () -> sendDraw(gameFull.id),
                                     null));
         }
         onPremovesChanged();
         executePremoveIfReady();
+    }
+
+    private void sendDraw(String gameId) {
+        if (lichessApi != null) {
+            lichessApi.draw(gameId, true);
+        }
     }
 
     @Override
