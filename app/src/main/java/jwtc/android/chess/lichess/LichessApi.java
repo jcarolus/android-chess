@@ -590,7 +590,15 @@ public class LichessApi extends GameApi {
                                 apiListener.onGameInit(ongoingGame.gameId, boardCompatible);
                             }
                         } else if (type.equals("gameFinish")) {
-                            onGameFinish();
+                            // This stream reports every game of the account, not only the one on
+                            // the board.
+                            Game finishedGame =
+                                    (new Gson()).fromJson(jsonObject.get("game"), Game.class);
+                            if (finishedGame != null
+                                    && finishedGame.gameId != null
+                                    && finishedGame.gameId.equals(getOngoingGameId())) {
+                                onGameFinish();
+                            }
                         } else if (type.equals("challenge")) {
                             Challenge challenge =
                                     (new Gson())
