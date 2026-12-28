@@ -12,6 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.view.ViewCompat;
 import com.google.android.flexbox.FlexboxLayout;
 import com.google.android.material.button.MaterialButton;
@@ -22,6 +23,7 @@ import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.analyze.AnalyzeActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.lichess.models.GameFull;
 import jwtc.android.chess.lichess.models.PuzzleAndGame;
 import jwtc.android.chess.lichess.models.PuzzleBatchSolveRound;
@@ -58,6 +60,7 @@ public class LichessGameActivity extends ChessBoardActivity
 
     private final LichessSession session = new LichessSession(this);
     private final LichessRetryDialog retryDialog = new LichessRetryDialog();
+    private AlertDialog gameStartDialog;
     private LichessApi lichessApi;
     private LocalClockApi localClockApi;
     private String clockGameId;
@@ -440,6 +443,7 @@ public class LichessGameActivity extends ChessBoardActivity
     protected void onPause() {
         moveEntryActive = false;
         retryDialog.dismiss();
+        closeGameStartDialog();
         cancelMoveConfirmation();
         moveEntry.reset();
         textToSpeech.cancelRequestedSpeech();
@@ -548,6 +552,13 @@ public class LichessGameActivity extends ChessBoardActivity
         if (lichessApi == null) {
             return;
         }
+        LichessApi.PendingGameStart announced = lichessApi.getPendingGameStart();
+        if (announced != null
+                && announced.canOpen()
+                && lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE) {
+            askToLeavePuzzle(announced);
+            return;
+        }
         LichessApi.PendingGameStart gameStart = lichessApi.consumePendingGameStart();
         if (gameStart == null) {
             return;
@@ -565,6 +576,49 @@ public class LichessGameActivity extends ChessBoardActivity
         } else {
             Toast.makeText(this, R.string.lichess_game_not_board_compatible, Toast.LENGTH_LONG)
                     .show();
+        }
+    }
+
+    /** The game stays pending until the user answers, so the question returns with the screen. */
+    private void askToLeavePuzzle(LichessApi.PendingGameStart gameStart) {
+        if (gameStartDialog != null) {
+            return;
+        }
+        gameStartDialog =
+                new ChessAlertDialogBuilder(this)
+                        .setMessage(
+                                gameStart.opponent.isEmpty()
+                                        ? getString(R.string.lichess_game_started)
+                                        : getString(
+                                                R.string.lichess_game_started_against,
+                                                gameStart.opponent))
+                        .setPositiveButton(
+                                R.string.gameslist_open,
+                                (dialog, which) -> {
+                                    gameStartDialog = null;
+                                    if (lichessApi != null
+                                            && lichessApi.consumePendingGameStart() != null) {
+                                        openGame(gameStart.gameId);
+                                    }
+                                })
+                        .setNegativeButton(
+                                R.string.button_cancel, (dialog, which) -> dialog.cancel())
+                        .setOnCancelListener(
+                                dialog -> {
+                                    gameStartDialog = null;
+                                    if (lichessApi != null) {
+                                        lichessApi.dismissPendingGameStart();
+                                    }
+                                })
+                        .create();
+        gameStartDialog.setCanceledOnTouchOutside(false);
+        gameStartDialog.show();
+    }
+
+    private void closeGameStartDialog() {
+        if (gameStartDialog != null) {
+            gameStartDialog.dismiss();
+            gameStartDialog = null;
         }
     }
 

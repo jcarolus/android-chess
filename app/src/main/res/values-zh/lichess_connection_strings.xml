@@ -3,4 +3,6 @@
     <string name="lichess_game_reconnecting">未连接到 Lichess。正在重新连接…</string>
     <string name="lichess_game_reconnected">已恢复与 Lichess 的连接。</string>
     <string name="lichess_game_refused">Lichess 不允许访问此对局。</string>
+    <string name="lichess_game_started">你的对局已开始。</string>
+    <string name="lichess_game_started_against">你与 %1$s 的对局已开始。</string>
 </resources>

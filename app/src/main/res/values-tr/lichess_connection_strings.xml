@@ -3,4 +3,6 @@
     <string name="lichess_game_reconnecting">Lichess bağlantısı yok. Yeniden bağlanılıyor…</string>
     <string name="lichess_game_reconnected">Lichess bağlantısı yeniden kuruldu.</string>
     <string name="lichess_game_refused">Lichess bu oyuna erişim vermiyor.</string>
+    <string name="lichess_game_started">Oyununuz başladı.</string>
+    <string name="lichess_game_started_against">%1$s ile oyununuz başladı.</string>
 </resources>

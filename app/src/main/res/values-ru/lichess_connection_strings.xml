@@ -3,4 +3,6 @@
     <string name="lichess_game_reconnecting">Нет соединения с Lichess. Переподключение…</string>
     <string name="lichess_game_reconnected">Соединение с Lichess восстановлено.</string>
     <string name="lichess_game_refused">Lichess не предоставляет доступ к этой игре.</string>
+    <string name="lichess_game_started">Ваша партия началась.</string>
+    <string name="lichess_game_started_against">Ваша партия против %1$s началась.</string>
 </resources>

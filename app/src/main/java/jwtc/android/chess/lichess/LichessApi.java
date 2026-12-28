@@ -2224,8 +2224,15 @@ public class LichessApi extends GameApi {
         /** The name of the variant when the board cannot play it, otherwise null. */
         public final String unplayableVariant;
 
+        /** Empty when Lichess did not name the opponent. */
+        public final String opponent;
+
         private PendingGameStart(Game game) {
             gameId = game.gameId;
+            opponent =
+                    game.opponent == null || game.opponent.username == null
+                            ? ""
+                            : game.opponent.username;
             boardCompatible = game.isBoardCompatible();
             unplayableVariant = game.unplayableVariant();
         }
@@ -2256,9 +2263,7 @@ public class LichessApi extends GameApi {
         if (pendingGameStart != null && gameId.equals(pendingGameStart.gameId)) {
             return true;
         }
-        if (!announcedGameIds.add(gameId)
-                || pendingGameStart != null
-                || getViewMode() == VIEW_PUZZLE) {
+        if (!announcedGameIds.add(gameId) || pendingGameStart != null) {
             return false;
         }
         if (gameBoardOpen && isOngoingGameInProgress()) {
@@ -2269,6 +2274,19 @@ public class LichessApi extends GameApi {
         }
         pendingGameStart = new PendingGameStart(game);
         return true;
+    }
+
+    /**
+     * The pending pairing, left pending. A screen that has to ask before opening the game consumes
+     * or dismisses it once the user has answered.
+     */
+    public PendingGameStart getPendingGameStart() {
+        return pendingGameStart;
+    }
+
+    /** Leaves the pending game unopened. It is not announced again. */
+    public void dismissPendingGameStart() {
+        pendingGameStart = null;
     }
 
     /**

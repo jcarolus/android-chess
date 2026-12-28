@@ -3,4 +3,6 @@
     <string name="lichess_game_reconnecting">لا يوجد اتصال بـ Lichess. جارٍ إعادة الاتصال…</string>
     <string name="lichess_game_reconnected">تمت استعادة الاتصال بـ Lichess.</string>
     <string name="lichess_game_refused">لا يتيح Lichess الوصول إلى هذه اللعبة.</string>
+    <string name="lichess_game_started">بدأت لعبتك.</string>
+    <string name="lichess_game_started_against">بدأت لعبتك ضد %1$s.</string>
 </resources>

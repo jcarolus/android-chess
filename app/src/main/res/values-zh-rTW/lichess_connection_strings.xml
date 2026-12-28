@@ -3,4 +3,6 @@
     <string name="lichess_game_reconnecting">未連線到 Lichess。正在重新連線…</string>
     <string name="lichess_game_reconnected">已恢復與 Lichess 的連線。</string>
     <string name="lichess_game_refused">Lichess 不允許存取此棋局。</string>
+    <string name="lichess_game_started">你的棋局已開始。</string>
+    <string name="lichess_game_started_against">你與 %1$s 的棋局已開始。</string>
 </resources>

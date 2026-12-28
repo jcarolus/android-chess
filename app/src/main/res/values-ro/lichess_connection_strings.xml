@@ -3,4 +3,6 @@
     <string name="lichess_game_reconnecting">Nu există conexiune la Lichess. Reconectare…</string>
     <string name="lichess_game_reconnected">Conexiunea la Lichess a fost restabilită.</string>
     <string name="lichess_game_refused">Lichess nu oferă acces la această partidă.</string>
+    <string name="lichess_game_started">Partida ta a început.</string>
+    <string name="lichess_game_started_against">Partida ta împotriva lui %1$s a început.</string>
 </resources>

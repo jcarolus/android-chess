@@ -3,4 +3,6 @@
     <string name="lichess_game_reconnecting">Sin conexión con Lichess. Reconectando…</string>
     <string name="lichess_game_reconnected">Conexión con Lichess restablecida.</string>
     <string name="lichess_game_refused">Lichess no da acceso a esta partida.</string>
+    <string name="lichess_game_started">Tu partida ha empezado.</string>
+    <string name="lichess_game_started_against">Tu partida contra %1$s ha empezado.</string>
 </resources>
