@@ -19,10 +19,6 @@ import android.widget.ImageView;
 import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import androidx.annotation.NonNull;
-import androidx.core.view.AccessibilityDelegateCompat;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -233,8 +229,8 @@ public class PlayActivity extends ChessBoardActivity
         textViewBlackPlayer = textViewTopPlayer;
         textViewWhiteClockTIme = textViewBottomClockTime;
         textViewBlackClockTime = textViewTopClockTime;
-        describeClock(textViewTopClockTime);
-        describeClock(textViewBottomClockTime);
+        describeClock(textViewTopClockTime, () -> clockDescription(textViewTopClockTime));
+        describeClock(textViewBottomClockTime, () -> clockDescription(textViewBottomClockTime));
         capturedBlackPieces = bottomPieces;
         capturedWhitePieces = topPieces;
 
@@ -1112,29 +1108,14 @@ public class PlayActivity extends ChessBoardActivity
         }
     }
 
-    /** Gives the color and its remaining time in words, only when a screen reader asks for it. */
-    private void describeClock(TextView view) {
-        ViewCompat.setAccessibilityDelegate(
-                view,
-                new AccessibilityDelegateCompat() {
-                    @Override
-                    public void onInitializeAccessibilityNodeInfo(
-                            @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        boolean white = host == textViewWhiteClockTIme;
-                        info.setContentDescription(
-                                getString(
-                                        white
-                                                ? R.string.gameslist_white_description
-                                                : R.string.gameslist_black_description,
-                                        ClockSpeech.describeRemaining(
-                                                getResources(),
-                                                localClock,
-                                                white
-                                                        ? BoardConstants.WHITE
-                                                        : BoardConstants.BLACK)));
-                    }
-                });
+    private String clockDescription(TextView clock) {
+        boolean white = clock == textViewWhiteClockTIme;
+        return getString(
+                white ? R.string.gameslist_white_description : R.string.gameslist_black_description,
+                ClockSpeech.describeRemaining(
+                        getResources(),
+                        localClock,
+                        white ? BoardConstants.WHITE : BoardConstants.BLACK));
     }
 
     private void updateClockViews() {

@@ -17,13 +17,19 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.accessibility.AccessibilityEvent;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import jwtc.android.chess.R;
 import jwtc.android.chess.constants.ColorSchemes;
@@ -1531,6 +1537,40 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                                         ? R.string.analysis_white_to_move
                                         : R.string.analysis_black_to_move)
                         : null);
+        indicator.setImportantForAccessibility(
+                onTurn
+                        ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                        : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /**
+     * Gives the remaining time in words, only when a screen reader asks for it. A screen reader
+     * reads every change of the item it is on, so the ticking is kept from it while it is there.
+     */
+    protected void describeClock(TextView clock, Supplier<String> description) {
+        ViewCompat.setAccessibilityDelegate(
+                clock,
+                new AccessibilityDelegateCompat() {
+                    @Override
+                    public void onInitializeAccessibilityNodeInfo(
+                            @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        info.setContentDescription(description.get());
+                    }
+
+                    @Override
+                    public void sendAccessibilityEventUnchecked(
+                            @NonNull View host, @NonNull AccessibilityEvent event) {
+                        boolean reading =
+                                host.isAccessibilityFocused()
+                                        || ((View) host.getParent()).isAccessibilityFocused();
+                        if (!reading
+                                || event.getEventType()
+                                        != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+                            super.sendAccessibilityEventUnchecked(host, event);
+                        }
+                    }
+                });
     }
 
     protected String getLastMoveDescription(boolean forTTS) {

@@ -12,10 +12,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.annotation.NonNull;
-import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import com.google.android.flexbox.FlexboxLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -240,11 +237,11 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewClockMe = findViewById(R.id.TextViewClockMe);
         textViewPlayerMe = findViewById(R.id.TextViewPlayerMe);
         textViewRatingMe = findViewById(R.id.TextViewRatingMe);
-        describeClock(textViewClockOpp, false);
-        describeClock(textViewClockMe, true);
+        describeClock(textViewClockOpp, () -> clockDescription(false));
+        describeClock(textViewClockMe, () -> clockDescription(true));
         // Screen readers read each player as one item.
-        ViewCompat.setScreenReaderFocusable(findViewById(R.id.LayoutBoardTop), true);
-        ViewCompat.setScreenReaderFocusable(findViewById(R.id.LayoutBoardBottom), true);
+        ViewCompat.setScreenReaderFocusable(findViewById(R.id.play_board_top), true);
+        ViewCompat.setScreenReaderFocusable(findViewById(R.id.play_board_bottom), true);
 
         textViewLastMove = findViewById(R.id.TextViewLastMove);
         textViewStatus = findViewById(R.id.TextViewStatus);
@@ -779,26 +776,15 @@ public class LichessGameActivity extends ChessBoardActivity
                         R.string.lichess_challenge_dialog_message_rating, String.valueOf(rating)));
     }
 
-    /** Gives the remaining time in words, only when a screen reader asks for it. */
-    private void describeClock(TextView view, boolean mine) {
-        ViewCompat.setAccessibilityDelegate(
-                view,
-                new AccessibilityDelegateCompat() {
-                    @Override
-                    public void onInitializeAccessibilityNodeInfo(
-                            @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
-                        super.onInitializeAccessibilityNodeInfo(host, info);
-                        if (lichessApi == null) {
-                            return;
-                        }
-                        boolean white = (lichessApi.getMyTurn() == BoardConstants.WHITE) == mine;
-                        info.setContentDescription(
-                                ClockSpeech.describeRemaining(
-                                        getResources(),
-                                        clockGameId == null ? null : localClockApi,
-                                        white ? BoardConstants.WHITE : BoardConstants.BLACK));
-                    }
-                });
+    private String clockDescription(boolean mine) {
+        if (lichessApi == null) {
+            return null;
+        }
+        boolean white = (lichessApi.getMyTurn() == BoardConstants.WHITE) == mine;
+        return ClockSpeech.describeRemaining(
+                getResources(),
+                clockGameId == null ? null : localClockApi,
+                white ? BoardConstants.WHITE : BoardConstants.BLACK);
     }
 
     @Override
