@@ -41,41 +41,26 @@
                     android:inputType="textCapWords"
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/control_gap"
-                android:labelFor="@id/SwissCreateVariant"
-                android:text="@string/lichess_create_challenge_variant" />
-            <Spinner
+            <jwtc.android.chess.views.FixedDropdownView
                 android:id="@+id/SwissCreateVariant"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:saveEnabled="false" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/control_gap"
-                android:labelFor="@id/SwissCreateLimit"
-                android:text="@string/swiss_create_base" />
-            <Spinner
+                android:hint="@string/lichess_create_challenge_variant"
+                android:saveEnabled="false" />
+            <jwtc.android.chess.views.FixedDropdownView
                 android:id="@+id/SwissCreateLimit"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:saveEnabled="false" />
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/control_gap"
-                android:labelFor="@id/SwissCreateIncrement"
-                android:text="@string/lichess_create_challenge_time_increment" />
-            <Spinner
+                android:hint="@string/swiss_create_base"
+                android:saveEnabled="false" />
+            <jwtc.android.chess.views.FixedDropdownView
                 android:id="@+id/SwissCreateIncrement"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
+                android:layout_marginTop="@dimen/control_gap"
+                android:hint="@string/lichess_create_challenge_time_increment"
                 android:saveEnabled="false" />
             <TextView
                 android:id="@+id/SwissCreateClockInfo"

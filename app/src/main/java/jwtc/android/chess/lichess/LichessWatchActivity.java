@@ -10,11 +10,8 @@ import android.text.TextUtils;
 import android.text.format.DateUtils;
 import android.view.View;
 import android.widget.AbsListView;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.SimpleAdapter;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
@@ -35,6 +32,7 @@ import jwtc.android.chess.lichess.watch.SwissGames;
 import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.lichess.watch.WatchClient;
 import jwtc.android.chess.lichess.watch.WatchGame;
+import jwtc.android.chess.views.FixedDropdownView;
 import jwtc.android.chess.views.SearchFieldView;
 
 /** Official broadcast discovery, or ongoing and completed games from a Swiss tournament. */
@@ -47,7 +45,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
     private WatchClient client;
     private TextView title, status;
     private SearchFieldView search;
-    private Spinner roundPicker;
+    private FixedDropdownView roundPicker;
     private ListView list;
     private SimpleAdapter adapter;
     private final List<Map<String, String>> rows = new ArrayList<>();
@@ -60,7 +58,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
     private String query;
 
     private int page = 1;
-    private boolean morePages, loading, bindingRounds, autoOpen, swissFinished;
+    private boolean morePages, loading, autoOpen, swissFinished;
     private int restoreScroll;
     private final Runnable refresh = () -> load();
 
@@ -134,23 +132,16 @@ public class LichessWatchActivity extends LichessBaseActivity {
                             page++;
                             load();
                         });
-        roundPicker.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(
-                            AdapterView<?> parent, View view, int position, long id) {
-                        if (!bindingRounds && position < rounds.size()) {
-                            String selected = WatchGame.string(rounds.get(position), "id");
-                            if (!selected.equals(roundId)) {
-                                roundId = selected;
-                                restoreScroll = 0;
-                                load();
-                            }
+        roundPicker.setOnItemClickListener(
+                (parent, view, position, id) -> {
+                    if (!loading && position >= 0 && position < rounds.size()) {
+                        String selected = WatchGame.string(rounds.get(position), "id");
+                        if (!selected.equals(roundId)) {
+                            roundId = selected;
+                            restoreScroll = 0;
+                            load();
                         }
                     }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {}
                 });
         list.setOnItemClickListener(
                 (parent, view, position, id) -> {
@@ -274,7 +265,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
         handler.removeCallbacks(refresh);
         loading = true;
         list.setEnabled(false);
-        roundPicker.setEnabled(false);
+        roundPicker.getTextInputLayout().setEnabled(false);
         findViewById(R.id.WatchPreviousPage).setEnabled(false);
         findViewById(R.id.WatchNextPage).setEnabled(false);
         status.setText(R.string.watch_loading);
@@ -429,11 +420,8 @@ public class LichessWatchActivity extends LichessBaseActivity {
             }
         }
         roundId = WatchGame.string(rounds.get(selected), "id");
-        bindingRounds = true;
-        roundPicker.setAdapter(
-                new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, names));
+        roundPicker.setItems(names);
         roundPicker.setSelection(selected);
-        bindingRounds = false;
         client.round(roundId, this::showGames, this::failed);
     }
 
@@ -488,7 +476,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
     private void finishLoad() {
         loading = false;
         list.setEnabled(true);
-        roundPicker.setEnabled(true);
+        roundPicker.getTextInputLayout().setEnabled(true);
         findViewById(R.id.WatchPreviousPage).setEnabled(page > 1);
         findViewById(R.id.WatchNextPage).setEnabled(morePages);
         findViewById(R.id.WatchRefresh).setEnabled(true);
@@ -513,7 +501,7 @@ public class LichessWatchActivity extends LichessBaseActivity {
     private void failed(int code) {
         loading = false;
         list.setEnabled(true);
-        roundPicker.setEnabled(true);
+        roundPicker.getTextInputLayout().setEnabled(true);
         findViewById(R.id.WatchPreviousPage).setEnabled(page > 1);
         findViewById(R.id.WatchNextPage).setEnabled(morePages);
         findViewById(R.id.WatchRefresh).setEnabled(true);

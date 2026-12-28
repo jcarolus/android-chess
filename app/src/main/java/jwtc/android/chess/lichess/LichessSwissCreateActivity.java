@@ -8,10 +8,7 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
@@ -32,6 +29,7 @@ import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.lichess.models.Team;
+import jwtc.android.chess.views.FixedDropdownView;
 
 /** Creates a Swiss tournament for the selected team; Lichess checks management permission. */
 public class LichessSwissCreateActivity extends LichessBaseActivity {
@@ -117,7 +115,7 @@ public class LichessSwissCreateActivity extends LichessBaseActivity {
                     draft.rounds = value;
                     roundsInput.setError(null);
                 });
-        bindSpinner(
+        bindDropdown(
                 R.id.SwissCreateVariant,
                 new String[] {
                     getString(R.string.lichess_create_challenge_variant_standard),
@@ -135,7 +133,7 @@ public class LichessSwissCreateActivity extends LichessBaseActivity {
                 selected = i;
             }
         }
-        bindSpinner(
+        bindDropdown(
                 R.id.SwissCreateLimit,
                 limits.toArray(new String[0]),
                 selected,
@@ -147,7 +145,7 @@ public class LichessSwissCreateActivity extends LichessBaseActivity {
         for (int i = 0; i < increments.length; i++) {
             increments[i] = numbers.format(i);
         }
-        bindSpinner(
+        bindDropdown(
                 R.id.SwissCreateIncrement,
                 increments,
                 draft.increment,
@@ -183,24 +181,13 @@ public class LichessSwissCreateActivity extends LichessBaseActivity {
                 });
     }
 
-    private void bindSpinner(int id, String[] choices, int selected, IntConsumer change) {
-        Spinner spinner = findViewById(id);
-        ArrayAdapter<String> adapter =
-                new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, choices);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-        spinner.setSelection(selected);
-        spinner.setOnItemSelectedListener(
-                new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(
-                            AdapterView<?> parent, View view, int position, long rowId) {
-                        change.accept(position);
-                    }
-
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {}
-                });
+    private void bindDropdown(int id, String[] choices, int selected, IntConsumer change) {
+        FixedDropdownView dropdown = findViewById(id);
+        // The retained draft owns selection state, including compound controls' child views.
+        dropdown.setSaveFromParentEnabled(false);
+        dropdown.setItems(choices);
+        dropdown.setSelection(selected);
+        dropdown.setOnItemClickListener((parent, view, position, rowId) -> change.accept(position));
     }
 
     private Calendar startCalendar() {

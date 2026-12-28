@@ -16,8 +16,10 @@
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/control_gap" android:layout_marginEnd="@dimen/control_gap"
         android:hint="@string/watch_search_hint" android:visibility="gone" />
-    <Spinner android:id="@+id/WatchRounds" android:layout_width="match_parent"
-        android:layout_height="48dp" android:contentDescription="@string/watch_round"
+    <jwtc.android.chess.views.FixedDropdownView android:id="@+id/WatchRounds"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/control_gap" android:layout_marginEnd="@dimen/control_gap"
+        android:hint="@string/watch_round"
         android:visibility="gone" />
     <com.google.android.material.button.MaterialButton android:id="@+id/WatchRefresh"
         style="?attr/chessButtonStyle" android:layout_width="wrap_content"

@@ -152,6 +152,7 @@
 
     <style name="MyTitleTextStyle" parent="@style/MyTextStyle">
         <item name="android:textSize">@dimen/title_text_size</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="MyLabelTextStyle">
