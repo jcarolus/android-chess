@@ -141,19 +141,9 @@ public class SetupActivity extends ChessBoardActivity {
         }
         if (sFEN == null) {
             resetBoard();
-            toggleTurnGroup.check(R.id.RadioSetupTurnWhite);
         } else {
             gameApi.loadFENWithoutHistory(sFEN);
-            toggleTurnGroup.check(
-                    gameApi.getTurn() == BoardConstants.WHITE
-                            ? R.id.RadioSetupTurnWhite
-                            : R.id.RadioSetupTurnBlack);
-            checkWhiteCastleLong.setChecked(gameApi.getWhiteCanCastleLong() != 0);
-            checkWhiteCastleShort.setChecked(gameApi.getWhiteCanCastleShort() != 0);
-            checkBlackCastleLong.setChecked(gameApi.getBlackCanCastleLong() != 0);
-            checkBlackCastleShort.setChecked(gameApi.getBlackCanCastleShort() != 0);
-
-            setEpPosition(gameApi.getEnpassantPosition());
+            showPositionOptions();
         }
 
         selectedPosition = -1;
@@ -164,6 +154,19 @@ public class SetupActivity extends ChessBoardActivity {
         rebuildAndDispatch();
 
         super.onResume();
+    }
+
+    /** Sets the turn, castling and en passant controls to those of the position on the board. */
+    private void showPositionOptions() {
+        toggleTurnGroup.check(
+                gameApi.getTurn() == BoardConstants.WHITE
+                        ? R.id.RadioSetupTurnWhite
+                        : R.id.RadioSetupTurnBlack);
+        checkWhiteCastleLong.setChecked(gameApi.getWhiteCanCastleLong() != 0);
+        checkWhiteCastleShort.setChecked(gameApi.getWhiteCanCastleShort() != 0);
+        checkBlackCastleLong.setChecked(gameApi.getBlackCanCastleLong() != 0);
+        checkBlackCastleShort.setChecked(gameApi.getBlackCanCastleShort() != 0);
+        setEpPosition(gameApi.getEnpassantPosition());
     }
 
     @Override
@@ -394,6 +397,7 @@ public class SetupActivity extends ChessBoardActivity {
 
         gameApi.putPiece(BoardConstants.e1, BoardConstants.KING, BoardConstants.WHITE);
         gameApi.putPiece(BoardConstants.e8, BoardConstants.KING, BoardConstants.BLACK);
+        showPositionOptions();
         rebuildAndDispatch();
     }
 
@@ -431,6 +435,7 @@ public class SetupActivity extends ChessBoardActivity {
             gameApi.putPiece(BoardConstants.e8, BoardConstants.KING, BoardConstants.BLACK);
             gameApi.commitBoard();
         }
+        showPositionOptions();
         rebuildAndDispatch();
     }
 
@@ -532,6 +537,7 @@ public class SetupActivity extends ChessBoardActivity {
 
     public void initBoard() {
         gameApi.resetToStandardPositionWithoutHistory();
+        showPositionOptions();
         rebuildAndDispatch();
     }
 
