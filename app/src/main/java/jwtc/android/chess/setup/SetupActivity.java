@@ -678,7 +678,10 @@ public class SetupActivity extends ChessBoardActivity {
 
         ChessSquareView duckSquare = (ChessSquareView) duckStack.getChildAt(0);
         duckSquare.setFocussed(duckStack.hasFocus());
-        duckSquare.setSelected(selectedPiece == BoardConstants.DUCK);
+        boolean duckSelected = selectedPiece == BoardConstants.DUCK;
+        duckSquare.setSelected(duckSelected);
+        duckSquare.setContentDescription(
+                getPieceDescription(BoardConstants.DUCK, BoardConstants.WHITE, duckSelected));
     }
 
     protected void commitFEN() {
