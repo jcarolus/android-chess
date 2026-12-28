@@ -20,17 +20,20 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonPrevious"
                 app:icon="@drawable/ic_chevron_left"
+                android:contentDescription="@string/button_previous_position"
                 style="?attr/chessImageButtonStyle" />
 
             <SeekBar
                 android:id="@+id/seekbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:contentDescription="@string/new_game_variant_chess960"
                 android:max="959" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ButtonNext"
                 app:icon="@drawable/ic_chevron_right"
+                android:contentDescription="@string/button_next_position"
                 style="?attr/chessImageButtonStyle" />
 
             <TextView

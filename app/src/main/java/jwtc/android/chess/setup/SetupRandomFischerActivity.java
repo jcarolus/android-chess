@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.View;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import androidx.core.view.ViewCompat;
 import com.google.android.material.button.MaterialButton;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
@@ -46,6 +47,12 @@ public class SetupRandomFischerActivity extends ChessBoardActivity {
                 new SeekBar.OnSeekBarChangeListener() {
                     @Override
                     public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                        // The slider reads its own value; a change by the buttons is announced
+                        // from the number.
+                        textViewSeed.setAccessibilityLiveRegion(
+                                fromUser
+                                        ? View.ACCESSIBILITY_LIVE_REGION_NONE
+                                        : View.ACCESSIBILITY_LIVE_REGION_POLITE);
                         onUpdateProgress(progress);
                     }
 
@@ -142,5 +149,7 @@ public class SetupRandomFischerActivity extends ChessBoardActivity {
     protected void onUpdateProgress(int progress) {
         gameApi.newGameRandomFischer(progress);
         textViewSeed.setText(String.valueOf(progress + 1));
+        ViewCompat.setStateDescription(
+                seekBar, getString(R.string.study_position, progress + 1, seekBar.getMax() + 1));
     }
 }
