@@ -107,6 +107,7 @@
 
                 <com.google.android.material.progressindicator.LinearProgressIndicator
                     android:id="@+id/ProgressDoImport"
+                    android:importantForAccessibility="no"
                     android:layout_width="match_parent"
                     android:layout_height="4dip"
                     app:trackColor="@color/primaryColor"

@@ -267,7 +267,14 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         verified = connected = false;
         closeClient();
         updateEvaluation();
-        status.setText(R.string.lichess_service_unavailable);
+        showStatus(getString(R.string.lichess_service_unavailable));
+    }
+
+    /** The status announces itself, so it is only set when it changes. */
+    private void showStatus(String message) {
+        if (!message.contentEquals(status.getText())) {
+            status.setText(message);
+        }
     }
 
     private void closeClient() {
@@ -292,7 +299,8 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         streamCaughtUp = false;
         verified = connected = false;
         updateEvaluation();
-        status.setText(reconnecting ? R.string.watch_reconnecting : R.string.watch_connecting);
+        showStatus(
+                getString(reconnecting ? R.string.watch_reconnecting : R.string.watch_connecting));
         if (swissId == null) {
             client.streamRound(
                     roundId,
@@ -522,7 +530,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
             LichessLobbyActivity.requestLogin(this, swissId == null);
             return;
         }
-        status.setText(R.string.watch_reconnecting);
+        showStatus(getString(R.string.watch_reconnecting));
         handler.removeCallbacks(reconnect);
         handler.postDelayed(reconnect, code == 429 ? 60000 : retryMillis);
         retryMillis = Math.min(60000, retryMillis * 2);
@@ -608,24 +616,25 @@ public class LichessWatchGameActivity extends ChessBoardActivity
             lastMove.setText(move);
         }
         if (connected && received != null) {
-            status.setText(
-                    received.isOngoing()
-                            ? getString(
-                                            gameApi.getPGNSize() == 0
-                                                    ? R.string.watch_waiting_for_start
-                                                    : atEnd
-                                                            ? R.string.watch_following
-                                                            : R.string.watch_reviewing)
-                                    + (swissId == null
-                                            ? ""
-                                            : " · " + getString(R.string.watch_swiss_delay))
-                            : getString(R.string.watch_result, received.document.result));
-        }
-        if (connected && received != null && received.isOngoing() && received.isOwnGame(account)) {
-            status.setText(R.string.watch_own_game_engine_blocked);
+            showStatus(statusMessage(atEnd));
         }
         updatePlayers();
         updateEvaluation();
+    }
+
+    private String statusMessage(boolean atEnd) {
+        if (!received.isOngoing()) {
+            return getString(R.string.watch_result, received.document.result);
+        }
+        if (received.isOwnGame(account)) {
+            return getString(R.string.watch_own_game_engine_blocked);
+        }
+        String message =
+                getString(
+                        gameApi.getPGNSize() == 0
+                                ? R.string.watch_waiting_for_start
+                                : atEnd ? R.string.watch_following : R.string.watch_reviewing);
+        return swissId == null ? message : message + " · " + getString(R.string.watch_swiss_delay);
     }
 
     private void updatePlayers() {

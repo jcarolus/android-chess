@@ -9,8 +9,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="@dimen/compact_row_padding"
-        android:stretchColumns="2"
-        android:shrinkColumns="2">
+        android:stretchColumns="1"
+        android:shrinkColumns="1">
 
         <TableRow
             android:layout_width="match_parent"
@@ -27,20 +27,12 @@
                 android:padding="@dimen/compact_control_padding" />
 
             <TextView
-                android:id="@+id/text_time_white"
-                android:textSize="16sp"
-                android:text="@string/placeholder_clock_time"
-                android:layout_width="wrap_content"
-                android:minWidth="64dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/compact_control_gap" />
-
-            <TextView
                 android:id="@+id/text_white"
                 android:textSize="16sp"
                 android:text="opponent"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/compact_control_gap" />
         </TableRow>
 
         <TableRow
@@ -58,20 +50,12 @@
                 android:padding="@dimen/compact_control_padding" />
 
             <TextView
-                android:id="@+id/text_time_black"
-                android:textSize="16sp"
-                android:text="@string/placeholder_clock_time"
-                android:layout_width="wrap_content"
-                android:minWidth="64dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/compact_control_gap" />
-
-            <TextView
                 android:id="@+id/text_black"
                 android:textSize="16sp"
                 android:text="opponent"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/compact_control_gap" />
         </TableRow>
     </TableLayout>
 </RelativeLayout>
