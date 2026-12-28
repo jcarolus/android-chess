@@ -23,6 +23,7 @@ import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.Utils;
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.Interceptor;
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -52,7 +53,8 @@ public class Auth {
 
     private final Context context;
     private final OAuth2AuthCodePKCE oauth;
-    private final OkHttpClient httpClient = new OkHttpClient();
+    private final OkHttpClient httpClient =
+            new OkHttpClient.Builder().addInterceptor(this::reportUnauthorized).build();
 
     /** A move request that has not answered within this time ends as an uncertain submission. */
     static final long MOVE_REQUEST_TIMEOUT_MS = 10000;
@@ -64,6 +66,7 @@ public class Auth {
                     .build();
     private final OkHttpClient httpStreamClient =
             new OkHttpClient.Builder()
+                    .addInterceptor(this::reportUnauthorized)
                     .connectTimeout(30, TimeUnit.SECONDS)
                     .writeTimeout(30, TimeUnit.SECONDS)
                     .readTimeout(0, TimeUnit.MILLISECONDS) // infinite timeout
@@ -96,6 +99,7 @@ public class Auth {
     private Object loginRequest;
     private static final String KEY_LAST_LOGIN_STATE = "last_login_state";
     private String accessToken, refreshToken;
+    private Runnable unauthorizedListener;
     Long expiresAt;
 
     public interface AuthResponseHandler {
@@ -127,6 +131,27 @@ public class Auth {
                         CLIENT_ID,
                         redirectUri,
                         SCOPES);
+    }
+
+    /** Called on the main thread when Lichess answers 401 to a request with the current token. */
+    void setUnauthorizedListener(Runnable listener) {
+        unauthorizedListener = listener;
+    }
+
+    private Response reportUnauthorized(Interceptor.Chain chain) throws IOException {
+        String authorization = chain.request().header("Authorization");
+        Response response = chain.proceed(chain.request());
+        if (response.code() == 401) {
+            mainHandler.post(
+                    () -> {
+                        if (unauthorizedListener != null
+                                && accessToken != null
+                                && ("Bearer " + accessToken).equals(authorization)) {
+                            unauthorizedListener.run();
+                        }
+                    });
+        }
+        return response;
     }
 
     public void login(Activity activity) {
@@ -502,6 +527,11 @@ public class Auth {
 
                             @Override
                             public void onClose(boolean success) {
+                                onClose(success, 0, null);
+                            }
+
+                            @Override
+                            public void onClose(boolean success, int httpStatus, String error) {
                                 mainHandler.post(
                                         () -> {
                                             if (eventStream != null && eventStream != self[0]) {
@@ -510,7 +540,7 @@ public class Auth {
                                                 return;
                                             }
                                             eventStream = null;
-                                            responseHandler.onClose(success);
+                                            responseHandler.onClose(success, httpStatus, error);
                                         });
                             }
                         });
@@ -1054,7 +1084,8 @@ public class Auth {
     /**
      * Ends every request with exactly one callback on the main thread. A failure without a readable
      * answer from Lichess gets a message for the user, or is marked uncertain for a move, which may
-     * have been played all the same.
+     * have been played all the same. The error holds the "httpStatus", which is 0 without an
+     * answer.
      */
     private <T> void enqueue(
             Request request,
@@ -1065,8 +1096,9 @@ public class Auth {
                 .newCall(request)
                 .enqueue(
                         new Callback() {
-                            private void failWithoutAnswer() {
+                            private void failWithoutAnswer(int httpStatus) {
                                 JsonObject error = new JsonObject();
+                                error.addProperty("httpStatus", httpStatus);
                                 if (moveRequest) {
                                     error.addProperty("uncertain", true);
                                 } else {
@@ -1080,7 +1112,7 @@ public class Auth {
                             @Override
                             public void onFailure(Call call, IOException e) {
                                 Log.d(TAG, "onFailure " + e);
-                                failWithoutAnswer();
+                                failWithoutAnswer(0);
                             }
 
                             @Override
@@ -1088,7 +1120,7 @@ public class Auth {
                                 T result;
                                 try (Response closed = response) {
                                     if (moveRequest && closed.code() >= 500) {
-                                        failWithoutAnswer();
+                                        failWithoutAnswer(closed.code());
                                         return;
                                     }
                                     String body = closed.body().string();
@@ -1096,13 +1128,14 @@ public class Auth {
                                     if (!closed.isSuccessful()) {
                                         JsonObject error =
                                                 JsonParser.parseString(body).getAsJsonObject();
+                                        error.addProperty("httpStatus", closed.code());
                                         mainHandler.post(() -> callback.onError(error));
                                         return;
                                     }
                                     result = parser.parse(body);
                                 } catch (IOException | RuntimeException e) {
                                     Log.d(TAG, "Unusable response " + e);
-                                    failWithoutAnswer();
+                                    failWithoutAnswer(response.code());
                                     return;
                                 }
                                 mainHandler.post(() -> callback.onSuccess(result));

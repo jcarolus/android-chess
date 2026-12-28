@@ -5,4 +5,5 @@
     <string name="lichess_game_refused">Lichess не предоставляет доступ к этой игре.</string>
     <string name="lichess_game_started">Ваша партия началась.</string>
     <string name="lichess_game_started_against">Ваша партия против %1$s началась.</string>
+    <string name="lichess_login_ended">Вход в Lichess больше не действует. Войдите снова.</string>
 </resources>

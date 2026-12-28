@@ -5,4 +5,5 @@
     <string name="lichess_game_refused">لا يتيح Lichess الوصول إلى هذه اللعبة.</string>
     <string name="lichess_game_started">بدأت لعبتك.</string>
     <string name="lichess_game_started_against">بدأت لعبتك ضد %1$s.</string>
+    <string name="lichess_login_ended">انتهى تسجيل دخولك إلى Lichess. سجّل الدخول مرة أخرى.</string>
 </resources>

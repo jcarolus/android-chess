@@ -5,4 +5,5 @@
     <string name="lichess_game_refused">Lichess geeft geen toegang tot deze partij.</string>
     <string name="lichess_game_started">Je partij is begonnen.</string>
     <string name="lichess_game_started_against">Je partij tegen %1$s is begonnen.</string>
+    <string name="lichess_login_ended">Je bent niet meer ingelogd bij Lichess. Log opnieuw in.</string>
 </resources>

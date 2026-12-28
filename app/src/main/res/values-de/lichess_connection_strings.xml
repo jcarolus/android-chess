@@ -5,4 +5,5 @@
     <string name="lichess_game_refused">Lichess gewährt keinen Zugriff auf diese Partie.</string>
     <string name="lichess_game_started">Deine Partie hat begonnen.</string>
     <string name="lichess_game_started_against">Deine Partie gegen %1$s hat begonnen.</string>
+    <string name="lichess_login_ended">Deine Anmeldung bei Lichess ist nicht mehr gültig. Melde dich erneut an.</string>
 </resources>

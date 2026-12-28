@@ -325,6 +325,9 @@ public class LichessLobbyActivity extends LichessBaseActivity
     protected void displayLogin() {
         stopLobbyRefreshLoop();
         viewAnimatorRoot.setDisplayedChild(VIEW_LOGIN);
+        if (lichessApi != null && lichessApi.consumeLoginEnded()) {
+            showLobbyUpdate(R.string.lichess_login_ended);
+        }
     }
 
     protected void displayLobby() {
@@ -512,21 +515,23 @@ public class LichessLobbyActivity extends LichessBaseActivity
     }
 
     @Override
-    public void onConnectionError() {
+    public void onConnectionError(int httpStatus) {
         gamesContainer.setVisibility(View.GONE);
         textViewConnectionError.setVisibility(View.VISIBLE);
         textViewConnectionError.setText(R.string.lichess_games_connection_error_retry);
         gamesUnavailable = true;
         if (!gamesRetryPending) {
             gamesRetryPending = true;
-            lobbyRefreshHandler.postDelayed(gamesRetryRunnable, gamesRetryDelay.afterFailure());
+            lobbyRefreshHandler.postDelayed(
+                    gamesRetryRunnable, gamesRetryDelay.afterFailure(httpStatus));
         }
     }
 
     @Override
-    public void onEventStreamFailed() {
-        // The Games on screen are still valid unless they cannot be fetched either.
-        if (!gamesUnavailable) {
+    public void onEventStreamFailed(int httpStatus) {
+        // The Games on screen are still valid unless they cannot be fetched either. Asking right
+        // after "too many requests" would only make Lichess refuse for longer.
+        if (!gamesUnavailable && httpStatus != 429) {
             lichessApi.playing();
         }
     }

@@ -345,11 +345,11 @@ public class LichessApi extends GameApi {
 
         default void onNowPlaying(List<Game> games, String me) {}
 
-        /** The ongoing Games could not be fetched. */
-        default void onConnectionError() {}
+        /** The ongoing Games could not be fetched; the HTTP status is 0 without an answer. */
+        default void onConnectionError(int httpStatus) {}
 
         /** The event stream ended with an error; the api opens it again by itself. */
-        default void onEventStreamFailed() {}
+        default void onEventStreamFailed(int httpStatus) {}
 
         default void onChallenge(Challenge challenge) {}
 
@@ -475,6 +475,9 @@ public class LichessApi extends GameApi {
     private String user;
     private boolean destroyed;
     private Object authenticationRequest;
+    private Object loginCheckRequest;
+    private final LoginCheckLimit loginCheckLimit = new LoginCheckLimit();
+    private boolean loginEnded;
 
     public LichessApi() {
         super();
@@ -490,6 +493,7 @@ public class LichessApi extends GameApi {
 
     public void setAuth(Auth auth) {
         this.auth = auth;
+        auth.setUnauthorizedListener(this::checkLogin);
     }
 
     public void setApiListener(LichessApiListener apiListener) {
@@ -719,15 +723,20 @@ public class LichessApi extends GameApi {
 
                     @Override
                     public void onClose(boolean success) {
+                        onClose(success, 0, null);
+                    }
+
+                    @Override
+                    public void onClose(boolean success, int httpStatus, String error) {
                         if (!account.equals(user)) {
                             return;
                         }
                         eventStreamOpen = false;
-                        Log.d(TAG, "event closed " + success);
+                        Log.d(TAG, "event closed " + success + " " + httpStatus);
                         eventRetryHandler.postDelayed(
-                                LichessApi.this::event, eventRetryDelay.afterFailure());
+                                LichessApi.this::event, eventRetryDelay.afterFailure(httpStatus));
                         if (apiListener != null && !success) {
-                            apiListener.onEventStreamFailed();
+                            apiListener.onEventStreamFailed(httpStatus);
                         }
                     }
                 });
@@ -759,7 +768,8 @@ public class LichessApi extends GameApi {
                     public void onError(JsonObject e) {
                         Log.d(TAG, "playing " + e);
                         if (apiListener != null) {
-                            apiListener.onConnectionError();
+                            apiListener.onConnectionError(
+                                    e.has("httpStatus") ? e.get("httpStatus").getAsInt() : 0);
                         }
                     }
                 });
@@ -2322,6 +2332,43 @@ public class LichessApi extends GameApi {
         return user;
     }
 
+    /** Lichess refused a request of this account; signs out only if it also refuses the login. */
+    private void checkLogin() {
+        if (destroyed
+                || user == null
+                || authenticationRequest != null
+                || !loginCheckLimit.tryStart(SystemClock.elapsedRealtime())) {
+            return;
+        }
+        final Object request = new Object();
+        loginCheckRequest = request;
+        auth.authenticateWithToken(
+                new OAuth2AuthCodePKCE.Callback<String, Exception>() {
+                    @Override
+                    public void onSuccess(String result) {}
+
+                    @Override
+                    public void onError(Exception e) {
+                        if (destroyed
+                                || user == null
+                                || loginCheckRequest != request
+                                || authenticationRequest != null
+                                || e instanceof Auth.UnreachableException) {
+                            return;
+                        }
+                        loginEnded = true;
+                        onAuthenticate(null);
+                    }
+                });
+    }
+
+    /** Returns once whether Lichess ended the login while the account was in use. */
+    boolean consumeLoginEnded() {
+        boolean ended = loginEnded;
+        loginEnded = false;
+        return ended;
+    }
+
     private void onAuthenticationFailed(Exception error) {
         if (!(error instanceof Auth.UnreachableException)) {
             onAuthenticate(null);
@@ -2362,7 +2409,10 @@ public class LichessApi extends GameApi {
             endAccountSession();
         }
         user = result;
+        loginCheckRequest = null;
         if (user != null) {
+            loginEnded = false;
+            loginCheckLimit.reset();
             if (outgoingChallenges == null || !outgoingChallenges.account.equalsIgnoreCase(user)) {
                 outgoingChallenges = new OutgoingChallenges(user, auth.savedChallengeIds(user));
                 checkingChallenges = false;

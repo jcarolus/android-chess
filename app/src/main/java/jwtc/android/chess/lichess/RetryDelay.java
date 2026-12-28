@@ -11,7 +11,13 @@ final class RetryDelay {
 
     private long next = MIN_MS;
 
-    long afterFailure() {
+    /**
+     * @param httpStatus the answer of Lichess, or 0 if there was none
+     */
+    long afterFailure(int httpStatus) {
+        if (httpStatus == 429) {
+            next = MAX_MS;
+        }
         long delay = next;
         next = Math.min(next * 2, MAX_MS);
         return delay;
