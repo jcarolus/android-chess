@@ -94,6 +94,7 @@
 
                 <TextView
                     android:text="@string/msg_setup_castle_white"
+                    android:importantForAccessibility="no"
                     style="@style/MyLabelTextStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
@@ -118,6 +119,7 @@
 
                 <TextView
                     android:text="@string/msg_setup_castle_black"
+                    android:importantForAccessibility="no"
                     style="@style/MyLabelTextStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />

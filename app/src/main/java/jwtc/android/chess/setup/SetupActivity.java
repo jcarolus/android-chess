@@ -68,6 +68,12 @@ public class SetupActivity extends ChessBoardActivity {
         checkWhiteCastleLong = findViewById(R.id.CheckBoxSetupWhiteCastleLong);
         checkBlackCastleShort = findViewById(R.id.CheckBoxSetupBlackCastleShort);
         checkBlackCastleLong = findViewById(R.id.CheckBoxSetupBlackCastleLong);
+        describeCastling(
+                checkWhiteCastleShort, R.string.piece_white, R.string.tts_move_castle_short);
+        describeCastling(checkWhiteCastleLong, R.string.piece_white, R.string.tts_move_castle_long);
+        describeCastling(
+                checkBlackCastleShort, R.string.piece_black, R.string.tts_move_castle_short);
+        describeCastling(checkBlackCastleLong, R.string.piece_black, R.string.tts_move_castle_long);
 
         spinnerEPFile = findViewById(R.id.SpinnerOptionsEnPassant);
         spinnerEPFile.setItems(getResources().getStringArray(R.array.field_files));
@@ -117,6 +123,11 @@ public class SetupActivity extends ChessBoardActivity {
                 null,
                 null);
         buildPieces();
+    }
+
+    /** Screen readers hear the color and the side; the text only shows the notation. */
+    private void describeCastling(CheckBox checkBox, int color, int side) {
+        checkBox.setContentDescription(getString(color) + ", " + getString(side));
     }
 
     @Override
