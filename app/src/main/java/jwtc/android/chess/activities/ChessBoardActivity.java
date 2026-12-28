@@ -1996,7 +1996,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         if (dpadPos == -1) {
             return false;
         }
-        if (dpadPos < 55) {
+        if (dpadPos < 56) {
             dpadPos += 8;
             updateSelectedSquares();
             return true;

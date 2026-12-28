@@ -752,12 +752,12 @@ public class SetupActivity extends ChessBoardActivity {
                 }
                 return false;
             case KeyEvent.KEYCODE_DPAD_RIGHT:
-                if (color == BoardConstants.WHITE && dpadPosWhitePieces < 5) {
+                if (color == BoardConstants.WHITE && dpadPosWhitePieces < BoardConstants.QUEEN) {
                     dpadPosWhitePieces++;
                     updateSelectedSquares();
                     return true;
                 }
-                if (color == BoardConstants.BLACK && dpadPosBlackPieces < 5) {
+                if (color == BoardConstants.BLACK && dpadPosBlackPieces < BoardConstants.QUEEN) {
                     dpadPosBlackPieces++;
                     updateSelectedSquares();
                     return true;
