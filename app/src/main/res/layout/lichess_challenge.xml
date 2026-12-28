@@ -257,24 +257,11 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <CheckBox
+                    android:id="@+id/CheckBoxSeekRated"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:text="@string/lichess_create_challenge_rated"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="2"
-                        style="@style/MyHeaderTextStyle" />
-
-                    <CheckBox
-                        android:id="@+id/CheckBoxSeekRated"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="4" />
-                </LinearLayout>
+                    android:text="@string/lichess_create_challenge_rated" />
             </LinearLayout>
         </FrameLayout>
 

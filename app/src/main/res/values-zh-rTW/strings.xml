@@ -643,6 +643,7 @@
     <string name="practice_completed_collection">你已完成所有棋題！</string>
     <string name="import_start_failed">無法開始匯入。</string>
     <string name="import_failed">匯入失敗。</string>
+    <string name="import_finished">匯入完成。</string>
     <string name="engine_uninstalled">已解除安裝引擎 %1$s</string>
     <string name="engine_not_installed">尚未安裝引擎</string>
     <string name="opening_database_uninstalled">已移除資料庫 %1$s</string>

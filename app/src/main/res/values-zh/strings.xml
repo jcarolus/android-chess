@@ -644,6 +644,7 @@
     <string name="practice_completed_collection">你已完成所有习题！</string>
     <string name="import_start_failed">无法开始导入。</string>
     <string name="import_failed">导入失败。</string>
+    <string name="import_finished">导入完成。</string>
     <string name="import_duplicates_skipped">已跳过重复项</string>
     <string name="engine_uninstalled">已卸载引擎 %1$s</string>
     <string name="engine_not_installed">未安装引擎</string>

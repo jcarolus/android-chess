@@ -644,6 +644,7 @@
     <string name="practice_completed_collection">Вы завершили все задачи!</string>
     <string name="import_start_failed">Не удалось начать импорт.</string>
     <string name="import_failed">Ошибка импорта.</string>
+    <string name="import_finished">Импорт завершён.</string>
     <string name="import_duplicates_skipped">Дубликаты пропущены</string>
     <string name="engine_uninstalled">Движок %1$s удалён</string>
     <string name="engine_not_installed">Нет установленных движков</string>

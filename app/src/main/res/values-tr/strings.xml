@@ -644,6 +644,7 @@
     <string name="practice_completed_collection">Tüm problemleri tamamladınız!</string>
     <string name="import_start_failed">İçe aktarma başlatılamadı.</string>
     <string name="import_failed">İçe aktarma başarısız oldu.</string>
+    <string name="import_finished">İçe aktarma tamamlandı.</string>
     <string name="import_duplicates_skipped">Yinelenenler atlandı</string>
     <string name="engine_uninstalled">%1$s motoru kaldırıldı</string>
     <string name="engine_not_installed">Yüklü motor yok</string>

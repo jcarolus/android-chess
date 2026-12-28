@@ -651,6 +651,7 @@
     <string name="practice_completed_collection">لقد أكملت جميع الألغاز!</string>
     <string name="import_start_failed">تعذّر بدء الاستيراد.</string>
     <string name="import_failed">فشل الاستيراد.</string>
+    <string name="import_finished">اكتمل الاستيراد.</string>
     <string name="import_duplicates_skipped">تم تخطي العناصر المكررة</string>
     <string name="engine_uninstalled">تم إلغاء تثبيت المحرك %1$s</string>
     <string name="engine_not_installed">لا يوجد محرك مثبت</string>

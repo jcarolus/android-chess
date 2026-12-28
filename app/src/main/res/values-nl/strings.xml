@@ -639,6 +639,7 @@
     <string name="practice_completed_collection">Je hebt alle puzzels opgelost!</string>
     <string name="import_start_failed">De import kon niet worden gestart.</string>
     <string name="import_failed">De import is mislukt.</string>
+    <string name="import_finished">De import is voltooid.</string>
     <string name="engine_uninstalled">Engine %1$s is verwijderd</string>
     <string name="engine_not_installed">Er is geen engine geïnstalleerd</string>
     <string name="opening_database_uninstalled">Database %1$s is verwijderd</string>

@@ -16,6 +16,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.ViewCompat;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.BaseActivity;
@@ -42,8 +43,6 @@ public class ImportActivity extends BaseActivity implements ImportListener {
     private EditText rangeFrom, rangeUntil;
     private boolean selectingRange;
     private String fromDraft, untilDraft;
-
-    protected boolean _processing;
 
     private final String TAG = "ImportActivity";
 
@@ -73,8 +72,6 @@ public class ImportActivity extends BaseActivity implements ImportListener {
         setContentView(R.layout.doimport);
 
         ActivityHelper.fixPaddings(this, findViewById(R.id.root_layout));
-
-        _processing = false;
 
         _tvWork = findViewById(R.id.TextViewDoImport);
         _tvWorkCnt = findViewById(R.id.TextViewDoImportCnt);
@@ -106,6 +103,11 @@ public class ImportActivity extends BaseActivity implements ImportListener {
                         || _mode == ImportService.IMPORT_STUDIES;
         findViewById(R.id.ImportDuplicatesRow)
                 .setVisibility(tracksDuplicates ? View.VISIBLE : View.GONE);
+        for (TextView count : new TextView[] {_tvWorkCnt, _tvWorkCntFail, _tvWorkCntDuplicates}) {
+            // Reads the label and its count as one item.
+            ViewCompat.setScreenReaderFocusable((View) count.getParent(), true);
+        }
+        showImporting();
     }
 
     @Override
@@ -178,36 +180,49 @@ public class ImportActivity extends BaseActivity implements ImportListener {
         super.onPause();
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
+    private void showImporting() {
+        _tvWork.setContentDescription(null);
+        switch (_mode) {
+            case ImportService.IMPORT_GAMES:
+                _tvWork.setText(R.string.importing_games);
+                break;
+            case ImportService.IMPORT_PUZZLES:
+                _tvWork.setText(R.string.importing_puzzles);
+                break;
+            case ImportService.IMPORT_PRACTICE:
+                _tvWork.setText(R.string.importing_practice_positions);
+                break;
+            case ImportService.IMPORT_STUDIES:
+                _tvWork.setText(R.string.importing_studies);
+                break;
+            case ImportService.IMPORT_OPENINGS:
+                _tvWork.setText(R.string.importing_openings);
+                break;
+        }
+    }
 
-        if (_processing == false) {
-            _intent = getIntent();
+    /** Shows how the import ended; screen readers also hear the counts, which update silently. */
+    private void showResult(int messageId) {
+        _progress.setVisibility(View.INVISIBLE);
+        String message = getString(messageId);
+        StringBuilder spoken = new StringBuilder(message);
+        appendCount(spoken, getString(R.string.import_added), _tvWorkCnt);
+        appendCount(
+                spoken,
+                ((TextView) findViewById(R.id.ImportFailedLabel)).getText(),
+                _tvWorkCntFail);
+        if (findViewById(R.id.ImportDuplicatesRow).getVisibility() == View.VISIBLE) {
+            appendCount(
+                    spoken, getString(R.string.import_duplicates_skipped), _tvWorkCntDuplicates);
+        }
+        _tvWork.setContentDescription(spoken);
+        _tvWork.setText(message);
+        findViewById(R.id.ButtonClose).setVisibility(View.VISIBLE);
+    }
 
-            Bundle extras = _intent.getExtras();
-            if (extras != null) {
-                _mode = extras.getInt("mode");
-            } else {
-                _mode = ImportService.IMPORT_GAMES;
-            }
-            switch (_mode) {
-                case ImportService.IMPORT_GAMES:
-                    _tvWork.setText(R.string.importing_games);
-                    break;
-                case ImportService.IMPORT_PUZZLES:
-                    _tvWork.setText(R.string.importing_puzzles);
-                    break;
-                case ImportService.IMPORT_PRACTICE:
-                    _tvWork.setText(R.string.importing_practice_positions);
-                    break;
-                case ImportService.IMPORT_STUDIES:
-                    _tvWork.setText(R.string.importing_studies);
-                    break;
-                case ImportService.IMPORT_OPENINGS:
-                    _tvWork.setText(R.string.importing_openings);
-                    break;
-            }
+    private static void appendCount(StringBuilder spoken, CharSequence label, TextView count) {
+        if (count.length() > 0) {
+            spoken.append(" ").append(label).append(": ").append(count.getText()).append(".");
         }
     }
 
@@ -219,6 +234,7 @@ public class ImportActivity extends BaseActivity implements ImportListener {
 
     @Override
     public void OnImportStarted(int mode) {
+        showImporting();
         _tvWorkCntDuplicates.setText(String.valueOf(0));
         _progress.setVisibility(View.VISIBLE);
         findViewById(R.id.ButtonClose).setVisibility(View.GONE);
@@ -233,9 +249,8 @@ public class ImportActivity extends BaseActivity implements ImportListener {
 
     @Override
     public void OnImportFinished(int mode) {
-        _progress.setVisibility(View.INVISIBLE);
         setResult(RESULT_OK);
-        findViewById(R.id.ButtonClose).setVisibility(View.VISIBLE);
+        showResult(R.string.import_finished);
     }
 
     @Override
@@ -245,9 +260,7 @@ public class ImportActivity extends BaseActivity implements ImportListener {
 
     @Override
     public void OnImportFatalError(int mode) {
-        _progress.setVisibility(View.INVISIBLE);
-        _tvWorkCnt.setText(R.string.import_failed);
-        findViewById(R.id.ButtonClose).setVisibility(View.VISIBLE);
+        showResult(R.string.import_failed);
     }
 
     @Override

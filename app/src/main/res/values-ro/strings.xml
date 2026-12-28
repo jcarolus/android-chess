@@ -644,6 +644,7 @@
     <string name="practice_completed_collection">Ai terminat toate problemele!</string>
     <string name="import_start_failed">Importul nu a putut fi pornit.</string>
     <string name="import_failed">Import eșuat.</string>
+    <string name="import_finished">Import finalizat.</string>
     <string name="import_duplicates_skipped">Duplicate omise</string>
     <string name="engine_uninstalled">Motorul %1$s a fost dezinstalat</string>
     <string name="engine_not_installed">Niciun motor instalat</string>
