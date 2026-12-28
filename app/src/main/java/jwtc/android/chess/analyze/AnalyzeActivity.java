@@ -192,7 +192,10 @@ public class AnalyzeActivity extends ChessBoardActivity {
                 (button, checked) -> {
                     practiceMode = isStudy() && checked;
                     if (isStudy()) {
-                        getPrefs().edit().putBoolean(PREF_STUDY_PRACTICE_MODE, practiceMode).apply();
+                        getPrefs()
+                                .edit()
+                                .putBoolean(PREF_STUDY_PRACTICE_MODE, practiceMode)
+                                .apply();
                     }
                     updatePracticeMode();
                 });
@@ -271,6 +274,10 @@ public class AnalyzeActivity extends ChessBoardActivity {
                                 items.remove(getString(R.string.menu_truncate_line));
                             }
                             if (gameApi.hasPendingDuckMove()
+                                    || gameApi.getCurrentVariationRoot() == null) {
+                                items.remove(getString(R.string.menu_remove_variation));
+                            }
+                            if (gameApi.hasPendingDuckMove()
                                     || gameApi.getCurrentNode() == gameApi.getRootNode()) {
                                 items.remove(getString(R.string.menu_use_position_as_start));
                             }
@@ -342,6 +349,8 @@ public class AnalyzeActivity extends ChessBoardActivity {
             copyGameToClipboard();
         } else if (getString(R.string.menu_truncate_line).equals(item)) {
             confirmTruncateLine();
+        } else if (getString(R.string.menu_remove_variation).equals(item)) {
+            confirmRemoveVariation();
         } else if (getString(R.string.menu_use_position_as_start).equals(item)) {
             confirmUsePositionAsStart();
         }
@@ -396,6 +405,33 @@ public class AnalyzeActivity extends ChessBoardActivity {
                 getString(R.string.button_cancel),
                 () -> truncateLine(continuation),
                 null);
+    }
+
+    private void confirmRemoveVariation() {
+        Node variation = gameApi.getCurrentVariationRoot();
+        if (variation == null || gameApi.hasPendingDuckMove()) {
+            return;
+        }
+        PGNEntry entry = variation.getEntry();
+        String move =
+                gameApi.getMoveNumber(variation)
+                        + " "
+                        + getMoveDescription(false, entry.sMove, entry.move);
+        openConfirmDialog(
+                getString(R.string.remove_variation_confirm, move, gameApi.countMoves(variation)),
+                getString(R.string.button_remove),
+                getString(R.string.button_cancel),
+                () -> removeVariation(variation),
+                null);
+    }
+
+    private void removeVariation(Node variation) {
+        if (gameApi.hasPendingDuckMove() || gameApi.getCurrentVariationRoot() != variation) {
+            return;
+        }
+        dismissReport();
+        navigationLine = new ArrayList<>();
+        gameApi.deleteVariation(variation);
     }
 
     private void truncateLine(Node continuation) {

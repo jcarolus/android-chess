@@ -272,6 +272,79 @@ public class GameTreeTest {
     }
 
     @Test
+    public void mainLinePositionsHaveNoVariationRoot() {
+        Node e4 = add(tree.getRoot(), "e4", 1);
+        Node e5 = add(e4, "e5", 2);
+        add(e4, "c5", 3);
+
+        assertNull(tree.variationRoot(tree.getRoot()));
+        assertNull(tree.variationRoot(e4));
+        assertNull(tree.variationRoot(e5));
+    }
+
+    @Test
+    public void variationRootIncludesItsFirstMoveAndEndpoint() {
+        add(tree.getRoot(), "e4", 1);
+        Node d4 = add(tree.getRoot(), "d4", 2);
+        Node d5 = add(d4, "d5", 3);
+        Node c4 = add(d5, "c4", 4);
+
+        assertSame(d4, tree.variationRoot(d4));
+        assertSame(d4, tree.variationRoot(d5));
+        assertSame(d4, tree.variationRoot(c4));
+    }
+
+    @Test
+    public void removingInnermostVariationPreservesItsParentAndSiblings() {
+        Node e4 = add(tree.getRoot(), "e4", 1);
+        Node e5 = add(e4, "e5", 2);
+        Node c5 = add(e4, "c5", 3);
+        Node c6 = add(e4, "c6", 4);
+        Node nf3 = add(c5, "Nf3", 5);
+        Node nc3 = add(c5, "Nc3", 6);
+        Node d6 = add(nc3, "d6", 7);
+        Node nc6 = add(nc3, "Nc6", 8);
+        Node f4 = add(c5, "f4", 9);
+        tree.setAnnotation(c5, "Sicilian");
+        tree.addNag(nf3, 1);
+
+        Node variation = tree.variationRoot(d6);
+        assertSame(nc3, variation);
+        assertSame(nc3, tree.variationRoot(nc3));
+        assertSame(c5, tree.variationRoot(variation.getParent()));
+        assertEquals(3, tree.countMoves(variation));
+        assertTrue(tree.deleteVariation(variation));
+
+        assertFalse(tree.contains(nc3));
+        assertFalse(tree.contains(d6));
+        assertFalse(tree.contains(nc6));
+        assertTrue(tree.contains(e5));
+        assertTrue(tree.contains(c6));
+        assertTrue(tree.contains(nf3));
+        assertTrue(tree.contains(f4));
+        assertEquals("1. e4 e5 ( c5 {Sicilian} 2. Nf3 $1 ( 2. f4 ) ) ( c6 )", tree.exportMoves());
+
+        assertTrue(tree.deleteVariation(tree.variationRoot(nf3)));
+        assertNull(tree.variationRoot(e4));
+        assertEquals("1. e4 e5 ( c6 )", tree.exportMoves());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsVariationLookupOnDeletedNodes() {
+        add(tree.getRoot(), "e4", 1);
+        Node d4 = add(tree.getRoot(), "d4", 2);
+        Node d5 = add(d4, "d5", 3);
+        tree.deleteVariation(d4);
+        tree.variationRoot(d5);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsVariationLookupOnForeignNodes() {
+        GameTree other = new GameTree(START, 0, 0);
+        tree.variationRoot(other.getRoot());
+    }
+
+    @Test
     public void deletingTheMainContinuationIsRefused() {
         Node e4 = add(tree.getRoot(), "e4", 1);
         assertFalse(tree.deleteVariation(e4));
