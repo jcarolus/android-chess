@@ -1241,17 +1241,8 @@ public class LichessGameActivity extends ChessBoardActivity
         int myTurn = lichessApi.getMyTurn();
         int turn = lichessApi.getTurn();
         boolean isMyTurn = myTurn == turn;
-        imageTurnOpp.setImageResource(
-                isMyTurn
-                        ? R.drawable.turnempty
-                        : turn == BoardConstants.BLACK
-                                ? R.drawable.turnblack
-                                : R.drawable.turnwhite);
-
-        imageTurnMe.setImageResource(
-                isMyTurn
-                        ? turn == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnwhite
-                        : R.drawable.turnempty);
+        showTurn(imageTurnOpp, turn, !isMyTurn);
+        showTurn(imageTurnMe, turn, isMyTurn);
 
         chessBoardView.setRotated(myTurn == BoardConstants.BLACK);
     }

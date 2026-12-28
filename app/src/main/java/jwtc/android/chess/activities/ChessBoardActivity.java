@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.ImageView;
 import android.widget.TextView;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import java.util.ArrayList;
@@ -1514,6 +1515,22 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
                     useLongMoveFormat);
         }
         return "";
+    }
+
+    /** Shows the side to move; the empty dot of the other side stays silent for screen readers. */
+    protected void showTurn(ImageView indicator, int color, boolean onTurn) {
+        boolean white = color == BoardConstants.WHITE;
+        indicator.setImageResource(
+                !onTurn
+                        ? R.drawable.turnempty
+                        : white ? R.drawable.turnwhite : R.drawable.turnblack);
+        indicator.setContentDescription(
+                onTurn
+                        ? getString(
+                                white
+                                        ? R.string.analysis_white_to_move
+                                        : R.string.analysis_black_to_move)
+                        : null);
     }
 
     protected String getLastMoveDescription(boolean forTTS) {

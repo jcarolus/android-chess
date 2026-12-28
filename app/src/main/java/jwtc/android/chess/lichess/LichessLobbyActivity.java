@@ -482,6 +482,13 @@ public class LichessLobbyActivity extends LichessBaseActivity
         for (int i = 0; i < games.size(); i++) {
             Game game = games.get(i);
             View row = adapterGames.getView(i, null, gamesContainer);
+            boolean whiteToMove = game.color.equals("white") == game.isMyTurn;
+            row.findViewById(whiteToMove ? R.id.image_turn_white : R.id.image_turn_black)
+                    .setContentDescription(
+                            getString(
+                                    whiteToMove
+                                            ? R.string.analysis_white_to_move
+                                            : R.string.analysis_black_to_move));
             row.setLayoutParams(
                     new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.MATCH_PARENT,

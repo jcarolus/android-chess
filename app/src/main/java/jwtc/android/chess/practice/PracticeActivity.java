@@ -442,8 +442,7 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         }
         textViewSolution.setText("");
 
-        imageTurn.setImageResource(
-                usersColor == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnwhite);
+        showTurn(imageTurn, usersColor, true);
 
         imgStatus.setImageResource(R.drawable.ic_check_none);
         updateMoveEntry();

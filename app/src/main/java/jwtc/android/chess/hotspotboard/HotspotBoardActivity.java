@@ -1149,13 +1149,8 @@ public class HotspotBoardActivity extends ChessBoardActivity {
 
     protected void updateTurnSwitchers() {
         final int currentTurn = gameApi.getTurn();
-        boolean amIWhite = ((HotspotBoardApi) gameApi).isPlayingAsWhite();
-
-        imageTurnWhite.setImageResource(
-                currentTurn == BoardConstants.WHITE ? R.drawable.turnwhite : R.drawable.turnempty);
-
-        imageTurnBlack.setImageResource(
-                currentTurn == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnempty);
+        showTurn(imageTurnWhite, BoardConstants.WHITE, currentTurn == BoardConstants.WHITE);
+        showTurn(imageTurnBlack, BoardConstants.BLACK, currentTurn == BoardConstants.BLACK);
     }
 
     private void showGameResult(String title, String message) {

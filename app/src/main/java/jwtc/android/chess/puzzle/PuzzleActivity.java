@@ -231,8 +231,7 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
         imgStatus.setImageResource(R.drawable.ic_check_none);
         butShow.setEnabled(true);
 
-        imageTurn.setImageResource(
-                usersColor == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnwhite);
+        showTurn(imageTurn, usersColor, true);
 
         String sWhite = gameApi.getWhite();
         if (sWhite == null) {
