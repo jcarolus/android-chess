@@ -483,7 +483,8 @@ pub unsafe extern "C" fn rust_board_replay_san(
     }));
     report(output, result);
 }
-/// The legal moves from a snapshot, space-separated in `moves`.
+/// The legal moves from a snapshot, space-separated in `moves`. Duck chess gives each piece move
+/// once, with one legal placement: all placements together can exceed the buffer.
 ///
 /// # Safety
 /// All strings must be NUL-terminated and live for the call; `out` must be writable.
@@ -502,8 +503,11 @@ pub unsafe extern "C" fn rust_board_legal_moves(
     *output = default_board_result();
     let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), Error> {
         let position = rebuild(variant, fen, history, count)?;
-        let moves = position
-            .legal_moves()
+        let piece_move = |m: &CoordinateMove| m.as_str().split('@').next().map(str::to_owned);
+        let mut legal = position.legal_moves();
+        // The placements of one piece move are adjacent.
+        legal.dedup_by_key(|m| piece_move(m));
+        let moves = legal
             .iter()
             .map(CoordinateMove::as_str)
             .collect::<Vec<_>>()
@@ -902,6 +906,29 @@ mod tests {
         assert_eq!(whole.game_state, 6);
         assert_eq!(windowed.game_state, whole.game_state);
         assert_eq!(windowed.repetition_count, whole.repetition_count);
+    }
+    #[test]
+    fn duck_legal_moves_give_each_piece_move_one_placement() {
+        let fen = c("Q6k/8/8/3Q4/8/2Q5/8/K6R w - - 0 1");
+        let out = with_history(&[], |h, n, out| unsafe {
+            rust_board_legal_moves(2, fen.as_ptr(), h, n, out)
+        });
+        assert_eq!(text_of(&out.error), "");
+        let position = Position::from_fen(Variant::Duck, fen.to_str().unwrap()).unwrap();
+        let expected: Vec<String> = position
+            .legal_piece_moves_with_san()
+            .iter()
+            .map(|(m, _)| m.as_str().to_string())
+            .collect();
+        let moves = text_of(&out.moves);
+        let piece_moves: Vec<&str> = moves
+            .split(' ')
+            .map(|m| m.split('@').next().unwrap())
+            .collect();
+        assert_eq!(piece_moves, expected);
+        for m in moves.split(' ') {
+            position.clone().apply(m).unwrap();
+        }
     }
     /// A game of `plies` moves, always taking the move at a rotating index of the legal list.
     fn game(plies: usize) -> Vec<String> {

@@ -40,6 +40,22 @@ fn attacks_and_adjacent_kings_do_not_restrict_duck_moves() {
 }
 
 #[test]
+fn a_captured_king_takes_its_castling_rights_with_it() {
+    for (fen, mv) in [
+        ("4k2r/8/8/8/8/8/4Q3/4K3 w k - 0 1", "e2e8"),
+        ("r3k2r/8/8/8/8/8/4Q3/4K3 w kq - 0 1", "e2e8"),
+        ("4k3/4q3/8/8/8/8/8/R3K2R b KQ - 0 1", "e7e1"),
+    ] {
+        let mut p = position(fen);
+        p.apply(mv).unwrap();
+        assert_eq!(p.game_state(), GameState::Mate);
+        let reloaded = Position::from_fen(Variant::Duck, &p.fen()).unwrap();
+        assert_eq!(reloaded.fen(), p.fen());
+        assert_eq!(reloaded.hash_key(), p.hash_key());
+    }
+}
+
+#[test]
 fn duck_is_an_uncapturable_blocker_for_every_piece() {
     for (fen, illegal, legal) in [
         (

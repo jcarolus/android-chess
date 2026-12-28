@@ -1018,6 +1018,10 @@ impl Position {
             };
             if let Some(captured) = self.piece(t ^ 1, target) {
                 n.key ^= piece_key(t ^ 1, captured, target);
+                // A Duck chess king can be captured, and its castling rights go with it.
+                if captured == KING {
+                    n.castling[t ^ 1] |= 4;
+                }
             }
             for b in &mut n.pieces[t ^ 1] {
                 *b &= !bit(target);
