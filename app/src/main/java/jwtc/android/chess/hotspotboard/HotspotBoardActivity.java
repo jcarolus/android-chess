@@ -686,10 +686,24 @@ public class HotspotBoardActivity extends ChessBoardActivity {
     }
 
     private void updateStatus(String status) {
-        textStatus.setText(status);
-        textStatus.setVisibility(View.VISIBLE);
-        statusHandler.removeCallbacksAndMessages(null);
+        showStatus(status);
         statusHandler.postDelayed(() -> textStatus.setVisibility(View.INVISIBLE), 3000);
+    }
+
+    /** Announces a new message once, after the speech about the moves. */
+    private void showStatus(String status) {
+        statusHandler.removeCallbacksAndMessages(null);
+        if (textStatus.getVisibility() == View.VISIBLE
+                && status.contentEquals(textStatus.getText())) {
+            return;
+        }
+        textStatus.setAccessibilityLiveRegion(
+                textToSpeech.isEnabled()
+                        ? View.ACCESSIBILITY_LIVE_REGION_NONE
+                        : View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        textStatus.setVisibility(View.VISIBLE);
+        textStatus.setText(status);
+        textToSpeech.queueSpeech(status);
     }
 
     private void updateConnectedState(boolean isConnected) {
@@ -988,9 +1002,7 @@ public class HotspotBoardActivity extends ChessBoardActivity {
         updateMoveEntry();
         boolean effectiveObserving = observing || isObservingSessionRestored();
         if (effectiveObserving) {
-            statusHandler.removeCallbacksAndMessages(null);
-            textStatus.setText(R.string.hotspot_status_observing);
-            textStatus.setVisibility(View.VISIBLE);
+            showStatus(getString(R.string.hotspot_status_observing));
             updateGameButtonsVisibility(false);
             updateNewGameButtonVisibility(false);
         } else if (textStatus.getVisibility() == View.VISIBLE

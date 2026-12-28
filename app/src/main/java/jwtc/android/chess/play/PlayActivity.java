@@ -1218,7 +1218,9 @@ public class PlayActivity extends ChessBoardActivity
         // (stretchColumns="0"), so removing it collapses the row and drags the
         // menu button in from the right edge. It costs no height either way, the
         // row is already as tall as the buttons.
-        textViewLastMove.setVisibility(minimal ? View.INVISIBLE : View.VISIBLE);
+        // Screen readers announce the moves from this view, and skip it while it is invisible.
+        textViewLastMove.setVisibility(
+                minimal && !isScreenReaderOn() ? View.INVISIBLE : View.VISIBLE);
         requestBoardLayoutSizingUpdate();
     }
 
