@@ -419,6 +419,7 @@ public class LichessSwissActivity extends LichessBaseActivity
     }
 
     private void openTeamDetail(Team team) {
+        cancelSwissDetail();
         currentTeam = team;
         textViewSwissTeamName.setText(team.name != null ? team.name : team.id);
         textViewSwissListStatus.setText("");
@@ -551,7 +552,15 @@ public class LichessSwissActivity extends LichessBaseActivity
         return getString(label, dateFormat.format(start) + " " + timeFormat.format(start));
     }
 
+    private void cancelSwissDetail() {
+        progressBarSwissStandings.setVisibility(View.GONE);
+        if (lichessApi != null) {
+            lichessApi.cancelSwissDetail();
+        }
+    }
+
     private boolean swissBack() {
+        cancelSwissDetail();
         int child = viewAnimatorSwiss.getDisplayedChild();
         if (child == VIEW_SWISS_DETAIL) {
             viewAnimatorSwiss.setDisplayedChild(VIEW_SWISS_LIST);
@@ -790,6 +799,11 @@ public class LichessSwissActivity extends LichessBaseActivity
 
     private void onSwissEntryChanged(String id, int message) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        if (viewAnimatorSwiss.getDisplayedChild() != VIEW_SWISS_DETAIL
+                || currentSwiss == null
+                || !id.equals(currentSwiss.id)) {
+            return;
+        }
         swissDetailRefresh = true;
         progressBarSwissStandings.setVisibility(View.VISIBLE);
         lichessApi.fetchSwissDetail(id);

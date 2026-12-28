@@ -471,6 +471,7 @@ public class LichessApi extends GameApi {
     // Identifies the puzzle request whose response may still replace the board. This includes a
     // request for the next puzzle that waits until the result of this one has been sent.
     private Object puzzleRequest;
+    private Object swissDetailRequest;
     private final Handler puzzleHandler = new Handler(Looper.getMainLooper());
     private String user;
     private boolean destroyed;
@@ -1686,12 +1687,18 @@ public class LichessApi extends GameApi {
                 });
     }
 
+    /** Only the last tournament asked for is reported; an earlier one may answer later. */
     public void fetchSwissDetail(String id) {
+        final Object request = new Object();
+        swissDetailRequest = request;
         this.auth.swissInfo(
                 id,
                 new OAuth2AuthCodePKCE.Callback<JsonObject, JsonObject>() {
                     @Override
                     public void onSuccess(JsonObject result) {
+                        if (swissDetailRequest != request) {
+                            return;
+                        }
                         final SwissTournament tournament =
                                 (new Gson()).fromJson(result, SwissTournament.class);
                         final List<SwissStanding> standings = new ArrayList<>();
@@ -1707,6 +1714,10 @@ public class LichessApi extends GameApi {
 
                                     @Override
                                     public void onClose(boolean success) {
+                                        if (swissDetailRequest != request) {
+                                            return;
+                                        }
+                                        swissDetailRequest = null;
                                         if (apiListener == null) {
                                             return;
                                         }
@@ -1722,11 +1733,20 @@ public class LichessApi extends GameApi {
                     @Override
                     public void onError(JsonObject e) {
                         Log.d(TAG, "fetchSwissDetail onError " + e);
+                        if (swissDetailRequest != request) {
+                            return;
+                        }
+                        swissDetailRequest = null;
                         if (apiListener != null) {
                             apiListener.onSwissDetailFailed(errorMessage(e));
                         }
                     }
                 });
+    }
+
+    /** The user no longer waits for the tournament asked for last. */
+    public void cancelSwissDetail() {
+        swissDetailRequest = null;
     }
 
     public void createSwiss(
