@@ -43,6 +43,7 @@ import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.helpers.Utils;
+import jwtc.android.chess.play.ClockPrefs;
 import jwtc.android.chess.play.MoveItem;
 import jwtc.android.chess.play.MoveItemAdapter;
 import jwtc.android.chess.play.PlayActivity;
@@ -726,6 +727,9 @@ public class GamesListActivity extends ChessBoardActivity {
 
         Log.d(TAG, "openGame " + id);
         SharedPreferences.Editor editor = getPrefs().edit();
+        if (id != getPrefs().getLong("game_id", 0)) {
+            ClockPrefs.clear(editor);
+        }
         editor.putLong("game_id", id);
         editor.putBoolean("opponent", false);
         editor.commit();

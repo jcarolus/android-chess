@@ -342,6 +342,7 @@ public class PlayActivity extends ChessBoardActivity
                 imported = loadImport(gameApi, contents, isFen);
                 if (imported) {
                     lGameID = 0;
+                    clearClock();
                 } else {
                     doToast(getString(R.string.gameslist_load_failed));
                 }
@@ -400,6 +401,7 @@ public class PlayActivity extends ChessBoardActivity
         }
         SharedPreferences.Editor editor = this.getPrefs().edit();
         editor.putLong("game_id", 0);
+        ClockPrefs.clear(editor);
         editor.putInt("boardNum", 0);
         editor.putString("FEN", isFen ? contents : null);
         editor.putString("game_pgn", isFen ? null : contents);
@@ -1019,6 +1021,7 @@ public class PlayActivity extends ChessBoardActivity
                     String s = Clipboard.getStringFromClipboard(this);
                     if (loadImport(gameApi, s, false) || loadImport(gameApi, s, true)) {
                         lGameID = 0;
+                        clearClock();
                     } else {
                         doToast(getString(R.string.gameslist_load_failed));
                     }
@@ -1172,6 +1175,12 @@ public class PlayActivity extends ChessBoardActivity
             startTime = System.currentTimeMillis();
         }
         localClock.startClock(increment, whiteRemaining, blackRemaining, activePlayer, startTime);
+        updateClockViews();
+    }
+
+    /** Leaves the Game just opened without a Clock; {@link #onPause} stores that. */
+    private void clearClock() {
+        localClock.startClock(0, 0, 0, gameApi.getTurn(), 0);
         updateClockViews();
     }
 

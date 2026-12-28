@@ -152,6 +152,18 @@ public class LocalClockStateTest {
     }
 
     @Test
+    public void aClockSetAfterMovesWithoutOneRunsForThePlayerToMove() {
+        LocalClockState clock = new LocalClockState();
+        clock.start(0, 0, 0, WHITE, 0, false);
+        clock.completeTurn(1000);
+        assertEquals(BLACK, clock.activePlayer());
+
+        clock.start(0, 60000, 60000, clock.activePlayer(), 1000, true);
+        assertEquals(60000, clock.remaining(WHITE, 11000));
+        assertEquals(50000, clock.remaining(BLACK, 11000));
+    }
+
+    @Test
     public void aGameWithoutAClockHasNoFlagToFall() {
         LocalClockState clock = new LocalClockState();
         assertEquals(-1, clock.fallenFlag(1000));

@@ -11,6 +11,7 @@ import com.google.android.material.button.MaterialButton;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.play.ClockPrefs;
 import jwtc.android.chess.views.ChessSquareView;
 
 public class SetupRandomFischerActivity extends ChessBoardActivity {
@@ -140,6 +141,7 @@ public class SetupRandomFischerActivity extends ChessBoardActivity {
         editor.putString("game_pgn", null);
         editor.putInt("boardNum", 0);
         editor.putLong("game_id", 0);
+        ClockPrefs.restart(getPrefs(), editor);
 
         editor.putInt("randomFischerSeed", seekBar.getProgress());
 

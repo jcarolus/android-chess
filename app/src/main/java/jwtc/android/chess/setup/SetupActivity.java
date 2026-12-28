@@ -19,6 +19,7 @@ import jwtc.android.chess.analyze.AnalyzeActivity;
 import jwtc.android.chess.constants.Piece;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.MagnifyingDragShadowBuilder;
+import jwtc.android.chess.play.ClockPrefs;
 import jwtc.android.chess.views.ChessBoardView;
 import jwtc.android.chess.views.ChessPieceView;
 import jwtc.android.chess.views.ChessPiecesStackView;
@@ -692,6 +693,7 @@ public class SetupActivity extends ChessBoardActivity {
         editor.putString("game_pgn", null);
         editor.putInt("boardNum", 0);
         editor.putLong("game_id", 0);
+        ClockPrefs.restart(getPrefs(), editor);
         editor.commit();
 
         saved = true;

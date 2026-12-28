@@ -27,6 +27,11 @@ final class LocalClockState {
     }
 
     void completeTurn(long now) {
+        if (!configured) {
+            // Without a Clock, still follow the turn so one set later runs for the right player.
+            passTurn();
+            return;
+        }
         if (!running) {
             return;
         }
@@ -37,6 +42,10 @@ final class LocalClockState {
             return;
         }
         remaining[activePlayer] += increment;
+        passTurn();
+    }
+
+    private void passTurn() {
         activePlayer =
                 activePlayer == BoardConstants.WHITE ? BoardConstants.BLACK : BoardConstants.WHITE;
     }
