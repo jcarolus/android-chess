@@ -66,6 +66,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
         checkBoxEinkTheme = findViewById(R.id.CheckBoxEinkTheme);
         checkBoxReduceAnimations = findViewById(R.id.CheckBoxReduceAnimations);
         sliderSaturation = findViewById(R.id.SliderSaturation);
+        sliderSaturation.setLabelFormatter(value -> Math.round(value * 100) + "%");
         customColorControls = findViewById(R.id.CustomColorControls);
         buttonCustomDarkColor = findViewById(R.id.ButtonCustomDarkColor);
         buttonCustomLightColor = findViewById(R.id.ButtonCustomLightColor);

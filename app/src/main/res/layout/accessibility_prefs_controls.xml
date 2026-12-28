@@ -129,11 +129,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/pref_accessibility_drag_delay_desc"
-            android:labelFor="@id/SliderSpeechRate"
+            android:importantForAccessibility="no"
             android:layout_marginEnd="@dimen/preference_indent"
             android:layout_marginStart="@dimen/preference_indent"/>
         <com.google.android.material.slider.Slider
             android:id="@+id/SliderAccessibilityDragDelay"
+            android:contentDescription="@string/pref_accessibility_drag_delay_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:value="300"
@@ -152,12 +153,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/pref_accessibility_drag_last_move_delay_desc"
-            android:labelFor="@id/SliderAccessibilityDragLastMoveDelay"
+            android:importantForAccessibility="no"
             android:layout_marginEnd="@dimen/preference_indent"
             android:layout_marginStart="@dimen/preference_indent"/>
 
         <com.google.android.material.slider.Slider
             android:id="@+id/SliderAccessibilityDragLastMoveDelay"
+            android:contentDescription="@string/pref_accessibility_drag_last_move_delay_desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:value="1000"
