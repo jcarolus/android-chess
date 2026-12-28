@@ -9,16 +9,21 @@ import android.view.inputmethod.InputConnectionWrapper;
 import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.TextAttribute;
 import androidx.appcompat.widget.AppCompatEditText;
-import java.util.function.Consumer;
 import jwtc.android.chess.R;
 
 final class MoveEntryField extends AppCompatEditText {
-    private final Consumer<String> submit;
+    interface Submit {
+        void submit(String text, boolean typed);
+    }
+
+    private final Submit submit;
     private int inputGeneration;
     private int textRevision;
     private int focusRevision;
+    // Set by the first text that arrives as a whole, such as speech or handwriting.
+    private boolean dictated;
 
-    MoveEntryField(Context context, Consumer<String> submit) {
+    MoveEntryField(Context context, Submit submit) {
         super(context);
         this.submit = submit;
         setSingleLine();
@@ -31,7 +36,7 @@ final class MoveEntryField extends AppCompatEditText {
                             || (event != null
                                     && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
                                     && event.getAction() == KeyEvent.ACTION_DOWN)) {
-                        submit.accept(getText().toString());
+                        submit.submit(getText().toString(), !dictated);
                         return true;
                     }
                     return false;
@@ -42,6 +47,11 @@ final class MoveEntryField extends AppCompatEditText {
     protected void onTextChanged(CharSequence text, int start, int before, int after) {
         super.onTextChanged(text, start, before, after);
         textRevision++;
+        if (text.length() == 0) {
+            dictated = false;
+        } else if (after - before > 1) {
+            dictated = true;
+        }
     }
 
     @Override
@@ -148,7 +158,7 @@ final class MoveEntryField extends AppCompatEditText {
                                         && hasFocus()
                                         && hasWindowFocus()
                                         && value.contentEquals(getText())) {
-                                    submit.accept(value);
+                                    submit.submit(value, !dictated);
                                 }
                             });
                 }

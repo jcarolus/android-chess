@@ -6,6 +6,7 @@ import static org.junit.Assert.assertSame;
 
 import java.util.Arrays;
 import java.util.List;
+import jwtc.chess.MoveResolver.LeadingB;
 import jwtc.chess.MoveResolver.Resolution;
 import jwtc.chess.board.BoardConstants;
 import org.junit.Test;
@@ -136,9 +137,9 @@ public class MoveResolverTest {
     @Test
     public void spokenSanIgnoresCaseCapturesAndChecks() {
         List<LegalMove> moves = Arrays.asList(KNIGHT_G1_F3, PAWN_E4_D5);
-        assertSame(KNIGHT_G1_F3, MoveResolver.spokenSan(moves, "nf3").move);
-        assertSame(PAWN_E4_D5, MoveResolver.spokenSan(moves, "ed5").move);
-        assertSame(PAWN_E4_D5, MoveResolver.spokenSan(moves, "exd5").move);
+        assertSame(KNIGHT_G1_F3, MoveResolver.spokenSan(moves, "nf3", LeadingB.EITHER).move);
+        assertSame(PAWN_E4_D5, MoveResolver.spokenSan(moves, "ed5", LeadingB.EITHER).move);
+        assertSame(PAWN_E4_D5, MoveResolver.spokenSan(moves, "exd5", LeadingB.EITHER).move);
     }
 
     @Test
@@ -147,40 +148,91 @@ public class MoveResolverTest {
         LegalMove pawn = move(Move.makeMoveHit(sq("b3"), sq("c4")), "bxc4");
         assertEquals(
                 Resolution.Kind.NONE,
-                MoveResolver.spokenSan(Arrays.asList(bishop, pawn), "bxc4").kind);
+                MoveResolver.spokenSan(Arrays.asList(bishop, pawn), "bxc4", LeadingB.EITHER).kind);
+    }
+
+    @Test
+    public void spokenSanTellsABishopFromTheBFile() {
+        LegalMove bishop = move(Move.makeMoveHit(sq("f1"), sq("c4")), "Bxc4");
+        LegalMove pawn = move(Move.makeMoveHit(sq("b3"), sq("c4")), "bxc4");
+        List<LegalMove> both = Arrays.asList(bishop, pawn);
+        assertSame(bishop, MoveResolver.spokenSan(both, "bxc4", LeadingB.BISHOP).move);
+        assertSame(pawn, MoveResolver.spokenSan(both, "bxc4", LeadingB.PAWN).move);
+        assertSame(pawn, MoveResolver.spokenSan(both, "bxc4", LeadingB.PREFER_PAWN).move);
+
+        List<LegalMove> onlyPawn = Arrays.asList(pawn);
+        assertEquals(
+                Resolution.Kind.NONE,
+                MoveResolver.spokenSan(onlyPawn, "bxc4", LeadingB.BISHOP).kind);
+        assertSame(pawn, MoveResolver.spokenSan(onlyPawn, "bxc4", LeadingB.EITHER).move);
+
+        List<LegalMove> onlyBishop = Arrays.asList(bishop);
+        assertEquals(
+                Resolution.Kind.NONE,
+                MoveResolver.spokenSan(onlyBishop, "bxc4", LeadingB.PAWN).kind);
+        assertSame(bishop, MoveResolver.spokenSan(onlyBishop, "bxc4", LeadingB.PREFER_PAWN).move);
+        assertSame(bishop, MoveResolver.spokenSan(onlyBishop, "bxc4", LeadingB.EITHER).move);
+    }
+
+    @Test
+    public void spokenSanTellsABishopFromAPromotingBPawn() {
+        LegalMove bishop = move(Move.makeMoveHit(sq("f3"), sq("a8")), "Bxa8");
+        LegalMove pawn =
+                move(
+                        Move.makeMovePromotion(sq("b7"), sq("a8"), BoardConstants.QUEEN, true),
+                        "bxa8=Q");
+        List<LegalMove> both = Arrays.asList(bishop, pawn);
+        assertSame(bishop, MoveResolver.spokenSan(both, "bxa8", LeadingB.BISHOP).move);
+        assertEquals(
+                Resolution.Kind.NEEDS_PROMOTION,
+                MoveResolver.spokenSan(both, "bxa8", LeadingB.PREFER_PAWN).kind);
+        assertEquals(
+                Resolution.Kind.NONE, MoveResolver.spokenSan(both, "bxa8", LeadingB.EITHER).kind);
     }
 
     @Test
     public void spokenCastleNeedsASingleCastlingMove() {
         assertSame(
                 SHORT_CASTLE,
-                MoveResolver.spokenSan(Arrays.asList(SHORT_CASTLE, KNIGHT_G1_F3), "castle").move);
+                MoveResolver.spokenSan(
+                                Arrays.asList(SHORT_CASTLE, KNIGHT_G1_F3),
+                                "castle",
+                                LeadingB.EITHER)
+                        .move);
         assertEquals(
                 Resolution.Kind.NONE,
-                MoveResolver.spokenSan(Arrays.asList(SHORT_CASTLE, LONG_CASTLE), "castle").kind);
+                MoveResolver.spokenSan(
+                                Arrays.asList(SHORT_CASTLE, LONG_CASTLE), "castle", LeadingB.EITHER)
+                        .kind);
         assertSame(
                 LONG_CASTLE,
-                MoveResolver.spokenSan(Arrays.asList(SHORT_CASTLE, LONG_CASTLE), "o-o-o").move);
+                MoveResolver.spokenSan(
+                                Arrays.asList(SHORT_CASTLE, LONG_CASTLE), "o-o-o", LeadingB.EITHER)
+                        .move);
     }
 
     @Test
     public void spokenSanAsksForAnOmittedPromotionPiece() {
         List<LegalMove> moves = promotions(sq("e7"), sq("e8"), "e8");
-        Resolution omitted = MoveResolver.spokenSan(moves, "e8");
+        Resolution omitted = MoveResolver.spokenSan(moves, "e8", LeadingB.EITHER);
         assertEquals(Resolution.Kind.NEEDS_PROMOTION, omitted.kind);
         assertEquals(sq("e7"), omitted.from);
         assertEquals(sq("e8"), omitted.to);
         assertEquals(
                 BoardConstants.ROOK,
-                Move.getPromotionPiece(MoveResolver.spokenSan(moves, "e8r").move.packed));
+                Move.getPromotionPiece(
+                        MoveResolver.spokenSan(moves, "e8r", LeadingB.EITHER).move.packed));
     }
 
     @Test
     public void spokenSanRefusesAPromotionTwoPawnsCouldMake() {
         List<LegalMove> moves = new java.util.ArrayList<>(promotions(sq("c7"), sq("d8"), "cxd8"));
         moves.addAll(promotions(sq("e7"), sq("d8"), "exd8"));
-        assertEquals(Resolution.Kind.NONE, MoveResolver.spokenSan(moves, "d8").kind);
-        assertEquals(Resolution.Kind.NEEDS_PROMOTION, MoveResolver.spokenSan(moves, "cxd8").kind);
+        assertEquals(
+                Resolution.Kind.NONE, MoveResolver.spokenSan(moves, "d8", LeadingB.EITHER).kind);
+        assertEquals(
+                Resolution.Kind.NEEDS_PROMOTION,
+                MoveResolver.spokenSan(moves, "cxd8", LeadingB.EITHER).kind);
     }
 
     private static LegalMove san(List<LegalMove> moves, String token) {

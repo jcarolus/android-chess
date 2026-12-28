@@ -80,7 +80,7 @@ public final class MoveEntry {
         field.resetConnection(true);
     }
 
-    private void submitMoveEntry(String text) {
+    private void submitMoveEntry(String text, boolean typed) {
         if (reviewingMove || !available || field.getVisibility() != View.VISIBLE) {
             return;
         }
@@ -101,7 +101,7 @@ public final class MoveEntry {
             field.setError(activity.getString(R.string.move_entry_wrong_turn));
             return;
         }
-        DictatedMove coordinates = parseMoveEntry(text);
+        DictatedMove coordinates = parseMoveEntry(text, typed);
         if (coordinates == null) {
             field.setError(activity.getString(R.string.move_entry_format));
             return;
@@ -114,7 +114,7 @@ public final class MoveEntry {
                                 coordinates.from,
                                 coordinates.to,
                                 coordinates.promotion)
-                        : activity.resolveSpokenMoveEntry(coordinates.san);
+                        : activity.resolveSpokenMoveEntry(coordinates.san, coordinates.leadingB);
         switch (resolution.kind) {
             case MOVE:
                 confirmMoveEntry(coordinates, resolution.move);
@@ -219,9 +219,9 @@ public final class MoveEntry {
                                 : R.string.move_entry_wrong_turn));
     }
 
-    private DictatedMove parseMoveEntry(String text) {
+    private DictatedMove parseMoveEntry(String text, boolean typed) {
         return DictatedMove.parseUnambiguous(
-                text, inputLocales().map(this::moveEntryVocabulary).iterator());
+                text, inputLocales().map(this::moveEntryVocabulary).iterator(), typed);
     }
 
     private Stream<Locale> inputLocales() {

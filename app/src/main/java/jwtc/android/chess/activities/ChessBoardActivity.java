@@ -184,8 +184,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         return gameApi.legalMoves();
     }
 
-    public MoveResolver.Resolution resolveSpokenMoveEntry(String san) {
-        return MoveResolver.spokenSan(moveEntryMoves(), san);
+    public MoveResolver.Resolution resolveSpokenMoveEntry(
+            String san, MoveResolver.LeadingB leadingB) {
+        return MoveResolver.spokenSan(moveEntryMoves(), san, leadingB);
     }
 
     protected boolean canCastleByStaying(int square) {

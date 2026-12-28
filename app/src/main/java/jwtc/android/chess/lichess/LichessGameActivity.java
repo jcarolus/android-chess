@@ -1131,10 +1131,11 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     @Override
-    public MoveResolver.Resolution resolveSpokenMoveEntry(String san) {
+    public MoveResolver.Resolution resolveSpokenMoveEntry(
+            String san, MoveResolver.LeadingB leadingB) {
         return isPremoveInput()
-                ? PremoveRules.spokenMove(moveEntryMoves(), san)
-                : super.resolveSpokenMoveEntry(san);
+                ? PremoveRules.spokenMove(moveEntryMoves(), san, leadingB)
+                : super.resolveSpokenMoveEntry(san, leadingB);
     }
 
     @Override
