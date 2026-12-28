@@ -42,6 +42,8 @@ public class SetupRandomFischerActivity extends ChessBoardActivity {
 
         textViewSeed = findViewById(R.id.TextViewSeed);
         seekBar = findViewById(R.id.seekbar);
+        textViewWhitePieces = findViewById(R.id.TextViewWhitePieces);
+        textViewBlackPieces = findViewById(R.id.TextViewBlackPieces);
 
         seekBar.setOnSeekBarChangeListener(
                 new SeekBar.OnSeekBarChangeListener() {

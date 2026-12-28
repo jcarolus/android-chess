@@ -71,4 +71,20 @@
             style="?attr/chessButtonStyle" />
     </com.google.android.flexbox.FlexboxLayout>
 
+    <TextView
+        android:id="@+id/TextViewWhitePieces"
+        style="@style/MyPaneTextStyle"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/control_gap"
+        android:accessibilityLiveRegion="none" />
+
+    <TextView
+        android:id="@+id/TextViewBlackPieces"
+        style="@style/MyPaneTextStyle"
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/control_gap"
+        android:accessibilityLiveRegion="none" />
+
 </LinearLayout>
