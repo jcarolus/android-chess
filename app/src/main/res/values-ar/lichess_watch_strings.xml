@@ -12,6 +12,8 @@
     <string name="watch_following">متابعة أحدث النقلات</string>
     <string name="watch_reviewing">مراجعة النقلات السابقة</string>
     <string name="watch_result">انتهى · %1$s</string>
+    <string name="watch_connecting">جارٍ الاتصال…</string>
+    <string name="watch_waiting_for_start">في انتظار بدء المباراة…</string>
     <string name="watch_reconnecting">جارٍ إعادة الاتصال…</string>
     <string name="watch_connection_error">تعذر تحميل المباريات. حاول التحديث.</string>
     <string name="watch_swiss_games">مباريات البطولة</string>

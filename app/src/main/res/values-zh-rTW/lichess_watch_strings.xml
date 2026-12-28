@@ -12,6 +12,8 @@
     <string name="watch_following">跟隨最新著法</string>
     <string name="watch_reviewing">回顧之前的著法</string>
     <string name="watch_result">已結束 · %1$s</string>
+    <string name="watch_connecting">正在連線…</string>
+    <string name="watch_waiting_for_start">正在等待對局開始…</string>
     <string name="watch_reconnecting">正在重新連線…</string>
     <string name="watch_connection_error">無法載入對局。請嘗試重新整理。</string>
     <string name="watch_swiss_games">賽事對局</string>

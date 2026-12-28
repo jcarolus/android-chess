@@ -12,6 +12,8 @@
     <string name="watch_following">Показ последних ходов</string>
     <string name="watch_reviewing">Просмотр предыдущих ходов</string>
     <string name="watch_result">Завершено · %1$s</string>
+    <string name="watch_connecting">Подключение…</string>
+    <string name="watch_waiting_for_start">Ожидание начала партии…</string>
     <string name="watch_reconnecting">Переподключение…</string>
     <string name="watch_connection_error">Не удалось загрузить партии. Попробуйте обновить.</string>
     <string name="watch_swiss_games">Партии турнира</string>

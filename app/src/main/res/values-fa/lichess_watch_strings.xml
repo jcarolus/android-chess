@@ -12,6 +12,8 @@
     <string name="watch_following">دنبال کردن آخرین حرکت‌ها</string>
     <string name="watch_reviewing">مرور حرکت‌های قبلی</string>
     <string name="watch_result">پایان‌یافته · %1$s</string>
+    <string name="watch_connecting">در حال اتصال…</string>
+    <string name="watch_waiting_for_start">در انتظار شروع بازی…</string>
     <string name="watch_reconnecting">در حال اتصال مجدد…</string>
     <string name="watch_connection_error">بارگیری بازی‌ها ممکن نشد. تازه‌سازی را امتحان کنید.</string>
     <string name="watch_swiss_games">بازی‌های مسابقات</string>

@@ -12,6 +12,8 @@
     <string name="watch_following">Suivi des derniers coups</string>
     <string name="watch_reviewing">Consultation des coups précédents</string>
     <string name="watch_result">Terminé · %1$s</string>
+    <string name="watch_connecting">Connexion…</string>
+    <string name="watch_waiting_for_start">En attente du début de la partie…</string>
     <string name="watch_reconnecting">Reconnexion…</string>
     <string name="watch_connection_error">Impossible de charger les parties. Essayez d’actualiser.</string>
     <string name="watch_swiss_games">Parties du tournoi</string>

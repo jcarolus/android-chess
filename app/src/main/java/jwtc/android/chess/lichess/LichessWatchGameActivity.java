@@ -54,7 +54,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
     private Long whiteClock, blackClock;
     private long clockReceived;
     private boolean whiteToMove;
-    private final Runnable reconnect = this::connect;
+    private final Runnable reconnect = () -> connect(true);
     private final Runnable tick =
             new Runnable() {
                 @Override
@@ -225,7 +225,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
             return;
         }
         if (resumed) {
-            connect();
+            connect(false);
         }
     }
 
@@ -238,7 +238,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         if (user == null) {
             finish();
         } else if (resumed) {
-            connect();
+            connect(false);
         }
     }
 
@@ -277,7 +277,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         }
     }
 
-    private void connect() {
+    private void connect(boolean reconnecting) {
         if (!resumed || accountApi == null) {
             return;
         }
@@ -292,7 +292,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         streamCaughtUp = false;
         verified = connected = false;
         updateEvaluation();
-        status.setText(R.string.watch_reconnecting);
+        status.setText(reconnecting ? R.string.watch_reconnecting : R.string.watch_connecting);
         if (swissId == null) {
             client.streamRound(
                     roundId,
@@ -396,7 +396,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
                                     && frame.get("status").isJsonObject()
                                     && frame.getAsJsonObject("status").has("id")
                                     && frame.getAsJsonObject("status").get("id").getAsInt() >= 25) {
-                                connect();
+                                connect(false);
                             }
                             return;
                         }
@@ -605,7 +605,12 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         if (connected && received != null) {
             status.setText(
                     received.isOngoing()
-                            ? getString(atEnd ? R.string.watch_following : R.string.watch_reviewing)
+                            ? getString(
+                                            gameApi.getPGNSize() == 0
+                                                    ? R.string.watch_waiting_for_start
+                                                    : atEnd
+                                                            ? R.string.watch_following
+                                                            : R.string.watch_reviewing)
                                     + (swissId == null
                                             ? ""
                                             : " · " + getString(R.string.watch_swiss_delay))

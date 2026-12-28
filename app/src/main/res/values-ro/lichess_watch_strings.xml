@@ -12,6 +12,8 @@
     <string name="watch_following">Urmărești ultimele mutări</string>
     <string name="watch_reviewing">Revizuiești mutări anterioare</string>
     <string name="watch_result">Încheiat · %1$s</string>
+    <string name="watch_connecting">Se conectează…</string>
+    <string name="watch_waiting_for_start">Se așteaptă începerea partidei…</string>
     <string name="watch_reconnecting">Reconectare…</string>
     <string name="watch_connection_error">Partidele nu au putut fi încărcate. Încearcă să reîmprospătezi.</string>
     <string name="watch_swiss_games">Partidele din turneu</string>

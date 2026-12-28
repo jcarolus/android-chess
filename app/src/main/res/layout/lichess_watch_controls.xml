@@ -9,6 +9,7 @@
             android:layout_width="match_parent" android:layout_height="wrap_content" />
         <TextView android:id="@+id/WatchStatus" style="@style/MyPaneTextStyle"
             android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/watch_connecting"
             android:accessibilityLiveRegion="polite" />
         <TextView android:id="@+id/TextViewLastMove" style="@style/MyPaneTextStyle"
             android:layout_width="match_parent" android:layout_height="wrap_content" />

@@ -12,6 +12,8 @@
     <string name="watch_following">Neueste Züge verfolgen</string>
     <string name="watch_reviewing">Frühere Züge ansehen</string>
     <string name="watch_result">Beendet · %1$s</string>
+    <string name="watch_connecting">Verbindung wird hergestellt…</string>
+    <string name="watch_waiting_for_start">Warten auf den Beginn der Partie…</string>
     <string name="watch_reconnecting">Verbindung wird wiederhergestellt…</string>
     <string name="watch_connection_error">Partien konnten nicht geladen werden. Bitte aktualisieren.</string>
     <string name="watch_swiss_games">Turnierpartien</string>

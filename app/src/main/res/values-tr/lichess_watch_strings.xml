@@ -12,6 +12,8 @@
     <string name="watch_following">Son hamleler takip ediliyor</string>
     <string name="watch_reviewing">Önceki hamleler inceleniyor</string>
     <string name="watch_result">Bitti · %1$s</string>
+    <string name="watch_connecting">Bağlanılıyor…</string>
+    <string name="watch_waiting_for_start">Oyunun başlaması bekleniyor…</string>
     <string name="watch_reconnecting">Yeniden bağlanılıyor…</string>
     <string name="watch_connection_error">Oyunlar yüklenemedi. Yenilemeyi deneyin.</string>
     <string name="watch_swiss_games">Turnuva oyunları</string>

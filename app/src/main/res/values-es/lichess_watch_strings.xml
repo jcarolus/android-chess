@@ -12,6 +12,8 @@
     <string name="watch_following">Siguiendo las últimas jugadas</string>
     <string name="watch_reviewing">Revisando jugadas anteriores</string>
     <string name="watch_result">Finalizado · %1$s</string>
+    <string name="watch_connecting">Conectando…</string>
+    <string name="watch_waiting_for_start">Esperando a que comience la partida…</string>
     <string name="watch_reconnecting">Reconectando…</string>
     <string name="watch_connection_error">No se pudieron cargar las partidas. Prueba a actualizar.</string>
     <string name="watch_swiss_games">Partidas del torneo</string>

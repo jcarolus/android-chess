@@ -12,6 +12,8 @@
     <string name="watch_following">Nieuwste zetten volgen</string>
     <string name="watch_reviewing">Eerdere zetten bekijken</string>
     <string name="watch_result">Afgelopen · %1$s</string>
+    <string name="watch_connecting">Verbinden…</string>
+    <string name="watch_waiting_for_start">Wachten tot de partij begint…</string>
     <string name="watch_reconnecting">Opnieuw verbinden…</string>
     <string name="watch_connection_error">Partijen laden mislukt. Probeer te vernieuwen.</string>
     <string name="watch_swiss_games">Toernooipartijen</string>

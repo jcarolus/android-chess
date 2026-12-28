@@ -12,6 +12,8 @@
     <string name="watch_following">Following latest moves</string>
     <string name="watch_reviewing">Reviewing earlier moves</string>
     <string name="watch_result">Finished · %1$s</string>
+    <string name="watch_connecting">Connecting…</string>
+    <string name="watch_waiting_for_start">Waiting for the game to start…</string>
     <string name="watch_reconnecting">Reconnecting…</string>
     <string name="watch_connection_error">Could not load games. Try Refresh.</string>
     <string name="watch_swiss_games">Tournament games</string>
