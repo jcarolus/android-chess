@@ -240,6 +240,10 @@ public class GameApi {
         return gameTree.isMainLine(currentNode);
     }
 
+    public Node getCurrentVariationRoot() {
+        return gameTree.variationRoot(currentNode);
+    }
+
     public boolean isAtLineEnd() {
         return pendingDuckMove == null && currentNode.getNext() == null;
     }

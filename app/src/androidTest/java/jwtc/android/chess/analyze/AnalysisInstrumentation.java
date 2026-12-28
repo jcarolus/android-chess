@@ -27,6 +27,7 @@ public final class AnalysisInstrumentation {
         verifyBoardDescriptions(instrumentation);
         verifyRecordedPositions();
         verifyStartingPosition();
+        verifyVariationRemoval();
         verifyStandard(instrumentation);
         verifyReportState();
         verifyReport(instrumentation);
@@ -35,6 +36,67 @@ public final class AnalysisInstrumentation {
                 instrumentation,
                 "[Variant \"King of the Hill\"]\n[FEN \"7k/8/8/8/8/3K4/8/8 w - - 0 1\"]\n\n*",
                 false);
+    }
+
+    public static void verifyVariationRemoval() {
+        for (boolean recorded : new boolean[] {false, true}) {
+            GameApi game = recorded ? GameApi.forAnalysis() : new GameApi();
+            check(
+                    game.loadPGN("1. e4 e5 (1... c5 2. Nf3 (2. Nc3 Nc6) d6) (1... c6) 2. Nf3 1-0"),
+                    "Cannot load variation removal Game");
+            Node e4 = game.getMainLineNodes().get(0);
+            Node c5 = e4.getChildren().get(1);
+            Node nc3 = c5.getChildren().get(1);
+            check(game.goTo(e4), "Cannot select main-line branch point");
+            String mainLineFen = game.getFEN();
+            check(game.getCurrentVariationRoot() == null, "Main line has a variation root");
+            check(game.goTo(c5), "Cannot select outer variation");
+            String parentLineFen = game.getFEN();
+            check(game.goTo(nc3.getNext()), "Cannot select nested variation endpoint");
+            check(game.getCurrentVariationRoot() == nc3, "Did not find innermost variation");
+            check(game.countMoves(nc3) == 2, "Incorrect nested variation move count");
+            check(
+                    game.deleteVariation(game.getCurrentVariationRoot()),
+                    "Cannot remove nested variation");
+            check(game.getCurrentNode() == c5, "Did not return to parent branching Position");
+            check(game.getFEN().equals(parentLineFen), "Parent board Position was not restored");
+            check(game.getCurrentVariationRoot() == c5, "Lost outer variation");
+            check(!game.goTo(nc3), "Deleted variation remains navigable");
+            check(game.goTo(c5.getNext().getNext()), "Cannot select outer variation endpoint");
+            check(game.getCurrentVariationRoot() == c5, "Did not find whole outer variation");
+            check(
+                    game.deleteVariation(game.getCurrentVariationRoot()),
+                    "Cannot remove outer variation");
+            check(game.getCurrentNode() == e4, "Did not return to main-line branching Position");
+            check(game.getFEN().equals(mainLineFen), "Main-line board Position was not restored");
+            check(game.getCurrentVariationRoot() == null, "Retained deleted variation selection");
+            check(
+                    game.exportMovesPGN().equals("1. e4 e5 ( c6 ) 2. Nf3"),
+                    "Removal changed sibling variations or main-line moves");
+            check(game.exportFullPGN().contains("[Result \"1-0\"]"), "Lost main-line result");
+            check(game.loadPGN(game.exportFullPGN()), "Edited Game cannot round trip through PGN");
+
+            check(
+                    game.loadPGN("[Variant \"Duck\"]\n\n1. e4@d5 e5@d4 (1... c5@d4) *"),
+                    "Cannot load Duck variation");
+            e4 = game.getMainLineNodes().get(0);
+            c5 = e4.getChildren().get(1);
+            check(game.goTo(e4), "Cannot select Duck branch point");
+            mainLineFen = game.getFEN();
+            check(game.goTo(c5), "Cannot select Duck variation");
+            String duckMoves = game.exportMovesPGN();
+            check(game.requestMove(62, 45), "Cannot begin Duck piece move");
+            check(game.hasPendingDuckMove(), "Missing pending Duck placement");
+            check(!game.deleteVariation(c5), "Removed variation during pending Duck placement");
+            check(game.getCurrentNode() == c5 && game.hasPendingDuckMove(), "Changed pending turn");
+            check(game.exportMovesPGN().equals(duckMoves), "Changed Game during pending turn");
+            check(game.stepBack(), "Cannot cancel Duck placement");
+            check(
+                    game.deleteVariation(game.getCurrentVariationRoot()),
+                    "Cannot remove Duck variation");
+            check(game.getCurrentNode() == e4, "Did not return to Duck branch point");
+            check(game.getFEN().equals(mainLineFen), "Did not restore Duck board Position");
+        }
     }
 
     public static void verifyStartingPosition() {

@@ -226,6 +226,17 @@ public final class GameTree {
         return true;
     }
 
+    /** First move of the innermost variation containing the node, or null on the main line. */
+    public Node variationRoot(Node node) {
+        requireMember(node);
+        for (; node.parent != null; node = node.parent) {
+            if (node.parent.getNext() != node) {
+                return node;
+            }
+        }
+        return null;
+    }
+
     public Node mainLineEnd() {
         Node node = root;
         while (node.getNext() != null) {
