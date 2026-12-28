@@ -581,6 +581,7 @@ public class PlayActivity extends ChessBoardActivity
         super.onDuckMoveApplied(duckMove);
 
         updateGUI();
+        updateLastMove();
 
         restartEngine();
     }

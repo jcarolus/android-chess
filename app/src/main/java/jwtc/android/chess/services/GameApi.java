@@ -110,6 +110,11 @@ public class GameApi {
             return placement == null ? source.getMyMove() : displayedMove;
         }
 
+        /** Where the last move placed the Duck, or -1 when it did not place one. */
+        public int getMyDuckPos() {
+            return placement == null ? source.getMyDuckPos() : -1;
+        }
+
         public String getMyMoveToString() {
             return placement != null
                     ? notation

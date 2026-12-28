@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import jwtc.android.chess.R;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.services.MoveSpeech;
@@ -78,14 +77,8 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
             String spoken =
                     MoveSpeech.describe(context.getResources(), entry.sMove, entry.move, false);
             if (entry.duckMove != -1) {
-                String duckSquare = Pos.toString(entry.duckMove);
-                sMove += "@" + duckSquare;
-                spoken +=
-                        ", "
-                                + context.getString(
-                                        R.string.square_with_duck_description,
-                                        context.getString(R.string.piece_duck),
-                                        duckSquare.toUpperCase(Locale.ROOT));
+                sMove += "@" + Pos.toString(entry.duckMove);
+                spoken = MoveSpeech.withDuck(context.getResources(), spoken, entry.duckMove);
             }
             HashMap<String, String> item = new HashMap<String, String>();
             item.put(

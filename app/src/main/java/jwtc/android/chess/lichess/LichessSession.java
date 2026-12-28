@@ -5,7 +5,9 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.util.Log;
 
 /**
@@ -15,8 +17,9 @@ import android.util.Log;
  * of Java single inheritance.
  *
  * <p>The service owns the api, so its game/puzzle/auth state survives activity transitions and
- * rotation. Each activity binds in onStart and unbinds in onStop; the shared api is delivered
- * asynchronously via {@link Callbacks#onLichessApiReady(LichessApi)} once the service connects.
+ * rotation, but not leaving the app. Each activity binds in onStart and unbinds in onStop; the
+ * shared api is delivered asynchronously via {@link Callbacks#onLichessApiReady(LichessApi)} once
+ * the service connects.
  */
 public class LichessSession {
     private static final String TAG = "LichessSession";
@@ -81,10 +84,32 @@ public class LichessSession {
 
     public void unbind(Activity activity) {
         if (bound) {
+            if (activity.isChangingConfigurations()) {
+                holdUntilRecreated(activity.getApplicationContext());
+            }
             activity.unbindService(connection);
             bound = false;
         }
         connected = false;
+    }
+
+    /**
+     * The service stops with its last binding, and a recreated activity (e.g. on rotation) unbinds
+     * before its replacement binds. Android does both in one main thread message, so a binding
+     * released in a later message bridges the gap.
+     */
+    private static void holdUntilRecreated(Context context) {
+        ServiceConnection hold =
+                new ServiceConnection() {
+                    @Override
+                    public void onServiceConnected(ComponentName className, IBinder service) {}
+
+                    @Override
+                    public void onServiceDisconnected(ComponentName className) {}
+                };
+        context.bindService(
+                new Intent(context, LichessService.class), hold, Context.BIND_AUTO_CREATE);
+        new Handler(Looper.getMainLooper()).post(() -> context.unbindService(hold));
     }
 
     public boolean isConnected() {

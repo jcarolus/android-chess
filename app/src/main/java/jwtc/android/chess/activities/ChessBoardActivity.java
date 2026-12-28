@@ -1513,15 +1513,15 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
 
     protected String getMoveDescription(boolean forTTS, String sMove, int move) {
         if (move != 0) {
-            return MoveSpeech.describe(
-                    forTTS && textToSpeech.isReady()
-                            ? textToSpeech.getLocalizedResources()
-                            : getResources(),
-                    sMove,
-                    move,
-                    useLongMoveFormat);
+            return MoveSpeech.describe(moveResources(forTTS), sMove, move, useLongMoveFormat);
         }
         return "";
+    }
+
+    private Resources moveResources(boolean forTTS) {
+        return forTTS && textToSpeech.isReady()
+                ? textToSpeech.getLocalizedResources()
+                : getResources();
     }
 
     /** Shows the side to move; the empty dot of the other side stays silent for screen readers. */
@@ -1576,7 +1576,11 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
 
     protected String getLastMoveDescription(boolean forTTS) {
         GameApi.DisplayPosition position = gameApi.getDisplayedPosition();
-        return getMoveDescription(forTTS, position.getMyMoveToString(), position.getMyMove());
+        String description =
+                getMoveDescription(forTTS, position.getMyMoveToString(), position.getMyMove());
+        return description.isEmpty() || position.getMyDuckPos() == -1
+                ? description
+                : MoveSpeech.withDuck(moveResources(forTTS), description, position.getMyDuckPos());
     }
 
     protected String getLastMoveAndTurnDescription(boolean forTTS) {
