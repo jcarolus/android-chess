@@ -34,7 +34,8 @@ public class OexEngine extends EngineApi {
     private final ArrayList<Runnable> completionCallbacks = new ArrayList<>();
 
     private String preferredEngineId;
-    private String runningEngineId;
+    // The preference the process was started for; another engine runs when that one is missing.
+    private String startedForEngineId;
     private Process process;
     private PrintWriter writer;
     private boolean uciReady;
@@ -262,7 +263,7 @@ public class OexEngine extends EngineApi {
     private boolean ensureProcess() {
         if (process != null
                 && preferredEngineId != null
-                && !preferredEngineId.equals(runningEngineId)) {
+                && !preferredEngineId.equals(startedForEngineId)) {
             closeProcess();
         }
         if (process != null) {
@@ -274,7 +275,7 @@ public class OexEngine extends EngineApi {
             if (engine == null) {
                 return false;
             }
-            runningEngineId = engine.getId();
+            startedForEngineId = preferredEngineId;
             // Drain stderr along with stdout so a verbose engine cannot block on a full pipe.
             process =
                     new ProcessBuilder(resolver.ensureLocalCopy(engine).getAbsolutePath())
