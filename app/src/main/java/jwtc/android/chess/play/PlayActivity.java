@@ -1017,12 +1017,10 @@ public class PlayActivity extends ChessBoardActivity
                     menuDialog.show();
                 } else if (item.equals(getString(R.string.menu_fromclip))) {
                     String s = Clipboard.getStringFromClipboard(this);
-                    if (gameApi.loadPGN(s)) {
+                    if (loadImport(gameApi, s, false) || loadImport(gameApi, s, true)) {
                         lGameID = 0;
                     } else {
-                        if (gameApi.initFEN(s, true)) {
-                            lGameID = 0;
-                        }
+                        doToast(getString(R.string.gameslist_load_failed));
                     }
                 } else if (item.equals(getString(R.string.menu_clip_pgn))) {
                     copyGameToClipboard();
