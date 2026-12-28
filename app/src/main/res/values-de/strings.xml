@@ -363,6 +363,7 @@
     <string name="pref_user_long_move_descriptions">Vollständige Zugbeschreibung verwenden</string>
     <string name="tts_locale_not_supported">Die Sprachausgabe unterstützt deine Sprache nicht.</string>
     <string name="tts_language_differs_from_app">Die Sprachausgabe verwendet eine andere Sprache als die App.</string>
+    <string name="tts_voice_language_differs_from_app">Die Sprache der ausgewählten Stimme stimmt nicht mit der Sprache der App überein. Gesprochener Text kann seltsam klingen.</string>
     <string name="tts_not_loaded">Sprachausgabe konnte nicht geladen werden.</string>
     <string name="tts_example_move">Läufer schlägt G7, Schach</string>
     <string name="tts_selected">Ausgewählt</string>

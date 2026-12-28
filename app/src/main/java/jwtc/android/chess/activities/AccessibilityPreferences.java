@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Objects;
 import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.play.MoveEntry;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.views.FixedDropdownView;
@@ -99,10 +100,11 @@ public class AccessibilityPreferences extends ChessBoardActivity {
                                 voiceName == null
                                         ? textToSpeech.useSystemDefaultVoice()
                                         : textToSpeech.setVoiceByName(voiceName);
-                        if (voiceApplied) {
-                            warnIfSpeechLanguageDiffers();
+                        if (voiceApplied && textToSpeech.isVoiceLanguageDifferentFromApp()) {
+                            showVoiceLanguageDialog();
+                        } else {
+                            textToSpeech.doSpeak(getPreviewMove());
                         }
-                        textToSpeech.doSpeak(getPreviewMove());
                     }
                 });
 
@@ -346,6 +348,15 @@ public class AccessibilityPreferences extends ChessBoardActivity {
             }
         }
         dropDownSpeechEngine.setSelection(0);
+    }
+
+    /** The preview waits for the dialog to close, so it does not talk over a screen reader. */
+    private void showVoiceLanguageDialog() {
+        new ChessAlertDialogBuilder(this)
+                .setMessage(getString(R.string.tts_voice_language_differs_from_app))
+                .setPositiveButton(getString(R.string.button_ok), null)
+                .setOnDismissListener(dialog -> textToSpeech.doSpeak(getPreviewMove()))
+                .show();
     }
 
     private String getPreviewMove() {
