@@ -373,11 +373,11 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         if (game.document.tags.getOrDefault("FEN", "").contains(" b ")) {
             whiteToMove = !whiteToMove;
         }
-        rebuildBoard();
-        updatePieceDescriptions();
         if (changed && before >= oldEnd) {
             announceLastMove();
         }
+        rebuildBoard();
+        updatePieceDescriptions();
         if (!game.isOngoing()) {
             closeClient();
         }
@@ -601,7 +601,12 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         findViewById(R.id.WatchGoLive).setEnabled(!atEnd);
         findViewById(R.id.ButtonPrevious).setEnabled(gameApi.getCurrentNode().getParent() != null);
         findViewById(R.id.ButtonNext).setEnabled(!atEnd);
-        lastMove.setText(getLastMoveAndTurnDescription(true));
+        // Announcements go through announceLastMove(); a rebuild only keeps the text current.
+        String move = getLastMoveAndTurnDescription(true);
+        if (!move.contentEquals(lastMove.getText())) {
+            lastMove.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_NONE);
+            lastMove.setText(move);
+        }
         if (connected && received != null) {
             status.setText(
                     received.isOngoing()
@@ -653,8 +658,8 @@ public class LichessWatchGameActivity extends ChessBoardActivity
     public void onHistoryPositionChanged(int boardNumber) {
         super.onHistoryPositionChanged(boardNumber);
         if (!updating) {
-            rebuildBoard();
             announceLastMove();
+            rebuildBoard();
         }
     }
 

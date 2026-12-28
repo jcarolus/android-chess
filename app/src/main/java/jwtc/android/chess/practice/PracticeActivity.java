@@ -532,16 +532,20 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         }
         switch (outcome) {
             case CORRECT_REPLY:
-                animateCorrect();
+                // The opponent's reply is already on the board.
+                animateCorrect(
+                        getString(R.string.puzzle_correct_move)
+                                + ". "
+                                + getLastMoveAndTurnDescription(false));
                 break;
             case SOLVED:
                 buttonRetry.setEnabled(false);
-                animateCorrect();
+                animateCorrect(getString(R.string.puzzle_correct_move));
                 break;
             case WRONG_REPLY:
                 buttonRetry.setEnabled(true);
                 animateWrong(
-                        (lastMove.isEmpty() ? "" : lastMove + " ")
+                        (lastMove.isEmpty() ? "" : getLastMoveDescription(false) + " ")
                                 + getString(R.string.puzzle_not_correct_move));
                 break;
         }
@@ -799,8 +803,8 @@ public class PracticeActivity extends ChessBoardActivity implements MateCollecti
         updateTextViewOrSpeech(textViewSolution, sMsg);
     }
 
-    public void animateCorrect() {
-        setMessage(getString(R.string.puzzle_correct_move));
+    public void animateCorrect(String message) {
+        setMessage(message);
         imgStatus.setImageResource(R.drawable.ic_check);
         pulseAnimation(imgStatus);
         if (sounds.isEnabled()) {

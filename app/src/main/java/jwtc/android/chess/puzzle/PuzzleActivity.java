@@ -29,7 +29,6 @@ import jwtc.android.chess.moveintake.MoveOutcome;
 import jwtc.android.chess.play.MenuDialog;
 import jwtc.android.chess.play.MoveEntry;
 import jwtc.android.chess.services.GameApi;
-import jwtc.android.chess.services.MoveSpeech;
 import jwtc.android.chess.tools.ImportActivity;
 import jwtc.android.chess.tools.ImportService;
 import jwtc.chess.board.BoardConstants;
@@ -311,7 +310,7 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
                 break;
             case WRONG_REPLY:
                 setMessage(
-                        (lastMove.isEmpty() ? "" : lastMove + " ")
+                        (lastMove.isEmpty() ? "" : getLastMoveDescription(false) + " ")
                                 + getString(R.string.puzzle_not_correct_move));
                 imgStatus.setImageResource(R.drawable.ic_exclamation_triangle);
                 break;
@@ -321,21 +320,14 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     public void animateCorrect() {
         imgStatus.setImageResource(R.drawable.ic_check);
         pulseAnimation(imgStatus);
-        solutionMessage();
+        setMessage(
+                getString(R.string.puzzle_correct_move)
+                        + ". "
+                        + getLastMoveAndTurnDescription(false));
     }
 
     public void setMessage(String sMsg) {
         updateTextViewOrSpeech(textViewSolution, sMsg);
-    }
-
-    public void solutionMessage() {
-        int move = gameApi.getMyMove();
-        if (move != 0) {
-            String sMove =
-                    MoveSpeech.describe(
-                            getResources(), gameApi.getMyMoveToString(), move, useLongMoveFormat);
-            textViewSolution.setText(sMove);
-        }
     }
 
     public void updatePieces() {
