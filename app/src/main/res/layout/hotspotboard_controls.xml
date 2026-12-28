@@ -120,6 +120,7 @@
                     style="?attr/chessToggleButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/lichess_create_challenge_color_white"
                     android:text="@string/hotspot_white" />
 
                 <com.google.android.material.button.MaterialButton
@@ -127,6 +128,7 @@
                     style="?attr/chessToggleButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/lichess_create_challenge_color_black"
                     android:text="@string/hotspot_black" />
             </jwtc.android.chess.views.WrappingButtonToggleGroup>
 

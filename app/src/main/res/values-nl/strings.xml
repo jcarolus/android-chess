@@ -444,6 +444,7 @@
     <string name="gameslist_filter_switch_date_before_description">Filter op einddatum in- of uitschakelen</string>
     <string name="gameslist_filter_switch_event_description">Filter op evenement in- of uitschakelen</string>
     <string name="gameslist_filter_switch_result_description">Filter op resultaat in- of uitschakelen</string>
+    <string name="gameslist_filter_switch_topic_description">Filter op onderwerp in- of uitschakelen</string>
     <string name="gameslist_open">Openen</string>
     <string name="gameslist_analyze">Analyseren</string>
     <string name="gameslist_filters_description">Filters</string>

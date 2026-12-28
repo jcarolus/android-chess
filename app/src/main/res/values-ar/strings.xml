@@ -410,6 +410,7 @@
     <string name="gameslist_filter_switch_date_before_description">تمكين أو تعطيل تصفية التاريخ قبل</string>
     <string name="gameslist_filter_switch_event_description">تمكين أو تعطيل تصفية الحدث</string>
     <string name="gameslist_filter_switch_result_description">تمكين أو تعطيل تصفية النتيجة</string>
+    <string name="gameslist_filter_switch_topic_description">تمكين أو تعطيل تصفية الموضوع</string>
     <string name="gameslist_result_count">النتائج: %1$d</string>
     <string name="gameslist_game_of_total">اللعبة %1$d من %2$d</string>
     <string name="gameslist_filter_switch_white_description">تمكين أو تعطيل تصفية اللاعب الأبيض</string>

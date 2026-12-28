@@ -13,14 +13,14 @@
             android:id="@+id/ReportProgressText"
             style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite" />
+            android:layout_height="wrap_content" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/ReportProgress"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/control_gap"
+            android:importantForAccessibility="no"
             android:indeterminate="false" />
 
         <LinearLayout
@@ -53,8 +53,7 @@
                 android:id="@+id/ReportSelectedMove"
                 style="@style/MyPaneTextStyle"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite" />
+                android:layout_height="wrap_content" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/ReportGoToMove"

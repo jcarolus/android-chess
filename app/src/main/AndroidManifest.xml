@@ -88,14 +88,15 @@
             android:exported="false" />
         <activity
             android:name=".activities.BoardPreferencesActivity"
-            android:label="@string/globalpreferences"
+            android:label="@string/start_boardpreferences"
             android:exported="false"></activity>
         <activity
             android:name=".activities.AccessibilityPreferences"
-            android:label="@string/globalpreferences"
+            android:label="@string/start_accessibility_preferences"
             android:exported="false"></activity>
         <activity
             android:name=".analyze.AnalyzeActivity"
+            android:label="@string/gameslist_analyze"
             android:exported="false">
             <layout android:minWidth="300dp" android:minHeight="460dp" />
             <meta-data
@@ -180,6 +181,7 @@
         </activity>
         <activity
             android:name="jwtc.android.chess.puzzle.PuzzleActivity"
+            android:label="@string/start_puzzles"
             android:exported="false">
             <layout android:minWidth="300dp" android:minHeight="460dp" />
             <meta-data
@@ -188,6 +190,7 @@
         </activity>
         <activity
             android:name="jwtc.android.chess.practice.PracticeActivity"
+            android:label="@string/start_practice"
             android:exported="false">
             <layout android:minWidth="300dp" android:minHeight="460dp" />
             <meta-data
@@ -232,6 +235,7 @@
         </activity>
         <activity
             android:name="jwtc.android.chess.hotspotboard.HotspotBoardActivity"
+            android:label="@string/start_wifiboard"
             android:screenOrientation="locked"
             android:exported="false">
             <meta-data
@@ -284,6 +288,7 @@
         </activity>
         <activity
             android:name=".lichess.LichessLobbyActivity"
+            android:label="@string/start_lichess"
             android:launchMode="singleTask"
             android:exported="true">
             <intent-filter>
@@ -299,6 +304,7 @@
         </activity>
         <activity
             android:name=".lichess.LichessGameActivity"
+            android:label="@string/start_lichess"
             android:exported="false">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
@@ -306,6 +312,7 @@
         </activity>
         <activity
             android:name=".lichess.LichessSwissActivity"
+            android:label="@string/lichess_swiss_tournaments"
             android:exported="false">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"

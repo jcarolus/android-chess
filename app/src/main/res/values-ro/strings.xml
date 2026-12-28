@@ -395,6 +395,7 @@
     <string name="gameslist_filter_switch_date_before_description">Activează sau dezactivează filtrul de dată înainte</string>
     <string name="gameslist_filter_switch_event_description">Activează sau dezactivează filtrul de eveniment</string>
     <string name="gameslist_filter_switch_result_description">Activează sau dezactivează filtrul de rezultat</string>
+    <string name="gameslist_filter_switch_topic_description">Activează sau dezactivează filtrul de temă</string>
     <string name="gameslist_result_count">Rezultate: %1$d</string>
     <string name="gameslist_game_of_total">Partida %1$d din %2$d</string>
     <string name="gameslist_filter_switch_white_description">Activează sau dezactivează filtrul pentru albe</string>

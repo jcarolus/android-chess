@@ -395,6 +395,7 @@
     <string name="gameslist_filter_switch_date_before_description">Activer ou désactiver le filtre de date avant</string>
     <string name="gameslist_filter_switch_event_description">Activer ou désactiver le filtre de l’événement</string>
     <string name="gameslist_filter_switch_result_description">Activer ou désactiver le filtre de résultat</string>
+    <string name="gameslist_filter_switch_topic_description">Activer ou désactiver le filtre de thème</string>
     <string name="gameslist_result_count">Résultats : %1$d</string>
     <string name="gameslist_game_of_total">Partie %1$d sur %2$d</string>
     <string name="gameslist_filter_switch_white_description">Activer ou désactiver le filtre des blancs</string>

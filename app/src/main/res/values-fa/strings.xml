@@ -426,6 +426,7 @@
     <string name="gameslist_filter_switch_date_before_description">فعال یا غیرفعال کردن فیلتر تاریخ پیش از</string>
     <string name="gameslist_filter_switch_event_description">فعال یا غیرفعال کردن فیلتر رویداد</string>
     <string name="gameslist_filter_switch_result_description">فعال یا غیرفعال کردن فیلتر نتیجه</string>
+    <string name="gameslist_filter_switch_topic_description">فعال یا غیرفعال کردن فیلتر موضوع</string>
     <string name="gameslist_result_count">نتایج: %1$d</string>
     <string name="gameslist_game_of_total">بازی %1$d از %2$d</string>
     <string name="gameslist_filter_switch_white_description">فعال یا غیرفعال کردن فیلتر بازیکن سفید</string>

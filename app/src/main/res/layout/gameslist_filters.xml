@@ -82,7 +82,7 @@
                 android:id="@+id/SwitchFilterTopic"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:contentDescription="@string/study_topic" />
+                android:contentDescription="@string/gameslist_filter_switch_topic_description" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"

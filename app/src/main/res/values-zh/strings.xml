@@ -395,6 +395,7 @@
     <string name="gameslist_filter_switch_date_before_description">启用或禁用截止日期筛选</string>
     <string name="gameslist_filter_switch_event_description">启用或禁用赛事筛选</string>
     <string name="gameslist_filter_switch_result_description">启用或禁用结果筛选</string>
+    <string name="gameslist_filter_switch_topic_description">启用或禁用主题筛选</string>
     <string name="gameslist_result_count">结果：%1$d</string>
     <string name="gameslist_game_of_total">第 %1$d 局，共 %2$d 局</string>
     <string name="gameslist_filter_switch_white_description">启用或禁用白方筛选</string>

@@ -395,6 +395,7 @@
     <string name="gameslist_filter_switch_date_before_description">Tarih öncesi filtresini aç veya kapat</string>
     <string name="gameslist_filter_switch_event_description">Etkinlik filtresini aç veya kapat</string>
     <string name="gameslist_filter_switch_result_description">Sonuç filtresini aç veya kapat</string>
+    <string name="gameslist_filter_switch_topic_description">Konu filtresini aç veya kapat</string>
     <string name="gameslist_result_count">Sonuçlar: %1$d</string>
     <string name="gameslist_game_of_total">Oyun %1$d / %2$d</string>
     <string name="gameslist_filter_switch_white_description">Beyaz filtresini aç veya kapat</string>

@@ -416,6 +416,7 @@
     <string name="gameslist_filter_switch_date_before_description">啟用或停用結束日期篩選</string>
     <string name="gameslist_filter_switch_event_description">啟用或停用賽事篩選</string>
     <string name="gameslist_filter_switch_result_description">啟用或停用結果篩選</string>
+    <string name="gameslist_filter_switch_topic_description">啟用或停用主題篩選</string>
     <string name="gameslist_result_count">結果：%1$d</string>
     <string name="gameslist_game_of_total">第 %1$d 局，共 %2$d 局</string>
     <string name="gameslist_filter_switch_white_description">啟用或停用白方篩選</string>
