@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Partie endete mit Schachmatt</string>
     <string name="lichess_game_state_resigned">Partie endete durch Aufgabe</string>
     <string name="lichess_game_winner">Sieger: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Deine Partien konnten nicht abgerufen werden. In 5 Sekunden wird erneut versucht, eine Verbindung herzustellen.</string>
+    <string name="lichess_games_connection_error_retry">Deine Partien konnten nicht abgerufen werden. Es wird automatisch erneut versucht.</string>
     <string name="lichess_lobby_button_challenge">Herausforderung</string>
     <string name="lichess_cancel_challenge">Herausforderung abbrechen</string>
     <string name="lichess_cancel_challenges">Herausforderungen abbrechen</string>

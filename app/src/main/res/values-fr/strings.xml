@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Partie terminée par échec et mat</string>
     <string name="lichess_game_state_resigned">Partie terminée par abandon</string>
     <string name="lichess_game_winner">Gagnant : %1$s</string>
-    <string name="lichess_games_connection_error_retry">Impossible d\'obtenir vos parties. Nouvelle tentative dans 5 secondes.</string>
+    <string name="lichess_games_connection_error_retry">Impossible d\'obtenir vos parties. Nouvelle tentative automatique.</string>
     <string name="lichess_lobby_button_challenge">Défi</string>
     <string name="lichess_cancel_challenge">Annuler le défi</string>
     <string name="lichess_cancel_challenges">Annuler les défis</string>

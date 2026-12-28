@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Partida s-a încheiat prin șah mat</string>
     <string name="lichess_game_state_resigned">Partida s-a încheiat prin renunțare</string>
     <string name="lichess_game_winner">Câștigător: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Nu am putut obține partidele tale. Încerc reconectarea în 5 secunde.</string>
+    <string name="lichess_games_connection_error_retry">Nu am putut obține partidele tale. Se reîncearcă automat.</string>
     <string name="lichess_lobby_button_challenge">Provocare</string>
     <string name="lichess_cancel_challenge">Anulează provocarea</string>
     <string name="lichess_cancel_challenges">Anulează provocările</string>

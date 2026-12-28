@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Partida terminó en jaque mate</string>
     <string name="lichess_game_state_resigned">Partida terminó por rendición</string>
     <string name="lichess_game_winner">Ganador: %1$s</string>
-    <string name="lichess_games_connection_error_retry">No se pudieron obtener tus partidas. Reintentando en 5 segundos.</string>
+    <string name="lichess_games_connection_error_retry">No se pudieron obtener tus partidas. Se reintentará automáticamente.</string>
     <string name="lichess_lobby_button_challenge">Desafío</string>
     <string name="lichess_cancel_challenge">Cancelar desafío</string>
     <string name="lichess_cancel_challenges">Cancelar desafíos</string>

@@ -202,7 +202,7 @@
     <string name="lichess_game_state_mate">بازی با کیش و مات به پایان رسید</string>
     <string name="lichess_game_state_resigned">بازی با تسلیم به پایان رسید</string>
     <string name="lichess_game_winner">برنده: %1$s</string>
-    <string name="lichess_games_connection_error_retry">دریافت بازی‌های شما ممکن نشد. تلاش برای اتصال مجدد تا ۵ ثانیه‌ی دیگر.</string>
+    <string name="lichess_games_connection_error_retry">دریافت بازی‌های شما ممکن نشد. به‌طور خودکار دوباره تلاش می‌شود.</string>
     <string name="lichess_lobby_button_challenge">چالش</string>
     <string name="lichess_cancel_challenge">لغو چالش</string>
     <string name="lichess_cancel_challenges">لغو چالش‌ها</string>

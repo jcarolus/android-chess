@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Oyun şah mat ile bitti</string>
     <string name="lichess_game_state_resigned">Oyun pes edilerek bitti</string>
     <string name="lichess_game_winner">Kazanan: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Oyunlarınız alınamadı. 5 saniye içinde yeniden bağlanılıyor.</string>
+    <string name="lichess_games_connection_error_retry">Oyunlarınız alınamadı. Otomatik olarak yeniden deneniyor.</string>
     <string name="lichess_lobby_button_challenge">Meydan okuma</string>
     <string name="lichess_cancel_challenge">Meydan okumayı iptal et</string>
     <string name="lichess_cancel_challenges">Meydan okumaları iptal et</string>

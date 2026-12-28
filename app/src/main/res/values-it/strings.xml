@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Partita finita per scacco matto</string>
     <string name="lichess_game_state_resigned">Partita finita per abbandono</string>
     <string name="lichess_game_winner">Vincitore: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Impossibile ottenere le tue partite. Riprovo tra 5 secondi.</string>
+    <string name="lichess_games_connection_error_retry">Impossibile ottenere le tue partite. Nuovo tentativo automatico in corso.</string>
     <string name="lichess_lobby_button_challenge">Sfida</string>
     <string name="lichess_cancel_challenge">Annulla sfida</string>
     <string name="lichess_cancel_challenges">Annulla sfide</string>

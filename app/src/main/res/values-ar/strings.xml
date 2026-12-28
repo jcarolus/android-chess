@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">انتهت اللعبة بكش مات</string>
     <string name="lichess_game_state_resigned">انتهت اللعبة بالاستسلام</string>
     <string name="lichess_game_winner">الفائز: %1$s</string>
-    <string name="lichess_games_connection_error_retry">تعذر الحصول على ألعابك. جاري محاولة إعادة الاتصال خلال 5 ثوان.</string>
+    <string name="lichess_games_connection_error_retry">تعذر الحصول على ألعابك. ستتم إعادة المحاولة تلقائيًا.</string>
     <string name="lichess_lobby_button_challenge">تحدي</string>
     <string name="lichess_cancel_challenge">إلغاء التحدي</string>
     <string name="lichess_cancel_challenges">إلغاء التحديات</string>

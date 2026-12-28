@@ -345,7 +345,11 @@ public class LichessApi extends GameApi {
 
         default void onNowPlaying(List<Game> games, String me) {}
 
+        /** The ongoing Games could not be fetched. */
         default void onConnectionError() {}
+
+        /** The event stream ended with an error; the api opens it again by itself. */
+        default void onEventStreamFailed() {}
 
         default void onChallenge(Challenge challenge) {}
 
@@ -430,13 +434,8 @@ public class LichessApi extends GameApi {
     private LichessApiListener apiListener;
     private boolean eventStreamOpen = false;
 
-    private static final long EVENT_RETRY_MIN_MS = 5000;
-
-    /** Lichess asks clients that send too many requests to wait a minute. */
-    private static final long EVENT_RETRY_MAX_MS = 60000;
-
     private final Handler eventRetryHandler = new Handler(Looper.getMainLooper());
-    private long eventRetryDelay = EVENT_RETRY_MIN_MS;
+    private final RetryDelay eventRetryDelay = new RetryDelay();
 
     /** An attempt without an answer ends long before the read timeout of the stream. */
     private static final long GAME_CONNECT_TIMEOUT_MS = 15000;
@@ -630,7 +629,7 @@ public class LichessApi extends GameApi {
                 new Auth.AuthResponseHandler() {
                     @Override
                     public void onOpen() {
-                        eventRetryDelay = EVENT_RETRY_MIN_MS;
+                        eventRetryDelay.reset();
                     }
 
                     @Override
@@ -725,10 +724,10 @@ public class LichessApi extends GameApi {
                         }
                         eventStreamOpen = false;
                         Log.d(TAG, "event closed " + success);
-                        eventRetryHandler.postDelayed(LichessApi.this::event, eventRetryDelay);
-                        eventRetryDelay = Math.min(eventRetryDelay * 2, EVENT_RETRY_MAX_MS);
+                        eventRetryHandler.postDelayed(
+                                LichessApi.this::event, eventRetryDelay.afterFailure());
                         if (apiListener != null && !success) {
-                            apiListener.onConnectionError();
+                            apiListener.onEventStreamFailed();
                         }
                     }
                 });

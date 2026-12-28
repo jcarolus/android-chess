@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Partida terminou em xeque-mate</string>
     <string name="lichess_game_state_resigned">Partida terminou por desistência</string>
     <string name="lichess_game_winner">Vencedor: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Não foi possível obter suas partidas. Tentando reconectar em 5 segundos.</string>
+    <string name="lichess_games_connection_error_retry">Não foi possível obter suas partidas. Tentando novamente de forma automática.</string>
     <string name="lichess_lobby_button_challenge">Desafio</string>
     <string name="lichess_cancel_challenge">Cancelar desafio</string>
     <string name="lichess_cancel_challenges">Cancelar desafios</string>

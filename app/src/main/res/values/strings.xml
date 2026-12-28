@@ -213,7 +213,7 @@
     <string name="lichess_game_state_mate">Game ended in checkmate</string>
     <string name="lichess_game_state_resigned">Game ended by resignation</string>
     <string name="lichess_game_winner">Winner: %1$s</string>
-    <string name="lichess_games_connection_error_retry">"Could not get your games. Trying to reconnect in 5 seconds."</string>
+    <string name="lichess_games_connection_error_retry">"Could not get your games. Trying again automatically."</string>
     <string name="lichess_lobby_button_challenge">Challenge</string>
     <string name="lichess_cancel_challenge">Cancel challenge</string>
     <string name="lichess_cancel_challenges">Cancel challenges</string>

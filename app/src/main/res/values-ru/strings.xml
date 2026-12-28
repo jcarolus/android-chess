@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">Игра завершилась матом</string>
     <string name="lichess_game_state_resigned">Игра завершилась сдачей</string>
     <string name="lichess_game_winner">Победитель: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Не удалось получить ваши игры. Повторное подключение через 5 секунд.</string>
+    <string name="lichess_games_connection_error_retry">Не удалось получить ваши игры. Попытка будет повторена автоматически.</string>
     <string name="lichess_lobby_button_challenge">Вызов</string>
     <string name="lichess_cancel_challenge">Отменить вызов</string>
     <string name="lichess_cancel_challenges">Отменить вызовы</string>

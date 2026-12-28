@@ -63,22 +63,24 @@ public class LichessLobbyActivity extends LichessBaseActivity
                     if (!isLobbyVisible()) {
                         return;
                     }
-                    lichessApi.playing();
-                    lichessApi.event();
-                    lichessApi.refreshChallenges();
-                    lichessApi.refreshIncomingChallenges();
+                    // After a failure only the retry sends requests.
+                    if (!gamesUnavailable) {
+                        lichessApi.playing();
+                        lichessApi.refreshChallenges();
+                        lichessApi.refreshIncomingChallenges();
+                    }
                     lobbyRefreshHandler.postDelayed(this, LOBBY_REFRESH_INTERVAL_MS);
                 }
             };
-    private final Runnable connectionRetryRunnable =
+    private final RetryDelay gamesRetryDelay = new RetryDelay();
+    private boolean gamesUnavailable;
+    private boolean gamesRetryPending;
+    private final Runnable gamesRetryRunnable =
             () -> {
-                if (!isLobbyVisible()) {
-                    return;
+                gamesRetryPending = false;
+                if (isLobbyVisible()) {
+                    lichessApi.playing();
                 }
-                lichessApi.event();
-                lichessApi.playing();
-                lichessApi.refreshChallenges();
-                lichessApi.refreshIncomingChallenges();
             };
 
     @Override
@@ -396,7 +398,9 @@ public class LichessLobbyActivity extends LichessBaseActivity
 
     private void stopLobbyRefreshLoop() {
         lobbyRefreshHandler.removeCallbacks(lobbyRefreshRunnable);
-        lobbyRefreshHandler.removeCallbacks(connectionRetryRunnable);
+        lobbyRefreshHandler.removeCallbacks(gamesRetryRunnable);
+        gamesRetryPending = false;
+        gamesRetryDelay.reset();
     }
 
     protected void openChallengeDialog(int requestCode) {
@@ -448,6 +452,14 @@ public class LichessLobbyActivity extends LichessBaseActivity
         textViewConnectionError.setVisibility(View.GONE);
         textViewConnectionError.setText("");
         gamesContainer.setVisibility(View.VISIBLE);
+        lobbyRefreshHandler.removeCallbacks(gamesRetryRunnable);
+        gamesRetryPending = false;
+        gamesRetryDelay.reset();
+        if (gamesUnavailable) {
+            gamesUnavailable = false;
+            lichessApi.refreshChallenges();
+            lichessApi.refreshIncomingChallenges();
+        }
         mapGames.clear();
         for (int i = 0; i < games.size(); i++) {
             Game game = games.get(i);
@@ -504,8 +516,19 @@ public class LichessLobbyActivity extends LichessBaseActivity
         gamesContainer.setVisibility(View.GONE);
         textViewConnectionError.setVisibility(View.VISIBLE);
         textViewConnectionError.setText(R.string.lichess_games_connection_error_retry);
-        lobbyRefreshHandler.removeCallbacks(connectionRetryRunnable);
-        lobbyRefreshHandler.postDelayed(connectionRetryRunnable, 5000);
+        gamesUnavailable = true;
+        if (!gamesRetryPending) {
+            gamesRetryPending = true;
+            lobbyRefreshHandler.postDelayed(gamesRetryRunnable, gamesRetryDelay.afterFailure());
+        }
+    }
+
+    @Override
+    public void onEventStreamFailed() {
+        // The Games on screen are still valid unless they cannot be fetched either.
+        if (!gamesUnavailable) {
+            lichessApi.playing();
+        }
     }
 
     @Override

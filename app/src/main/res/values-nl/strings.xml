@@ -203,7 +203,7 @@
     <string name="lichess_game_state_mate">Partij geëindigd in schaakmat</string>
     <string name="lichess_game_state_resigned">Partij geëindigd doordat een speler opgaf</string>
     <string name="lichess_game_winner">Winnaar: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Je partijen konden niet worden opgehaald. Over 5 seconden volgt een nieuwe verbindingspoging.</string>
+    <string name="lichess_games_connection_error_retry">Je partijen konden niet worden opgehaald. Er wordt automatisch opnieuw geprobeerd.</string>
     <string name="lichess_lobby_button_challenge">Uitdagen</string>
     <string name="lichess_cancel_challenge">Uitdaging annuleren</string>
     <string name="lichess_cancel_challenges">Uitdagingen annuleren</string>

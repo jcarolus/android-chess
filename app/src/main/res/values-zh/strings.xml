@@ -189,7 +189,7 @@
     <string name="lichess_game_state_mate">对局以将死结束</string>
     <string name="lichess_game_state_resigned">对局因认输结束</string>
     <string name="lichess_game_winner">胜者: %1$s</string>
-    <string name="lichess_games_connection_error_retry">无法获取你的对局。5 秒后尝试重新连接。</string>
+    <string name="lichess_games_connection_error_retry">无法获取你的对局。将自动重试。</string>
     <string name="lichess_lobby_button_challenge">挑战</string>
     <string name="lichess_cancel_challenge">取消挑战</string>
     <string name="lichess_cancel_challenges">取消所有挑战</string>
