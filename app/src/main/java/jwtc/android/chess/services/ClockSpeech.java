@@ -27,6 +27,18 @@ public final class ClockSpeech {
                 myColor == BoardConstants.WHITE ? black : white);
     }
 
+    /** The remaining time of one player in words. */
+    public static String describeRemaining(Resources resources, LocalClockApi clock, int color) {
+        if (clock == null) {
+            return resources.getString(R.string.clock_unavailable);
+        }
+        return duration(
+                resources,
+                color == BoardConstants.WHITE
+                        ? clock.getWhiteRemaining()
+                        : clock.getBlackRemaining());
+    }
+
     static long[] durationParts(long millis) {
         long seconds = Math.max(0, millis) / 1000 + (millis > 0 && millis % 1000 != 0 ? 1 : 0);
         return new long[] {seconds / 3600, seconds / 60 % 60, seconds % 60};

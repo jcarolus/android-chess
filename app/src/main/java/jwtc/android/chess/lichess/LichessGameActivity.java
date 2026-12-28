@@ -12,6 +12,10 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.annotation.NonNull;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import com.google.android.flexbox.FlexboxLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -236,6 +240,11 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewClockMe = findViewById(R.id.TextViewClockMe);
         textViewPlayerMe = findViewById(R.id.TextViewPlayerMe);
         textViewRatingMe = findViewById(R.id.TextViewRatingMe);
+        describeClock(textViewClockOpp, false);
+        describeClock(textViewClockMe, true);
+        // Screen readers read each player as one item.
+        ViewCompat.setScreenReaderFocusable(findViewById(R.id.LayoutBoardTop), true);
+        ViewCompat.setScreenReaderFocusable(findViewById(R.id.LayoutBoardBottom), true);
 
         textViewLastMove = findViewById(R.id.TextViewLastMove);
         textViewStatus = findViewById(R.id.TextViewStatus);
@@ -517,6 +526,7 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewPlayerMe.setText(lichessApi.getUser());
         textViewPlayerOpp.setText("");
         textViewRatingOpp.setText(lichessApi.getPuzzleId());
+        textViewRatingOpp.setContentDescription(null);
         textViewClockOpp.setVisibility(View.GONE);
         textViewClockMe.setVisibility(View.GONE);
         updateGameActions();
@@ -575,10 +585,8 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewPlayerOpp.setText(playAsWhite ? gameFull.black.name : gameFull.white.name);
         textViewPlayerMe.setText(playAsWhite ? gameFull.white.name : gameFull.black.name);
 
-        textViewRatingOpp.setText(
-                String.valueOf(playAsWhite ? gameFull.black.rating : gameFull.white.rating));
-        textViewRatingMe.setText(
-                String.valueOf(playAsWhite ? gameFull.white.rating : gameFull.black.rating));
+        showRating(textViewRatingOpp, playAsWhite ? gameFull.black.rating : gameFull.white.rating);
+        showRating(textViewRatingMe, playAsWhite ? gameFull.white.rating : gameFull.black.rating);
 
         clockGameId = gameFull.clock == null ? null : gameFull.id;
         if (gameFull.clock != null) {
@@ -761,7 +769,36 @@ public class LichessGameActivity extends ChessBoardActivity
 
     @Override
     public void onPuzzleRating(PuzzleGlicko glicko) {
-        textViewRatingMe.setText(String.valueOf((int) glicko.rating));
+        showRating(textViewRatingMe, (int) glicko.rating);
+    }
+
+    private void showRating(TextView view, int rating) {
+        view.setText(String.valueOf(rating));
+        view.setContentDescription(
+                getString(
+                        R.string.lichess_challenge_dialog_message_rating, String.valueOf(rating)));
+    }
+
+    /** Gives the remaining time in words, only when a screen reader asks for it. */
+    private void describeClock(TextView view, boolean mine) {
+        ViewCompat.setAccessibilityDelegate(
+                view,
+                new AccessibilityDelegateCompat() {
+                    @Override
+                    public void onInitializeAccessibilityNodeInfo(
+                            @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        if (lichessApi == null) {
+                            return;
+                        }
+                        boolean white = (lichessApi.getMyTurn() == BoardConstants.WHITE) == mine;
+                        info.setContentDescription(
+                                ClockSpeech.describeRemaining(
+                                        getResources(),
+                                        clockGameId == null ? null : localClockApi,
+                                        white ? BoardConstants.WHITE : BoardConstants.BLACK));
+                    }
+                });
     }
 
     @Override
