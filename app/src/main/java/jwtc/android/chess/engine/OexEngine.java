@@ -134,11 +134,18 @@ public class OexEngine extends EngineApi {
             sendErrorMessageFromThread();
             return;
         }
+        GameApi.PositionSnapshot position = gameApi.getPositionSnapshot(gameApi.getCurrentNode());
+        if (position == null) {
+            sendErrorMessageFromThread();
+            return;
+        }
+        // With the moves, the engine can see repetitions.
         startSearch(
                 SearchPurpose.PLAY,
-                gameApi.getFEN(),
+                position.fen,
                 ply > 0 ? "go depth " + ply : "go movetime " + msecs,
-                ply > 0 ? 0 : msecs);
+                ply > 0 ? 0 : msecs,
+                position.positionCommand);
     }
 
     @Override
