@@ -64,6 +64,8 @@ public class HotspotBoardApi extends GameApi {
                         || message.FEN.equals(getFEN()) && variant == variant())) {
             return;
         }
+        // TODO: replay moves in Standard Games too. They have no variant in the message, so every
+        // position is loaded without history and a draw by threefold repetition is never seen.
         if (message.variant != null && message.lastMove != 0 && variant == variant()) {
             // Replay complete turns when possible so both players retain repetition history.
             int duck = variant == Variant.DUCK ? new BoardPosition(message.FEN).duck() : -1;

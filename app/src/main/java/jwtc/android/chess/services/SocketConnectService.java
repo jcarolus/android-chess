@@ -17,6 +17,8 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Reader;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
@@ -40,6 +42,7 @@ public abstract class SocketConnectService extends Service {
     private Messenger activityMessenger = null;
     private Thread acceptThread = null;
     private Thread connectThread = null;
+    private volatile Socket connectingSocket = null;
     private ServerSocket serverSocket = null;
     private int nextClientId = 1;
     private boolean shuttingDown = false;
@@ -139,13 +142,18 @@ public abstract class SocketConnectService extends Service {
     protected void startClient(final String hostIp, final int port) {
         stopConnections();
         shuttingDown = false;
+        final Socket socket = new Socket();
+        connectingSocket = socket;
         connectThread =
                 new Thread(
                         () -> {
                             try {
-                                attachSocket(new Socket(hostIp, port), true);
+                                socket.connect(
+                                        new InetSocketAddress(InetAddress.getByName(hostIp), port));
+                                attachSocket(socket, true);
                             } catch (IOException e) {
-                                if (!shuttingDown) {
+                                // A cancelled attempt must not report to the session after it.
+                                if (connectingSocket == socket) {
                                     Log.d(getLogTag(), "Client connect failed", e);
                                     onSocketError(e);
                                 }
@@ -167,6 +175,16 @@ public abstract class SocketConnectService extends Service {
         connectThread = null;
         if (currentConnectThread != null) {
             currentConnectThread.interrupt();
+        }
+
+        Socket currentConnectingSocket = connectingSocket;
+        connectingSocket = null;
+        if (currentConnectingSocket != null) {
+            try {
+                currentConnectingSocket.close();
+            } catch (IOException e) {
+                Log.d(getLogTag(), "Could not close connecting socket", e);
+            }
         }
 
         closeServerSocket();
