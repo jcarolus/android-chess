@@ -30,6 +30,10 @@ public class HotspotBoardApi extends GameApi {
         this.myName = myName;
     }
 
+    public void forgetOpponent() {
+        opponentName = "";
+    }
+
     public String getOpponentName() {
         return opponentName;
     }
@@ -38,18 +42,13 @@ public class HotspotBoardApi extends GameApi {
         return this.myName;
     }
 
-    public void onGameUpdate(GameMessage message) {
+    public void onGameUpdate(GameMessage message, boolean isHost) {
         if (myName.isEmpty()) {
             Log.d(TAG, "GameUpdate without myName");
         }
 
-        if (message.white.equals(myName) || message.white.isEmpty()) {
-            isPlayingAsWhite = true;
-            opponentName = message.black;
-        } else {
-            isPlayingAsWhite = false;
-            opponentName = message.white;
-        }
+        isPlayingAsWhite = message.isPlayingAsWhite(isHost, myName);
+        opponentName = isPlayingAsWhite ? message.black : message.white;
 
         if (message.FEN.isEmpty()) {
             Log.d(TAG, "GameUpdate without FEN");

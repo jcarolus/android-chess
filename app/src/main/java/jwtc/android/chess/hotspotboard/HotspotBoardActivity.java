@@ -151,7 +151,7 @@ public class HotspotBoardActivity extends ChessBoardActivity {
         isObserving = false;
         hasActiveSession = true;
         isConnected = false;
-        hasReceivedGameUpdate = false;
+        forgetOpponent();
         peerVariants = EnumSet.of(Variant.STANDARD);
         isListening = isHost;
         updateConnectedState(false);
@@ -188,12 +188,20 @@ public class HotspotBoardActivity extends ChessBoardActivity {
         }
     }
 
+    /** The next opponent starts without the name and the Game of the previous one. */
+    private void forgetOpponent() {
+        hasReceivedGameUpdate = false;
+        ((HotspotBoardApi) gameApi).forgetOpponent();
+        textOpponent.setText(R.string.lichess_create_challenge_player);
+    }
+
     private void sendGameMessage(int type, int lastMove, String lastMovePgn) {
         if (messengerFromService == null) {
             return;
         }
         try {
             Variant variant = gameApi.variant();
+            boolean playingAsWhite = ((HotspotBoardApi) gameApi).isPlayingAsWhite();
             GameMessage message =
                     new GameMessage(
                             type,
@@ -202,7 +210,8 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                             ((HotspotBoardApi) gameApi).getBlack(),
                             lastMove,
                             lastMovePgn,
-                            variant == Variant.STANDARD ? null : variant);
+                            variant == Variant.STANDARD ? null : variant,
+                            isHost == playingAsWhite);
             Message msg = Message.obtain(null, HotspotBoardService.MSG_SEND_GAME_UPDATE);
             Bundle bundle = new Bundle();
             bundle.putString("data", message.toJsonString());
@@ -253,7 +262,7 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                                 || message.type == GameMessage.TYPE_MOVE && message.lastMove == 0) {
                             textToSpeech.cancelRequestedSpeech();
                         }
-                        ((HotspotBoardApi) gameApi).onGameUpdate(message);
+                        ((HotspotBoardApi) gameApi).onGameUpdate(message, isHost);
 
                         switch (message.type) {
                             case GameMessage.TYPE_SHARE_SNAPSHOT:
@@ -327,7 +336,7 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                 hasActiveSession = true;
                 isConnected = false;
                 isListening = true;
-                hasReceivedGameUpdate = false;
+                forgetOpponent();
                 peerVariants = EnumSet.of(Variant.STANDARD);
                 updateConnectedState(false);
                 updateStatus(
@@ -1045,7 +1054,7 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                 overrideGameState = state.getInt("result");
                 restoringState = true;
                 try {
-                    api.onGameUpdate(message);
+                    api.onGameUpdate(message, isHost);
                 } finally {
                     restoringState = false;
                 }
@@ -1059,6 +1068,10 @@ public class HotspotBoardActivity extends ChessBoardActivity {
             } catch (org.json.JSONException e) {
                 Log.w(TAG, "Cannot restore game", e);
             }
+        }
+        if (position == null && hasActiveSession) {
+            // The opponent can have left, and another one joined, while this screen was hidden.
+            forgetOpponent();
         }
         if (position == null && !hasActiveSession && pendingSavedState != null) {
             String fen = pendingSavedState.getString("hotspotPosition");

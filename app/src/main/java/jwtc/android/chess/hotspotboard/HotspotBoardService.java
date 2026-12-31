@@ -71,7 +71,7 @@ public class HotspotBoardService extends SocketConnectService {
             observing = incoming && message.type == GameMessage.TYPE_SHARE_SNAPSHOT;
             gameResult = 0;
         } else if (message.type == GameMessage.TYPE_RESIGN) {
-            boolean white = playerName.equals(message.white);
+            boolean white = message.isPlayingAsWhite(isHost, playerName);
             if (incoming) {
                 white = !white;
             }

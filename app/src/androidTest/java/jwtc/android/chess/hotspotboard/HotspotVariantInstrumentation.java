@@ -53,7 +53,9 @@ public final class HotspotVariantInstrumentation {
                         "Guest",
                         0,
                         "",
-                        Variant.CHESS_960));
+                        Variant.CHESS_960,
+                        true),
+                false);
         check(
                 guest.variant() == Variant.CHESS_960,
                 "Chess 960 without castling rights lost its variant");
@@ -63,8 +65,17 @@ public final class HotspotVariantInstrumentation {
                 new GameMessage(GameMessage.TYPE_MOVE, host.getFEN(), "Host", "Guest", 0, "");
         String packet = legacy.toJsonString();
         check(!new JSONObject(packet).has("variant"), "Standard update changed the legacy packet");
-        guest.onGameUpdate(GameMessage.fromJson(packet));
+        guest.onGameUpdate(GameMessage.fromJson(packet), false);
         check(guest.isStandardVariant(), "Legacy update did not load as Standard");
+
+        JSONObject current = new JSONObject(packet);
+        check(
+                current.getInt("version") == GameMessage.VERSION,
+                "Message does not tell its version");
+        current.remove("version");
+        GameMessage unversioned = GameMessage.fromJson(current.toString());
+        check(unversioned.version == 0, "Message without a version was not recognized");
+        check(unversioned.hostIsWhite == null, "Message without a host color got one");
     }
 
     private static void sync(GameApi host, HotspotBoardApi guest, int move) throws JSONException {
@@ -76,8 +87,10 @@ public final class HotspotVariantInstrumentation {
                         "Guest",
                         move,
                         "",
-                        host.variant());
-        guest.onGameUpdate(GameMessage.fromJson(update.toJsonString()));
+                        host.variant(),
+                        true);
+        guest.onGameUpdate(GameMessage.fromJson(update.toJsonString()), false);
+        check(!guest.isPlayingAsWhite(), "Guest has the color of the host");
         check(guest.variant() == host.variant(), "Guest lost the selected variant");
         check(guest.getFEN().equals(host.getFEN()), "Guest position differs from the host");
     }

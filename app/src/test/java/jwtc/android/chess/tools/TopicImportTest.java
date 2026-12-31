@@ -301,6 +301,23 @@ public class TopicImportTest {
     }
 
     @Test
+    public void windows1252NamesAreImportedUndamaged() throws Exception {
+        String pgn = "[Event \"Magyar Sakkvilág\"]\n[Topic \"T\"]\n\n1. e4 *\n";
+        TopicImport source =
+                new TopicImport(
+                        "games.pgn",
+                        () ->
+                                PgnSource.file(
+                                        new java.io.ByteArrayInputStream(
+                                                pgn.getBytes("windows-1252"))),
+                        (filename, defaults) -> true,
+                        (filename, count) -> new TopicImport.Range(1, count),
+                        temporary.getRoot(),
+                        false);
+        assertEquals("Magyar Sakkvilág", Pgn.parse(games(source).get(0)).tags.get("Event"));
+    }
+
+    @Test
     public void candidateCountDoesNotRequireValidMovetext() throws Exception {
         String broken = "[Event \"Broken\"]\n1. ??? *";
         assertThrows(jwtc.chess.PgnSyntaxError.class, () -> Pgn.parse(broken));
