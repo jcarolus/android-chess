@@ -9,22 +9,18 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import jwtc.android.chess.engine.oex.OexEngineDescriptor;
 import jwtc.android.chess.engine.oex.OexEngineResolver;
 import jwtc.android.chess.services.GameApi;
-import jwtc.chess.Move;
-import jwtc.chess.Pos;
+import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
 
 public class OexEngine extends EngineApi {
     private static final String TAG = "OexEngine";
     private static final long RESPONSE_TIMEOUT_MILLIS = 5000;
-    private static final Pattern MOVE_PATTERN =
-            Pattern.compile("^([a-h][1-8])([a-h][1-8])([qrbn])?$");
     private static final Pattern MOBILE_OPTION_PATTERN =
             Pattern.compile(
                     "option name (Threads|MultiPV) type spin default \\d+ min (\\d+) max (\\d+)");
@@ -46,6 +42,7 @@ public class OexEngine extends EngineApi {
     private Runnable timeout;
     private int latestValue;
     private UciStrength strength = new UciStrength();
+    private UciChess960 chess960Option = new UciChess960();
     private Consumer<UciStrength> capabilityCallback;
     private Integer targetElo;
 
@@ -84,6 +81,7 @@ public class OexEngine extends EngineApi {
         final String fen;
         final String command;
         final String positionCommand;
+        final boolean chess960;
         final int timeMillis;
         boolean sent;
         boolean stopping;
@@ -96,8 +94,10 @@ public class OexEngine extends EngineApi {
                 String fen,
                 String command,
                 int timeMillis,
-                String positionCommand) {
+                String positionCommand,
+                boolean chess960) {
             this.positionCommand = positionCommand;
+            this.chess960 = chess960;
             this.id = id;
             this.purpose = purpose;
             this.fen = fen;
@@ -185,7 +185,13 @@ public class OexEngine extends EngineApi {
         Log.d(TAG, "startSearch " + purpose);
         Search requested =
                 new Search(
-                        beginSearch(purpose), purpose, fen, command, timeMillis, positionCommand);
+                        beginSearch(purpose),
+                        purpose,
+                        fen,
+                        command,
+                        timeMillis,
+                        positionCommand,
+                        gameApi.variant() == Variant.CHESS_960);
         search = requested;
         latestValue = 0;
         for (EngineListener listener : listeners) {
@@ -299,6 +305,7 @@ public class OexEngine extends EngineApi {
         supportsThreads = false;
         supportsMultiPv = false;
         strength = new UciStrength();
+        chess960Option = new UciChess960();
         if (oldProcess != null) {
             oldProcess.destroy();
         }
@@ -342,6 +349,7 @@ public class OexEngine extends EngineApi {
     private void parseLine(String line) {
         if (!uciReady) {
             strength.accept(line);
+            chess960Option.accept(line);
             Matcher option = MOBILE_OPTION_PATTERN.matcher(line);
             if (option.matches()) {
                 try {
@@ -387,10 +395,13 @@ public class OexEngine extends EngineApi {
         if (search == null || search.sent) {
             return;
         }
-        List<String> strengthCommands =
-                strength.configure(search.purpose == SearchPurpose.PLAY ? targetElo : null);
-        if (!strengthCommands.isEmpty()) {
-            for (String command : strengthCommands) {
+        List<String> optionCommands =
+                new ArrayList<>(
+                        strength.configure(
+                                search.purpose == SearchPurpose.PLAY ? targetElo : null));
+        optionCommands.addAll(chess960Option.configure(search.chess960));
+        if (!optionCommands.isEmpty()) {
+            for (String command : optionCommands) {
                 if (!sendCommand(command)) {
                     return;
                 }
@@ -398,14 +409,16 @@ public class OexEngine extends EngineApi {
             engineReady = false;
             if (sendCommand("isready")) {
                 scheduleTimeout(
-                        () -> failSearch("Strength configuration timed out"),
+                        () -> failSearch("Engine configuration timed out"),
                         RESPONSE_TIMEOUT_MILLIS);
             }
             return;
         }
         cancelTimeout();
         search.sent = true;
-        if (!sendCommand(search.positionCommand) || !sendCommand(search.command)) {
+        String positionCommand =
+                chess960Option.positionCommand(search.chess960, search.fen, search.positionCommand);
+        if (!sendCommand(positionCommand) || !sendCommand(search.command)) {
             return;
         }
         if (search.timeMillis > 0) {
@@ -529,52 +542,9 @@ public class OexEngine extends EngineApi {
     }
 
     private int resolveMove(String uciMove) {
-        Matcher matcher = MOVE_PATTERN.matcher(uciMove);
-        if (!matcher.matches()) {
-            return 0;
-        }
-
-        try {
-            int from = Pos.fromString(matcher.group(1));
-            int to = Pos.fromString(matcher.group(2));
-            int promotionPiece = promotionPieceFromUci(matcher.group(3));
-
-            int size = gameApi.getMoveArraySize();
-            for (int i = 0; i < size; i++) {
-                int move = gameApi.getMoveArrayAt(i);
-                if (Move.getFrom(move) != from || Move.getTo(move) != to) {
-                    continue;
-                }
-                if (promotionPiece != -1) {
-                    if (!Move.isPromotionMove(move)
-                            || Move.getPromotionPiece(move) != promotionPiece) {
-                        continue;
-                    }
-                }
-                return move;
-            }
-        } catch (Exception ex) {
-            Log.w(TAG, "Failed to resolve move " + uciMove, ex);
-        }
-        return 0;
-    }
-
-    private int promotionPieceFromUci(String promotion) {
-        if (promotion == null || promotion.isEmpty()) {
-            return -1;
-        }
-        switch (promotion.toLowerCase(Locale.getDefault())) {
-            case "q":
-                return BoardConstants.QUEEN;
-            case "r":
-                return BoardConstants.ROOK;
-            case "b":
-                return BoardConstants.BISHOP;
-            case "n":
-                return BoardConstants.KNIGHT;
-            default:
-                return -1;
-        }
+        GameApi.PositionSnapshot position = gameApi.getPositionSnapshot(gameApi.getCurrentNode());
+        GameApi.PositionMove move = position == null ? null : position.findMove(uciMove);
+        return move == null ? 0 : move.move;
     }
 
     private boolean sendCommand(String command) {

@@ -320,7 +320,17 @@ public class GameApi {
             this.moves = Collections.unmodifiableList(moves);
         }
 
+        /**
+         * Resolves an engine's move. In Chess 960, castling is the king moving onto its own rook,
+         * because its destination can also be an ordinary king move. The destination still means
+         * castling when no other move goes there.
+         */
         public PositionMove findMove(String uci) {
+            for (PositionMove move : moves) {
+                if (move.boardCoordinate.equals(uci)) {
+                    return move;
+                }
+            }
             for (PositionMove move : moves) {
                 if (move.uci.equals(uci)) {
                     return move;

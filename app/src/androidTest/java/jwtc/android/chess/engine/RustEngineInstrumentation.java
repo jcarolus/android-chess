@@ -17,6 +17,7 @@ import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.tools.ImportApi;
 import jwtc.chess.GameRecord;
 import jwtc.chess.LegalMove;
+import jwtc.chess.Move;
 import jwtc.chess.MoveResolver;
 import jwtc.chess.Pgn;
 import jwtc.chess.Pos;
@@ -160,6 +161,7 @@ public final class RustEngineInstrumentation extends Instrumentation {
             sessionForAnalysisUsesRustForDuck();
             sessionForAnalysisUsesRustForChess960Castling();
             sessionPlaysAChess960Game();
+            sessionCastlesWhenTheKingCouldAlsoStepThere();
             sessionPuzzleMateScoreIsSideToMove();
             sessionDuckTurns(false);
             sessionDuckTurns(true);
@@ -1413,6 +1415,69 @@ public final class RustEngineInstrumentation extends Instrumentation {
                     session[0].play(SearchLimit.ply(2));
                 });
         await(done, failure, session);
+    }
+
+    /**
+     * Castling moves this king to g1, where it can also step, but only castling mates. Both Play
+     * and Analysis must deliver the castling move.
+     */
+    private void sessionCastlesWhenTheKingCouldAlsoStepThere() throws Exception {
+        String mateByCastling = "5k2/R7/8/1B6/2B5/8/7P/5K1R w H - 0 1";
+        for (boolean analysis : new boolean[] {false, true}) {
+            CountDownLatch done = new CountDownLatch(1);
+            AtomicReference<Throwable> failure = new AtomicReference<>();
+            EngineSession[] session = new EngineSession[1];
+            runOnMainSync(
+                    () -> {
+                        GameApi game = new GameApi();
+                        check(game.initFEN(mateByCastling, true), "Could not load mate position");
+                        GameApi.PositionSnapshot position =
+                                game.getPositionSnapshot(game.getCurrentNode());
+                        check(Move.isOO(position.findMove("f1h1").move), "f1h1 is not castling");
+                        check(!Move.isOO(position.findMove("f1g1").move), "f1g1 is castling");
+                        Listener listener =
+                                new Listener() {
+                                    private void verify(int move) {
+                                        if (!Move.isOO(move)) {
+                                            failure.set(
+                                                    new AssertionError(
+                                                            "Engine stepped instead of castling"));
+                                        }
+                                        done.countDown();
+                                    }
+
+                                    @Override
+                                    public void OnEngineMove(int move, int duck, int score) {
+                                        verify(move);
+                                    }
+
+                                    @Override
+                                    public void onAnalysisComplete(
+                                            String fen, String best, EngineEvaluation evaluation) {
+                                        verify(position.findTurn(best).move);
+                                    }
+
+                                    @Override
+                                    public void OnEngineError() {
+                                        failure.set(new AssertionError("Castling search failed"));
+                                        done.countDown();
+                                    }
+                                };
+                        if (analysis) {
+                            session[0] =
+                                    EngineSession.forAnalysis(
+                                            getContext(),
+                                            game,
+                                            listener,
+                                            EngineSession.LOCAL_ENGINE_ID);
+                            session[0].analyzeCurrentPosition(500);
+                        } else {
+                            session[0] = EngineSession.forRustTesting(game, listener);
+                            session[0].play(SearchLimit.ply(2));
+                        }
+                    });
+            await(done, failure, session);
+        }
     }
 
     /** Black to move mates in one: the puzzle session must deliver the side-to-move mate score. */
