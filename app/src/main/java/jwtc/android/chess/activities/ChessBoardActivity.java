@@ -1635,7 +1635,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
             }
             if (positions.size() > 0) {
                 ret +=
-                        Piece.toString(piece)
+                        getString(Piece.toResource(piece))
                                 + " "
                                 + positions.stream()
                                         .map(Pos::toString)
