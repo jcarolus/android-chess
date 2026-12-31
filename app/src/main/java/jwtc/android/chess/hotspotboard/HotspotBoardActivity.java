@@ -70,6 +70,10 @@ public class HotspotBoardActivity extends ChessBoardActivity {
     private boolean isConnected = false;
     private Bundle pendingSavedState;
     private boolean restoringState;
+
+    /** The board is rebuilt more often than its state changes; a result is shown only once. */
+    private int lastBoardState;
+
     private String configuredName = "";
     private String configuredHostIp = "";
     private MoveEntry moveEntry;
@@ -1214,7 +1218,11 @@ public class HotspotBoardActivity extends ChessBoardActivity {
         }
 
         if (!isObserving && !isShareMode && hasReceivedGameUpdate) {
-            if (!restoringState
+            boolean showResult = !restoringState && state != lastBoardState;
+            if (!gameApi.hasPendingDuckMove()) {
+                lastBoardState = state;
+            }
+            if (showResult
                     && !gameApi.hasPendingDuckMove()
                     && (state == BoardConstants.MATE
                             || state == BoardConstants.HILL_WIN
@@ -1235,19 +1243,19 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                                         ? R.string.hotspot_result_victory
                                         : R.string.hotspot_result_defeat),
                         getString(reason));
-            } else if (!restoringState && state == BoardConstants.STALEMATE) {
+            } else if (showResult && state == BoardConstants.STALEMATE) {
                 showGameResult(
                         getString(R.string.hotspot_result_game_over),
                         getString(R.string.hotspot_result_stalemate));
-            } else if (!restoringState && state == BoardConstants.DRAW_REPEAT) {
+            } else if (showResult && state == BoardConstants.DRAW_REPEAT) {
                 showGameResult(
                         getString(R.string.hotspot_result_game_over),
                         getString(R.string.hotspot_result_repetition));
-            } else if (!restoringState && state == BoardConstants.DRAW_50) {
+            } else if (showResult && state == BoardConstants.DRAW_50) {
                 showGameResult(
                         getString(R.string.hotspot_result_game_over),
                         getString(R.string.hotspot_result_fifty_moves));
-            } else if (!restoringState && state == BoardConstants.DRAW_MATERIAL) {
+            } else if (showResult && state == BoardConstants.DRAW_MATERIAL) {
                 showGameResult(
                         getString(R.string.hotspot_result_game_over),
                         getString(R.string.hotspot_result_insufficient_material));
