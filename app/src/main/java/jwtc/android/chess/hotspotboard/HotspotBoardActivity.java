@@ -207,7 +207,8 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                             lastMove,
                             lastMovePgn,
                             variant == Variant.STANDARD ? null : variant,
-                            isHost == playingAsWhite);
+                            isHost == playingAsWhite,
+                            gameApi.exportFullPGN());
             Message msg = Message.obtain(null, HotspotBoardService.MSG_SEND_GAME_UPDATE);
             Bundle bundle = new Bundle();
             bundle.putString("data", message.toJsonString());
@@ -558,6 +559,7 @@ public class HotspotBoardActivity extends ChessBoardActivity {
         outState.putString("hotspotLastMove", textViewLastMove.getText().toString());
         outState.putString("hotspotPosition", gameApi.getFEN());
         outState.putString("hotspotVariant", gameApi.variant().name());
+        outState.putString("hotspotPgn", gameApi.exportFullPGN());
         HotspotBoardApi api = (HotspotBoardApi) gameApi;
         outState.putString("opponent", api.getOpponentName());
         outState.putBoolean("playingWhite", api.isPlayingAsWhite());
@@ -1081,7 +1083,10 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                 restoringState = true;
                 try {
                     String variant = pendingSavedState.getString("hotspotVariant");
-                    api.restorePosition(fen, variant == null ? null : Variant.valueOf(variant));
+                    api.restorePosition(
+                            fen,
+                            variant == null ? null : Variant.valueOf(variant),
+                            pendingSavedState.getString("hotspotPgn"));
                 } finally {
                     restoringState = false;
                 }

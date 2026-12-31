@@ -85,7 +85,7 @@ public final class LinkSharing {
                         (dialog, which) -> {
                             Choice choice = choices.get(which);
                             if (choice == Choice.POSITION) {
-                                share(context, AppLink.position(game.getFEN()));
+                                share(context, AppLink.position(game.getFEN(), game.variant()));
                                 return;
                             }
                             if (!WatchAccess.fromTags(game.pgnTags).canPersist()) {

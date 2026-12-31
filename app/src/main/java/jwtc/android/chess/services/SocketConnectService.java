@@ -25,8 +25,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public abstract class SocketConnectService extends Service {
-    /** Messages are a few hundred characters; a sender that never ends a line would fill memory. */
-    static final int MAX_LINE_LENGTH = 10000;
+    /**
+     * A message can hold a whole Game, a few thousand characters. A sender that never ends a line
+     * would fill memory.
+     */
+    static final int MAX_LINE_LENGTH = 100000;
 
     private final Object connectionLock = new Object();
     private final ArrayList<ClientConnection> clientConnections = new ArrayList<>();

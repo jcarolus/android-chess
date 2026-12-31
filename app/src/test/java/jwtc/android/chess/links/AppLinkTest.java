@@ -2,6 +2,9 @@ package jwtc.android.chess.links;
 
 import static org.junit.Assert.*;
 
+import jwtc.android.chess.engine.PgnReplay;
+import jwtc.chess.Pgn;
+import jwtc.chess.Variant;
 import org.junit.Test;
 
 public class AppLinkTest {
@@ -18,8 +21,24 @@ public class AppLinkTest {
 
     @Test
     public void roundTripsPositionIncludingDuckMarker() {
-        String fen = "rnbqkbnr/pppppppp/8/3@4/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
-        assertEquals(fen, AppLink.parse(AppLink.position(fen)).content);
+        String fen = "rnbqkbnr/pppppppp/8/3$4/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+        AppLink link = AppLink.parse(AppLink.position(fen, Variant.DUCK));
+        assertEquals("position", link.route);
+        assertEquals(fen, link.content);
+    }
+
+    @Test
+    public void positionKeepsAVariantThatTheFenDoesNotShow() {
+        String fen = "4k3/8/8/8/8/4K3/8/8 w - - 0 1";
+        assertEquals("position", AppLink.parse(AppLink.position(fen, Variant.STANDARD)).route);
+        for (Variant variant : new Variant[] {Variant.KING_OF_THE_HILL, Variant.CHESS_960}) {
+            AppLink link = AppLink.parse(AppLink.position(fen, variant));
+            assertEquals("game", link.route);
+            assertArrayEquals(new int[0], link.path);
+            PgnReplay.StartingPosition start = PgnReplay.startingPosition(Pgn.parse(link.content));
+            assertEquals(variant, start.variant);
+            assertEquals(fen, start.fen);
+        }
     }
 
     @Test

@@ -491,6 +491,9 @@ public class LichessGameActivity extends ChessBoardActivity
         reconnectGameOnResume = false;
         moveEntry.reset();
         clearPremove();
+        if (!gameId.equals(currentGameId)) {
+            clearClock();
+        }
         currentGameId = gameId;
         // The first update of the requested game enables these again.
         buttonDraw.setEnabled(false);
@@ -499,6 +502,14 @@ public class LichessGameActivity extends ChessBoardActivity
         layoutPuzzleControls.setVisibility(View.GONE);
         lichessApi.game(gameId);
         displayPlay();
+    }
+
+    /** Correspondence Games have no Clock, so the times of an earlier Game must not stay. */
+    private void clearClock() {
+        clockGameId = null;
+        localClockApi.stopClock();
+        textViewClockOpp.setText("");
+        textViewClockMe.setText("");
     }
 
     protected void displayPlay() {
@@ -650,6 +661,8 @@ public class LichessGameActivity extends ChessBoardActivity
             if (!isStarted) {
                 OnClockTime();
             }
+        } else {
+            clearClock();
         }
         buttonDraw.setEnabled(isStarted);
         buttonResign.setEnabled(isStarted);

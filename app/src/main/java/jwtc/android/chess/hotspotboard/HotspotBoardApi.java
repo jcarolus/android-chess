@@ -64,8 +64,10 @@ public class HotspotBoardApi extends GameApi {
                         || message.FEN.equals(getFEN()) && variant == variant())) {
             return;
         }
-        // TODO: replay moves in Standard Games too. They have no variant in the message, so every
-        // position is loaded without history and a draw by threefold repetition is never seen.
+        if (loadHistory(message.pgn, message.FEN, variant)) {
+            return;
+        }
+        // The other app sends only positions, and no variant in a Standard Game.
         if (message.variant != null && message.lastMove != 0 && variant == variant()) {
             // Replay complete turns when possible so both players retain repetition history.
             int duck = variant == Variant.DUCK ? new BoardPosition(message.FEN).duck() : -1;
@@ -77,8 +79,18 @@ public class HotspotBoardApi extends GameApi {
         initFEN(message.FEN, true, variant);
     }
 
-    public void restorePosition(String fen, Variant variant) {
-        initFEN(fen, true, variant);
+    public void restorePosition(String fen, Variant variant, String pgn) {
+        if (!loadHistory(pgn, fen, variant)) {
+            initFEN(fen, true, variant);
+        }
+    }
+
+    /**
+     * Loads the whole Game, which draws by repetition depend on. Returns false when the PGN does
+     * not lead to the given position.
+     */
+    private boolean loadHistory(String pgn, String fen, Variant variant) {
+        return pgn != null && loadPGN(pgn) && fen.equals(getFEN()) && variant == variant();
     }
 
     public boolean isMyTurn() {

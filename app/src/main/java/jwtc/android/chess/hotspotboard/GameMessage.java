@@ -34,6 +34,12 @@ public class GameMessage {
     /** Null when the sender does not tell, or when there are no players, as in a shared board. */
     public final Boolean hostIsWhite;
 
+    /**
+     * The whole Game, so that the receiver knows its history too. Null in a shared board and from
+     * apps that send only the position.
+     */
+    public final String pgn;
+
     public GameMessage(
             int type,
             String FEN,
@@ -42,8 +48,9 @@ public class GameMessage {
             int lastMove,
             String lastMovePgn,
             Variant variant,
-            Boolean hostIsWhite) {
-        this(type, FEN, white, black, lastMove, lastMovePgn, variant, hostIsWhite, VERSION);
+            Boolean hostIsWhite,
+            String pgn) {
+        this(type, FEN, white, black, lastMove, lastMovePgn, variant, hostIsWhite, pgn, VERSION);
     }
 
     private GameMessage(
@@ -55,6 +62,7 @@ public class GameMessage {
             String lastMovePgn,
             Variant variant,
             Boolean hostIsWhite,
+            String pgn,
             int version) {
         this.type = type;
         this.FEN = FEN;
@@ -64,12 +72,13 @@ public class GameMessage {
         this.lastMovePgn = lastMovePgn;
         this.variant = variant;
         this.hostIsWhite = hostIsWhite;
+        this.pgn = pgn;
         this.version = version;
     }
 
     public GameMessage(
             int type, String FEN, String white, String black, int lastMove, String lastMovePgn) {
-        this(type, FEN, white, black, lastMove, lastMovePgn, null, null);
+        this(type, FEN, white, black, lastMove, lastMovePgn, null, null, null);
     }
 
     /**
@@ -112,6 +121,7 @@ public class GameMessage {
                 lastMovePgn,
                 variant,
                 hostIsWhite,
+                json.has("pgn") ? json.getString("pgn") : null,
                 json.optInt("version", 0));
     }
 
@@ -129,6 +139,9 @@ public class GameMessage {
         }
         if (hostIsWhite != null) {
             json.put("hostIsWhite", hostIsWhite.booleanValue());
+        }
+        if (pgn != null) {
+            json.put("pgn", pgn);
         }
 
         return json.toString();

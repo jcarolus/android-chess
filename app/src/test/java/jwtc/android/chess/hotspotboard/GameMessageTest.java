@@ -8,7 +8,8 @@ import org.junit.Test;
 
 public class GameMessageTest {
     private static GameMessage message(String white, String black, Boolean hostIsWhite) {
-        return new GameMessage(GameMessage.TYPE_MOVE, "", white, black, 0, "", null, hostIsWhite);
+        return new GameMessage(
+                GameMessage.TYPE_MOVE, "", white, black, 0, "", null, hostIsWhite, null);
     }
 
     @Test

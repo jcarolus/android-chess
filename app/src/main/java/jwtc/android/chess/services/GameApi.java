@@ -1079,8 +1079,8 @@ public class GameApi {
             }
             pgnTags.put("Setup", "1");
             pgnTags.put("FEN", sFEN);
-            if (variant() == Variant.CHESS_960) {
-                pgnTags.put("Variant", Variant.CHESS_960.pgnTag());
+            if (variant().pgnTag() != null) {
+                pgnTags.put("Variant", variant().pgnTag());
             }
 
             resetPGNHistory(sFEN);
