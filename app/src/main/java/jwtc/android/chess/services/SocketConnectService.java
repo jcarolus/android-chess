@@ -16,12 +16,16 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
 public abstract class SocketConnectService extends Service {
+    /** Messages are a few hundred characters; a sender that never ends a line would fill memory. */
+    static final int MAX_LINE_LENGTH = 10000;
+
     private final Object connectionLock = new Object();
     private final ArrayList<ClientConnection> clientConnections = new ArrayList<>();
     private final Messenger messengerFromActivity =
@@ -228,10 +232,26 @@ public abstract class SocketConnectService extends Service {
         connection.readerThread.start();
     }
 
+    /**
+     * The next line without its line break, or null at the end of the stream. Throws when the line
+     * is longer than {@link #MAX_LINE_LENGTH}, which ends the connection.
+     */
+    static String readLine(Reader reader) throws IOException {
+        StringBuilder line = new StringBuilder();
+        int c;
+        while ((c = reader.read()) != -1 && c != '\n') {
+            if (line.length() == MAX_LINE_LENGTH) {
+                throw new IOException("Received line is too long");
+            }
+            line.append((char) c);
+        }
+        return c == -1 && line.length() == 0 ? null : line.toString();
+    }
+
     private void readLoop(ClientConnection connection) {
         try {
             while (!shuttingDown && !connection.isClosed()) {
-                String response = connection.reader.readLine();
+                String response = readLine(connection.reader);
                 if (response == null) {
                     break;
                 }

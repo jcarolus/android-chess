@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import jwtc.android.chess.services.DisplayedPosition;
@@ -205,11 +206,20 @@ public class HotspotBoardService extends SocketConnectService {
         if (isHost && hostMode == HOST_MODE_SHARE) {
             sendSnapshot(connection);
         } else {
-            if (activePlayingConnection != null) {
+            ClientConnection previous = activePlayingConnection;
+            if (previous != null
+                    && !isSameDevice(
+                            previous.socket.getInetAddress(), connection.socket.getInetAddress())) {
                 closeClientConnection(connection);
                 return;
             }
             activePlayingConnection = connection;
+            if (previous != null) {
+                // A connection lost without a goodbye still looks open here, so the opponent can
+                // return before the loss is noticed.
+                closeClientConnection(previous);
+                resumeGame(connection);
+            }
             if (outgoingConnection) {
                 try {
                     sendLine(connection, GameMessage.supportedVariantsMessage());
@@ -220,6 +230,21 @@ public class HotspotBoardService extends SocketConnectService {
         }
 
         notifyCurrentConnectionState(true);
+    }
+
+    static boolean isSameDevice(InetAddress first, InetAddress second) {
+        return first != null && first.equals(second);
+    }
+
+    private void resumeGame(ClientConnection connection) {
+        if (currentPosition == null || gameResult != 0) {
+            return;
+        }
+        try {
+            sendLine(connection, currentPosition.toJsonString());
+        } catch (JSONException e) {
+            Log.w(TAG, "Cannot resume game", e);
+        }
     }
 
     @Override
