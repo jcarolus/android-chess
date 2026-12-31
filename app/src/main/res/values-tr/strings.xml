@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Beraberlik teklifi reddedildi.</string>
     <string name="hotspot_status_draw_sent">Beraberlik teklifi gönderildi.</string>
     <string name="hotspot_status_host_ip_required">Önce host IP adresini girin.</string>
+    <string name="hotspot_status_hosting_failed">Sunucu başlatılamadı. Başka bir uygulama 8080 numaralı bağlantı noktasını kullanıyor olabilir.</string>
     <string name="hotspot_status_name_required">Önce adınızı girin.</string>
     <string name="hotspot_status_opponent_connected_client">Rakibiniz bağlandı. Yeni bir oyun başlatmasını bekleyin.</string>
     <string name="hotspot_status_opponent_connected_host">Rakibiniz bağlandı. Yeni bir oyun başlatın.</string>

@@ -33,6 +33,7 @@ public class HotspotBoardService extends SocketConnectService {
     public static final int MSG_SESSION_STATE = 11;
     public static final int MSG_ACTIVITY_DISCONNECTED = 12;
     public static final int MSG_PEER_VARIANTS = 13;
+    public static final int MSG_HOSTING_FAILED = 14;
     public static final String KEY_PEER_VARIANTS = "peerVariants";
     public static final String KEY_CONNECTION_MODE = "connectionMode";
     public static final String KEY_HOST_IP = "hostIp";
@@ -320,7 +321,11 @@ public class HotspotBoardService extends SocketConnectService {
         lastBroadcastFen = null;
         isListening = false;
         if (isHost) {
-            startHosting(port);
+            if (!startHosting(port)) {
+                stopPolling();
+                notifyActivity(MSG_HOSTING_FAILED);
+                return;
+            }
             isListening = true;
             notifyActivity(MSG_SOCKET_LISTENING);
             if (hostMode == HOST_MODE_SHARE) {

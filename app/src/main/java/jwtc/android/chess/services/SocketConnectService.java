@@ -105,20 +105,25 @@ public abstract class SocketConnectService extends Service {
         }
     }
 
-    protected void startHosting(final int port) {
+    /** Returns false when the port cannot be opened, for example because another app uses it. */
+    protected boolean startHosting(final int port) {
         stopConnections();
         shuttingDown = false;
+        final ServerSocket listeningSocket;
+        try {
+            listeningSocket = new ServerSocket(port);
+        } catch (IOException e) {
+            Log.w(getLogTag(), "Could not open port " + port, e);
+            return false;
+        }
+        Log.d(getLogTag(), "ServerSocket created on port " + port);
+        serverSocket = listeningSocket;
         acceptThread =
                 new Thread(
                         () -> {
                             try {
-                                serverSocket = new ServerSocket(port);
-                                Log.d(getLogTag(), "ServerSocket created on port " + port);
-                                while (!shuttingDown
-                                        && serverSocket != null
-                                        && !serverSocket.isClosed()) {
-                                    Socket acceptedSocket = serverSocket.accept();
-                                    attachSocket(acceptedSocket, false);
+                                while (!shuttingDown && !listeningSocket.isClosed()) {
+                                    attachSocket(listeningSocket.accept(), false);
                                 }
                             } catch (IOException e) {
                                 if (!shuttingDown) {
@@ -128,6 +133,7 @@ public abstract class SocketConnectService extends Service {
                             }
                         });
         acceptThread.start();
+        return true;
     }
 
     protected void startClient(final String hostIp, final int port) {

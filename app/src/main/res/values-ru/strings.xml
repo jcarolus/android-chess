@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Предложение ничьей отклонено.</string>
     <string name="hotspot_status_draw_sent">Предложение ничьей отправлено.</string>
     <string name="hotspot_status_host_ip_required">Сначала введите IP-адрес хоста.</string>
+    <string name="hotspot_status_hosting_failed">Не удалось запустить хостинг. Возможно, другое приложение использует порт 8080.</string>
     <string name="hotspot_status_name_required">Сначала введите ваше имя.</string>
     <string name="hotspot_status_opponent_connected_client">Ваш соперник подключен. Дождитесь, пока он начнет новую партию.</string>
     <string name="hotspot_status_opponent_connected_host">Ваш соперник подключен. Начните новую партию.</string>

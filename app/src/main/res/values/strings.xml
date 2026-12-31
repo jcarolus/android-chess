@@ -103,6 +103,7 @@
     <string name="hotspot_status_draw_declined">Draw offer declined.</string>
     <string name="hotspot_status_draw_sent">Draw offer sent.</string>
     <string name="hotspot_status_host_ip_required">Enter the host IP address first.</string>
+    <string name="hotspot_status_hosting_failed">Could not start hosting. Another app may be using port 8080.</string>
     <string name="hotspot_status_name_required">Enter your name first.</string>
     <string name="hotspot_status_observer_connected_host">An observer is connected.</string>
     <string name="hotspot_status_observing">Observing</string>

@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Offerta di patta rifiutata.</string>
     <string name="hotspot_status_draw_sent">Offerta di patta inviata.</string>
     <string name="hotspot_status_host_ip_required">Inserisci prima l’indirizzo IP dell’host.</string>
+    <string name="hotspot_status_hosting_failed">Impossibile avviare l’hosting. Un’altra app potrebbe usare la porta 8080.</string>
     <string name="hotspot_status_name_required">Inserisci prima il tuo nome.</string>
     <string name="hotspot_status_opponent_connected_client">Il tuo avversario è connesso. Attendi che inizi una nuova partita.</string>
     <string name="hotspot_status_opponent_connected_host">Il tuo avversario è connesso. Avvia una nuova partita.</string>

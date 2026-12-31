@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">تم رفض عرض التعادل.</string>
     <string name="hotspot_status_draw_sent">تم إرسال عرض التعادل.</string>
     <string name="hotspot_status_host_ip_required">أدخل أولاً عنوان IP للمضيف.</string>
+    <string name="hotspot_status_hosting_failed">تعذّر بدء الاستضافة. قد يكون تطبيق آخر يستخدم المنفذ 8080.</string>
     <string name="hotspot_status_name_required">أدخل اسمك أولاً.</string>
     <string name="hotspot_status_opponent_connected_client">خصمك متصل. انتظر حتى يبدأ خصمك لعبة جديدة.</string>
     <string name="hotspot_status_opponent_connected_host">خصمك متصل. ابدأ لعبة جديدة.</string>

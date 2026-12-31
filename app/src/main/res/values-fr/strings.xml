@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Offre de nulle refusée.</string>
     <string name="hotspot_status_draw_sent">Offre de nulle envoyée.</string>
     <string name="hotspot_status_host_ip_required">Saisissez d’abord l’adresse IP de l’hôte.</string>
+    <string name="hotspot_status_hosting_failed">Impossible de démarrer l’hébergement. Une autre application utilise peut-être le port 8080.</string>
     <string name="hotspot_status_name_required">Saisissez d’abord votre nom.</string>
     <string name="hotspot_status_opponent_connected_client">Votre adversaire est connecté. Attendez qu’il démarre une nouvelle partie.</string>
     <string name="hotspot_status_opponent_connected_host">Votre adversaire est connecté. Démarrez une nouvelle partie.</string>

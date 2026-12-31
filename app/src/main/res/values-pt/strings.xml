@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Oferta de empate recusada.</string>
     <string name="hotspot_status_draw_sent">Oferta de empate enviada.</string>
     <string name="hotspot_status_host_ip_required">Digite primeiro o endereço IP do host.</string>
+    <string name="hotspot_status_hosting_failed">Não foi possível iniciar a hospedagem. Outro aplicativo pode estar usando a porta 8080.</string>
     <string name="hotspot_status_name_required">Digite primeiro seu nome.</string>
     <string name="hotspot_status_opponent_connected_client">Seu oponente está conectado. Aguarde até que ele inicie uma nova partida.</string>
     <string name="hotspot_status_opponent_connected_host">Seu oponente está conectado. Inicie uma nova partida.</string>

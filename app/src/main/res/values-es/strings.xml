@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Oferta de tablas rechazada.</string>
     <string name="hotspot_status_draw_sent">Oferta de tablas enviada.</string>
     <string name="hotspot_status_host_ip_required">Introduce primero la dirección IP del host.</string>
+    <string name="hotspot_status_hosting_failed">No se pudo iniciar como anfitrión. Es posible que otra aplicación esté usando el puerto 8080.</string>
     <string name="hotspot_status_name_required">Introduce primero tu nombre.</string>
     <string name="hotspot_status_opponent_connected_client">Tu oponente está conectado. Espera a que tu oponente inicie una partida nueva.</string>
     <string name="hotspot_status_opponent_connected_host">Tu oponente está conectado. Inicia una partida nueva.</string>

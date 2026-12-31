@@ -93,6 +93,7 @@
     <string name="hotspot_status_draw_declined">پیشنهاد تساوی رد شد.</string>
     <string name="hotspot_status_draw_sent">پیشنهاد تساوی ارسال شد.</string>
     <string name="hotspot_status_host_ip_required">ابتدا نشانی IP میزبان را وارد کنید.</string>
+    <string name="hotspot_status_hosting_failed">میزبانی شروع نشد. شاید برنامهٔ دیگری از درگاه 8080 استفاده می‌کند.</string>
     <string name="hotspot_status_name_required">ابتدا نام خود را وارد کنید.</string>
     <string name="hotspot_status_observer_connected_host">یک تماشاگر متصل شد.</string>
     <string name="hotspot_status_observing">در حال تماشا</string>

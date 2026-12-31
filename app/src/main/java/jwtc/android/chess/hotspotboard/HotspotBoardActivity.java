@@ -155,13 +155,9 @@ public class HotspotBoardActivity extends ChessBoardActivity {
         peerVariants = EnumSet.of(Variant.STANDARD);
         isListening = isHost;
         updateConnectedState(false);
-        updateStatus(
-                isHost
-                        ? getString(
-                                isShareMode
-                                        ? R.string.hotspot_status_waiting_observer
-                                        : R.string.hotspot_status_waiting)
-                        : getString(R.string.hotspot_status_connecting));
+        if (!isHost) {
+            updateStatus(getString(R.string.hotspot_status_connecting));
+        }
         try {
             if (messengerFromService != null) {
                 Message startMsg = Message.obtain(null, HotspotBoardService.MSG_START_SESSION);
@@ -357,7 +353,8 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                                                 ? R.string.hotspot_status_observer_connected_host
                                                 : R.string.hotspot_status_opponent_connected_host)
                                         : R.string.hotspot_status_opponent_connected_client));
-            } else if (msg.what == HotspotBoardService.MSG_SOCKET_DISCONNECTED) {
+            } else if (msg.what == HotspotBoardService.MSG_SOCKET_DISCONNECTED
+                    || msg.what == HotspotBoardService.MSG_HOSTING_FAILED) {
                 dismissNewGameDialog();
                 hasActiveSession = false;
                 isConnected = false;
@@ -368,7 +365,12 @@ public class HotspotBoardActivity extends ChessBoardActivity {
                 updateObservingState(false);
                 updateConnectedState(false);
 
-                updateStatus(getString(R.string.hotspot_status_disconnected));
+                if (msg.what == HotspotBoardService.MSG_HOSTING_FAILED) {
+                    // Stays visible, because the user has to do something about it.
+                    showStatus(getString(R.string.hotspot_status_hosting_failed));
+                } else {
+                    updateStatus(getString(R.string.hotspot_status_disconnected));
+                }
             }
         }
     }

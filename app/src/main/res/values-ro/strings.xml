@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Oferta de remiză a fost refuzată.</string>
     <string name="hotspot_status_draw_sent">Oferta de remiză a fost trimisă.</string>
     <string name="hotspot_status_host_ip_required">Introdu mai întâi adresa IP a gazdei.</string>
+    <string name="hotspot_status_hosting_failed">Găzduirea nu a putut fi pornită. Este posibil ca altă aplicație să folosească portul 8080.</string>
     <string name="hotspot_status_name_required">Introdu mai întâi numele tău.</string>
     <string name="hotspot_status_opponent_connected_client">Adversarul tău este conectat. Așteaptă ca acesta să înceapă o partidă nouă.</string>
     <string name="hotspot_status_opponent_connected_host">Adversarul tău este conectat. Începe o partidă nouă.</string>

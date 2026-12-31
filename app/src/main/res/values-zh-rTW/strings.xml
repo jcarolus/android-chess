@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">對方拒絕了和棋提議。</string>
     <string name="hotspot_status_draw_sent">已送出和棋提議。</string>
     <string name="hotspot_status_host_ip_required">請先輸入主機 IP 位址。</string>
+    <string name="hotspot_status_hosting_failed">無法開始擔任主機。可能有其他應用程式正在使用連接埠 8080。</string>
     <string name="hotspot_status_name_required">請先輸入你的名稱。</string>
     <string name="hotspot_status_opponent_connected_client">對手已連線，請等對手開始新棋局。</string>
     <string name="hotspot_status_opponent_connected_host">對手已連線，請開始新棋局。</string>

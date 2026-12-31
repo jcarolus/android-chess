@@ -93,6 +93,7 @@
     <string name="hotspot_status_draw_declined">Remiseaanbod afgewezen.</string>
     <string name="hotspot_status_draw_sent">Remiseaanbod verstuurd.</string>
     <string name="hotspot_status_host_ip_required">Voer eerst het IP-adres van de host in.</string>
+    <string name="hotspot_status_hosting_failed">Hosten starten is niet gelukt. Mogelijk gebruikt een andere app poort 8080.</string>
     <string name="hotspot_status_name_required">Voer eerst je naam in.</string>
     <string name="hotspot_status_observer_connected_host">Er is een toeschouwer verbonden.</string>
     <string name="hotspot_status_observing">Aan het kijken</string>

@@ -85,6 +85,7 @@
     <string name="hotspot_status_draw_declined">和棋提议被拒绝。</string>
     <string name="hotspot_status_draw_sent">和棋提议已发送。</string>
     <string name="hotspot_status_host_ip_required">请先输入主机 IP 地址。</string>
+    <string name="hotspot_status_hosting_failed">无法开始托管。可能有其他应用正在使用端口 8080。</string>
     <string name="hotspot_status_name_required">请先输入你的名字。</string>
     <string name="hotspot_status_opponent_connected_client">你的对手已连接。请等待对方开始新对局。</string>
     <string name="hotspot_status_opponent_connected_host">你的对手已连接。开始一局新对局。</string>
