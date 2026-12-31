@@ -807,13 +807,27 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         }
     }
 
+    /**
+     * Shows the message at once and speaks it after its sound. A fast Engine can have moved by
+     * then; its move has replaced the text and must not be interrupted.
+     */
     public void feedbackNewGameStarted(int color, TextView textView) {
-        feedbackGameReady(
+        String message =
                 getString(
                         color == BoardConstants.WHITE
                                 ? R.string.new_game_as_white
-                                : R.string.new_game_as_black),
-                textView);
+                                : R.string.new_game_as_black);
+        if (textView == null) {
+            feedbackGameReady(message, null);
+            return;
+        }
+        showLiveText(textView, message);
+        afterNewGameSound(
+                () -> {
+                    if (message.contentEquals(textView.getText())) {
+                        speakIfEnabled(message, false);
+                    }
+                });
     }
 
     protected void feedbackGameReady(int color, TextView textView) {
@@ -826,11 +840,13 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     private void feedbackGameReady(String message, TextView textView) {
+        afterNewGameSound(() -> updateTextViewOrSpeech(textView, message));
+    }
+
+    private void afterNewGameSound(Runnable feedbackRunnable) {
         final boolean speechEnabled = textToSpeech.isEnabled();
         sounds.playNewGame(
                 () -> {
-                    final Runnable feedbackRunnable =
-                            () -> updateTextViewOrSpeech(textView, message);
                     if (!speechEnabled || textToSpeech.isReady()) {
                         feedbackRunnable.run();
                     } else {
@@ -2157,15 +2173,19 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         } else {
             String currentMessage = textView.getText().toString();
             if (!currentMessage.equals(text)) {
-                textView.setAccessibilityLiveRegion(
-                        textToSpeech.isEnabled()
-                                ? View.ACCESSIBILITY_LIVE_REGION_NONE
-                                : View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
-                textView.setText(text);
-
+                showLiveText(textView, text);
                 speakIfEnabled(text, protectSpeech);
             }
         }
+    }
+
+    /** The screen reader announces the text, unless the app speaks it. */
+    private void showLiveText(TextView textView, String text) {
+        textView.setAccessibilityLiveRegion(
+                textToSpeech.isEnabled()
+                        ? View.ACCESSIBILITY_LIVE_REGION_NONE
+                        : View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
+        textView.setText(text);
     }
 
     protected void speakIfEnabled(String text, boolean protectSpeech) {

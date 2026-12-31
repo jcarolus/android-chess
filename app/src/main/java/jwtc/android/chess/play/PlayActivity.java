@@ -682,9 +682,9 @@ public class PlayActivity extends ChessBoardActivity
         enginePausedForHistory = false;
         super.onNewGameStarted(variant);
 
-        feedbackNewGameStarted(myTurn, textViewLastMove);
-
+        // Updating for the new Game clears the last move, so the message comes after it.
         updateForNewGame();
+        feedbackNewGameStarted(myTurn, textViewLastMove);
         restartEngine();
     }
 
