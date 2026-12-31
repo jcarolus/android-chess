@@ -49,7 +49,8 @@ public class LichessWatchGameActivity extends ChessBoardActivity
             connected,
             engineEnabled,
             bindingEngine,
-            streamCaughtUp;
+            streamCaughtUp,
+            unreadable;
     private int retryMillis = 2000;
     private Long whiteClock, blackClock;
     private long clockReceived;
@@ -299,8 +300,13 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         streamCaughtUp = false;
         verified = connected = false;
         updateEvaluation();
-        showStatus(
-                getString(reconnecting ? R.string.watch_reconnecting : R.string.watch_connecting));
+        if (!unreadable) {
+            showStatus(
+                    getString(
+                            reconnecting
+                                    ? R.string.watch_reconnecting
+                                    : R.string.watch_connecting));
+        }
         if (swissId == null) {
             client.streamRound(
                     roundId,
@@ -332,8 +338,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
                             openOwnGame();
                             return;
                         }
-                        accept(game);
-                        if (game.isOngoing()) {
+                        if (accept(game) && game.isOngoing()) {
                             streamOnline();
                         }
                     },
@@ -341,20 +346,20 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         }
     }
 
-    private void accept(WatchGame game) {
+    /** Returns whether the Game is on the board and can be followed. */
+    private boolean accept(WatchGame game) {
         if (!resumed) {
-            return;
+            return false;
         }
         received = game;
         verified = connected = true;
-        retryMillis = 2000;
         if (game.isOngoing() && game.isOwnGame(account)) {
             if (evaluation != null) {
                 evaluation.pause();
             }
             if (game.access.source == WatchAccess.Source.SWISS) {
                 openOwnGame();
-                return;
+                return false;
             }
         }
         int before = gameApi.getCurrentNode().getPly();
@@ -364,15 +369,16 @@ public class LichessWatchGameActivity extends ChessBoardActivity
             updating = true;
             if (!gameApi.loadPGN(game.pgn)) {
                 updating = false;
-                verified = false;
-                disconnected(0);
-                return;
+                loadFailed();
+                return false;
             }
             int selected = WatchNavigation.afterUpdate(before, oldEnd, gameApi.getPGNSize());
             gameApi.jumpToBoardNum(selected);
             latestPgn = game.pgn;
             updating = false;
         }
+        unreadable = false;
+        retryMillis = 2000;
         whiteClock = game.clock(true);
         blackClock = game.clock(false);
         clockReceived = SystemClock.elapsedRealtime();
@@ -389,6 +395,17 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         if (!game.isOngoing()) {
             closeClient();
         }
+        return true;
+    }
+
+    /** Only an ongoing Game is requested again, because its next update may be readable. */
+    private void loadFailed() {
+        disconnected(0);
+        verified = connected = false;
+        closeClient();
+        updateEvaluation();
+        unreadable = true;
+        showStatus(getString(R.string.gameslist_load_failed));
     }
 
     private void streamOnline() {
@@ -523,6 +540,7 @@ public class LichessWatchGameActivity extends ChessBoardActivity
         }
         connected = false;
         verified = false;
+        unreadable = false;
         closeClient();
         updateEvaluation();
         if (code == 401 || code == 403) {

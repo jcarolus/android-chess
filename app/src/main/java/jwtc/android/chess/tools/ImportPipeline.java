@@ -3,6 +3,7 @@ package jwtc.android.chess.tools;
 import java.util.concurrent.Executor;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import jwtc.chess.PgnSyntaxError;
 
 /**
  * Owns one accepted Import job and its replayable progress. Admission, cancellation and replay are
@@ -30,6 +31,7 @@ public final class ImportPipeline {
         int failed;
         int duplicates;
         int updated;
+        volatile boolean invalidPgn;
         Boolean outcome;
 
         Job(int mode) {
@@ -83,6 +85,14 @@ public final class ImportPipeline {
         if (Boolean.TRUE.equals(job.outcome)) {
             target.OnImportFinished(job.mode);
         } else if (Boolean.FALSE.equals(job.outcome)) {
+            reportFailure(job, target);
+        }
+    }
+
+    private static void reportFailure(Job job, ImportListener target) {
+        if (job.invalidPgn) {
+            target.OnImportInvalidPgn(job.mode);
+        } else {
             target.OnImportFatalError(job.mode);
         }
     }
@@ -116,6 +126,7 @@ public final class ImportPipeline {
                     });
             succeeded = true;
         } catch (Exception error) {
+            job.invalidPgn = error instanceof PgnSyntaxError;
             LOG.log(Level.WARNING, "Import failed", error);
         } finally {
             // Ensure accepted sources are closed even when reading fails.
@@ -154,7 +165,7 @@ public final class ImportPipeline {
         if (succeeded) {
             listener.OnImportFinished(job.mode);
         } else {
-            listener.OnImportFatalError(job.mode);
+            reportFailure(job, listener);
         }
     }
 

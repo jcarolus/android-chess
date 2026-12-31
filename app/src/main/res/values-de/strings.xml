@@ -656,6 +656,7 @@
     <string name="practice_completed_collection">Du hast alle Rätsel abgeschlossen!</string>
     <string name="import_start_failed">Import konnte nicht gestartet werden.</string>
     <string name="import_failed">Import fehlgeschlagen.</string>
+    <string name="pgn_invalid">Diese PGN ist ungültig.</string>
     <string name="import_finished">Import abgeschlossen.</string>
     <string name="import_duplicates_skipped">Duplikate übersprungen</string>
     <string name="engine_uninstalled">Engine %1$s deinstalliert</string>

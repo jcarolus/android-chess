@@ -281,6 +281,26 @@ public class TopicImportTest {
     }
 
     @Test
+    public void anUnclosedCommentFailsBeforeAnyGameIsImportedOrPromptedFor() throws Exception {
+        TopicImport source =
+                new TopicImport(
+                        "games.pgn",
+                        () -> pgn(TAGGED + "\n\n[Event \"Broken\"]\n\n1. e4 {oops *\n\n" + TAGGED),
+                        (filename, defaults) -> {
+                            throw new AssertionError("Invalid PGN needs no Topic");
+                        },
+                        (filename, count) -> {
+                            throw new AssertionError("Invalid PGN needs no selection");
+                        },
+                        temporary.getRoot(),
+                        false);
+        List<ImportItem> imported = new ArrayList<>();
+        assertThrows(jwtc.chess.PgnSyntaxError.class, () -> source.forEach(imported::add));
+        assertTrue(imported.isEmpty());
+        assertEquals(0, temporary.getRoot().list().length);
+    }
+
+    @Test
     public void candidateCountDoesNotRequireValidMovetext() throws Exception {
         String broken = "[Event \"Broken\"]\n1. ??? *";
         assertThrows(jwtc.chess.PgnSyntaxError.class, () -> Pgn.parse(broken));

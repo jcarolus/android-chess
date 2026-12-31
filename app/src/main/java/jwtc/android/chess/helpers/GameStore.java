@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Date;
-import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.chess.GameFilter;
 import jwtc.chess.GameRecord;
 import jwtc.chess.PGNColumns;
@@ -144,7 +143,7 @@ public final class GameStore {
                 filter.orderBy() + ", " + PGNColumns._ID + " ASC");
     }
 
-    /** All exportable Games, newest first, each PGN followed by blank lines. */
+    /** All Games, newest first, each PGN followed by blank lines. */
     public String exportAllAsPgn() {
         StringBuilder out = new StringBuilder();
         try (Cursor cursor =
@@ -155,10 +154,7 @@ public final class GameStore {
                         null,
                         PGNColumns.DEFAULT_SORT_ORDER)) {
             while (cursor != null && cursor.moveToNext()) {
-                String pgn = Utils.getColumnString(cursor, PGNColumns.PGN);
-                if (WatchAccess.fromTags(Pgn.readHeaderTags(pgn)).canPersist()) {
-                    out.append(pgn).append("\n\n\n");
-                }
+                out.append(Utils.getColumnString(cursor, PGNColumns.PGN)).append("\n\n\n");
             }
         }
         return out.toString();
@@ -172,7 +168,7 @@ public final class GameStore {
                 throw new IOException("Could not read the Game Database");
             }
             while (cursor.moveToNext()) {
-                writeExportableGame(output, Utils.getColumnString(cursor, PGNColumns.PGN));
+                PgnExport.writeGame(output, Utils.getColumnString(cursor, PGNColumns.PGN));
                 ++count;
             }
         }
@@ -186,16 +182,9 @@ public final class GameStore {
             if (record == null || record.pgn == null) {
                 throw new IOException("Game no longer available: " + id);
             }
-            writeExportableGame(output, record.pgn);
+            PgnExport.writeGame(output, record.pgn);
         }
         return ids.length;
-    }
-
-    private static void writeExportableGame(OutputStream output, String pgn) throws IOException {
-        if (!WatchAccess.fromTags(Pgn.readHeaderTags(pgn)).canPersist()) {
-            throw new IOException("An ongoing watched Game cannot be exported");
-        }
-        PgnExport.writeGame(output, pgn);
     }
 
     /** The Game the cursor is on. */

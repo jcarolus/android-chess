@@ -62,6 +62,7 @@ import jwtc.android.chess.views.ChessPiecesStackView;
 import jwtc.chess.GameRecord;
 import jwtc.chess.MoveResolver;
 import jwtc.chess.PgnSplitter;
+import jwtc.chess.PgnSyntaxError;
 import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
 import org.json.JSONArray;
@@ -335,16 +336,26 @@ public class PlayActivity extends ChessBoardActivity
             if ("application/octet-stream".equals(type) && !isFen && !fileName.endsWith(".pgn")) {
                 doToast(getString(R.string.gameslist_load_failed));
             } else {
+                boolean invalidPgn = false;
                 if (contents == null && uri != null) {
-                    contents =
-                            isFen ? readInputStream(uri, GameApi.MAX_PGN_SIZE) : readFirstGame(uri);
+                    try {
+                        contents =
+                                isFen
+                                        ? readInputStream(uri, GameApi.MAX_PGN_SIZE)
+                                        : readFirstGame(uri);
+                    } catch (PgnSyntaxError error) {
+                        Log.w(TAG, "Cannot read first game", error);
+                        invalidPgn = true;
+                    }
                 }
                 imported = loadImport(gameApi, contents, isFen);
                 if (imported) {
                     lGameID = 0;
                     clearClock();
+                } else if (invalidPgn) {
+                    doToast(getString(R.string.pgn_invalid));
                 } else {
-                    doToast(getString(R.string.gameslist_load_failed));
+                    showImportFailed(contents, isFen);
                 }
             }
         }
@@ -390,13 +401,19 @@ public class PlayActivity extends ChessBoardActivity
         return isFen ? target.initFEN(text, true) : target.loadPGN(text);
     }
 
+    /** Says that a PGN is invalid, unless it is a FEN or there was nothing to read. */
+    private void showImportFailed(String contents, boolean isFen) {
+        boolean invalidPgn = !isFen && contents != null && !contents.trim().isEmpty();
+        doToast(getString(invalidPgn ? R.string.pgn_invalid : R.string.gameslist_load_failed));
+    }
+
     /**
      * Makes a PGN or FEN the stored Game, which {@link #onResume} loads. Invalid contents are
      * reported and leave the stored Game in place.
      */
     private void storeImport(String contents, boolean isFen) {
         if (!loadImport(new GameApi(), contents, isFen)) {
-            doToast(getString(R.string.gameslist_load_failed));
+            showImportFailed(contents, isFen);
             return;
         }
         SharedPreferences.Editor editor = this.getPrefs().edit();
@@ -408,7 +425,8 @@ public class PlayActivity extends ChessBoardActivity
         editor.commit();
     }
 
-    private String readFirstGame(Uri uri) {
+    /** Returns null when the file cannot be read; throws when its PGN is not well formed. */
+    private String readFirstGame(Uri uri) throws PgnSyntaxError {
         try (InputStream input = getContentResolver().openInputStream(uri)) {
             if (input != null) {
                 // Bound the first game and splitter lookahead without reading the whole file.
@@ -431,6 +449,8 @@ public class PlayActivity extends ChessBoardActivity
                         };
                 return new PgnSplitter(reader).next();
             }
+        } catch (PgnSyntaxError e) {
+            throw e;
         } catch (Exception e) {
             Log.w(TAG, "Cannot read first game", e);
         }
@@ -1024,7 +1044,7 @@ public class PlayActivity extends ChessBoardActivity
                         lGameID = 0;
                         clearClock();
                     } else {
-                        doToast(getString(R.string.gameslist_load_failed));
+                        showImportFailed(s, false);
                     }
                 } else if (item.equals(getString(R.string.menu_clip_pgn))) {
                     copyGameToClipboard();

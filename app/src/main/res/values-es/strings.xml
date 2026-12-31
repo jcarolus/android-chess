@@ -656,6 +656,7 @@
     <string name="practice_completed_collection">¡Has completado todos los problemas!</string>
     <string name="import_start_failed">No se pudo iniciar la importación.</string>
     <string name="import_failed">Error de importación.</string>
+    <string name="pgn_invalid">Este PGN no es válido.</string>
     <string name="import_finished">Importación finalizada.</string>
     <string name="import_duplicates_skipped">Duplicados omitidos</string>
     <string name="engine_uninstalled">Motor %1$s desinstalado</string>

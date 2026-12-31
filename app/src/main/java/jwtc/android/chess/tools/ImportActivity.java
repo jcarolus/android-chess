@@ -92,7 +92,9 @@ public class ImportActivity extends BaseActivity implements ImportListener {
         }
         _intent = getIntent();
         _mode = _intent.getIntExtra("mode", ImportService.IMPORT_GAMES);
-        if (_mode == ImportService.IMPORT_PUZZLES) {
+        if (_mode == ImportService.IMPORT_PUZZLES
+                || _mode == ImportService.IMPORT_GAMES
+                || _mode == ImportService.IMPORT_STUDIES) {
             ((TextView) findViewById(R.id.ImportFailedLabel))
                     .setText(R.string.import_invalid_skipped);
         }
@@ -202,9 +204,8 @@ public class ImportActivity extends BaseActivity implements ImportListener {
     }
 
     /** Shows how the import ended; screen readers also hear the counts, which update silently. */
-    private void showResult(int messageId) {
+    private void showResult(String message) {
         _progress.setVisibility(View.INVISIBLE);
-        String message = getString(messageId);
         StringBuilder spoken = new StringBuilder(message);
         appendCount(spoken, getString(R.string.import_added), _tvWorkCnt);
         appendCount(
@@ -235,6 +236,8 @@ public class ImportActivity extends BaseActivity implements ImportListener {
     @Override
     public void OnImportStarted(int mode) {
         showImporting();
+        _tvWorkCnt.setText(String.valueOf(0));
+        _tvWorkCntFail.setText(String.valueOf(0));
         _tvWorkCntDuplicates.setText(String.valueOf(0));
         _progress.setVisibility(View.VISIBLE);
         findViewById(R.id.ButtonClose).setVisibility(View.GONE);
@@ -250,7 +253,7 @@ public class ImportActivity extends BaseActivity implements ImportListener {
     @Override
     public void OnImportFinished(int mode) {
         setResult(RESULT_OK);
-        showResult(R.string.import_finished);
+        showResult(getString(R.string.import_finished));
     }
 
     @Override
@@ -260,7 +263,12 @@ public class ImportActivity extends BaseActivity implements ImportListener {
 
     @Override
     public void OnImportFatalError(int mode) {
-        showResult(R.string.import_failed);
+        showResult(getString(R.string.import_failed));
+    }
+
+    @Override
+    public void OnImportInvalidPgn(int mode) {
+        showResult(getString(R.string.import_failed) + " " + getString(R.string.pgn_invalid));
     }
 
     @Override

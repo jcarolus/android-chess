@@ -2,6 +2,7 @@ package jwtc.chess;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -137,6 +138,46 @@ public class PgnSplitterTest {
         String first =
                 "[Topic \"Lesson\"]\n" + GAME_1.replace("e4 e5", "e4 {[Event \"Comment\"]} e5");
         assertEquals(List.of(first, GAME_2), split(first + GAME_2));
+    }
+
+    @Test
+    public void anUnclosedCommentIsAnErrorInsteadOfHidingTheNextGames() {
+        String broken = GAME_1.replace("e4 e5", "e4 {good e5");
+        String withComment = GAME_2.replace("d4 d5", "d4 {fine} d5");
+        assertThrows(PgnSyntaxError.class, () -> split(broken));
+        assertThrows(PgnSyntaxError.class, () -> split(broken + GAME_2));
+        assertThrows(PgnSyntaxError.class, () -> split(GAME_3 + "\n\n" + broken + withComment));
+        assertThrows(
+                PgnSyntaxError.class, () -> split((broken + withComment).replace("\n", "\r\n")));
+        assertThrows(PgnSyntaxError.class, () -> split(broken.replace("\n\n", "\n") + withComment));
+        String withoutEvent = "[White \"B\"]\n\n1. d4 {fine} d5 0-1\n";
+        assertThrows(PgnSyntaxError.class, () -> split(broken + withoutEvent));
+    }
+
+    @Test
+    public void anUnclosedTagIsAnErrorInsteadOfHidingTheNextGames() {
+        String event = GAME_1.replace("\"One\"", "\"One");
+        String white = GAME_1.replace("\"A\"", "\"A");
+        for (String broken : List.of(event, white)) {
+            assertThrows(PgnSyntaxError.class, () -> split(broken));
+            assertThrows(PgnSyntaxError.class, () -> split(broken + GAME_2));
+            assertThrows(PgnSyntaxError.class, () -> split(GAME_3 + "\n\n" + broken + GAME_2));
+        }
+    }
+
+    @Test
+    public void commentsOfSeveralLinesAreKept() throws IOException {
+        String first =
+                GAME_1.replace(
+                        "e4 e5", "e4 {First line\n\n[%clk 0:01:00]\n[see game 2]\n\nlast} e5");
+        assertEquals(List.of(first, GAME_2), split(first + GAME_2));
+    }
+
+    @Test
+    public void anUnclosedBraceInTextAfterTheLastGameIsIgnored() throws IOException {
+        List<String> games = split(GAME_1 + "Sent :{ yesterday");
+        assertEquals(1, games.size());
+        assertEquals("1-0", GameRecord.fromPgn(games.get(0)).result);
     }
 
     @Test

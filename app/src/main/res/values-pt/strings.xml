@@ -649,6 +649,7 @@
     <string name="practice_completed_collection">Concluiu todos os problemas!</string>
     <string name="import_start_failed">Não foi possível iniciar a importação.</string>
     <string name="import_failed">A importação falhou.</string>
+    <string name="pgn_invalid">Este PGN é inválido.</string>
     <string name="import_finished">Importação concluída.</string>
     <string name="import_duplicates_skipped">Duplicados ignorados</string>
     <string name="engine_uninstalled">Motor %1$s desinstalado</string>
