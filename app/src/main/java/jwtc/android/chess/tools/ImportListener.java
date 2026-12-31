@@ -9,6 +9,11 @@ public interface ImportListener {
 
     void OnImportFatalError(int mode);
 
+    /** The import failed because the PGN is not well formed. */
+    default void OnImportInvalidPgn(int mode) {
+        OnImportFatalError(mode);
+    }
+
     /** A new request was rejected while the accepted job continues. */
     default void OnImportRejected(int mode) {}
 

@@ -19,6 +19,7 @@ import jwtc.android.chess.analyze.AnalyzeActivity;
 import jwtc.android.chess.constants.Piece;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.MagnifyingDragShadowBuilder;
+import jwtc.android.chess.play.ClockPrefs;
 import jwtc.android.chess.views.ChessBoardView;
 import jwtc.android.chess.views.ChessPieceView;
 import jwtc.android.chess.views.ChessPiecesStackView;
@@ -68,6 +69,12 @@ public class SetupActivity extends ChessBoardActivity {
         checkWhiteCastleLong = findViewById(R.id.CheckBoxSetupWhiteCastleLong);
         checkBlackCastleShort = findViewById(R.id.CheckBoxSetupBlackCastleShort);
         checkBlackCastleLong = findViewById(R.id.CheckBoxSetupBlackCastleLong);
+        describeCastling(
+                checkWhiteCastleShort, R.string.piece_white, R.string.tts_move_castle_short);
+        describeCastling(checkWhiteCastleLong, R.string.piece_white, R.string.tts_move_castle_long);
+        describeCastling(
+                checkBlackCastleShort, R.string.piece_black, R.string.tts_move_castle_short);
+        describeCastling(checkBlackCastleLong, R.string.piece_black, R.string.tts_move_castle_long);
 
         spinnerEPFile = findViewById(R.id.SpinnerOptionsEnPassant);
         spinnerEPFile.setItems(getResources().getStringArray(R.array.field_files));
@@ -119,6 +126,11 @@ public class SetupActivity extends ChessBoardActivity {
         buildPieces();
     }
 
+    /** Screen readers hear the color and the side; the text only shows the notation. */
+    private void describeCastling(CheckBox checkBox, int color, int side) {
+        checkBox.setContentDescription(getString(color) + ", " + getString(side));
+    }
+
     @Override
     protected void onResume() {
         SharedPreferences prefs = getPrefs();
@@ -129,19 +141,9 @@ public class SetupActivity extends ChessBoardActivity {
         }
         if (sFEN == null) {
             resetBoard();
-            toggleTurnGroup.check(R.id.RadioSetupTurnWhite);
         } else {
             gameApi.loadFENWithoutHistory(sFEN);
-            toggleTurnGroup.check(
-                    gameApi.getTurn() == BoardConstants.WHITE
-                            ? R.id.RadioSetupTurnWhite
-                            : R.id.RadioSetupTurnBlack);
-            checkWhiteCastleLong.setChecked(gameApi.getWhiteCanCastleLong() != 0);
-            checkWhiteCastleShort.setChecked(gameApi.getWhiteCanCastleShort() != 0);
-            checkBlackCastleLong.setChecked(gameApi.getBlackCanCastleLong() != 0);
-            checkBlackCastleShort.setChecked(gameApi.getBlackCanCastleShort() != 0);
-
-            setEpPosition(gameApi.getEnpassantPosition());
+            showPositionOptions();
         }
 
         selectedPosition = -1;
@@ -152,6 +154,19 @@ public class SetupActivity extends ChessBoardActivity {
         rebuildAndDispatch();
 
         super.onResume();
+    }
+
+    /** Sets the turn, castling and en passant controls to those of the position on the board. */
+    private void showPositionOptions() {
+        toggleTurnGroup.check(
+                gameApi.getTurn() == BoardConstants.WHITE
+                        ? R.id.RadioSetupTurnWhite
+                        : R.id.RadioSetupTurnBlack);
+        checkWhiteCastleLong.setChecked(gameApi.getWhiteCanCastleLong() != 0);
+        checkWhiteCastleShort.setChecked(gameApi.getWhiteCanCastleShort() != 0);
+        checkBlackCastleLong.setChecked(gameApi.getBlackCanCastleLong() != 0);
+        checkBlackCastleShort.setChecked(gameApi.getBlackCanCastleShort() != 0);
+        setEpPosition(gameApi.getEnpassantPosition());
     }
 
     @Override
@@ -382,6 +397,7 @@ public class SetupActivity extends ChessBoardActivity {
 
         gameApi.putPiece(BoardConstants.e1, BoardConstants.KING, BoardConstants.WHITE);
         gameApi.putPiece(BoardConstants.e8, BoardConstants.KING, BoardConstants.BLACK);
+        showPositionOptions();
         rebuildAndDispatch();
     }
 
@@ -419,6 +435,7 @@ public class SetupActivity extends ChessBoardActivity {
             gameApi.putPiece(BoardConstants.e8, BoardConstants.KING, BoardConstants.BLACK);
             gameApi.commitBoard();
         }
+        showPositionOptions();
         rebuildAndDispatch();
     }
 
@@ -520,6 +537,7 @@ public class SetupActivity extends ChessBoardActivity {
 
     public void initBoard() {
         gameApi.resetToStandardPositionWithoutHistory();
+        showPositionOptions();
         rebuildAndDispatch();
     }
 
@@ -667,7 +685,10 @@ public class SetupActivity extends ChessBoardActivity {
 
         ChessSquareView duckSquare = (ChessSquareView) duckStack.getChildAt(0);
         duckSquare.setFocussed(duckStack.hasFocus());
-        duckSquare.setSelected(selectedPiece == BoardConstants.DUCK);
+        boolean duckSelected = selectedPiece == BoardConstants.DUCK;
+        duckSquare.setSelected(duckSelected);
+        duckSquare.setContentDescription(
+                getPieceDescription(BoardConstants.DUCK, BoardConstants.WHITE, duckSelected));
     }
 
     protected void commitFEN() {
@@ -678,6 +699,7 @@ public class SetupActivity extends ChessBoardActivity {
         editor.putString("game_pgn", null);
         editor.putInt("boardNum", 0);
         editor.putLong("game_id", 0);
+        ClockPrefs.restart(getPrefs(), editor);
         editor.commit();
 
         saved = true;
@@ -730,12 +752,12 @@ public class SetupActivity extends ChessBoardActivity {
                 }
                 return false;
             case KeyEvent.KEYCODE_DPAD_RIGHT:
-                if (color == BoardConstants.WHITE && dpadPosWhitePieces < 5) {
+                if (color == BoardConstants.WHITE && dpadPosWhitePieces < BoardConstants.QUEEN) {
                     dpadPosWhitePieces++;
                     updateSelectedSquares();
                     return true;
                 }
-                if (color == BoardConstants.BLACK && dpadPosBlackPieces < 5) {
+                if (color == BoardConstants.BLACK && dpadPosBlackPieces < BoardConstants.QUEEN) {
                     dpadPosBlackPieces++;
                     updateSelectedSquares();
                     return true;

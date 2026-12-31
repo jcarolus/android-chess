@@ -1,0 +1,28 @@
+<resources>
+    <string name="watch_games">تماشای بازی‌ها</string>
+    <string name="watch_loading">در حال بارگیری بازی‌ها…</string>
+    <string name="watch_refresh">تازه‌سازی</string>
+    <string name="watch_round">دور پخش‌شده</string>
+    <string name="watch_live">زنده</string>
+    <string name="watch_upcoming">به‌زودی</string>
+    <string name="watch_finished">پایان‌یافته</string>
+    <string name="watch_empty">هنوز هیچ بازی یا رویدادی در دسترس نیست.</string>
+    <string name="watch_choose_game">انتخاب بازی</string>
+    <string name="watch_go_live">بازگشت به پخش زنده</string>
+    <string name="watch_following">دنبال کردن آخرین حرکت‌ها</string>
+    <string name="watch_reviewing">مرور حرکت‌های قبلی</string>
+    <string name="watch_result">پایان‌یافته · %1$s</string>
+    <string name="watch_connecting">در حال اتصال…</string>
+    <string name="watch_waiting_for_start">در انتظار شروع بازی…</string>
+    <string name="watch_reconnecting">در حال اتصال مجدد…</string>
+    <string name="watch_connection_error">بارگیری بازی‌ها ممکن نشد. تازه‌سازی را امتحان کنید.</string>
+    <string name="watch_swiss_games">بازی‌های مسابقات</string>
+    <string name="watch_swiss_delay">حرکت‌ها برای تماشاگران با سه حرکت تأخیر نمایش داده می‌شوند</string>
+    <string name="watch_own_game_engine_blocked">ارزیابی موتور برای بازی جاری خودتان در دسترس نیست.</string>
+    <string name="watch_choose_event">انتخاب مسابقات</string>
+    <string name="watch_variant_unsupported">تماشای این گونهٔ شطرنج پشتیبانی نمی‌شود.</string>
+    <string name="watch_game_round">دور %1$s</string>
+    <string name="watch_ongoing">در حال برگزاری</string>
+    <string name="watch_search_hint">جستجوی رویداد یا بازیکن</string>
+    <string name="watch_search_empty">هیچ پخشی پیدا نشد.</string>
+</resources>

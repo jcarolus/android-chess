@@ -33,7 +33,9 @@ import jwtc.android.chess.activities.BaseActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.GameStore;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.chess.GameSelection;
+import jwtc.chess.Pgn;
 import jwtc.chess.PgnExport;
 
 /** Owns a PGN snapshot and destination selection independently of the board's lifecycle. */
@@ -59,6 +61,10 @@ public class ExportActivity extends BaseActivity {
     private ActivityResultLauncher<String[]> openFile;
 
     public static void exportGame(Context context, String pgn) {
+        if (!WatchAccess.fromTags(Pgn.readHeaderTags(pgn)).canPersist()) {
+            Toast.makeText(context, R.string.export_failed, Toast.LENGTH_LONG).show();
+            return;
+        }
         File snapshot = null;
         try {
             // The picker can outlive cache eviction when device storage is low.

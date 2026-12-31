@@ -61,6 +61,10 @@ public class ImportPipelineTest {
             values.add("error:" + mode);
         }
 
+        public void OnImportInvalidPgn(int mode) {
+            values.add("invalid:" + mode);
+        }
+
         public void OnImportRejected(int mode) {
             values.add("reject:" + mode);
         }
@@ -241,6 +245,18 @@ public class ImportPipelineTest {
         Events attached = new Events();
         pipeline.replay(attached);
         assertEquals(List.of("error:2"), attached.values);
+    }
+
+    @Test
+    public void anInvalidPgnIsReportedAsSuchAndIsReplayable() {
+        Input input = new Input("[Event \"Import\"]\n1. e4 {never closed *");
+        pipeline.start(2, () -> new ImportJob(2, PgnSource.file(input), item -> INSERTED));
+        complete();
+        assertTrue(input.closed);
+        assertEquals(List.of("start:2", "invalid:2"), events.values);
+        Events attached = new Events();
+        pipeline.replay(attached);
+        assertEquals(List.of("invalid:2"), attached.values);
     }
 
     @Test

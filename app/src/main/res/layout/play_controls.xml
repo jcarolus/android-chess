@@ -93,10 +93,11 @@
 
             <TextView
                 android:id="@+id/TextViewEco"
-                style="@style/MyPaneTextStyle2Lines"
+                style="@style/MyPaneTextStyle"
                 android:text="@string/placeholder_engine_value"
                 android:layout_width="match_parent"
-                android:layout_height="38dip"
+                android:layout_height="wrap_content"
+                android:minHeight="38dp"
                 android:layout_marginStart="@dimen/control_gap"
                 android:layout_marginEnd="@dimen/control_gap" />
         </LinearLayout>

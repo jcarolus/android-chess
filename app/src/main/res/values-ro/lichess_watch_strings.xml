@@ -1,0 +1,28 @@
+<resources>
+    <string name="watch_games">Urmărește partide</string>
+    <string name="watch_loading">Se încarcă partidele…</string>
+    <string name="watch_refresh">Reîmprospătează</string>
+    <string name="watch_round">Runda transmisă</string>
+    <string name="watch_live">În direct</string>
+    <string name="watch_upcoming">În curând</string>
+    <string name="watch_finished">Încheiat</string>
+    <string name="watch_empty">Nu sunt disponibile încă partide sau evenimente.</string>
+    <string name="watch_choose_game">Alege o partidă</string>
+    <string name="watch_go_live">Revino în direct</string>
+    <string name="watch_following">Urmărești ultimele mutări</string>
+    <string name="watch_reviewing">Revizuiești mutări anterioare</string>
+    <string name="watch_result">Încheiat · %1$s</string>
+    <string name="watch_connecting">Se conectează…</string>
+    <string name="watch_waiting_for_start">Se așteaptă începerea partidei…</string>
+    <string name="watch_reconnecting">Reconectare…</string>
+    <string name="watch_connection_error">Partidele nu au putut fi încărcate. Încearcă să reîmprospătezi.</string>
+    <string name="watch_swiss_games">Partidele din turneu</string>
+    <string name="watch_swiss_delay">Mutările pentru spectatori au o întârziere de trei mutări</string>
+    <string name="watch_own_game_engine_blocked">Evaluarea motorului nu este disponibilă pentru propria partidă în curs.</string>
+    <string name="watch_choose_event">Alege un turneu</string>
+    <string name="watch_variant_unsupported">Urmărirea acestei variante de șah nu este acceptată.</string>
+    <string name="watch_game_round">Runda %1$s</string>
+    <string name="watch_ongoing">În desfășurare</string>
+    <string name="watch_search_hint">Caută eveniment sau jucător</string>
+    <string name="watch_search_empty">Nu s-a găsit nicio transmisiune.</string>
+</resources>

@@ -7,6 +7,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class GameMessage {
+    /** Raise this when a change to the messages needs different handling by the receiver. */
+    public static final int VERSION = 1;
+
     public static final int TYPE_MOVE = 0;
     public static final int TYPE_RESIGN = 1;
     public static final int TYPE_DRAW_OFFER = 2;
@@ -25,6 +28,18 @@ public class GameMessage {
     public String lastMovePgn;
     public final Variant variant;
 
+    /** The sender's {@link #VERSION}, or 0 for apps that did not send one yet. */
+    public final int version;
+
+    /** Null when the sender does not tell, or when there are no players, as in a shared board. */
+    public final Boolean hostIsWhite;
+
+    /**
+     * The whole Game, so that the receiver knows its history too. Null in a shared board and from
+     * apps that send only the position.
+     */
+    public final String pgn;
+
     public GameMessage(
             int type,
             String FEN,
@@ -32,7 +47,23 @@ public class GameMessage {
             String black,
             int lastMove,
             String lastMovePgn,
-            Variant variant) {
+            Variant variant,
+            Boolean hostIsWhite,
+            String pgn) {
+        this(type, FEN, white, black, lastMove, lastMovePgn, variant, hostIsWhite, pgn, VERSION);
+    }
+
+    private GameMessage(
+            int type,
+            String FEN,
+            String white,
+            String black,
+            int lastMove,
+            String lastMovePgn,
+            Variant variant,
+            Boolean hostIsWhite,
+            String pgn,
+            int version) {
         this.type = type;
         this.FEN = FEN;
         this.white = white;
@@ -40,11 +71,25 @@ public class GameMessage {
         this.lastMove = lastMove;
         this.lastMovePgn = lastMovePgn;
         this.variant = variant;
+        this.hostIsWhite = hostIsWhite;
+        this.pgn = pgn;
+        this.version = version;
     }
 
     public GameMessage(
             int type, String FEN, String white, String black, int lastMove, String lastMovePgn) {
-        this(type, FEN, white, black, lastMove, lastMovePgn, null);
+        this(type, FEN, white, black, lastMove, lastMovePgn, null, null, null);
+    }
+
+    /**
+     * Whether this device plays White. Only messages without the host's color are decided by the
+     * names, because both players can have the same name.
+     */
+    public boolean isPlayingAsWhite(boolean isHost, String myName) {
+        if (hostIsWhite != null) {
+            return hostIsWhite == isHost;
+        }
+        return white.isEmpty() || white.equals(myName);
     }
 
     public static GameMessage fromJson(String jsonString) throws JSONException {
@@ -66,11 +111,23 @@ public class GameMessage {
                 throw new JSONException("Unknown Hotspot game variant");
             }
         }
-        return new GameMessage(type, FEN, white, black, lastMove, lastMovePgn, variant);
+        Boolean hostIsWhite = json.has("hostIsWhite") ? json.getBoolean("hostIsWhite") : null;
+        return new GameMessage(
+                type,
+                FEN,
+                white,
+                black,
+                lastMove,
+                lastMovePgn,
+                variant,
+                hostIsWhite,
+                json.has("pgn") ? json.getString("pgn") : null,
+                json.optInt("version", 0));
     }
 
     public String toJsonString() throws JSONException {
         JSONObject json = new JSONObject();
+        json.put("version", version);
         json.put("type", type);
         json.put("FEN", FEN);
         json.put("white", white);
@@ -79,6 +136,12 @@ public class GameMessage {
         json.put("lastMovePgn", lastMovePgn);
         if (variant != null) {
             json.put("variant", variant.name());
+        }
+        if (hostIsWhite != null) {
+            json.put("hostIsWhite", hostIsWhite.booleanValue());
+        }
+        if (pgn != null) {
+            json.put("pgn", pgn);
         }
 
         return json.toString();
@@ -91,7 +154,10 @@ public class GameMessage {
         }
         // Legacy receivers require the FEN field and discard this message before updating the
         // board.
-        return new JSONObject().put("supportedVariants", variants).toString();
+        return new JSONObject()
+                .put("version", VERSION)
+                .put("supportedVariants", variants)
+                .toString();
     }
 
     static EnumSet<Variant> supportedVariantsFromJson(JSONArray names) {

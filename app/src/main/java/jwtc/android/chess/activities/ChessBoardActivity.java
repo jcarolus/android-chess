@@ -17,12 +17,19 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.accessibility.AccessibilityEvent;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import jwtc.android.chess.R;
 import jwtc.android.chess.constants.ColorSchemes;
@@ -34,6 +41,7 @@ import jwtc.android.chess.helpers.EinkMode;
 import jwtc.android.chess.helpers.HapticFeedback;
 import jwtc.android.chess.helpers.MagnifyingDragShadowBuilder;
 import jwtc.android.chess.helpers.Sounds;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.links.LinkSharing;
 import jwtc.android.chess.moveintake.DefaultMoveIntake;
 import jwtc.android.chess.moveintake.MoveCandidate;
@@ -176,8 +184,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         return gameApi.legalMoves();
     }
 
-    public MoveResolver.Resolution resolveSpokenMoveEntry(String san) {
-        return MoveResolver.spokenSan(moveEntryMoves(), san);
+    public MoveResolver.Resolution resolveSpokenMoveEntry(
+            String san, MoveResolver.LeadingB leadingB) {
+        return MoveResolver.spokenSan(moveEntryMoves(), san, leadingB);
     }
 
     protected boolean canCastleByStaying(int square) {
@@ -347,6 +356,9 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     protected void copyGameToClipboard() {
+        if (!WatchAccess.fromTags(gameApi.pgnTags).canPersist()) {
+            return;
+        }
         Clipboard.stringToClipboard(
                 this, gameApi.exportFullPGN(), getString(R.string.copied_clipboard_success));
     }
@@ -795,13 +807,27 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         }
     }
 
+    /**
+     * Shows the message at once and speaks it after its sound. A fast Engine can have moved by
+     * then; its move has replaced the text and must not be interrupted.
+     */
     public void feedbackNewGameStarted(int color, TextView textView) {
-        feedbackGameReady(
+        String message =
                 getString(
                         color == BoardConstants.WHITE
                                 ? R.string.new_game_as_white
-                                : R.string.new_game_as_black),
-                textView);
+                                : R.string.new_game_as_black);
+        if (textView == null) {
+            feedbackGameReady(message, null);
+            return;
+        }
+        showLiveText(textView, message);
+        afterNewGameSound(
+                () -> {
+                    if (message.contentEquals(textView.getText())) {
+                        speakIfEnabled(message, false);
+                    }
+                });
     }
 
     protected void feedbackGameReady(int color, TextView textView) {
@@ -814,11 +840,13 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
     }
 
     private void feedbackGameReady(String message, TextView textView) {
+        afterNewGameSound(() -> updateTextViewOrSpeech(textView, message));
+    }
+
+    private void afterNewGameSound(Runnable feedbackRunnable) {
         final boolean speechEnabled = textToSpeech.isEnabled();
         sounds.playNewGame(
                 () -> {
-                    final Runnable feedbackRunnable =
-                            () -> updateTextViewOrSpeech(textView, message);
                     if (!speechEnabled || textToSpeech.isReady()) {
                         feedbackRunnable.run();
                     } else {
@@ -1501,20 +1529,74 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
 
     protected String getMoveDescription(boolean forTTS, String sMove, int move) {
         if (move != 0) {
-            return MoveSpeech.describe(
-                    forTTS && textToSpeech.isReady()
-                            ? textToSpeech.getLocalizedResources()
-                            : getResources(),
-                    sMove,
-                    move,
-                    useLongMoveFormat);
+            return MoveSpeech.describe(moveResources(forTTS), sMove, move, useLongMoveFormat);
         }
         return "";
     }
 
+    private Resources moveResources(boolean forTTS) {
+        return forTTS && textToSpeech.isReady()
+                ? textToSpeech.getLocalizedResources()
+                : getResources();
+    }
+
+    /** Shows the side to move; the empty dot of the other side stays silent for screen readers. */
+    protected void showTurn(ImageView indicator, int color, boolean onTurn) {
+        boolean white = color == BoardConstants.WHITE;
+        indicator.setImageResource(
+                !onTurn
+                        ? R.drawable.turnempty
+                        : white ? R.drawable.turnwhite : R.drawable.turnblack);
+        indicator.setContentDescription(
+                onTurn
+                        ? getString(
+                                white
+                                        ? R.string.analysis_white_to_move
+                                        : R.string.analysis_black_to_move)
+                        : null);
+        indicator.setImportantForAccessibility(
+                onTurn
+                        ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                        : View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /**
+     * Gives the remaining time in words, only when a screen reader asks for it. A screen reader
+     * reads every change of the item it is on, so the ticking is kept from it while it is there.
+     */
+    protected void describeClock(TextView clock, Supplier<String> description) {
+        ViewCompat.setAccessibilityDelegate(
+                clock,
+                new AccessibilityDelegateCompat() {
+                    @Override
+                    public void onInitializeAccessibilityNodeInfo(
+                            @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                        super.onInitializeAccessibilityNodeInfo(host, info);
+                        info.setContentDescription(description.get());
+                    }
+
+                    @Override
+                    public void sendAccessibilityEventUnchecked(
+                            @NonNull View host, @NonNull AccessibilityEvent event) {
+                        boolean reading =
+                                host.isAccessibilityFocused()
+                                        || ((View) host.getParent()).isAccessibilityFocused();
+                        if (!reading
+                                || event.getEventType()
+                                        != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
+                            super.sendAccessibilityEventUnchecked(host, event);
+                        }
+                    }
+                });
+    }
+
     protected String getLastMoveDescription(boolean forTTS) {
         GameApi.DisplayPosition position = gameApi.getDisplayedPosition();
-        return getMoveDescription(forTTS, position.getMyMoveToString(), position.getMyMove());
+        String description =
+                getMoveDescription(forTTS, position.getMyMoveToString(), position.getMyMove());
+        return description.isEmpty() || position.getMyDuckPos() == -1
+                ? description
+                : MoveSpeech.withDuck(moveResources(forTTS), description, position.getMyDuckPos());
     }
 
     protected String getLastMoveAndTurnDescription(boolean forTTS) {
@@ -1553,7 +1635,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
             }
             if (positions.size() > 0) {
                 ret +=
-                        Piece.toString(piece)
+                        getString(Piece.toResource(piece))
                                 + " "
                                 + positions.stream()
                                         .map(Pos::toString)
@@ -1934,7 +2016,7 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         if (dpadPos == -1) {
             return false;
         }
-        if (dpadPos < 55) {
+        if (dpadPos < 56) {
             dpadPos += 8;
             updateSelectedSquares();
             return true;
@@ -2091,15 +2173,19 @@ public abstract class ChessBoardActivity extends BaseActivity implements GameLis
         } else {
             String currentMessage = textView.getText().toString();
             if (!currentMessage.equals(text)) {
-                textView.setAccessibilityLiveRegion(
-                        textToSpeech.isEnabled()
-                                ? View.ACCESSIBILITY_LIVE_REGION_NONE
-                                : View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
-                textView.setText(text);
-
+                showLiveText(textView, text);
                 speakIfEnabled(text, protectSpeech);
             }
         }
+    }
+
+    /** The screen reader announces the text, unless the app speaks it. */
+    private void showLiveText(TextView textView, String text) {
+        textView.setAccessibilityLiveRegion(
+                textToSpeech.isEnabled()
+                        ? View.ACCESSIBILITY_LIVE_REGION_NONE
+                        : View.ACCESSIBILITY_LIVE_REGION_ASSERTIVE);
+        textView.setText(text);
     }
 
     protected void speakIfEnabled(String text, boolean protectSpeech) {

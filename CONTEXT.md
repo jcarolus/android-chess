@@ -53,7 +53,7 @@ A position from the bundled local "Mate in two" collection with a fixed solution
 A position from the local database where any move sequence that leads to mate counts as solved, shown in `PracticeActivity`.
 
 **Mate Collection**:
-One of the two local collections, Mate-in-Two Puzzles or Practice Positions, together with its saved position and solving rule. A reply counts as correct when the Engine scores it as mate within the ply budget; the source PGNs are trusted to hold the intended solution. Only the Practice Positions collection keeps a score (played and solved).
+One of the two local collections, Mate-in-Two Puzzles or Practice Positions, together with its saved position and solving rule. A reply counts as correct when the Engine scores it as mate within the ply budget; Mate-in-Two Puzzle imports verify that the Starting Position has a forced mate in exactly two moves, excluding mate in one, independently of the recorded solution. Invalid entries are skipped and counted. Practice Position imports validate that the recorded Game ends in checkmate. Only the Practice Positions collection keeps a score (played and solved).
 _Avoid_: bare "puzzle collection"
 
 **Lichess Puzzle**:
@@ -107,10 +107,16 @@ The running countdown for each side. On Online Games the Server is authoritative
 ### Lichess
 
 **Lichess Account**:
-The user's logged-in identity, proven by an OAuth2 (PKCE) token. The token may be absent.
+The user's logged-in identity, proven by an OAuth2 (PKCE) token. The token may be absent. Initial login, token restoration that requires sign-in, and additional broadcast permission all use the same Lichess login screen and redirect explanation; OAuth opens only when the user chooses Login.
 
 **Rated**:
 A flag saying whether an outcome counts toward the Lichess Account's rating. For Lichess Puzzles, rated requests send the token and unrated requests send none. Also applies to Challenges and Seeks.
+
+**Broadcast**:
+An official Lichess relay of an external chess event, organized into rounds and Games. **Watch games** in the Lichess lobby browses live, upcoming and recent Broadcasts. Its search finds Broadcasts by event name or featured player; a result's status follows the event's dates, because its round may not be the current one, and opening it lists games of matching players first. Swiss Games are browsed from running or finished tournaments in the Swiss section, with ongoing games first and completed games most recent first. Selecting a player filters their Games and opens their ongoing Game when present. Watching owns a separate read-only board and stream, follows new moves only at the end of the move line, and preserves earlier Positions during review. Broadcasts offer optional Engine evaluation using Analysis settings. The Swiss watcher never runs an Engine; its Open in Analysis action becomes available only after Source completion is Finished.
+
+**Source completion**:
+Whether the source of a watched Game reports it as Unknown, Ongoing or Finished. It is captured when the Game is received or loaded and is independent of the editable PGN Result. Only Finished watched Games may be saved or shared as full Games, including through Analysis. Exporting the Game Database is not restricted, because it only copies Games that are already stored. Finished Swiss snapshots may be analyzed outside the watcher; ongoing Swiss snapshots stay engine-free regardless of account. `WatchAccess` owns the shared source/completion policy. Older snapshot metadata is normalized at PGN loading, before local edits.
 
 **Rating**:
 A player's Lichess rating; the app has no local player ratings. Unrelated to the `rating` of a saved Game in the Game Database, which is the user's own mark for how good that Game is.
@@ -125,7 +131,7 @@ _Avoid_: session alone
 ### Storage
 
 **Game Database**:
-The on-device store of saved Games, searchable and exportable as PGN. It shares the SQLite database with the puzzle and practice collections but uses a separate namespace and never shows them.
+The on-device store of saved Games, searchable and exportable as PGN. It has its own SQLite database, separate from the one with the puzzle and practice collections, and never shows them.
 
 **Import**:
 Loading Games from a PGN file into the Game Database.

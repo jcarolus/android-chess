@@ -14,10 +14,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import jwtc.android.chess.HtmlActivity;
 import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
@@ -25,6 +23,7 @@ import jwtc.android.chess.helpers.EinkMode;
 import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.play.SaveGameDialog;
 import jwtc.chess.GameRecord;
+import jwtc.chess.PgnTextReader;
 
 public class BaseActivity extends AppCompatActivity {
     private static final String TAG = "BaseActivity";
@@ -204,7 +203,7 @@ public class BaseActivity extends AppCompatActivity {
         try {
             InputStream is = getContentResolver().openInputStream(uri);
 
-            try (Reader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
+            try (Reader reader = new PgnTextReader(is)) {
                 StringBuilder sb = new StringBuilder();
                 char[] buffer = new char[4096];
                 int total = 0;

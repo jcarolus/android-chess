@@ -20,6 +20,7 @@
     <string name="button_next_move_description">النقلة التالية</string>
     <string name="button_next_position">الوضع التالي</string>
     <string name="button_ok">موافق</string>
+    <string name="button_retry">إعادة المحاولة</string>
     <string name="button_previous_move_description">النقلة السابقة</string>
     <string name="button_previous_position">الوضع السابق</string>
     <string name="button_register">تسجيل</string>
@@ -84,6 +85,7 @@
     <string name="hotspot_status_draw_declined">تم رفض عرض التعادل.</string>
     <string name="hotspot_status_draw_sent">تم إرسال عرض التعادل.</string>
     <string name="hotspot_status_host_ip_required">أدخل أولاً عنوان IP للمضيف.</string>
+    <string name="hotspot_status_hosting_failed">تعذّر بدء الاستضافة. قد يكون تطبيق آخر يستخدم المنفذ 8080.</string>
     <string name="hotspot_status_name_required">أدخل اسمك أولاً.</string>
     <string name="hotspot_status_opponent_connected_client">خصمك متصل. انتظر حتى يبدأ خصمك لعبة جديدة.</string>
     <string name="hotspot_status_opponent_connected_host">خصمك متصل. ابدأ لعبة جديدة.</string>
@@ -152,7 +154,9 @@
     <string name="lichess_challenge_dialog_message_time_control">التحكم بالوقت: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">بدون تقييم</string>
     <string name="lichess_challenge_dialog_message_variant">نوع اللعبة: %1$s</string>
-    <string name="lichess_challenge_posted">تم نشر التحدي</string>
+    <string name="lichess_challenge_posted">تم إرسال التحدي. في انتظار الرد…</string>
+    <string name="lichess_challenge_sending">جارٍ إرسال التحدي…</string>
+    <string name="lichess_challenge_failed">فشل طلب التحدي. يرجى المحاولة مرة أخرى.</string>
     <string name="lichess_confirm_offer_draw">تأكيد رغبتك في عرض التعادل.</string>
     <string name="lichess_confirm_resign">تأكيد رغبتك في الاستسلام.</string>
     <string name="lichess_create_challenge_color">اللون</string>
@@ -176,8 +180,9 @@
     <string name="lichess_game_cancel_move">إلغاء النقلة</string>
     <string name="lichess_game_confirm_move">تأكيد %1$s</string>
     <string name="lichess_game_confirm_moves">تأكيد النقلات</string>
-    <string name="lichess_game_disconnected">انقطع الاتصال باللعبة. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+    <string name="lichess_unreachable">تعذر الوصول إلى Lichess. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
     <string name="lichess_game_not_board_compatible">لا يمكن لعب هذه المباراة هنا. تسمح واجهة Lichess Board API بأنماط التحكم بالوقت السريع والكلاسيكي والمراسلة فقط، وليس البليتز أو الرصاصة. العبها على lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">لا يمكن لعب هذه المباراة هنا، لأن التطبيق لا يدعم نوع الشطرنج %1$s على Lichess. العبها على lichess.org.</string>
     <string name="lichess_swiss_not_playable">غير قابلة للعب هنا</string>
     <string name="lichess_swiss_not_board_compatible">لا يمكن لعب هذه البطولة هنا. تعمل مع واجهة Board API فقط بطولات السويسرية السريعة أو الكلاسيكية بنمط الشطرنج القياسي أو فيشر العشوائي / 960. انضم إليها والعبها على lichess.org.</string>
     <string name="lichess_game_state_aborted">تم إلغاء اللعبة</string>
@@ -185,11 +190,24 @@
     <string name="lichess_game_state_mate">انتهت اللعبة بكش مات</string>
     <string name="lichess_game_state_resigned">انتهت اللعبة بالاستسلام</string>
     <string name="lichess_game_winner">الفائز: %1$s</string>
-    <string name="lichess_games_connection_error_retry">تعذر الحصول على ألعابك. جاري محاولة إعادة الاتصال خلال 5 ثوان.</string>
+    <string name="lichess_games_connection_error_retry">تعذر الحصول على ألعابك. ستتم إعادة المحاولة تلقائيًا.</string>
     <string name="lichess_lobby_button_challenge">تحدي</string>
+    <string name="lichess_cancel_challenge">إلغاء التحدي</string>
+    <string name="lichess_cancel_challenges">إلغاء التحديات</string>
+    <string name="lichess_challenge_cancelling">جارٍ إلغاء التحدي…</string>
+    <string name="lichess_challenge_checking">جارٍ التحقق من التحدي…</string>
+    <string name="lichess_challenges_cancelling">جارٍ إلغاء التحديات…</string>
+    <string name="lichess_challenges_checking">جارٍ التحقق من التحديات…</string>
+    <string name="lichess_challenges_check">التحقق من التحديات</string>
+    <string name="lichess_challenge_cancelled">تم إلغاء التحدي</string>
+    <string name="lichess_challenges_cancelled">تم إلغاء التحديات</string>
+    <string name="lichess_challenge_cancel_failed">تعذر إلغاء جميع التحديات. يرجى المحاولة مرة أخرى.</string>
+    <string name="lichess_challenge_check_failed">تعذر التحقق من التحديات المعلقة. يرجى المحاولة مرة أخرى.</string>
+    <string name="lichess_cancel_seek">إلغاء طلب المباراة</string>
+    <string name="lichess_seek_cancelling">جارٍ إلغاء طلب المباراة…</string>
+    <string name="lichess_seek_cancelled">تم إلغاء طلب المباراة</string>
     <string name="lichess_lobby_button_logout">تسجيل خروج</string>
     <string name="lichess_lobby_button_seek">بحث</string>
-    <string name="lichess_lobby_connected">أنت متصل بـ Lichess</string>
     <string name="lichess_lobby_handle">اسم المستخدم</string>
     <string name="lichess_lobby_ongoing_games">الألعاب الجارية</string>
     <string name="lichess_login_intro">عند اختيار تسجيل الدخول، سيتم إعادة توجيهك إلى Lichess لتسجيل الدخول.</string>
@@ -198,7 +216,9 @@
     <string name="lichess_opponent_offers_draw">خصمك يعرض التعادل. اضغط على تعادل للقبول.</string>
     <string name="lichess_play_button_draw">تعادل</string>
     <string name="lichess_play_button_resign">استسلام</string>
-    <string name="lichess_seek_posted">تم نشر طلب المباراة</string>
+    <string name="lichess_seek_posted">جارٍ البحث عن منافس…</string>
+    <string name="lichess_seek_sending">جارٍ إرسال طلب المباراة…</string>
+    <string name="lichess_seek_failed">تعذر إكمال البحث عن منافس. يرجى المحاولة مرة أخرى.</string>
     <string name="lichess_save_game_to_file">حفظ إلى ملف</string>
     <string name="lichess_save_game_to_database">حفظ إلى قاعدة البيانات</string>
     <string name="lichess_starting">جاري البدء…</string>
@@ -349,6 +369,7 @@
     <string name="pref_user_long_move_descriptions">استخدام وصف النقلة الكامل</string>
     <string name="tts_locale_not_supported">تحويل النص إلى كلام لا يدعم لغتك المحلية.</string>
     <string name="tts_language_differs_from_app">تستخدم ميزة تحويل النص إلى كلام لغة مختلفة عن لغة التطبيق.</string>
+    <string name="tts_voice_language_differs_from_app">لغة الصوت المحدد لا تطابق لغة التطبيق. قد يبدو النص المنطوق غريبًا.</string>
     <string name="tts_not_loaded">تعذر تحميل محرك تحويل النص إلى كلام.</string>
     <string name="tts_example_move">فيل يأخذ G7 كش</string>
     <string name="tts_selected">تم التحديد</string>
@@ -391,6 +412,7 @@
     <string name="gameslist_filter_switch_date_before_description">تمكين أو تعطيل تصفية التاريخ قبل</string>
     <string name="gameslist_filter_switch_event_description">تمكين أو تعطيل تصفية الحدث</string>
     <string name="gameslist_filter_switch_result_description">تمكين أو تعطيل تصفية النتيجة</string>
+    <string name="gameslist_filter_switch_topic_description">تمكين أو تعطيل تصفية الموضوع</string>
     <string name="gameslist_result_count">النتائج: %1$d</string>
     <string name="gameslist_game_of_total">اللعبة %1$d من %2$d</string>
     <string name="gameslist_filter_switch_white_description">تمكين أو تعطيل تصفية اللاعب الأبيض</string>
@@ -478,11 +500,10 @@
     <string name="hotspot_status_waiting_observer">في انتظار اتصال المراقبين</string>
     <string name="hotspot_start_hosting">بدء الاستضافة</string>
     <string name="hotspot_stop_share">إيقاف المشاركة</string>
-    <string name="lichess_team_search">بحث</string>
-    <string name="lichess_team_search_hint">ابحث عن الفرق…</string>
+    <string name="lichess_team_search_hint">ابحث عن الفرق</string>
     <string name="lichess_team_search_results">بحث: %1$s</string>
-    <string name="lichess_swiss_title">اختر فريقًا لعرض بطولاته السويسرية</string>
     <string name="lichess_swiss_my_teams">فرقي</string>
+    <string name="lichess_team_create_website_note">يمكن إنشاء الفرق فقط على موقع lichess.org.</string>
     <string name="lichess_swiss_all_teams">كل الفرق</string>
     <string name="lichess_swiss_tournaments">البطولات السويسرية</string>
     <string name="lichess_swiss_back">رجوع</string>
@@ -496,6 +517,7 @@
     <string name="lichess_team_members">%1$d أعضاء</string>
     <string name="lichess_swiss_players">%1$d لاعبين</string>
     <string name="lichess_swiss_starts_at">تبدأ %1$s</string>
+    <string name="lichess_swiss_next_round_at">تبدأ الجولة التالية %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · الجولة %2$d/%3$d · %4$d لاعبين</string>
     <string name="lichess_swiss_no_teams">لست عضوًا في أي فريق بعد. اضغط على «كل الفرق» للعثور على فريق للانضمام إليه.</string>
     <string name="lichess_swiss_no_tournaments">لم يتم العثور على بطولات.</string>
@@ -504,6 +526,7 @@
     <string name="lichess_team_joined">انضممت إلى %1$s</string>
     <string name="lichess_team_left">غادرت %1$s</string>
     <string name="lichess_swiss_joined">انضممت إلى البطولة</string>
+    <string name="lichess_swiss_withdrawn">انسحبت من البطولة</string>
     <string name="lichess_swiss_status_created">قادمة</string>
     <string name="lichess_swiss_status_started">جارية</string>
     <string name="lichess_swiss_status_finished">منتهية</string>
@@ -544,6 +567,9 @@
     <string name="pgn_promote_variation">تعيين كاستمرار مفضل</string>
     <string name="pgn_delete_variation">حذف التفرع</string>
     <string name="menu_truncate_line">حذف النقلات من هنا</string>
+    <string name="menu_remove_variation">حذف التفرع</string>
+    <string name="button_remove">حذف</string>
+    <string name="remove_variation_confirm">حذف التفرع الذي يبدأ بـ %1$s وكل نقلاته، بما فيها التفرعات المتداخلة؟ النقلات: %2$d</string>
     <string name="truncate_line_confirm">حذف %1$s وكل النقلات التالية؟ النقلات: %2$d</string>
     <string name="truncate_line_confirm_variations">حذف %1$s وكل النقلات التالية بما فيها التفرعات؟ النقلات: %2$d</string>
     <string name="engine_evaluation_score">تقييم المحرك: %1$+.1f بيدق (القيم الموجبة لصالح الأبيض)</string>
@@ -568,7 +594,7 @@
     <string name="share_pgn">مشاركة PGN</string>
     <string name="share_chess_link">مشاركة</string>
     <string name="share_invitation">مشاركة الدعوة</string>
-    <string name="share_lichess_profile">مشاركة ملفي على Lichess</string>
+    <string name="share_lichess_profile">مشاركة الملف الشخصي</string>
     <string name="app_link_invalid">رابط Chess هذا غير صالح أو غير مدعوم.</string>
     <string name="app_link_too_large">هذه المباراة أكبر من أن تتم مشاركتها كرابط. شارك المباراة كاملة بصيغة PGN بدلاً من ذلك.</string>
     <string name="share_failed">تعذرت مشاركة المباراة. يرجى المحاولة مجددًا.</string>
@@ -631,6 +657,8 @@
     <string name="practice_completed_collection">لقد أكملت جميع الألغاز!</string>
     <string name="import_start_failed">تعذّر بدء الاستيراد.</string>
     <string name="import_failed">فشل الاستيراد.</string>
+    <string name="pgn_invalid">ملف PGN هذا غير صالح.</string>
+    <string name="import_finished">اكتمل الاستيراد.</string>
     <string name="import_duplicates_skipped">تم تخطي العناصر المكررة</string>
     <string name="engine_uninstalled">تم إلغاء تثبيت المحرك %1$s</string>
     <string name="engine_not_installed">لا يوجد محرك مثبت</string>
@@ -677,4 +705,10 @@
     <string name="no_captured_white_pieces">لا توجد قطع بيضاء مأسورة</string>
     <string name="no_captured_black_pieces">لا توجد قطع سوداء مأسورة</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">فتح PGN</string>
+    <string name="open_pgn_play">فتح المباراة الأولى في وضع اللعب</string>
+    <string name="open_pgn_database">استيراد إلى قاعدة بيانات المباريات</string>
+    <string name="open_pgn_practice">استيراد كوضعيات تدريب</string>
+    <string name="open_pgn_puzzles">استيراد كمسائل مات في نقلتين</string>
+    <string name="import_invalid_skipped">تم تخطيها لعدم صلاحيتها</string>
 </resources>

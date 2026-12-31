@@ -20,6 +20,7 @@
     <string name="button_next_move_description">下一步</string>
     <string name="button_next_position">下一位置</string>
     <string name="button_ok">确定</string>
+    <string name="button_retry">重试</string>
     <string name="button_previous_move_description">上一步</string>
     <string name="button_previous_position">上一位置</string>
     <string name="button_register">注册</string>
@@ -84,6 +85,7 @@
     <string name="hotspot_status_draw_declined">和棋提议被拒绝。</string>
     <string name="hotspot_status_draw_sent">和棋提议已发送。</string>
     <string name="hotspot_status_host_ip_required">请先输入主机 IP 地址。</string>
+    <string name="hotspot_status_hosting_failed">无法开始托管。可能有其他应用正在使用端口 8080。</string>
     <string name="hotspot_status_name_required">请先输入你的名字。</string>
     <string name="hotspot_status_opponent_connected_client">你的对手已连接。请等待对方开始新对局。</string>
     <string name="hotspot_status_opponent_connected_host">你的对手已连接。开始一局新对局。</string>
@@ -152,7 +154,9 @@
     <string name="lichess_challenge_dialog_message_time_control">用时: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">无评级</string>
     <string name="lichess_challenge_dialog_message_variant">变体: %1$s</string>
-    <string name="lichess_challenge_posted">已发布挑战</string>
+    <string name="lichess_challenge_posted">挑战已发送，等待回应…</string>
+    <string name="lichess_challenge_sending">正在发送挑战…</string>
+    <string name="lichess_challenge_failed">挑战请求失败，请重试。</string>
     <string name="lichess_confirm_offer_draw">确认要提和。</string>
     <string name="lichess_confirm_resign">确认要认输。</string>
     <string name="lichess_create_challenge_color">颜色</string>
@@ -176,8 +180,9 @@
     <string name="lichess_game_cancel_move">取消走子</string>
     <string name="lichess_game_confirm_move">确认 %1$s</string>
     <string name="lichess_game_confirm_moves">确认走子</string>
-    <string name="lichess_game_disconnected">对局已断开。请检查网络连接并重试。</string>
+    <string name="lichess_unreachable">无法连接 Lichess。请检查网络连接并重试。</string>
     <string name="lichess_game_not_board_compatible">此对局无法在此进行。Lichess Board API 仅支持慢棋、古典和通信时间控制，不支持超快棋或子弹棋。请在 lichess.org 上对弈。</string>
+    <string name="lichess_game_variant_not_supported">此对局无法在此进行，因为本应用不支持 Lichess 上的 %1$s 变体。请在 lichess.org 上对弈。</string>
     <string name="lichess_swiss_not_playable">无法在此对弈</string>
     <string name="lichess_swiss_not_board_compatible">此锦标赛无法在此进行。Board API 仅支持 标准国际象棋或费舍尔随机棋 / 960 的慢棋或古典瑞士制锦标赛。请在 lichess.org 上加入并对弈。</string>
     <string name="lichess_game_state_aborted">对局已中止</string>
@@ -185,11 +190,24 @@
     <string name="lichess_game_state_mate">对局以将死结束</string>
     <string name="lichess_game_state_resigned">对局因认输结束</string>
     <string name="lichess_game_winner">胜者: %1$s</string>
-    <string name="lichess_games_connection_error_retry">无法获取你的对局。5 秒后尝试重新连接。</string>
+    <string name="lichess_games_connection_error_retry">无法获取你的对局。将自动重试。</string>
     <string name="lichess_lobby_button_challenge">挑战</string>
+    <string name="lichess_cancel_challenge">取消挑战</string>
+    <string name="lichess_cancel_challenges">取消所有挑战</string>
+    <string name="lichess_challenge_cancelling">正在取消挑战…</string>
+    <string name="lichess_challenge_checking">正在检查挑战…</string>
+    <string name="lichess_challenges_cancelling">正在取消所有挑战…</string>
+    <string name="lichess_challenges_checking">正在检查挑战…</string>
+    <string name="lichess_challenges_check">检查挑战</string>
+    <string name="lichess_challenge_cancelled">挑战已取消</string>
+    <string name="lichess_challenges_cancelled">所有挑战已取消</string>
+    <string name="lichess_challenge_cancel_failed">无法取消所有挑战，请重试。</string>
+    <string name="lichess_challenge_check_failed">无法检查待处理的挑战，请重试。</string>
+    <string name="lichess_cancel_seek">取消匹配</string>
+    <string name="lichess_seek_cancelling">正在取消匹配…</string>
+    <string name="lichess_seek_cancelled">匹配已取消</string>
     <string name="lichess_lobby_button_logout">退出登录</string>
     <string name="lichess_lobby_button_seek">匹配</string>
-    <string name="lichess_lobby_connected">你已连接到 Lichess</string>
     <string name="lichess_lobby_handle">用户名</string>
     <string name="lichess_lobby_ongoing_games">进行中的对局</string>
     <string name="lichess_login_intro">当你选择登录时，将跳转到 Lichess 进行登录。</string>
@@ -198,7 +216,9 @@
     <string name="lichess_opponent_offers_draw">对手提和。点击“和棋”接受。</string>
     <string name="lichess_play_button_draw">和棋</string>
     <string name="lichess_play_button_resign">认输</string>
-    <string name="lichess_seek_posted">已发布匹配</string>
+    <string name="lichess_seek_posted">正在寻找对手…</string>
+    <string name="lichess_seek_sending">正在提交匹配请求…</string>
+    <string name="lichess_seek_failed">无法完成对手搜索，请重试。</string>
     <string name="lichess_save_game_to_file">保存到文件</string>
     <string name="lichess_save_game_to_database">保存到数据库</string>
     <string name="lichess_starting">正在开始…</string>
@@ -337,6 +357,7 @@
     <string name="pref_user_long_move_descriptions">使用完整走法描述</string>
     <string name="tts_locale_not_supported">文本转语音不支持您的地区设置。</string>
     <string name="tts_language_differs_from_app">文字转语音使用的语言与应用语言不同。</string>
+    <string name="tts_voice_language_differs_from_app">所选语音的语言与应用语言不一致，朗读的内容听起来可能会很奇怪。</string>
     <string name="tts_not_loaded">无法加载文本转语音。</string>
     <string name="tts_example_move">象吃G7，将军</string>
     <string name="tts_selected">已选择</string>
@@ -376,6 +397,7 @@
     <string name="gameslist_filter_switch_date_before_description">启用或禁用截止日期筛选</string>
     <string name="gameslist_filter_switch_event_description">启用或禁用赛事筛选</string>
     <string name="gameslist_filter_switch_result_description">启用或禁用结果筛选</string>
+    <string name="gameslist_filter_switch_topic_description">启用或禁用主题筛选</string>
     <string name="gameslist_result_count">结果：%1$d</string>
     <string name="gameslist_game_of_total">第 %1$d 局，共 %2$d 局</string>
     <string name="gameslist_filter_switch_white_description">启用或禁用白方筛选</string>
@@ -471,11 +493,10 @@
     <string name="lichess_puzzle_title">获取习题</string>
     <string name="lichess_puzzle_difficulty">难度</string>
     <string name="lichess_puzzle_angle">主题</string>
-    <string name="lichess_team_search">搜索</string>
-    <string name="lichess_team_search_hint">搜索团队…</string>
+    <string name="lichess_team_search_hint">搜索团队</string>
     <string name="lichess_team_search_results">搜索：%1$s</string>
-    <string name="lichess_swiss_title">选择一个团队以查看其瑞士制锦标赛</string>
     <string name="lichess_swiss_my_teams">我的团队</string>
+    <string name="lichess_team_create_website_note">只能在 lichess.org 网站上创建团队。</string>
     <string name="lichess_swiss_all_teams">所有团队</string>
     <string name="lichess_swiss_tournaments">瑞士制锦标赛</string>
     <string name="lichess_swiss_back">返回</string>
@@ -489,6 +510,7 @@
     <string name="lichess_team_members">%1$d 名成员</string>
     <string name="lichess_swiss_players">%1$d 名棋手</string>
     <string name="lichess_swiss_starts_at">开始于 %1$s</string>
+    <string name="lichess_swiss_next_round_at">下一轮开始于 %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · 第 %2$d/%3$d 轮 · %4$d 名棋手</string>
     <string name="lichess_swiss_no_teams">你尚未加入任何团队。点击“所有团队”查找可加入的团队。</string>
     <string name="lichess_swiss_no_tournaments">未找到锦标赛。</string>
@@ -497,6 +519,7 @@
     <string name="lichess_team_joined">已加入 %1$s</string>
     <string name="lichess_team_left">已离开 %1$s</string>
     <string name="lichess_swiss_joined">已加入锦标赛</string>
+    <string name="lichess_swiss_withdrawn">已退出锦标赛</string>
     <string name="lichess_swiss_status_created">即将开始</string>
     <string name="lichess_swiss_status_started">进行中</string>
     <string name="lichess_swiss_status_finished">已结束</string>
@@ -537,6 +560,9 @@
     <string name="pgn_promote_variation">设为首选续着</string>
     <string name="pgn_delete_variation">删除变例</string>
     <string name="menu_truncate_line">从此处删除着法</string>
+    <string name="menu_remove_variation">移除变例</string>
+    <string name="button_remove">移除</string>
+    <string name="remove_variation_confirm">移除以 %1$s 开始的变例及其所有着法（包括嵌套变例）？着法数：%2$d</string>
     <string name="truncate_line_confirm">删除 %1$s 及其后的所有着法？着法数：%2$d</string>
     <string name="truncate_line_confirm_variations">删除 %1$s 及其后的所有着法（包括变例）？着法数：%2$d</string>
     <string name="engine_evaluation_score">引擎评估：%1$+.1f 兵（正值表示白方占优）</string>
@@ -561,7 +587,7 @@
     <string name="share_pgn">分享 PGN</string>
     <string name="share_chess_link">分享</string>
     <string name="share_invitation">分享邀请</string>
-    <string name="share_lichess_profile">分享我的 Lichess 个人资料</string>
+    <string name="share_lichess_profile">分享个人资料</string>
     <string name="app_link_invalid">此 Chess 链接无效或不受支持。</string>
     <string name="app_link_too_large">棋局过大，无法通过链接分享。请改为分享完整的 PGN 棋局。</string>
     <string name="share_failed">无法分享棋局。请重试。</string>
@@ -624,6 +650,8 @@
     <string name="practice_completed_collection">你已完成所有习题！</string>
     <string name="import_start_failed">无法开始导入。</string>
     <string name="import_failed">导入失败。</string>
+    <string name="pgn_invalid">此 PGN 无效。</string>
+    <string name="import_finished">导入完成。</string>
     <string name="import_duplicates_skipped">已跳过重复项</string>
     <string name="engine_uninstalled">已卸载引擎 %1$s</string>
     <string name="engine_not_installed">未安装引擎</string>
@@ -670,4 +698,10 @@
     <string name="no_captured_white_pieces">没有被吃掉的白棋</string>
     <string name="no_captured_black_pieces">没有被吃掉的黑棋</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">打开 PGN</string>
+    <string name="open_pgn_play">在对弈中打开第一局</string>
+    <string name="open_pgn_database">导入棋局数据库</string>
+    <string name="open_pgn_practice">导入为练习局面</string>
+    <string name="open_pgn_puzzles">导入为两步杀棋题</string>
+    <string name="import_invalid_skipped">因无效而跳过</string>
 </resources>

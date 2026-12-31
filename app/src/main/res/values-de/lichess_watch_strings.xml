@@ -1,0 +1,28 @@
+<resources>
+    <string name="watch_games">Partien ansehen</string>
+    <string name="watch_loading">Partien werden geladen…</string>
+    <string name="watch_refresh">Aktualisieren</string>
+    <string name="watch_round">Übertragene Runde</string>
+    <string name="watch_live">Live</string>
+    <string name="watch_upcoming">Demnächst</string>
+    <string name="watch_finished">Beendet</string>
+    <string name="watch_empty">Noch keine Partien oder Veranstaltungen verfügbar.</string>
+    <string name="watch_choose_game">Partie auswählen</string>
+    <string name="watch_go_live">Zur Live-Stellung</string>
+    <string name="watch_following">Neueste Züge verfolgen</string>
+    <string name="watch_reviewing">Frühere Züge ansehen</string>
+    <string name="watch_result">Beendet · %1$s</string>
+    <string name="watch_connecting">Verbindung wird hergestellt…</string>
+    <string name="watch_waiting_for_start">Warten auf den Beginn der Partie…</string>
+    <string name="watch_reconnecting">Verbindung wird wiederhergestellt…</string>
+    <string name="watch_connection_error">Partien konnten nicht geladen werden. Bitte aktualisieren.</string>
+    <string name="watch_swiss_games">Turnierpartien</string>
+    <string name="watch_swiss_delay">Zuschauer sehen die Züge mit drei Zügen Verzögerung</string>
+    <string name="watch_own_game_engine_blocked">Für deine eigene laufende Partie ist keine Engine-Bewertung verfügbar.</string>
+    <string name="watch_choose_event">Turnier auswählen</string>
+    <string name="watch_variant_unsupported">Diese Schachvariante kann nicht angesehen werden.</string>
+    <string name="watch_game_round">Runde %1$s</string>
+    <string name="watch_ongoing">Läuft</string>
+    <string name="watch_search_hint">Veranstaltung oder Spieler suchen</string>
+    <string name="watch_search_empty">Keine Übertragungen gefunden.</string>
+</resources>

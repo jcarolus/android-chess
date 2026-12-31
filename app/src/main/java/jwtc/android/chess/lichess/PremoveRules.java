@@ -257,8 +257,9 @@ final class PremoveRules {
         return result;
     }
 
-    static MoveResolver.Resolution spokenMove(List<LegalMove> moves, String san) {
-        return MoveResolver.spokenSan(moves, san.replaceAll("[xX+#]", ""));
+    static MoveResolver.Resolution spokenMove(
+            List<LegalMove> moves, String san, MoveResolver.LeadingB leadingB) {
+        return MoveResolver.spokenSan(moves, san.replaceAll("[xX+#]", ""), leadingB);
     }
 
     private static void add(List<LegalMove> moves, Intent intent) {

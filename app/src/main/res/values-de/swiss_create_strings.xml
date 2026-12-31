@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">Turnier erstellen</string>
+    <string name="swiss_create_name">Name (optional)</string>
+    <string name="swiss_create_name_help">Leer lassen für einen zufälligen Großmeisternamen.</string>
+    <string name="swiss_create_base">Bedenkzeit (Minuten)</string>
+    <string name="swiss_create_rounds">Anzahl der Runden</string>
+    <string name="swiss_create_date">Startdatum wählen</string>
+    <string name="swiss_create_time">Startzeit wählen</string>
+    <string name="swiss_create_description">Beschreibung (optional)</string>
+    <string name="swiss_create_password">Passwort (optional)</string>
+    <string name="swiss_create_auto_rounds">Die Runden starten automatisch in von Lichess bestimmten Abständen.</string>
+    <string name="swiss_create_creating">Turnier wird erstellt…</string>
+    <string name="swiss_create_start_summary">Beginn %1$s (%2$s)</string>
+    <string name="swiss_create_clock_summary">Bedenkzeit: %1$s. Nur Schnellschach oder klassisch.</string>
+    <string name="swiss_create_clock_invalid">Diese Bedenkzeit ist zu kurz. Erhöhe die Grundzeit oder das Inkrement für Schnellschach oder klassisch.</string>
+    <string name="swiss_create_name_invalid">2–30 Zeichen eingeben oder leer lassen.</string>
+    <string name="swiss_create_rounds_invalid">Eine Zahl von 3 bis 100 eingeben.</string>
+    <string name="swiss_create_start_future">Ein Startdatum mit Uhrzeit in der Zukunft wählen.</string>
+    <string name="swiss_create_invalid_local_time">Diese Ortszeit existiert in dieser Zeitzone nicht. Eine andere Zeit wählen.</string>
+    <string name="swiss_create_failed">Turnier konnte nicht erstellt werden</string>
+    <string name="swiss_create_uncertain">Das Ergebnis ist unbekannt. Prüfe vor einem erneuten Versuch die kommenden Teamturniere auf Lichess, um ein doppeltes Turnier zu vermeiden.</string>
+    <string name="swiss_create_discard_prompt">Turnierentwurf verwerfen?</string>
+    <string name="swiss_create_discard">Verwerfen</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

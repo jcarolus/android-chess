@@ -130,6 +130,14 @@ public class LocalClockApi implements GameListener {
         return timeToString(getRemaining(BoardConstants.WHITE));
     }
 
+    /**
+     * The player whose flag fell since the clock was started, or -1. A stopped clock reports no
+     * one, so a Game that continues after a forfeit is not lost on the same flag again.
+     */
+    public int getFallenFlag() {
+        return updatesEnabled ? clock.fallenFlag(SystemClock.elapsedRealtime()) : -1;
+    }
+
     public boolean isClockConfigured() {
         return clock.isConfigured();
     }

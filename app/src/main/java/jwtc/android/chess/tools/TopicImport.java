@@ -3,11 +3,10 @@ package jwtc.android.chess.tools;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import jwtc.chess.Pgn;
 import jwtc.chess.PgnSplitter;
+import jwtc.chess.PgnTextReader;
 
 /** Selects and imports each PGN file in order, applying missing Topic and Event defaults. */
 final class TopicImport implements ImportSource {
@@ -155,7 +154,7 @@ final class TopicImport implements ImportSource {
     }
 
     private static Reader reader(File file) throws IOException {
-        return new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8);
+        return new PgnTextReader(new FileInputStream(file));
     }
 
     private String filename(String sourceName) {

@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
+import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import jwtc.android.chess.services.DisplayedPosition;
@@ -32,6 +33,7 @@ public class HotspotBoardService extends SocketConnectService {
     public static final int MSG_SESSION_STATE = 11;
     public static final int MSG_ACTIVITY_DISCONNECTED = 12;
     public static final int MSG_PEER_VARIANTS = 13;
+    public static final int MSG_HOSTING_FAILED = 14;
     public static final String KEY_PEER_VARIANTS = "peerVariants";
     public static final String KEY_CONNECTION_MODE = "connectionMode";
     public static final String KEY_HOST_IP = "hostIp";
@@ -71,7 +73,7 @@ public class HotspotBoardService extends SocketConnectService {
             observing = incoming && message.type == GameMessage.TYPE_SHARE_SNAPSHOT;
             gameResult = 0;
         } else if (message.type == GameMessage.TYPE_RESIGN) {
-            boolean white = playerName.equals(message.white);
+            boolean white = message.isPlayingAsWhite(isHost, playerName);
             if (incoming) {
                 white = !white;
             }
@@ -205,11 +207,20 @@ public class HotspotBoardService extends SocketConnectService {
         if (isHost && hostMode == HOST_MODE_SHARE) {
             sendSnapshot(connection);
         } else {
-            if (activePlayingConnection != null) {
+            ClientConnection previous = activePlayingConnection;
+            if (previous != null
+                    && !isSameDevice(
+                            previous.socket.getInetAddress(), connection.socket.getInetAddress())) {
                 closeClientConnection(connection);
                 return;
             }
             activePlayingConnection = connection;
+            if (previous != null) {
+                // A connection lost without a goodbye still looks open here, so the opponent can
+                // return before the loss is noticed.
+                closeClientConnection(previous);
+                resumeGame(connection);
+            }
             if (outgoingConnection) {
                 try {
                     sendLine(connection, GameMessage.supportedVariantsMessage());
@@ -220,6 +231,21 @@ public class HotspotBoardService extends SocketConnectService {
         }
 
         notifyCurrentConnectionState(true);
+    }
+
+    static boolean isSameDevice(InetAddress first, InetAddress second) {
+        return first != null && first.equals(second);
+    }
+
+    private void resumeGame(ClientConnection connection) {
+        if (currentPosition == null || gameResult != 0) {
+            return;
+        }
+        try {
+            sendLine(connection, currentPosition.toJsonString());
+        } catch (JSONException e) {
+            Log.w(TAG, "Cannot resume game", e);
+        }
     }
 
     @Override
@@ -295,7 +321,11 @@ public class HotspotBoardService extends SocketConnectService {
         lastBroadcastFen = null;
         isListening = false;
         if (isHost) {
-            startHosting(port);
+            if (!startHosting(port)) {
+                stopPolling();
+                notifyActivity(MSG_HOSTING_FAILED);
+                return;
+            }
             isListening = true;
             notifyActivity(MSG_SOCKET_LISTENING);
             if (hostMode == HOST_MODE_SHARE) {

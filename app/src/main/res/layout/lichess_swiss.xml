@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ViewAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/ViewAnimatorSwiss"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -14,50 +15,66 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_swiss_back"
-                android:id="@+id/ButtonSwissTeamsBack"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="@dimen/control_gap"
+                android:importantForAccessibility="no"
+                android:src="@drawable/people" />
+
+            <TextView
+                style="@style/MyTitleTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/lichess_lobby_button_teams" />
+        </LinearLayout>
+
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:id="@+id/ToggleSwissTeamsGroup"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:checkedButton="@id/ButtonSwissMyTeams">
 
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_my_teams"
                 android:id="@+id/ButtonSwissMyTeams"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                style="?attr/chessToggleButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_all_teams"
                 android:id="@+id/ButtonSwissAllTeams"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:layout_marginTop="@dimen/control_gap"
-            android:orientation="horizontal">
-
-            <EditText
-                android:id="@+id/EditTextTeamSearch"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:inputType="text"
-                android:imeOptions="actionSearch"
-                android:maxLines="1"
-                android:hint="@string/lichess_team_search_hint" />
+                style="?attr/chessToggleButtonStyle" />
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_team_search"
-                android:id="@+id/ButtonSwissSearch"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
-        </LinearLayout>
+        <TextView
+            android:id="@+id/TextViewTeamCreateNote"
+            style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/control_gap"
+            android:text="@string/lichess_team_create_website_note" />
+
+        <jwtc.android.chess.views.SearchFieldView
+            android:id="@+id/SwissTeamSearch"
+            android:visibility="gone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/control_gap"
+            android:layout_marginEnd="@dimen/control_gap"
+            android:hint="@string/lichess_team_search_hint" />
 
         <TextView
             android:id="@+id/TextViewSwissTeamsStatus"
@@ -65,7 +82,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/control_gap"
-            android:text="@string/lichess_swiss_title"
+            android:visibility="gone"
             android:accessibilityLiveRegion="polite" />
 
         <ProgressBar
@@ -127,18 +144,18 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_swiss_back"
-                android:id="@+id/ButtonSwissListBack"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="@dimen/control_gap"
+                android:importantForAccessibility="no"
+                android:src="@drawable/people" />
 
             <TextView
                 android:id="@+id/TextViewSwissTeamName"
-                style="@style/MyHeaderTextStyle"
+                style="@style/MyTitleTextStyle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginStart="@dimen/control_gap"
                 android:layout_height="wrap_content"
                 android:text="" />
 
@@ -149,6 +166,14 @@
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonSwissCreate"
+            style="?attr/chessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/swiss_create_title" />
+
         <TextView
             style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
@@ -156,39 +181,43 @@
             android:layout_marginTop="@dimen/control_gap"
             android:text="@string/lichess_swiss_tournaments" />
 
-        <LinearLayout
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/control_gap"
-            android:orientation="horizontal">
+            android:id="@+id/ToggleSwissStatusGroup"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:checkedButton="@id/ButtonSwissFilterStarted">
 
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_status_created"
                 android:id="@+id/ButtonSwissFilterCreated"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:checkable="true"
-                style="?attr/chessButtonStyle" />
+                android:layout_height="wrap_content"
+                style="?attr/chessToggleButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_status_started"
                 android:id="@+id/ButtonSwissFilterStarted"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:checkable="true"
-                style="?attr/chessButtonStyle" />
+                android:layout_height="wrap_content"
+                style="?attr/chessToggleButtonStyle" />
 
             <com.google.android.material.button.MaterialButton
                 android:text="@string/lichess_swiss_status_finished"
                 android:id="@+id/ButtonSwissFilterFinished"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:checkable="true"
-                style="?attr/chessButtonStyle" />
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                style="?attr/chessToggleButtonStyle" />
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
         <TextView
             android:id="@+id/TextViewSwissListStatus"
+            style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text=""
@@ -224,18 +253,18 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:text="@string/lichess_swiss_back"
-                android:id="@+id/ButtonSwissDetailBack"
-                android:layout_width="wrap_content"
-                style="?attr/chessButtonStyle" />
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="@dimen/control_gap"
+                android:importantForAccessibility="no"
+                android:src="@drawable/people" />
 
             <TextView
                 android:id="@+id/TextViewSwissName"
-                style="@style/MyHeaderTextStyle"
+                style="@style/MyTitleTextStyle"
                 android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_marginStart="@dimen/control_gap"
                 android:layout_height="wrap_content"
                 android:text="" />
         </LinearLayout>
@@ -265,6 +294,11 @@
                 android:layout_width="wrap_content"
                 style="?attr/chessButtonStyle" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonSwissWatch" style="?attr/chessButtonStyle"
+            android:layout_width="wrap_content" android:text="@string/watch_swiss_games"
+            android:visibility="gone" app:icon="@drawable/tv" />
 
         <ProgressBar
             android:id="@+id/ProgressBarSwissStandings"

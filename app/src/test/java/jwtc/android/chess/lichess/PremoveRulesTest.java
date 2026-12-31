@@ -146,9 +146,11 @@ public class PremoveRulesTest {
     public void captureAndCheckWordsDoNotAddLegalityRestrictionsToSpokenPremoves() {
         List<LegalMove> moves = PremoveRules.moves(START, Variant.STANDARD, BoardConstants.WHITE);
         assertEquals(
-                MoveResolver.Resolution.Kind.MOVE, PremoveRules.spokenMove(moves, "Bxh6+").kind);
+                MoveResolver.Resolution.Kind.MOVE,
+                PremoveRules.spokenMove(moves, "Bxh6+", MoveResolver.LeadingB.EITHER).kind);
         assertEquals(
-                MoveResolver.Resolution.Kind.MOVE, PremoveRules.spokenMove(moves, "exd3").kind);
+                MoveResolver.Resolution.Kind.MOVE,
+                PremoveRules.spokenMove(moves, "exd3", MoveResolver.LeadingB.EITHER).kind);
     }
 
     @Test
@@ -158,7 +160,9 @@ public class PremoveRulesTest {
                 MoveResolver.Resolution.Kind.MOVE,
                 MoveResolver.coordinates(moves, Variant.STANDARD, square("c1"), square("h6"), -1)
                         .kind);
-        assertEquals(MoveResolver.Resolution.Kind.MOVE, MoveResolver.spokenSan(moves, "Bh6").kind);
+        assertEquals(
+                MoveResolver.Resolution.Kind.MOVE,
+                MoveResolver.spokenSan(moves, "Bh6", MoveResolver.LeadingB.EITHER).kind);
         String fen = "4k3/P7/8/8/8/8/8/4K3 w - - 0 1";
         moves = PremoveRules.moves(fen, Variant.STANDARD, BoardConstants.WHITE);
         assertEquals(

@@ -5,6 +5,11 @@
     <string name="alert_yes">Yes</string>
     <string name="app_name">Chess</string>
     <string name="app_name_help">Help</string>
+    <string name="open_pgn_title">Open PGN</string>
+    <string name="open_pgn_play">Open first game in Play</string>
+    <string name="open_pgn_database">Import in game database</string>
+    <string name="open_pgn_practice">Import as practice positions</string>
+    <string name="open_pgn_puzzles">Import as mate in two puzzles</string>
     <string name="app_name_import">Import</string>
     <string name="app_name_play">Play</string>
     <string name="app_name_playonline">Play online</string>
@@ -25,6 +30,7 @@
     <string name="button_next_move_description">Next move</string>
     <string name="button_next_position">Next position</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Retry</string>
     <string name="button_previous_move_description">Previous move</string>
     <string name="button_previous_position">Previous position</string>
     <string name="button_register">Register</string>
@@ -97,6 +103,7 @@
     <string name="hotspot_status_draw_declined">Draw offer declined.</string>
     <string name="hotspot_status_draw_sent">Draw offer sent.</string>
     <string name="hotspot_status_host_ip_required">Enter the host IP address first.</string>
+    <string name="hotspot_status_hosting_failed">Could not start hosting. Another app may be using port 8080.</string>
     <string name="hotspot_status_name_required">Enter your name first.</string>
     <string name="hotspot_status_observer_connected_host">An observer is connected.</string>
     <string name="hotspot_status_observing">Observing</string>
@@ -161,7 +168,7 @@
     <string name="ics_unfollow">UnFollow</string>
     <string name="last_black_move_description">%1$s. White\'s turn</string>
     <string name="last_white_move_description">%1$s. Black\'s turn</string>
-    <string name="lichess_challenge_by_cancelled">Challenge by %1$s cancelled"</string>
+    <string name="lichess_challenge_by_cancelled">Challenge by %1$s cancelled</string>
     <string name="lichess_challenge_by_declined">Challenge declined by %1$s</string>
     <string name="lichess_challenge_dialog_button_accept">Accept</string>
     <string name="lichess_challenge_dialog_button_decline">Decline</string>
@@ -170,7 +177,9 @@
     <string name="lichess_challenge_dialog_message_time_control">Time control: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">Unrated</string>
     <string name="lichess_challenge_dialog_message_variant">Variant: %1$s</string>
-    <string name="lichess_challenge_posted">Posted challenge</string>
+    <string name="lichess_challenge_posted">Challenge sent. Waiting for a response…</string>
+    <string name="lichess_challenge_sending">Sending challenge…</string>
+    <string name="lichess_challenge_failed">The challenge request failed. Please try again.</string>
     <string name="lichess_confirm_offer_draw">Confirm you want to offer a draw.</string>
     <string name="lichess_confirm_resign">Confirm you want to resign.</string>
     <string name="lichess_create_challenge_color">Color</string>
@@ -195,8 +204,9 @@
     <string name="lichess_game_cancel_move">Cancel move</string>
     <string name="lichess_game_confirm_move">Confirm %1$s</string>
     <string name="lichess_game_confirm_moves">Confirm moves</string>
-    <string name="lichess_game_disconnected">Game disconnected. Check your internet connection and try again.</string>
+    <string name="lichess_unreachable">Could not reach Lichess. Check your internet connection and try again.</string>
     <string name="lichess_game_not_board_compatible">This game can\'t be played here. The Lichess Board API only allows rapid, classical and correspondence time controls, not blitz or bullet. Play it on lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">This game can\'t be played here, because the app does not support the variant %1$s on Lichess. Play it on lichess.org.</string>
     <string name="lichess_swiss_not_playable">not playable here</string>
     <string name="lichess_swiss_not_board_compatible">This tournament can\'t be played here. Only rapid or classical Standard or Fischer random / 960 Swiss games work with the Board API. Join and play it on lichess.org.</string>
     <string name="lichess_game_state_aborted">Game aborted</string>
@@ -204,11 +214,24 @@
     <string name="lichess_game_state_mate">Game ended in checkmate</string>
     <string name="lichess_game_state_resigned">Game ended by resignation</string>
     <string name="lichess_game_winner">Winner: %1$s</string>
-    <string name="lichess_games_connection_error_retry">"Could not get your games. Trying to reconnect in 5 seconds."</string>
+    <string name="lichess_games_connection_error_retry">"Could not get your games. Trying again automatically."</string>
     <string name="lichess_lobby_button_challenge">Challenge</string>
+    <string name="lichess_cancel_challenge">Cancel challenge</string>
+    <string name="lichess_cancel_challenges">Cancel challenges</string>
+    <string name="lichess_challenge_cancelling">Cancelling challenge…</string>
+    <string name="lichess_challenge_checking">Checking challenge…</string>
+    <string name="lichess_challenges_cancelling">Cancelling challenges…</string>
+    <string name="lichess_challenges_checking">Checking challenges…</string>
+    <string name="lichess_challenges_check">Check challenges</string>
+    <string name="lichess_challenge_cancelled">Challenge cancelled</string>
+    <string name="lichess_challenges_cancelled">Challenges cancelled</string>
+    <string name="lichess_challenge_cancel_failed">Could not cancel all challenges. Please try again.</string>
+    <string name="lichess_challenge_check_failed">Could not check pending challenges. Please try again.</string>
+    <string name="lichess_cancel_seek">Cancel seek</string>
+    <string name="lichess_seek_cancelling">Cancelling seek…</string>
+    <string name="lichess_seek_cancelled">Seek cancelled</string>
     <string name="lichess_lobby_button_logout">Logout</string>
     <string name="lichess_lobby_button_seek">Seek</string>
-    <string name="lichess_lobby_connected">You are connected to Lichess</string>
     <string name="lichess_lobby_handle">handle</string>
     <string name="lichess_lobby_ongoing_games">Ongoing games</string>
     <string name="lichess_login_intro">When you choose Login, you will be redirected to Lichess to log in.</string>
@@ -217,7 +240,9 @@
     <string name="lichess_opponent_offers_draw">Your opponent offers a draw. Tap Draw to accept.</string>
     <string name="lichess_play_button_draw">Draw</string>
     <string name="lichess_play_button_resign">Resign</string>
-    <string name="lichess_seek_posted">Posted seek</string>
+    <string name="lichess_seek_posted">Searching for an opponent…</string>
+    <string name="lichess_seek_sending">Submitting seek…</string>
+    <string name="lichess_seek_failed">Could not complete the search for an opponent. Please try again.</string>
     <string name="lichess_save_game_to_file">Save to file</string>
     <string name="lichess_save_game_to_database">Save to database</string>
     <string name="lichess_starting">Starting…</string>
@@ -386,6 +411,7 @@
     <string name="pref_add_turn_in_move_description">Include whose turn it is in move descriptions</string>
     <string name="tts_locale_not_supported">Text to speech does not support your locale.</string>
     <string name="tts_language_differs_from_app">Text to speech is using a different language than the app.</string>
+    <string name="tts_voice_language_differs_from_app">The language of the selected voice does not match the language of the app. Spoken text might sound odd.</string>
     <string name="tts_not_loaded">Could not load text to speech.</string>
     <string name="tts_example_move">Bishop takes G7 check</string>
     <string name="tts_selected">Selected</string>
@@ -430,6 +456,7 @@
     <string name="gameslist_filter_switch_date_before_description">Enable or disable date before filter</string>
     <string name="gameslist_filter_switch_event_description">Enable or disable event filter</string>
     <string name="gameslist_filter_switch_result_description">Enable or disable result filter</string>
+    <string name="gameslist_filter_switch_topic_description">Enable or disable topic filter</string>
     <string name="gameslist_open">Open</string>
     <string name="gameslist_analyze">Analyze</string>
     <string name="gameslist_filters_description">Filters</string>
@@ -522,11 +549,10 @@
     <string name="lichess_puzzle_move_failed">Could not apply a puzzle move. You can go to the next puzzle.</string>
     <string name="lichess_puzzle_solved_hint_rated">Solved with mistakes. Rating %1$s</string>
     <string name="lichess_lobby_button_teams">Teams</string>
-    <string name="lichess_swiss_title">Pick a team to see its Swiss tournaments</string>
     <string name="lichess_swiss_my_teams">My teams</string>
+    <string name="lichess_team_create_website_note">Teams can only be created on the lichess.org website.</string>
     <string name="lichess_swiss_all_teams">All teams</string>
-    <string name="lichess_team_search">Search</string>
-    <string name="lichess_team_search_hint">Search teams…</string>
+    <string name="lichess_team_search_hint">Search teams</string>
     <string name="lichess_team_search_results">Search: %1$s</string>
     <string name="lichess_swiss_tournaments">Swiss tournaments</string>
     <string name="lichess_swiss_back">Back</string>
@@ -540,6 +566,7 @@
     <string name="lichess_team_members">%1$d members</string>
     <string name="lichess_swiss_players">%1$d players</string>
     <string name="lichess_swiss_starts_at">starts %1$s</string>
+    <string name="lichess_swiss_next_round_at">next round starts %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · round %2$d/%3$d · %4$d players</string>
     <string name="lichess_swiss_no_teams">You are not in any team yet. Tap \"All teams\" to find one to join.</string>
     <string name="lichess_swiss_no_tournaments">No tournaments found.</string>
@@ -548,6 +575,7 @@
     <string name="lichess_team_joined">Joined %1$s</string>
     <string name="lichess_team_left">Left %1$s</string>
     <string name="lichess_swiss_joined">Joined tournament</string>
+    <string name="lichess_swiss_withdrawn">Withdrawn from tournament</string>
     <string name="lichess_swiss_status_created">Upcoming</string>
     <string name="lichess_swiss_status_started">Ongoing</string>
     <string name="lichess_swiss_status_finished">Finished</string>
@@ -580,6 +608,9 @@
     <string name="pgn_promote_variation">Make preferred continuation</string>
     <string name="pgn_delete_variation">Delete variation</string>
     <string name="menu_truncate_line">Delete moves from here</string>
+    <string name="menu_remove_variation">Remove variation</string>
+    <string name="button_remove">Remove</string>
+    <string name="remove_variation_confirm">Remove the variation starting with %1$s and all its moves, including nested variations? Moves: %2$d</string>
     <string name="menu_use_position_as_start">Use current position as start</string>
     <string name="use_position_as_start_confirm">Use this position as the start? Earlier moves, their comments, and variations that branch off earlier will be removed. Continuations from this position will be kept. This edit is saved automatically and cannot be undone.</string>
     <string name="use_position_as_start_failed">Could not change the starting position.</string>
@@ -612,7 +643,7 @@
     <string name="share_pgn">Share PGN</string>
     <string name="share_chess_link">Share</string>
     <string name="share_invitation">Share invitation</string>
-    <string name="share_lichess_profile">Share my Lichess profile</string>
+    <string name="share_lichess_profile">Share profile</string>
     <string name="app_link_invalid">This Chess link is invalid or unsupported.</string>
     <string name="app_link_too_large">This game is too large to share as a link. Share the complete game as PGN instead.</string>
     <string name="share_failed">Could not share the game. Please try again.</string>
@@ -655,6 +686,8 @@
     <string name="practice_completed_collection">You completed all puzzles!</string>
     <string name="import_start_failed">Could not start import.</string>
     <string name="import_failed">Import failed.</string>
+    <string name="pgn_invalid">This PGN is invalid.</string>
+    <string name="import_finished">Import finished.</string>
     <string name="import_duplicates_skipped">Duplicates skipped</string>
     <string name="engine_uninstalled">Engine %1$s uninstalled</string>
     <string name="engine_not_installed">No engine installed</string>
@@ -701,4 +734,5 @@
     <string name="no_captured_white_pieces">No captured white pieces</string>
     <string name="no_captured_black_pieces">No captured black pieces</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="import_invalid_skipped">Skipped as invalid</string>
 </resources>

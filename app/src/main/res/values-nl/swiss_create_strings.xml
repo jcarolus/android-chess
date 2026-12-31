@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">Toernooi aanmaken</string>
+    <string name="swiss_create_name">Naam (optioneel)</string>
+    <string name="swiss_create_name_help">Laat leeg voor een willekeurige grootmeesternaam.</string>
+    <string name="swiss_create_base">Basistijd (minuten)</string>
+    <string name="swiss_create_rounds">Aantal rondes</string>
+    <string name="swiss_create_date">Startdatum kiezen</string>
+    <string name="swiss_create_time">Starttijd kiezen</string>
+    <string name="swiss_create_description">Beschrijving (optioneel)</string>
+    <string name="swiss_create_password">Wachtwoord (optioneel)</string>
+    <string name="swiss_create_auto_rounds">Rondes starten automatisch met tussenpozen die Lichess bepaalt.</string>
+    <string name="swiss_create_creating">Toernooi wordt aangemaakt…</string>
+    <string name="swiss_create_start_summary">Begint %1$s (%2$s)</string>
+    <string name="swiss_create_clock_summary">Speeltempo: %1$s. Alleen rapid of klassiek.</string>
+    <string name="swiss_create_clock_invalid">Dit speeltempo is te snel. Verhoog de basistijd of het increment voor rapid of klassiek.</string>
+    <string name="swiss_create_name_invalid">Voer 2–30 tekens in of laat leeg.</string>
+    <string name="swiss_create_rounds_invalid">Voer een getal van 3 tot 100 in.</string>
+    <string name="swiss_create_start_future">Kies een startdatum en -tijd in de toekomst.</string>
+    <string name="swiss_create_invalid_local_time">Deze lokale tijd bestaat niet in deze tijdzone. Kies een andere tijd.</string>
+    <string name="swiss_create_failed">Toernooi aanmaken mislukt</string>
+    <string name="swiss_create_uncertain">Het resultaat is onbekend. Controleer de komende toernooien van het team op Lichess voordat je opnieuw probeert, om een dubbel toernooi te voorkomen.</string>
+    <string name="swiss_create_discard_prompt">Je toernooiconcept verwijderen?</string>
+    <string name="swiss_create_discard">Verwijderen</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

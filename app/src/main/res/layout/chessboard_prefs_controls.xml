@@ -69,8 +69,18 @@
             </LinearLayout>
         </LinearLayout>
 
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/control_gap"
+            android:layout_marginTop="@dimen/control_gap"
+            android:layout_marginEnd="@dimen/control_gap"
+            android:importantForAccessibility="no"
+            android:text="@string/color_saturation" />
+
         <com.google.android.material.slider.Slider
             android:id="@+id/SliderSaturation"
+            android:contentDescription="@string/color_saturation"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:value="1"

@@ -5,7 +5,10 @@ import java.io.IOException;
 import java.io.Reader;
 import java.util.regex.Pattern;
 
-/** Reads games in order, retaining the tag block and movetext as supplied. */
+/**
+ * Reads games in order, retaining the tag block and movetext as supplied. Throws {@link
+ * PgnSyntaxError} for a comment or tag that is never closed, because it hides the games after it.
+ */
 public final class PgnSplitter {
     private static final String EVENT = "[Event \"";
     private static final Pattern MOVE_NUMBER = Pattern.compile("[0-9]+\\..*");
@@ -13,6 +16,9 @@ public final class PgnSplitter {
     private final Reader reader;
     private int lookahead = -2;
     private String pending;
+
+    /** Whether the text ended inside the comment or quoted tag value that was read last. */
+    private boolean unclosed;
 
     public PgnSplitter(Reader reader) {
         this.reader = new BufferedReader(reader);
@@ -35,6 +41,9 @@ public final class PgnSplitter {
             boolean comment = first == '{' || first == ';';
             boolean tag = first == '[' && Pgn.isTagPair(token);
             boolean event = token.startsWith(EVENT);
+            if (unclosed && (started || event) && !ended) {
+                throw new PgnSyntaxError(first == '{' ? "Unclosed comment" : "Unclosed tag");
+            }
             if (started
                     && ((tag && movetext)
                             || (event && hasEventTag)
@@ -87,12 +96,7 @@ public final class PgnSplitter {
                 readTag(token);
                 break;
             case '{':
-                while (peek() >= 0 && peek() != '}') {
-                    token.append((char) take());
-                }
-                if (peek() == '}') {
-                    token.append((char) take());
-                }
+                readComment(token);
                 break;
             case ';':
                 while (peek() >= 0 && peek() != '\r' && peek() != '\n') {
@@ -116,7 +120,29 @@ public final class PgnSplitter {
         return token.toString();
     }
 
+    private void readComment(StringBuilder token) throws IOException {
+        int lineStart = 0;
+        boolean afterBlankLine = false;
+        while (peek() >= 0) {
+            char c = (char) take();
+            token.append(c);
+            if (c == '}') {
+                return;
+            }
+            if (c == '\n') {
+                String line = token.substring(lineStart).trim();
+                if ((afterBlankLine || line.startsWith(EVENT)) && Pgn.isTagPair(line)) {
+                    throw new PgnSyntaxError("Unclosed comment before the next game");
+                }
+                afterBlankLine = line.isEmpty();
+                lineStart = token.length();
+            }
+        }
+        unclosed = true;
+    }
+
     private void readTag(StringBuilder token) throws IOException {
+        int lineStart = 0;
         boolean quoted = false;
         boolean escaped = false;
         while (peek() >= 0 && (quoted || peek() != '[')) {
@@ -131,7 +157,14 @@ public final class PgnSplitter {
             } else if (c == ']' && !quoted) {
                 return;
             }
+            if (c == '\n') {
+                if (Pgn.isTagPair(token.substring(lineStart).trim())) {
+                    throw new PgnSyntaxError("Unclosed tag before the next tag");
+                }
+                lineStart = token.length();
+            }
         }
+        unclosed = quoted;
     }
 
     private static boolean isSpace(int c) {

@@ -1,45 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TableLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/LayoutBoardTop"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
-    android:shrinkColumns="0,1,2,3"
-    android:stretchColumns="2"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
     android:layout_marginBottom="@dimen/board_row_gap">
 
-    <TableRow android:gravity="center_vertical">
+    <ImageView
+        android:id="@+id/ImageTopTurn"
+        android:src="@drawable/turnempty"
+        android:layout_height="12dip"
+        android:layout_width="12dip"
+        android:layout_marginStart="@dimen/control_gap"
+        android:layout_marginEnd="@dimen/control_gap" />
 
-        <ImageView
-            android:id="@+id/ImageTopTurn"
-            android:src="@drawable/turnempty"
-            android:layout_height="12dip"
-            android:layout_width="12dip"
-            android:layout_marginStart="@dimen/control_gap"
-            android:layout_marginEnd="@dimen/control_gap" />
+    <TextView
+        android:id="@+id/TextViewClockOpp"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        android:text="@string/placeholder_clock_time"
+        android:gravity="center_vertical"
+        style="@style/MyHeaderTextStyle"
+        android:layout_marginStart="@dimen/control_gap" />
 
-        <TextView
-            android:id="@+id/TextViewClockOpp"
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
-            android:text="@string/placeholder_clock_time"
-            android:gravity="center_vertical"
-            style="@style/MyHeaderTextStyle"
-            android:layout_marginStart="@dimen/control_gap" />
+    <TextView
+        android:text="@string/ics_playertwo"
+        android:id="@+id/TextViewPlayerOpp"
+        android:layout_height="wrap_content"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        style="@style/MyHeaderTextStyle" />
 
-        <TextView
-            android:text="@string/ics_playertwo"
-            android:id="@+id/TextViewPlayerOpp"
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
-            android:ellipsize="end"
-            style="@style/MyHeaderTextStyle" />
-
-        <TextView
-            android:text="@string/placeholder_rating"
-            android:id="@+id/TextViewRatingOpp"
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"
-            style="@style/MyHeaderTextStyle"
-            android:layout_marginStart="@dimen/board_control_gap" />
-    </TableRow>
-</TableLayout>
+    <TextView
+        android:text="@string/placeholder_rating"
+        android:id="@+id/TextViewRatingOpp"
+        android:layout_height="wrap_content"
+        android:layout_width="wrap_content"
+        style="@style/MyHeaderTextStyle"
+        android:layout_marginStart="@dimen/board_control_gap" />
+</LinearLayout>

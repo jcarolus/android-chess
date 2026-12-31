@@ -4,7 +4,7 @@
     style="@style/MyFormContainer"
     android:layout_width="match_parent">
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
+    <jwtc.android.chess.views.WrappingButtonToggleGroup
         android:id="@+id/ToggleVariantGroup"
         android:orientation="vertical"
         android:layout_width="match_parent"
@@ -49,5 +49,5 @@
             android:insetTop="0dp"
             android:insetBottom="0dp"
             android:text="@string/new_game_variant_chess960" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+    </jwtc.android.chess.views.WrappingButtonToggleGroup>
 </FrameLayout>

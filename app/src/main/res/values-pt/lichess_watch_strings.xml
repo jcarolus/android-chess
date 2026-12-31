@@ -1,0 +1,28 @@
+<resources>
+    <string name="watch_games">Assistir a partidas</string>
+    <string name="watch_loading">A carregar partidas…</string>
+    <string name="watch_refresh">Atualizar</string>
+    <string name="watch_round">Ronda transmitida</string>
+    <string name="watch_live">Ao vivo</string>
+    <string name="watch_upcoming">Em breve</string>
+    <string name="watch_finished">Terminado</string>
+    <string name="watch_empty">Ainda não há partidas nem eventos disponíveis.</string>
+    <string name="watch_choose_game">Escolher partida</string>
+    <string name="watch_go_live">Voltar ao vivo</string>
+    <string name="watch_following">A acompanhar os lances mais recentes</string>
+    <string name="watch_reviewing">A rever lances anteriores</string>
+    <string name="watch_result">Terminado · %1$s</string>
+    <string name="watch_connecting">A ligar…</string>
+    <string name="watch_waiting_for_start">À espera do início da partida…</string>
+    <string name="watch_reconnecting">A restabelecer ligação…</string>
+    <string name="watch_connection_error">Não foi possível carregar as partidas. Tente atualizar.</string>
+    <string name="watch_swiss_games">Partidas do torneio</string>
+    <string name="watch_swiss_delay">Os espectadores recebem os lances com três lances de atraso</string>
+    <string name="watch_own_game_engine_blocked">A avaliação do motor não está disponível para a sua própria partida em curso.</string>
+    <string name="watch_choose_event">Escolher torneio</string>
+    <string name="watch_variant_unsupported">Não é possível assistir a partidas desta variante.</string>
+    <string name="watch_game_round">Ronda %1$s</string>
+    <string name="watch_ongoing">Em curso</string>
+    <string name="watch_search_hint">Procurar evento ou jogador</string>
+    <string name="watch_search_empty">Nenhuma transmissão encontrada.</string>
+</resources>

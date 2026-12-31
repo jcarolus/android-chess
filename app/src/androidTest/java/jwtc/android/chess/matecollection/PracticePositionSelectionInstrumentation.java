@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Bundle;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -118,6 +119,7 @@ public final class PracticePositionSelectionInstrumentation {
                         check(
                                 preparing[0] == (fullGame ? 1 : 0),
                                 "Practice unexpectedly repeated preparation");
+                        verifyRushRestore(prefs, keys, game, collection, fullGame);
                     });
         } finally {
             instrumentation.runOnMainSync(collection::pause);
@@ -132,6 +134,30 @@ public final class PracticePositionSelectionInstrumentation {
             }
             editor.commit();
         }
+    }
+
+    private static void verifyRushRestore(
+            SharedPreferences prefs,
+            String[] keys,
+            GameApi game,
+            MateCollection collection,
+            boolean fullGame) {
+        int played = prefs.getInt(keys[1], 0);
+        int solved = prefs.getInt(keys[2], 0);
+        collection.setScoreTrackingEnabled(false);
+        check(game.requestMove(fullGame ? "Qh4#" : "e4"), "Could not play a Practice move");
+        String fen = game.getFEN();
+        Bundle saved = collection.savePosition();
+        collection.pause();
+        collection.resume(saved);
+        check(fen.equals(game.getFEN()), "Rush did not restore its alternative line");
+        check(game.getCurrentPly() == (fullGame ? 4 : 1), "Rush did not restore the current ply");
+        check(!collection.isUsersTurn(), "Rush lost its pending opponent reply");
+        check(
+                prefs.getInt(keys[1], 0) == played && prefs.getInt(keys[2], 0) == solved,
+                "Rush changed ordinary Practice scores");
+        collection.stopPosition();
+        check(!collection.isPositionReady(), "Finished rush still accepts moves");
     }
 
     private static void check(boolean condition, String message) {

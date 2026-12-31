@@ -22,7 +22,8 @@
             android:id="@+id/SeekBarGames"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:contentDescription="@string/app_name_save_games" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ButtonNext"

@@ -16,12 +16,21 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.Reader;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
 public abstract class SocketConnectService extends Service {
+    /**
+     * A message can hold a whole Game, a few thousand characters. A sender that never ends a line
+     * would fill memory.
+     */
+    static final int MAX_LINE_LENGTH = 100000;
+
     private final Object connectionLock = new Object();
     private final ArrayList<ClientConnection> clientConnections = new ArrayList<>();
     private final Messenger messengerFromActivity =
@@ -36,6 +45,7 @@ public abstract class SocketConnectService extends Service {
     private Messenger activityMessenger = null;
     private Thread acceptThread = null;
     private Thread connectThread = null;
+    private volatile Socket connectingSocket = null;
     private ServerSocket serverSocket = null;
     private int nextClientId = 1;
     private boolean shuttingDown = false;
@@ -101,20 +111,25 @@ public abstract class SocketConnectService extends Service {
         }
     }
 
-    protected void startHosting(final int port) {
+    /** Returns false when the port cannot be opened, for example because another app uses it. */
+    protected boolean startHosting(final int port) {
         stopConnections();
         shuttingDown = false;
+        final ServerSocket listeningSocket;
+        try {
+            listeningSocket = new ServerSocket(port);
+        } catch (IOException e) {
+            Log.w(getLogTag(), "Could not open port " + port, e);
+            return false;
+        }
+        Log.d(getLogTag(), "ServerSocket created on port " + port);
+        serverSocket = listeningSocket;
         acceptThread =
                 new Thread(
                         () -> {
                             try {
-                                serverSocket = new ServerSocket(port);
-                                Log.d(getLogTag(), "ServerSocket created on port " + port);
-                                while (!shuttingDown
-                                        && serverSocket != null
-                                        && !serverSocket.isClosed()) {
-                                    Socket acceptedSocket = serverSocket.accept();
-                                    attachSocket(acceptedSocket, false);
+                                while (!shuttingDown && !listeningSocket.isClosed()) {
+                                    attachSocket(listeningSocket.accept(), false);
                                 }
                             } catch (IOException e) {
                                 if (!shuttingDown) {
@@ -124,18 +139,24 @@ public abstract class SocketConnectService extends Service {
                             }
                         });
         acceptThread.start();
+        return true;
     }
 
     protected void startClient(final String hostIp, final int port) {
         stopConnections();
         shuttingDown = false;
+        final Socket socket = new Socket();
+        connectingSocket = socket;
         connectThread =
                 new Thread(
                         () -> {
                             try {
-                                attachSocket(new Socket(hostIp, port), true);
+                                socket.connect(
+                                        new InetSocketAddress(InetAddress.getByName(hostIp), port));
+                                attachSocket(socket, true);
                             } catch (IOException e) {
-                                if (!shuttingDown) {
+                                // A cancelled attempt must not report to the session after it.
+                                if (connectingSocket == socket) {
                                     Log.d(getLogTag(), "Client connect failed", e);
                                     onSocketError(e);
                                 }
@@ -157,6 +178,16 @@ public abstract class SocketConnectService extends Service {
         connectThread = null;
         if (currentConnectThread != null) {
             currentConnectThread.interrupt();
+        }
+
+        Socket currentConnectingSocket = connectingSocket;
+        connectingSocket = null;
+        if (currentConnectingSocket != null) {
+            try {
+                currentConnectingSocket.close();
+            } catch (IOException e) {
+                Log.d(getLogTag(), "Could not close connecting socket", e);
+            }
         }
 
         closeServerSocket();
@@ -228,10 +259,26 @@ public abstract class SocketConnectService extends Service {
         connection.readerThread.start();
     }
 
+    /**
+     * The next line without its line break, or null at the end of the stream. Throws when the line
+     * is longer than {@link #MAX_LINE_LENGTH}, which ends the connection.
+     */
+    static String readLine(Reader reader) throws IOException {
+        StringBuilder line = new StringBuilder();
+        int c;
+        while ((c = reader.read()) != -1 && c != '\n') {
+            if (line.length() == MAX_LINE_LENGTH) {
+                throw new IOException("Received line is too long");
+            }
+            line.append((char) c);
+        }
+        return c == -1 && line.length() == 0 ? null : line.toString();
+    }
+
     private void readLoop(ClientConnection connection) {
         try {
             while (!shuttingDown && !connection.isClosed()) {
-                String response = connection.reader.readLine();
+                String response = readLine(connection.reader);
                 if (response == null) {
                     break;
                 }

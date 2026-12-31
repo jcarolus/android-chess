@@ -7,11 +7,15 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import jwtc.chess.MoveResolver.LeadingB;
 import jwtc.chess.Pos;
 import jwtc.chess.board.BoardConstants;
 
 final class DictatedMove {
     private static final Pattern SEPARATORS = Pattern.compile("[^\\p{L}\\p{M}\\p{N}\\s-]+");
+
+    private static final String NAMED_PAWN = "P";
+    private static final String NAMED_BISHOP = "B";
 
     static final class Vocabulary {
         private static final String[] NATO_FILES = {
@@ -41,7 +45,8 @@ final class DictatedMove {
                     castling.put(normalize(word).replaceAll("\\s+", " "), castlingSan[i]);
                 }
             }
-            String[] symbols = {"", "n", "b", "r", "q", "k"};
+            // Capitals tell a piece that was named from the letter of a file.
+            String[] symbols = {NAMED_PAWN, "N", NAMED_BISHOP, "R", "Q", "K"};
             for (int i = 0; i < symbols.length; i++) {
                 for (String word : pieceWords[i].split("\\|")) {
                     sanWords.put(normalize(word), symbols[i]);
@@ -70,7 +75,7 @@ final class DictatedMove {
                 addAliases(promotions, promotionWords[index], pieces[index]);
                 addAliases(promotions, "nbrq".substring(index, index + 1), pieces[index]);
                 for (String word : promotionWords[index].split("\\|")) {
-                    sanWords.put(normalize(word), "nbrq".substring(index, index + 1));
+                    sanWords.put(normalize(word), "NBRQ".substring(index, index + 1));
                 }
             }
             String square = alternatives(files) + "\\s*" + alternatives(ranks);
@@ -106,19 +111,25 @@ final class DictatedMove {
     }
 
     final String san;
+
+    /** What a b at the start of {@link #san} stands for. */
+    final LeadingB leadingB;
+
     final int from;
     final int to;
     final int promotion;
 
     private DictatedMove(int from, int to, int promotion) {
         this.san = null;
+        this.leadingB = null;
         this.from = from;
         this.to = to;
         this.promotion = promotion;
     }
 
-    private DictatedMove(String san) {
+    private DictatedMove(String san, LeadingB leadingB) {
         this.san = san;
+        this.leadingB = leadingB;
         this.from = -1;
         this.to = -1;
         this.promotion = -1;
@@ -131,10 +142,11 @@ final class DictatedMove {
         return Pos.toString(from) + " " + Pos.toString(to);
     }
 
-    static DictatedMove parse(String text, Vocabulary vocabulary) {
+    /** The case of a single letter only means something in {@code typed} text. */
+    static DictatedMove parse(String text, Vocabulary vocabulary, boolean typed) {
         Matcher matcher = vocabulary.move.matcher(normalize(text));
         if (!matcher.matches()) {
-            return parseSan(text, vocabulary);
+            return parseSan(text, vocabulary, typed);
         }
         String piece = matcher.group(5);
         return new DictatedMove(
@@ -143,11 +155,11 @@ final class DictatedMove {
                 piece == null ? -1 : vocabulary.promotions.get(piece));
     }
 
-    private static DictatedMove parseSan(String text, Vocabulary vocabulary) {
+    private static DictatedMove parseSan(String text, Vocabulary vocabulary, boolean typed) {
         String value = normalize(text, Pattern.compile("[^\\p{L}\\p{M}\\p{N}\\s+#-]+"));
         String castling = vocabulary.castling.get(value.replaceAll("\\s+", " "));
         if (castling != null) {
-            return new DictatedMove(castling);
+            return new DictatedMove(castling, LeadingB.EITHER);
         }
         for (Map.Entry<String, String> word : vocabulary.sanWords.entrySet()) {
             value =
@@ -166,27 +178,48 @@ final class DictatedMove {
                             rank.getValue().toString());
         }
         value = value.replaceAll("\\s+", "");
+        LeadingB leadingB = leadingB(value, text, typed);
+        value = value.replace(NAMED_PAWN, "").toLowerCase(Locale.ROOT);
         if (value.matches("[o0]{2,3}[+#]?")) {
             String suffix = value.replaceAll("[o0]", "");
             return new DictatedMove(
-                    value.length() - suffix.length() == 2 ? "o-o" + suffix : "o-o-o" + suffix);
+                    value.length() - suffix.length() == 2 ? "o-o" + suffix : "o-o-o" + suffix,
+                    leadingB);
         }
         if (!value.matches(
                 "(?:[kqrbn]?[a-h]?[1-8]?x?[a-h][1-8][qrbn]?|[o0]-[o0](?:-[o0])?)[+#]?")) {
             return null;
         }
-        return new DictatedMove(value.replace('0', 'o'));
+        return new DictatedMove(value.replace('0', 'o'), leadingB);
     }
 
-    static DictatedMove parseUnambiguous(String text, Iterator<Vocabulary> vocabularies) {
+    private static LeadingB leadingB(String value, String text, boolean typed) {
+        if (value.startsWith(NAMED_BISHOP)) {
+            return LeadingB.BISHOP;
+        }
+        int pawn = value.indexOf(NAMED_PAWN);
+        int capture = value.indexOf('x');
+        // A pawn named after the capture is the one being taken.
+        if (pawn >= 0 && (capture < 0 || pawn < capture)) {
+            return LeadingB.PAWN;
+        }
+        if (!typed) {
+            return LeadingB.EITHER;
+        }
+        return foldWidth(text).trim().startsWith("B") ? LeadingB.BISHOP : LeadingB.PREFER_PAWN;
+    }
+
+    static DictatedMove parseUnambiguous(
+            String text, Iterator<Vocabulary> vocabularies, boolean typed) {
         DictatedMove result = null;
         while (vocabularies.hasNext()) {
-            DictatedMove candidate = parse(text, vocabularies.next());
+            DictatedMove candidate = parse(text, vocabularies.next(), typed);
             if (candidate == null) {
                 continue;
             }
             if (result != null
                     && (!java.util.Objects.equals(result.san, candidate.san)
+                            || result.leadingB != candidate.leadingB
                             || result.from != candidate.from
                             || result.to != candidate.to
                             || result.promotion != candidate.promotion)) {
@@ -202,6 +235,11 @@ final class DictatedMove {
     }
 
     private static String normalize(String text, Pattern separators) {
+        return separators.matcher(foldWidth(text)).replaceAll(" ").trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** Turns every digit and full-width letter into the plain one. */
+    private static String foldWidth(String text) {
         StringBuilder coordinates = new StringBuilder(text.length());
         text.codePoints()
                 .forEach(
@@ -215,6 +253,6 @@ final class DictatedMove {
                                 coordinates.appendCodePoint(character);
                             }
                         });
-        return separators.matcher(coordinates).replaceAll(" ").trim().toLowerCase(Locale.ROOT);
+        return coordinates.toString();
     }
 }

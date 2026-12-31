@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Следующий ход</string>
     <string name="button_next_position">Следующая позиция</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Повторить</string>
     <string name="button_previous_move_description">Предыдущий ход</string>
     <string name="button_previous_position">Предыдущая позиция</string>
     <string name="button_register">Регистрация</string>
@@ -84,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Предложение ничьей отклонено.</string>
     <string name="hotspot_status_draw_sent">Предложение ничьей отправлено.</string>
     <string name="hotspot_status_host_ip_required">Сначала введите IP-адрес хоста.</string>
+    <string name="hotspot_status_hosting_failed">Не удалось запустить хостинг. Возможно, другое приложение использует порт 8080.</string>
     <string name="hotspot_status_name_required">Сначала введите ваше имя.</string>
     <string name="hotspot_status_opponent_connected_client">Ваш соперник подключен. Дождитесь, пока он начнет новую партию.</string>
     <string name="hotspot_status_opponent_connected_host">Ваш соперник подключен. Начните новую партию.</string>
@@ -152,7 +154,9 @@
     <string name="lichess_challenge_dialog_message_time_control">Контроль времени: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">Нерейтинговая</string>
     <string name="lichess_challenge_dialog_message_variant">Вариант: %1$s</string>
-    <string name="lichess_challenge_posted">Вызов отправлен</string>
+    <string name="lichess_challenge_posted">Вызов отправлен. Ожидание ответа…</string>
+    <string name="lichess_challenge_sending">Отправка вызова…</string>
+    <string name="lichess_challenge_failed">Не удалось обработать вызов. Попробуйте ещё раз.</string>
     <string name="lichess_confirm_offer_draw">Подтвердите предложение ничьей.</string>
     <string name="lichess_confirm_resign">Подтвердите сдачу.</string>
     <string name="lichess_create_challenge_color">Цвет</string>
@@ -176,8 +180,9 @@
     <string name="lichess_game_cancel_move">Отменить ход</string>
     <string name="lichess_game_confirm_move">Подтвердить %1$s</string>
     <string name="lichess_game_confirm_moves">Подтвердить ходы</string>
-    <string name="lichess_game_disconnected">Игра отключена. Проверьте интернет-соединение и попробуйте снова.</string>
+    <string name="lichess_unreachable">Не удалось связаться с Lichess. Проверьте интернет-соединение и попробуйте снова.</string>
     <string name="lichess_game_not_board_compatible">В эту партию нельзя играть здесь. Board API Lichess поддерживает только контроль времени рапид, классику и игру по переписке, но не блиц или пулю. Играйте её на lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">В эту партию нельзя играть здесь: приложение не поддерживает вариант %1$s на Lichess. Играйте её на lichess.org.</string>
     <string name="lichess_swiss_not_playable">нельзя играть здесь</string>
     <string name="lichess_swiss_not_board_compatible">В этот турнир нельзя играть здесь. С Board API работают только швейцарские турниры с рапидом или классикой в стандартных шахматах или шахматах Фишера / 960. Присоединяйтесь и играйте на lichess.org.</string>
     <string name="lichess_game_state_aborted">Игра прервана</string>
@@ -185,11 +190,24 @@
     <string name="lichess_game_state_mate">Игра завершилась матом</string>
     <string name="lichess_game_state_resigned">Игра завершилась сдачей</string>
     <string name="lichess_game_winner">Победитель: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Не удалось получить ваши игры. Повторное подключение через 5 секунд.</string>
+    <string name="lichess_games_connection_error_retry">Не удалось получить ваши игры. Попытка будет повторена автоматически.</string>
     <string name="lichess_lobby_button_challenge">Вызов</string>
+    <string name="lichess_cancel_challenge">Отменить вызов</string>
+    <string name="lichess_cancel_challenges">Отменить вызовы</string>
+    <string name="lichess_challenge_cancelling">Отмена вызова…</string>
+    <string name="lichess_challenge_checking">Проверка вызова…</string>
+    <string name="lichess_challenges_cancelling">Отмена вызовов…</string>
+    <string name="lichess_challenges_checking">Проверка вызовов…</string>
+    <string name="lichess_challenges_check">Проверить вызовы</string>
+    <string name="lichess_challenge_cancelled">Вызов отменён</string>
+    <string name="lichess_challenges_cancelled">Вызовы отменены</string>
+    <string name="lichess_challenge_cancel_failed">Не удалось отменить все вызовы. Попробуйте ещё раз.</string>
+    <string name="lichess_challenge_check_failed">Не удалось проверить ожидающие вызовы. Попробуйте ещё раз.</string>
+    <string name="lichess_cancel_seek">Отменить поиск</string>
+    <string name="lichess_seek_cancelling">Отмена поиска…</string>
+    <string name="lichess_seek_cancelled">Поиск отменён</string>
     <string name="lichess_lobby_button_logout">Выйти</string>
     <string name="lichess_lobby_button_seek">Поиск</string>
-    <string name="lichess_lobby_connected">Вы подключены к Lichess</string>
     <string name="lichess_lobby_handle">имя пользователя</string>
     <string name="lichess_lobby_ongoing_games">Текущие игры</string>
     <string name="lichess_login_intro">Когда вы выбираете Войти, вы будете перенаправлены на Lichess для входа.</string>
@@ -198,7 +216,9 @@
     <string name="lichess_opponent_offers_draw">Соперник предлагает ничью. Нажмите Ничья, чтобы принять.</string>
     <string name="lichess_play_button_draw">Ничья</string>
     <string name="lichess_play_button_resign">Сдаться</string>
-    <string name="lichess_seek_posted">Поиск опубликован</string>
+    <string name="lichess_seek_posted">Поиск соперника…</string>
+    <string name="lichess_seek_sending">Отправка запроса на поиск…</string>
+    <string name="lichess_seek_failed">Не удалось завершить поиск соперника. Попробуйте ещё раз.</string>
     <string name="lichess_save_game_to_file">Сохранить в файл</string>
     <string name="lichess_save_game_to_database">Сохранить в базу данных</string>
     <string name="lichess_starting">Запуск…</string>
@@ -337,6 +357,7 @@
     <string name="pref_user_long_move_descriptions">Использовать полное описание хода</string>
     <string name="tts_locale_not_supported">Преобразование текста в речь не поддерживает вашу локаль.</string>
     <string name="tts_language_differs_from_app">Для озвучивания используется язык, отличный от языка приложения.</string>
+    <string name="tts_voice_language_differs_from_app">Язык выбранного голоса не совпадает с языком приложения. Произносимый текст может звучать странно.</string>
     <string name="tts_not_loaded">Не удалось загрузить преобразование текста в речь.</string>
     <string name="tts_example_move">Слон бьёт на G7, шах</string>
     <string name="tts_selected">Выбрано</string>
@@ -376,6 +397,7 @@
     <string name="gameslist_filter_switch_date_before_description">Включить или отключить фильтр даты до</string>
     <string name="gameslist_filter_switch_event_description">Включить или отключить фильтр события</string>
     <string name="gameslist_filter_switch_result_description">Включить или отключить фильтр результата</string>
+    <string name="gameslist_filter_switch_topic_description">Включить или отключить фильтр темы</string>
     <string name="gameslist_result_count">Результаты: %1$d</string>
     <string name="gameslist_game_of_total">Партия %1$d из %2$d</string>
     <string name="gameslist_filter_switch_white_description">Включить или отключить фильтр белых</string>
@@ -471,11 +493,10 @@
     <string name="lichess_puzzle_title">Получить задачу</string>
     <string name="lichess_puzzle_difficulty">Сложность</string>
     <string name="lichess_puzzle_angle">Тема</string>
-    <string name="lichess_team_search">Поиск</string>
-    <string name="lichess_team_search_hint">Поиск команд…</string>
+    <string name="lichess_team_search_hint">Поиск команд</string>
     <string name="lichess_team_search_results">Поиск: %1$s</string>
-    <string name="lichess_swiss_title">Выберите команду, чтобы увидеть её швейцарские турниры</string>
     <string name="lichess_swiss_my_teams">Мои команды</string>
+    <string name="lichess_team_create_website_note">Команды можно создавать только на сайте lichess.org.</string>
     <string name="lichess_swiss_all_teams">Все команды</string>
     <string name="lichess_swiss_tournaments">Швейцарские турниры</string>
     <string name="lichess_swiss_back">Назад</string>
@@ -489,6 +510,7 @@
     <string name="lichess_team_members">%1$d участников</string>
     <string name="lichess_swiss_players">%1$d игроков</string>
     <string name="lichess_swiss_starts_at">Начало: %1$s</string>
+    <string name="lichess_swiss_next_round_at">Следующий раунд начинается %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · раунд %2$d/%3$d · %4$d игроков</string>
     <string name="lichess_swiss_no_teams">Вы пока не состоите ни в одной команде. Нажмите «Все команды», чтобы найти команду и вступить в неё.</string>
     <string name="lichess_swiss_no_tournaments">Турниры не найдены.</string>
@@ -497,6 +519,7 @@
     <string name="lichess_team_joined">Вы вступили в команду %1$s</string>
     <string name="lichess_team_left">Вы покинули команду %1$s</string>
     <string name="lichess_swiss_joined">Вы присоединились к турниру</string>
+    <string name="lichess_swiss_withdrawn">Вы покинули турнир</string>
     <string name="lichess_swiss_status_created">Предстоящий</string>
     <string name="lichess_swiss_status_started">Идёт</string>
     <string name="lichess_swiss_status_finished">Завершён</string>
@@ -537,6 +560,9 @@
     <string name="pgn_promote_variation">Сделать предпочтительным продолжением</string>
     <string name="pgn_delete_variation">Удалить вариант</string>
     <string name="menu_truncate_line">Удалить ходы отсюда</string>
+    <string name="menu_remove_variation">Удалить вариант</string>
+    <string name="button_remove">Удалить</string>
+    <string name="remove_variation_confirm">Удалить вариант, начинающийся с %1$s, и все его ходы, включая вложенные варианты? Ходов: %2$d</string>
     <string name="truncate_line_confirm">Удалить %1$s и все последующие ходы? Ходов: %2$d</string>
     <string name="truncate_line_confirm_variations">Удалить %1$s и все последующие ходы, включая варианты? Ходов: %2$d</string>
     <string name="engine_evaluation_score">Оценка движка: %1$+.1f пешек (положительные значения в пользу белых)</string>
@@ -561,7 +587,7 @@
     <string name="share_pgn">Поделиться PGN</string>
     <string name="share_chess_link">Поделиться</string>
     <string name="share_invitation">Поделиться приглашением</string>
-    <string name="share_lichess_profile">Поделиться моим профилем Lichess</string>
+    <string name="share_lichess_profile">Поделиться профилем</string>
     <string name="app_link_invalid">Эта ссылка Chess недействительна или не поддерживается.</string>
     <string name="app_link_too_large">Эта партия слишком велика для ссылки. Поделитесь полной партией в формате PGN.</string>
     <string name="share_failed">Не удалось поделиться партией. Повторите попытку.</string>
@@ -624,6 +650,8 @@
     <string name="practice_completed_collection">Вы завершили все задачи!</string>
     <string name="import_start_failed">Не удалось начать импорт.</string>
     <string name="import_failed">Ошибка импорта.</string>
+    <string name="pgn_invalid">Этот PGN недействителен.</string>
+    <string name="import_finished">Импорт завершён.</string>
     <string name="import_duplicates_skipped">Дубликаты пропущены</string>
     <string name="engine_uninstalled">Движок %1$s удалён</string>
     <string name="engine_not_installed">Нет установленных движков</string>
@@ -670,4 +698,10 @@
     <string name="no_captured_white_pieces">Нет взятых белых фигур</string>
     <string name="no_captured_black_pieces">Нет взятых чёрных фигур</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">Открыть PGN</string>
+    <string name="open_pgn_play">Открыть первую партию в режиме игры</string>
+    <string name="open_pgn_database">Импортировать в базу партий</string>
+    <string name="open_pgn_practice">Импортировать как тренировочные позиции</string>
+    <string name="open_pgn_puzzles">Импортировать как задачи на мат в два хода</string>
+    <string name="import_invalid_skipped">Пропущено как недопустимые</string>
 </resources>

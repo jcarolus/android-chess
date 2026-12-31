@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import java.util.concurrent.ExecutorService;
@@ -49,6 +50,9 @@ public class GameSelectionActivity extends BaseActivity {
         surprise = findViewById(R.id.SelectionSurprise);
         count = findViewById(R.id.TextViewFilterInfo);
         error = findViewById(R.id.TextViewFilterError);
+        ((ImageView) findViewById(R.id.SelectionIcon))
+                .setImageResource(
+                        isStudySelection() ? R.drawable.start_studies : R.drawable.database);
         surprise.setVisibility(isStudySelection() ? View.VISIBLE : View.GONE);
         ((TextView) open)
                 .setText(

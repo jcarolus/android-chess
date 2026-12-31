@@ -2,13 +2,16 @@ package jwtc.android.chess.puzzle;
 
 import static jwtc.android.chess.helpers.ActivityHelper.pulseAnimation;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.view.ViewCompat;
@@ -26,13 +29,13 @@ import jwtc.android.chess.moveintake.MoveOutcome;
 import jwtc.android.chess.play.MenuDialog;
 import jwtc.android.chess.play.MoveEntry;
 import jwtc.android.chess.services.GameApi;
-import jwtc.android.chess.services.MoveSpeech;
 import jwtc.android.chess.tools.ImportActivity;
 import jwtc.android.chess.tools.ImportService;
 import jwtc.chess.board.BoardConstants;
 
 public class PuzzleActivity extends ChessBoardActivity implements MateCollection.Listener {
     private static final String TAG = "PuzzleActivity";
+    private static final Uri DOWNLOADS = Uri.parse("https://www.jwtc.nl/files/#puzzle-heading");
     private MateCollection mateCollection;
     private MateCollectionDefaults collectionDefaults;
     private boolean emptyCollection;
@@ -166,6 +169,12 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     private void onMenuItem(String item, ActivityResultLauncher<String[]> pickFile) {
         if (getString(R.string.pgntool_import_puzzle).equals(item)) {
             pickFile.launch(new String[] {"*/*"});
+        } else if (getString(R.string.study_download_collections).equals(item)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, DOWNLOADS));
+            } catch (ActivityNotFoundException error) {
+                Toast.makeText(this, DOWNLOADS.toString(), Toast.LENGTH_LONG).show();
+            }
         } else if (getString(R.string.collection_restore_defaults).equals(item)) {
             collectionDefaults.restoreDefaults();
         } else if (getString(R.string.pgntool_delete_puzzles).equals(item)) {
@@ -222,8 +231,7 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
         imgStatus.setImageResource(R.drawable.ic_check_none);
         butShow.setEnabled(true);
 
-        imageTurn.setImageResource(
-                usersColor == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnwhite);
+        showTurn(imageTurn, usersColor, true);
 
         String sWhite = gameApi.getWhite();
         if (sWhite == null) {
@@ -301,7 +309,7 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
                 break;
             case WRONG_REPLY:
                 setMessage(
-                        (lastMove.isEmpty() ? "" : lastMove + " ")
+                        (lastMove.isEmpty() ? "" : getLastMoveDescription(false) + " ")
                                 + getString(R.string.puzzle_not_correct_move));
                 imgStatus.setImageResource(R.drawable.ic_exclamation_triangle);
                 break;
@@ -311,21 +319,14 @@ public class PuzzleActivity extends ChessBoardActivity implements MateCollection
     public void animateCorrect() {
         imgStatus.setImageResource(R.drawable.ic_check);
         pulseAnimation(imgStatus);
-        solutionMessage();
+        setMessage(
+                getString(R.string.puzzle_correct_move)
+                        + ". "
+                        + getLastMoveAndTurnDescription(false));
     }
 
     public void setMessage(String sMsg) {
         updateTextViewOrSpeech(textViewSolution, sMsg);
-    }
-
-    public void solutionMessage() {
-        int move = gameApi.getMyMove();
-        if (move != 0) {
-            String sMove =
-                    MoveSpeech.describe(
-                            getResources(), gameApi.getMyMoveToString(), move, useLongMoveFormat);
-            textViewSolution.setText(sMove);
-        }
     }
 
     public void updatePieces() {

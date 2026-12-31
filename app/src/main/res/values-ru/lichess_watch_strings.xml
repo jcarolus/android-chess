@@ -1,0 +1,28 @@
+<resources>
+    <string name="watch_games">Смотреть партии</string>
+    <string name="watch_loading">Загрузка партий…</string>
+    <string name="watch_refresh">Обновить</string>
+    <string name="watch_round">Тур трансляции</string>
+    <string name="watch_live">В прямом эфире</string>
+    <string name="watch_upcoming">Скоро</string>
+    <string name="watch_finished">Завершено</string>
+    <string name="watch_empty">Партии и события пока недоступны.</string>
+    <string name="watch_choose_game">Выбрать партию</string>
+    <string name="watch_go_live">К текущей позиции</string>
+    <string name="watch_following">Показ последних ходов</string>
+    <string name="watch_reviewing">Просмотр предыдущих ходов</string>
+    <string name="watch_result">Завершено · %1$s</string>
+    <string name="watch_connecting">Подключение…</string>
+    <string name="watch_waiting_for_start">Ожидание начала партии…</string>
+    <string name="watch_reconnecting">Переподключение…</string>
+    <string name="watch_connection_error">Не удалось загрузить партии. Попробуйте обновить.</string>
+    <string name="watch_swiss_games">Партии турнира</string>
+    <string name="watch_swiss_delay">Ходы для зрителей показываются с задержкой в три хода</string>
+    <string name="watch_own_game_engine_blocked">Оценка движка недоступна для вашей собственной незавершённой партии.</string>
+    <string name="watch_choose_event">Выбрать турнир</string>
+    <string name="watch_variant_unsupported">Просмотр этого варианта шахмат не поддерживается.</string>
+    <string name="watch_game_round">Тур %1$s</string>
+    <string name="watch_ongoing">Идёт</string>
+    <string name="watch_search_hint">Поиск события или игрока</string>
+    <string name="watch_search_empty">Трансляции не найдены.</string>
+</resources>

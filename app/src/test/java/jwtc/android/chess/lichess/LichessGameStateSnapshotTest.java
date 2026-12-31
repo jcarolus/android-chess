@@ -26,6 +26,39 @@ public class LichessGameStateSnapshotTest {
     }
 
     @Test
+    public void cheatingAndNotStartingRecordResignationOfTheLoser() {
+        for (String status : new String[] {"cheat", "noStart"}) {
+            assertEquals(BoardConstants.BLACK_RESIGNED, finalState(status, "white"));
+            assertEquals(BoardConstants.WHITE_RESIGNED, finalState(status, "black"));
+        }
+    }
+
+    @Test
+    public void cheatingAndNotStartingNeedAKnownWinnerToRecordResignation() {
+        for (String status : new String[] {"cheat", "noStart"}) {
+            assertEquals(-1, finalState(status, null));
+            assertEquals(-1, finalState(status, "unknown"));
+        }
+    }
+
+    @Test
+    public void cheatingAndNotStartingAnnounceTheLoserOnlyOnce() {
+        LichessGameStateSnapshot previous =
+                LichessGameStateSnapshot.from(game("a", "e2e4", "started"));
+        for (String status : new String[] {"cheat", "noStart"}) {
+            for (String winner : new String[] {"white", "black"}) {
+                GameFull finished = game("a", "e2e4", status);
+                finished.state.winner = winner;
+                LichessGameStateSnapshot current = LichessGameStateSnapshot.from(finished);
+                int loser = "white".equals(winner) ? BoardConstants.BLACK : BoardConstants.WHITE;
+                assertEquals(loser, current.transitionFrom(previous).resignedColor);
+                assertEquals(-1, current.transitionFrom(current).resignedColor);
+                assertEquals(-1, current.transitionFrom(null).resignedColor);
+            }
+        }
+    }
+
+    @Test
     public void timeForfeitRecordsTheLoser() {
         for (String status : new String[] {"outoftime", "timeout"}) {
             assertEquals(BoardConstants.BLACK_FORFEIT_TIME, finalState(status, "white"));

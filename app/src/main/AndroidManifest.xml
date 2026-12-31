@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     android:installLocation="auto"
-    android:versionCode="336"
-    android:versionName="10.8.0">
+    android:versionCode="337"
+    android:versionName="10.8.1">
     <queries>
         <intent>
             <action
@@ -88,14 +88,15 @@
             android:exported="false" />
         <activity
             android:name=".activities.BoardPreferencesActivity"
-            android:label="@string/globalpreferences"
+            android:label="@string/start_boardpreferences"
             android:exported="false"></activity>
         <activity
             android:name=".activities.AccessibilityPreferences"
-            android:label="@string/globalpreferences"
+            android:label="@string/start_accessibility_preferences"
             android:exported="false"></activity>
         <activity
             android:name=".analyze.AnalyzeActivity"
+            android:label="@string/gameslist_analyze"
             android:exported="false">
             <layout android:minWidth="300dp" android:minHeight="460dp" />
             <meta-data
@@ -109,11 +110,6 @@
             <layout android:minWidth="300dp" android:minHeight="460dp" />
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="application/x-chess-pgn" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -142,15 +138,6 @@
                 <data android:pathPattern=".*\\..*\\..*\\.FEN" />
                 <data android:pathSuffix=".fen" />
                 <data android:pathSuffix=".FEN" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <!-- Downloads document IDs do not contain the file's extension. -->
-                <data android:scheme="content"
-                    android:host="com.android.providers.downloads.documents"
-                    android:pathPrefix="/document/"
-                    android:mimeType="application/octet-stream" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -194,6 +181,7 @@
         </activity>
         <activity
             android:name="jwtc.android.chess.puzzle.PuzzleActivity"
+            android:label="@string/start_puzzles"
             android:exported="false">
             <layout android:minWidth="300dp" android:minHeight="460dp" />
             <meta-data
@@ -202,6 +190,7 @@
         </activity>
         <activity
             android:name="jwtc.android.chess.practice.PracticeActivity"
+            android:label="@string/start_practice"
             android:exported="false">
             <layout android:minWidth="300dp" android:minHeight="460dp" />
             <meta-data
@@ -246,6 +235,7 @@
         </activity>
         <activity
             android:name="jwtc.android.chess.hotspotboard.HotspotBoardActivity"
+            android:label="@string/start_wifiboard"
             android:screenOrientation="locked"
             android:exported="false">
             <meta-data
@@ -257,20 +247,48 @@
             android:label="@string/export_title"
             android:exported="false" />
         <activity
-            android:name="jwtc.android.chess.tools.ImportActivity"
+            android:name=".tools.ImportActivity"
             android:label="@string/app_name_import"
+            android:exported="false" />
+        <activity
+            android:name=".tools.OpenPgnActivity"
+            android:label="@string/app_name"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/x-chess-pgn" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <!-- Downloads document IDs do not contain the file's extension. -->
+                <data android:scheme="content"
+                    android:host="com.android.providers.downloads.documents"
+                    android:pathPrefix="/document/"
+                    android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="text/plain" />
+                <data android:pathPattern=".*\\.pgn" />
+                <data android:pathPattern=".*\\..*\\.pgn" />
+                <data android:pathPattern=".*\\..*\\..*\\.pgn" />
+                <data android:pathPattern=".*\\.PGN" />
+                <data android:pathPattern=".*\\..*\\.PGN" />
+                <data android:pathPattern=".*\\..*\\..*\\.PGN" />
+                <data android:pathSuffix=".pgn" />
+                <data android:pathSuffix=".PGN" />
+            </intent-filter>
         </activity>
         <activity
             android:name=".lichess.LichessLobbyActivity"
+            android:label="@string/start_lichess"
             android:launchMode="singleTask"
             android:exported="true">
             <intent-filter>
@@ -286,6 +304,7 @@
         </activity>
         <activity
             android:name=".lichess.LichessGameActivity"
+            android:label="@string/start_lichess"
             android:exported="false">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
@@ -293,11 +312,22 @@
         </activity>
         <activity
             android:name=".lichess.LichessSwissActivity"
+            android:label="@string/lichess_swiss_tournaments"
             android:exported="false">
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value=".lichess.LichessLobbyActivity" />
         </activity>
+        <activity android:name=".lichess.LichessWatchActivity" android:exported="false"
+            android:label="@string/watch_games"
+            android:windowSoftInputMode="stateHidden" />
+        <activity android:name=".lichess.LichessWatchGameActivity" android:exported="false"
+            android:label="@string/watch_games" />
+        <activity
+            android:name=".lichess.LichessSwissCreateActivity"
+            android:label="@string/swiss_create_title"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".study.StudiesActivity"
             android:label="@string/studies"

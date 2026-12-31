@@ -22,7 +22,8 @@ and PGN exports retain the Variant tag after castling rights are gone.
 used only by device tests. Rust is the built-in Local Engine for every Mode and
 Variant: Play (`EnginePolicy.forPlay`), Analysis (`EnginePolicy.forAnalysis`) and
 Mate-in-Two Puzzles and Practice Positions (`EngineSession.forPuzzles`, quiescence
-off). OEX Engines are used only when selected and available, and never for Duck.
+off). OEX Engines are used only when selected and available, and never for Duck or
+King of the Hill.
 
 PGN loading retains a native position in a scoped `RustBoard.Replay`, avoiding history replay
 on each forward move. Undo or a board reset releases it; the next forward move reconstructs
@@ -31,8 +32,9 @@ handle on success or failure. Other board operations use the stateless snapshot 
 Legal piece moves and their SAN share one legal-move list, including Duck piece moves without
 expanding every possible placement.
 
-King of the Hill is exposed only in Play, with the built-in Engine or two humans on
-one device. PGN uses `[Variant "King of the Hill"]`; Analysis and Setup are unavailable.
+King of the Hill is exposed in Play, with the built-in Engine or two humans on one
+device, in Hotspot Games and in Analysis with the built-in Engine. PGN uses
+`[Variant "King of the Hill"]`; Setup is unavailable.
 A legal king move to d4, e4, d5 or e5 wins after the fifty-move and repetition draw
 checks. Insufficient material is not a draw. Search bypasses the opening book and
 uses a phase-independent 40-centipawn bonus per king step towards the nearest hill
@@ -44,9 +46,15 @@ checked against the live position captured at dispatch, even when analyzing a
 different recorded position.
 
 Core scores are searched-side centipawns, with +/-100000 indicating mate without a
-mate distance. The C ABI converts scores to White's perspective. Java adapts
-analysis callbacks back to the existing side-to-move listener contract; the
-Analysis view performs its usual White-perspective conversion. Fixed-depth limits are 1–15; quiescence has the native five-ply
+mate distance. Inside the search a mate score does count the plies to the mating
+move, so the winning side prefers the shorter mate and the losing side the longer
+defense; the transposition table stores that distance from the entry's own node.
+The length of the principal variation gives the distance to callers. A timed search
+stops early on a win once no shorter one can exist. Fifty-move and repetition draws
+are scored at every node, quiescence included. The C ABI converts scores to White's
+perspective. Java adapts analysis callbacks back to the existing side-to-move
+listener contract; the Analysis view performs its usual White-perspective
+conversion. Fixed-depth limits are 1–15; quiescence has the native five-ply
 limit. Timed searches retain only a completed iteration. Stop interrupts the
 owned worker; abort also invalidates Java result delivery. A native failure or
 invalid request reports an error.
@@ -66,11 +74,13 @@ history from cutoffs and can reuse a legal complete turn from the same piece
 position with a different duck square. Narrow child searches can skip late quiet
 placements and reuse an already searched opponent reply. Legal turn generation
 exposes every valid empty placement square. The JNI result buffers accommodate
-promotion-plus-placement coordinates and fifteen full PV turns.
+promotion-plus-placement coordinates and the longest line: fifteen full turns and a
+king capture in Duck, twenty plies in the other variants.
 
 The principal variation tracks the selected line separately from the per-ply
 best-move ordering heuristic, without changing move ordering or tie-breaking.
-It includes searched main-line plies, excluding quiescence continuations.
+It includes searched main-line plies. A quiescence continuation is included only
+when it ends in mate, so that a line with a mate score always reaches the mate.
 
 Stop retains the last completed depth (no move if interrupted before completion).
 Abort invalidates the search identity before stopping. A worker destroys its

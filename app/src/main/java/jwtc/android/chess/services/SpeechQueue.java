@@ -33,6 +33,10 @@ final class SpeechQueue {
         return result;
     }
 
+    boolean isIdle() {
+        return utterances.isEmpty();
+    }
+
     void cancelRequest() {
         requested = null;
     }

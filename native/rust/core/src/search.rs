@@ -4,11 +4,54 @@ mod table;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use table::{Entry, Table};
+/// Score of a mate already on the board. Inside the search a win scores `MATE` minus the plies
+/// from the root to the mating move, so the shorter win and the longer defense score higher.
 const MATE: i32 = 100000;
+/// Lowest score that denotes a win; above every evaluation and below the longest searched mate.
+const MATE_BOUND: i32 = MATE - 100;
 // Include mate scores inside the full window so a winning or losing line is built.
 const FULL_WINDOW: (i32, i32) = (-MATE - 1, MATE + 1);
 const ASPIRATION_MARGIN: i32 = 50;
 const MAX_SEARCH_DEPTH: u8 = 15;
+const QUIESCENCE_DEPTH: u8 = 5;
+/// One line per ply of the deepest search, including the position after its last move.
+const MAX_LINES: usize = (MAX_SEARCH_DEPTH + QUIESCENCE_DEPTH) as usize + 1;
+fn is_mate(score: i32) -> bool {
+    score.abs() >= MATE_BOUND
+}
+/// Counts a mate distance from the node at `ply` instead of the root, because the table shares
+/// entries between nodes at different plies and between searches. Preserves the order of scores.
+fn to_node_score(score: i32, ply: usize) -> i32 {
+    if is_mate(score) {
+        score + score.signum() * ply as i32
+    } else {
+        score
+    }
+}
+fn from_node_score(score: i32, ply: usize) -> i32 {
+    if is_mate(score) {
+        score - score.signum() * ply as i32
+    } else {
+        score
+    }
+}
+/// The score outside the window when no mate that is still possible at this node can fall inside
+/// it: at best the side to move wins in `win` plies, at worst it loses in `loss` plies.
+fn mate_distance_cutoff(
+    ply: usize,
+    (win, loss): (usize, usize),
+    (alpha, beta): (i32, i32),
+) -> Option<i32> {
+    let best = MATE - (ply + win) as i32;
+    let worst = (ply + loss) as i32 - MATE;
+    if best <= alpha {
+        Some(best)
+    } else if worst >= beta {
+        Some(worst)
+    } else {
+        None
+    }
+}
 #[derive(Clone, Copy, Debug)]
 pub enum SearchLimit {
     Depth(u8),
@@ -86,6 +129,7 @@ pub struct SearchResult {
     pub completed_depth: u8,
     pub has_evaluation: bool,
     pub nodes: u64,
+    /// With a mate score the line runs up to the mating move, so its length is the distance.
     pub pv: Vec<CoordinateMove>,
     pub interrupted: bool,
     pub elapsed_micros: u64,
@@ -110,10 +154,10 @@ struct Worker<'a> {
     seen_from: usize,
     repetition_key: u64,
     table: &'a mut Table,
-    best_at_ply: [Option<Move>; 20],
+    best_at_ply: [Option<Move>; MAX_LINES],
     quiet_history: Box<[[[u16; 64]; 64]; 2]>,
     duck_history: Option<Box<duck::History>>,
-    pv: [Vec<Move>; 20],
+    pv: [Vec<Move>; MAX_LINES],
 }
 impl<'a> Worker<'a> {
     fn new(
@@ -140,7 +184,7 @@ impl<'a> Worker<'a> {
                 .map(|r| r.key)
                 .fold(0, u64::wrapping_add),
             table,
-            best_at_ply: [None; 20],
+            best_at_ply: [None; MAX_LINES],
             quiet_history: Box::new([[[0; 64]; 64]; 2]),
             duck_history: (p.variant == Variant::Duck).then(|| Box::new(duck::History::new())),
             pv: std::array::from_fn(|_| Vec::new()),
@@ -157,7 +201,7 @@ impl<'a> Worker<'a> {
     ) -> Option<i32> {
         let mut margin = ASPIRATION_MARGIN;
         let (mut alpha, mut beta) = match previous_score {
-            Some(score) if score.abs() < MATE => (
+            Some(score) if !is_mate(score) => (
                 (score - margin).max(FULL_WINDOW.0),
                 (score + margin).min(FULL_WINDOW.1),
             ),
@@ -231,6 +275,18 @@ impl<'a> Worker<'a> {
         }
         self.interrupted
     }
+    fn table_cutoff(
+        &self,
+        entry: Option<Entry>,
+        depth: u8,
+        ply: usize,
+        (alpha, beta): (i32, i32),
+    ) -> Option<i32> {
+        let window = (to_node_score(alpha, ply), to_node_score(beta, ply));
+        entry?
+            .cutoff(self.repetition_key, depth, window.0, window.1)
+            .map(|score| from_node_score(score, ply))
+    }
     fn store(&mut self, key: u64, depth: u8, ply: usize, score: i32, alpha: i32, beta: i32) {
         if !self.interrupted {
             if let Some(&best_move) = self.pv[ply].first() {
@@ -238,8 +294,8 @@ impl<'a> Worker<'a> {
                     key,
                     self.repetition_key,
                     depth,
-                    score,
-                    (alpha, beta),
+                    to_node_score(score, ply),
+                    (to_node_score(alpha, ply), to_node_score(beta, ply)),
                     best_move,
                 ));
             }
@@ -262,12 +318,15 @@ impl<'a> Worker<'a> {
             return 0;
         }
         if p.hill_won() {
-            return -MATE;
+            return ply as i32 - MATE;
+        }
+        if let Some(score) = mate_distance_cutoff(ply, (1, 0), (alpha, beta)) {
+            return score;
         }
         let alpha_start = alpha;
         let key = p.search_key();
         let entry = self.table.probe(key);
-        if let Some(score) = entry.and_then(|e| e.cutoff(self.repetition_key, depth, alpha, beta)) {
+        if let Some(score) = self.table_cutoff(entry, depth, ply, (alpha, beta)) {
             return score;
         }
         let mut generated;
@@ -303,7 +362,7 @@ impl<'a> Worker<'a> {
             let tail = pv_tail(previous_pv, m);
             let value = self.search_child(index == 0, (alpha, beta), |worker, window| {
                 if depth == 1 {
-                    worker.quiesce(&next, 5, window.0, window.1)
+                    worker.quiesce(&next, QUIESCENCE_DEPTH, ply + 1, window.0, window.1)
                 } else {
                     worker.alpha_beta(&next, None, depth - 1, ply + 1, window, tail)
                 }
@@ -312,12 +371,7 @@ impl<'a> Worker<'a> {
             if value > best && !self.interrupted {
                 best = value;
                 self.best_at_ply[ply] = Some(m);
-                self.pv[ply].clear();
-                self.pv[ply].push(m);
-                if depth > 1 {
-                    let (line, deeper) = self.pv.split_at_mut(ply + 1);
-                    line[ply].extend_from_slice(&deeper[0]);
-                }
+                self.extend_line(ply, m, depth > 1 || is_mate(value));
             }
             alpha = alpha.max(best);
             if self.interrupted {
@@ -335,23 +389,35 @@ impl<'a> Worker<'a> {
         }
         if moves.is_empty() {
             self.nodes += 1;
-            return if p.last_check { -MATE } else { 0 };
+            return if p.last_check { ply as i32 - MATE } else { 0 };
         }
         self.store(key, depth, ply, best, alpha_start, beta);
         best
     }
-    fn quiesce(&mut self, p: &Position, depth: u8, mut alpha: i32, beta: i32) -> i32 {
+    /// Makes `m` the line at `ply`, followed by the line below it when `with_reply` is set.
+    fn extend_line(&mut self, ply: usize, m: Move, with_reply: bool) {
+        let (line, deeper) = self.pv.split_at_mut(ply + 1);
+        line[ply].clear();
+        line[ply].push(m);
+        if with_reply {
+            line[ply].extend_from_slice(&deeper[0]);
+        }
+    }
+    /// Only a mate found here builds a line, so that the principal variation reaches the mate.
+    fn quiesce(&mut self, p: &Position, depth: u8, ply: usize, mut alpha: i32, beta: i32) -> i32 {
+        self.pv[ply].clear();
         if self.stopped() {
             return alpha;
         }
         self.nodes += 1;
-        if p.variant == Variant::KingOfTheHill {
-            if p.drawn_in_search(&self.seen[self.seen_from..]) {
-                return 0;
-            }
-            if p.hill_won() {
-                return -MATE;
-            }
+        if p.drawn_in_search(&self.seen[self.seen_from..]) {
+            return 0;
+        }
+        if p.hill_won() {
+            return ply as i32 - MATE;
+        }
+        if let Some(score) = mate_distance_cutoff(ply, (1, 0), (alpha, beta)) {
+            return score;
         }
         let value = p.evaluate();
         if !self.quiescence || depth == 0 {
@@ -363,7 +429,7 @@ impl<'a> Worker<'a> {
                     !next.attacked(p.turn, next.king(p.turn))
                 })
             {
-                return -MATE;
+                return ply as i32 - MATE;
             }
             return value;
         }
@@ -393,10 +459,15 @@ impl<'a> Worker<'a> {
                 || next.hill_won()
             {
                 let context = self.enter(p, m);
-                let value = -self.quiesce(&next, depth - 1, -beta, -alpha);
+                let value = -self.quiesce(&next, depth - 1, ply + 1, -beta, -alpha);
                 self.leave(p, m, context);
                 if value > alpha {
                     alpha = value;
+                    if is_mate(value) {
+                        self.extend_line(ply, m, true);
+                    } else {
+                        self.pv[ply].clear();
+                    }
                     if value >= beta {
                         return beta;
                     }
@@ -405,7 +476,7 @@ impl<'a> Worker<'a> {
             index += 1;
         }
         if moves.is_empty() && p.last_check {
-            return -MATE;
+            return ply as i32 - MATE;
         }
         alpha
     }
@@ -545,9 +616,9 @@ impl SearchSession {
             _ => 1..=14,
         };
         let mut previous_pv = Vec::new();
+        let mut previous_score = None;
         let mut stable_duck_iterations = 0;
         for depth in depths {
-            let previous_score = result.has_evaluation.then_some(result.score);
             let Some(score) =
                 worker.search_iteration(p, &mut moves, depth, &previous_pv, previous_score)
             else {
@@ -564,11 +635,16 @@ impl SearchSession {
             previous_pv.clone_from(&worker.pv[0]);
             result.completed_depth = depth;
             result.has_evaluation = true;
-            result.score = score;
+            previous_score = Some(score);
+            // The line gives the distance, so the public score only says that there is a mate.
+            result.score = if is_mate(score) {
+                score.signum() * MATE
+            } else {
+                score
+            };
             // Movers alternate along the line, starting with the root's side to move.
             result.pv = worker.pv[0]
                 .iter()
-                .take(usize::from(MAX_SEARCH_DEPTH))
                 .enumerate()
                 .map(|(i, m)| p.external(p.turn ^ (i % 2), *m))
                 .collect();
@@ -583,7 +659,10 @@ impl SearchSession {
                     budget / 2
                 }
             });
-            if score == MATE || soft_budget.is_some_and(|b| worker.start.elapsed() > b) {
+            // An iteration finds every win up to its depth, so a shorter one can only be missing two
+            // plies below this win: moves alternate, and Duck sees at most one ply past its depth.
+            let shortest_win = score >= MATE_BOUND && MATE - score <= i32::from(depth) + 2;
+            if shortest_win || soft_budget.is_some_and(|b| worker.start.elapsed() > b) {
                 break;
             }
         }
@@ -738,7 +817,7 @@ mod tests {
         let mut table = Table::new();
         let mut worker = Worker::new(&control, Instant::now(), None, enabled, &p, &mut table);
         worker.nodes = 0;
-        let score = worker.quiesce(&p, depth, -MATE, MATE);
+        let score = worker.quiesce(&p, depth, 0, -MATE, MATE);
         (score, worker.nodes)
     }
 
@@ -786,7 +865,7 @@ mod tests {
         let mut worker = Worker::new(&control, Instant::now(), None, false, &p, &mut table);
         assert_eq!(
             worker.search_iteration(&p, &mut p.legal_internal(), 1, &[], Some(0)),
-            Some(MATE)
+            Some(MATE - 1)
         );
         let m = worker.pv[0][0];
         assert_eq!(p.make_unrecorded(m).game_state(), GameState::Mate);

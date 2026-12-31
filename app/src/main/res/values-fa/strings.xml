@@ -20,6 +20,7 @@
     <string name="button_next_move_description">حرکت بعدی</string>
     <string name="button_next_position">موقعیت بعدی</string>
     <string name="button_ok">تأیید</string>
+    <string name="button_retry">تلاش دوباره</string>
     <string name="button_previous_move_description">حرکت قبلی</string>
     <string name="button_previous_position">موقعیت قبلی</string>
     <string name="button_register">ثبت‌نام</string>
@@ -92,6 +93,7 @@
     <string name="hotspot_status_draw_declined">پیشنهاد تساوی رد شد.</string>
     <string name="hotspot_status_draw_sent">پیشنهاد تساوی ارسال شد.</string>
     <string name="hotspot_status_host_ip_required">ابتدا نشانی IP میزبان را وارد کنید.</string>
+    <string name="hotspot_status_hosting_failed">میزبانی شروع نشد. شاید برنامهٔ دیگری از درگاه 8080 استفاده می‌کند.</string>
     <string name="hotspot_status_name_required">ابتدا نام خود را وارد کنید.</string>
     <string name="hotspot_status_observer_connected_host">یک تماشاگر متصل شد.</string>
     <string name="hotspot_status_observing">در حال تماشا</string>
@@ -165,7 +167,9 @@
     <string name="lichess_challenge_dialog_message_time_control">کنترل زمان: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">بدون رتبه</string>
     <string name="lichess_challenge_dialog_message_variant">گونه: %1$s</string>
-    <string name="lichess_challenge_posted">چالش ثبت شد</string>
+    <string name="lichess_challenge_posted">چالش ارسال شد. در انتظار پاسخ…</string>
+    <string name="lichess_challenge_sending">در حال ارسال چالش…</string>
+    <string name="lichess_challenge_failed">درخواست چالش ناموفق بود. لطفاً دوباره تلاش کنید.</string>
     <string name="lichess_confirm_offer_draw">تأیید کنید که می‌خواهید پیشنهاد تساوی دهید.</string>
     <string name="lichess_confirm_resign">تأیید کنید که می‌خواهید تسلیم شوید.</string>
     <string name="lichess_create_challenge_color">رنگ</string>
@@ -189,8 +193,9 @@
     <string name="lichess_game_cancel_move">لغو حرکت</string>
     <string name="lichess_game_confirm_move">تأیید %1$s</string>
     <string name="lichess_game_confirm_moves">تأیید حرکت‌ها</string>
-    <string name="lichess_game_disconnected">اتصال بازی قطع شد. اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.</string>
+    <string name="lichess_unreachable">دسترسی به Lichess ممکن نشد. اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.</string>
     <string name="lichess_game_not_board_compatible">این بازی را نمی‌توان اینجا انجام داد. Lichess Board API فقط زمان‌بندی‌های سریع، کلاسیک و مکاتبه‌ای را مجاز می‌داند، نه بلیتز یا بولت. آن را در lichess.org بازی کنید.</string>
+    <string name="lichess_game_variant_not_supported">این بازی را نمی‌توان اینجا انجام داد، زیرا برنامه از گونهٔ %1$s در Lichess پشتیبانی نمی‌کند. آن را در lichess.org بازی کنید.</string>
     <string name="lichess_swiss_not_playable">اینجا قابل بازی نیست</string>
     <string name="lichess_swiss_not_board_compatible">این تورنمنت را نمی‌توان اینجا انجام داد. با Board API فقط تورنمنت‌های سوئیسی سریع یا کلاسیک در حالت شطرنج استاندارد یا فیشر تصادفی / ۹۶۰ کار می‌کنند. در lichess.org عضو شوید و بازی کنید.</string>
     <string name="lichess_game_state_aborted">بازی لغو شد</string>
@@ -198,11 +203,24 @@
     <string name="lichess_game_state_mate">بازی با کیش و مات به پایان رسید</string>
     <string name="lichess_game_state_resigned">بازی با تسلیم به پایان رسید</string>
     <string name="lichess_game_winner">برنده: %1$s</string>
-    <string name="lichess_games_connection_error_retry">دریافت بازی‌های شما ممکن نشد. تلاش برای اتصال مجدد تا ۵ ثانیه‌ی دیگر.</string>
+    <string name="lichess_games_connection_error_retry">دریافت بازی‌های شما ممکن نشد. به‌طور خودکار دوباره تلاش می‌شود.</string>
     <string name="lichess_lobby_button_challenge">چالش</string>
+    <string name="lichess_cancel_challenge">لغو چالش</string>
+    <string name="lichess_cancel_challenges">لغو چالش‌ها</string>
+    <string name="lichess_challenge_cancelling">در حال لغو چالش…</string>
+    <string name="lichess_challenge_checking">در حال بررسی چالش…</string>
+    <string name="lichess_challenges_cancelling">در حال لغو چالش‌ها…</string>
+    <string name="lichess_challenges_checking">در حال بررسی چالش‌ها…</string>
+    <string name="lichess_challenges_check">بررسی چالش‌ها</string>
+    <string name="lichess_challenge_cancelled">چالش لغو شد</string>
+    <string name="lichess_challenges_cancelled">چالش‌ها لغو شدند</string>
+    <string name="lichess_challenge_cancel_failed">لغو همهٔ چالش‌ها ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="lichess_challenge_check_failed">بررسی چالش‌های در انتظار ممکن نشد. لطفاً دوباره تلاش کنید.</string>
+    <string name="lichess_cancel_seek">لغو جستجوی حریف</string>
+    <string name="lichess_seek_cancelling">در حال لغو جستجوی حریف…</string>
+    <string name="lichess_seek_cancelled">جستجوی حریف لغو شد</string>
     <string name="lichess_lobby_button_logout">خروج</string>
     <string name="lichess_lobby_button_seek">جستجوی حریف</string>
-    <string name="lichess_lobby_connected">شما به Lichess متصل هستید</string>
     <string name="lichess_lobby_handle">نام کاربری</string>
     <string name="lichess_lobby_ongoing_games">بازی‌های در جریان</string>
     <string name="lichess_login_intro">هنگامی که ورود را انتخاب کنید، برای ورود به Lichess هدایت می‌شوید.</string>
@@ -211,7 +229,9 @@
     <string name="lichess_opponent_offers_draw">حریف شما پیشنهاد تساوی می‌دهد. برای پذیرش روی مساوی ضربه بزنید.</string>
     <string name="lichess_play_button_draw">مساوی</string>
     <string name="lichess_play_button_resign">تسلیم</string>
-    <string name="lichess_seek_posted">جستجوی حریف ثبت شد</string>
+    <string name="lichess_seek_posted">در حال جستجوی حریف…</string>
+    <string name="lichess_seek_sending">در حال ثبت جستجوی حریف…</string>
+    <string name="lichess_seek_failed">جستجوی حریف کامل نشد. لطفاً دوباره تلاش کنید.</string>
     <string name="lichess_save_game_to_file">ذخیره در فایل</string>
     <string name="lichess_save_game_to_database">ذخیره در پایگاه‌داده</string>
     <string name="lichess_starting">در حال شروع…</string>
@@ -365,6 +385,7 @@
     <string name="pref_user_long_move_descriptions">استفاده از توضیح کامل حرکت</string>
     <string name="tts_locale_not_supported">تبدیل متن به گفتار از زبان شما پشتیبانی نمی‌کند.</string>
     <string name="tts_language_differs_from_app">تبدیل متن به گفتار از زبانی متفاوت با زبان برنامه استفاده می‌کند.</string>
+    <string name="tts_voice_language_differs_from_app">زبان صدای انتخاب‌شده با زبان برنامه مطابقت ندارد. متن گفتاری ممکن است عجیب به نظر برسد.</string>
     <string name="tts_not_loaded">بارگذاری تبدیل متن به گفتار ممکن نشد.</string>
     <string name="tts_example_move">فیل، G7 را می‌زند کیش</string>
     <string name="tts_selected">انتخاب‌شده</string>
@@ -407,6 +428,7 @@
     <string name="gameslist_filter_switch_date_before_description">فعال یا غیرفعال کردن فیلتر تاریخ پیش از</string>
     <string name="gameslist_filter_switch_event_description">فعال یا غیرفعال کردن فیلتر رویداد</string>
     <string name="gameslist_filter_switch_result_description">فعال یا غیرفعال کردن فیلتر نتیجه</string>
+    <string name="gameslist_filter_switch_topic_description">فعال یا غیرفعال کردن فیلتر موضوع</string>
     <string name="gameslist_result_count">نتایج: %1$d</string>
     <string name="gameslist_game_of_total">بازی %1$d از %2$d</string>
     <string name="gameslist_filter_switch_white_description">فعال یا غیرفعال کردن فیلتر بازیکن سفید</string>
@@ -481,8 +503,8 @@
     <string name="lichess_puzzle_solved_rated">پازل حل شد! ریتینگ %1$s</string>
     <string name="lichess_puzzle_solved_hint_rated">با اشتباه حل شد. ریتینگ %1$s</string>
     <string name="lichess_lobby_button_teams">تیم‌ها</string>
-    <string name="lichess_swiss_title">برای دیدن تورنمنت‌های سوئیسی یک تیم انتخاب کنید</string>
     <string name="lichess_swiss_my_teams">تیم‌های من</string>
+    <string name="lichess_team_create_website_note">تیم‌ها فقط در وب‌سایت lichess.org قابل ایجاد هستند.</string>
     <string name="lichess_swiss_all_teams">همه‌ی تیم‌ها</string>
     <string name="lichess_swiss_tournaments">تورنمنت‌های سوئیسی</string>
     <string name="lichess_swiss_back">بازگشت</string>
@@ -496,6 +518,7 @@
     <string name="lichess_team_members">%1$d عضو</string>
     <string name="lichess_swiss_players">%1$d بازیکن</string>
     <string name="lichess_swiss_starts_at">شروع %1$s</string>
+    <string name="lichess_swiss_next_round_at">شروع دور بعدی %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · دور %2$d/%3$d · %4$d بازیکن</string>
     <string name="lichess_swiss_no_teams">هنوز در هیچ تیمی نیستید. برای یافتن تیمی برای پیوستن روی «همه‌ی تیم‌ها» ضربه بزنید.</string>
     <string name="lichess_swiss_no_tournaments">هیچ تورنمنتی یافت نشد.</string>
@@ -504,11 +527,11 @@
     <string name="lichess_team_joined">به %1$s پیوستید</string>
     <string name="lichess_team_left">%1$s را ترک کردید</string>
     <string name="lichess_swiss_joined">به تورنمنت پیوستید</string>
+    <string name="lichess_swiss_withdrawn">از تورنمنت انصراف دادید</string>
     <string name="lichess_swiss_status_created">پیش‌رو</string>
     <string name="lichess_swiss_status_started">در جریان</string>
     <string name="lichess_swiss_status_finished">پایان‌یافته</string>
-    <string name="lichess_team_search">جستجو</string>
-    <string name="lichess_team_search_hint">جستجوی تیم‌ها…</string>
+    <string name="lichess_team_search_hint">جستجوی تیم‌ها</string>
     <string name="lichess_team_search_results">جستجو: %1$s</string>
     <string name="black_player_forfeits_on_time">سیاه به‌دلیل اتمام وقت باخت</string>
     <string name="black_player_resigned">سیاه تسلیم شد</string>
@@ -547,6 +570,9 @@
     <string name="pgn_promote_variation">تعیین به‌عنوان ادامهٔ ترجیحی</string>
     <string name="pgn_delete_variation">حذف شاخه</string>
     <string name="menu_truncate_line">حذف حرکت‌ها از اینجا</string>
+    <string name="menu_remove_variation">حذف شاخه</string>
+    <string name="button_remove">حذف</string>
+    <string name="remove_variation_confirm">شاخه‌ای که با %1$s شروع می‌شود و همه حرکت‌های آن، همراه با شاخه‌های تودرتو، حذف شوند؟ حرکت‌ها: %2$d</string>
     <string name="truncate_line_confirm">%1$s و همه حرکت‌های بعدی حذف شوند؟ حرکت‌ها: %2$d</string>
     <string name="truncate_line_confirm_variations">%1$s و همه حرکت‌های بعدی، همراه با شاخه‌ها، حذف شوند؟ حرکت‌ها: %2$d</string>
     <string name="engine_evaluation_score">ارزیابی موتور: %1$+.1f پیاده (مقادیر مثبت به سود سفید است)</string>
@@ -571,7 +597,7 @@
     <string name="share_pgn">اشتراک‌گذاری PGN</string>
     <string name="share_chess_link">اشتراک‌گذاری</string>
     <string name="share_invitation">اشتراک‌گذاری دعوت</string>
-    <string name="share_lichess_profile">اشتراک‌گذاری نمایهٔ Lichess من</string>
+    <string name="share_lichess_profile">اشتراک‌گذاری نمایه</string>
     <string name="app_link_invalid">این پیوند Chess نامعتبر است یا پشتیبانی نمی‌شود.</string>
     <string name="app_link_too_large">این بازی برای اشتراک‌گذاری با پیوند بیش از حد بزرگ است. بازی کامل را با قالب PGN به اشتراک بگذارید.</string>
     <string name="share_failed">اشتراک‌گذاری بازی ممکن نشد. دوباره تلاش کنید.</string>
@@ -634,6 +660,8 @@
     <string name="practice_completed_collection">همهٔ پازل‌ها را تکمیل کردید!</string>
     <string name="import_start_failed">شروع وارد کردن ممکن نشد.</string>
     <string name="import_failed">وارد کردن ناموفق بود.</string>
+    <string name="pgn_invalid">این PGN نامعتبر است.</string>
+    <string name="import_finished">وارد کردن به پایان رسید.</string>
     <string name="import_duplicates_skipped">موارد تکراری رد شدند</string>
     <string name="engine_uninstalled">موتور %1$s حذف شد</string>
     <string name="engine_not_installed">هیچ موتوری نصب نیست</string>
@@ -680,4 +708,10 @@
     <string name="no_captured_white_pieces">هیچ مهرهٔ سفیدی گرفته نشده است</string>
     <string name="no_captured_black_pieces">هیچ مهرهٔ سیاهی گرفته نشده است</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">باز کردن PGN</string>
+    <string name="open_pgn_play">باز کردن بازی اول در بخش بازی</string>
+    <string name="open_pgn_database">وارد کردن به پایگاه دادهٔ بازی‌ها</string>
+    <string name="open_pgn_practice">وارد کردن به‌عنوان موقعیت‌های تمرینی</string>
+    <string name="open_pgn_puzzles">وارد کردن به‌عنوان معماهای مات در دو حرکت</string>
+    <string name="import_invalid_skipped">ردشده به دلیل نامعتبر بودن</string>
 </resources>

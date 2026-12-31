@@ -8,6 +8,9 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
@@ -15,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import jwtc.android.chess.R;
 import jwtc.android.chess.services.GameApi;
+import jwtc.android.chess.services.MoveSpeech;
 import jwtc.chess.GameTree.Node;
 import jwtc.chess.PGNEntry;
 import jwtc.chess.Pos;
@@ -39,6 +43,18 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
         this.listener = listener;
     }
 
+    /**
+     * The move list never animates its rows. A move changes the selected row and scrolls the list
+     * in the same layout pass, and a new move can arrive while the previous animation still runs.
+     * RecyclerView then loses track of the rows it keeps for the animation and throws from a later
+     * layout pass.
+     */
+    @Override
+    public void onAttachedToRecyclerView(@NonNull RecyclerView recyclerView) {
+        super.onAttachedToRecyclerView(recyclerView);
+        recyclerView.setItemAnimator(null);
+    }
+
     public void update() {
         update(gameApi.getCurrentLineNodes());
     }
@@ -58,8 +74,11 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
         for (Node node : nodes) {
             PGNEntry entry = node.getEntry();
             String sMove = entry.sMove;
+            String spoken =
+                    MoveSpeech.describe(context.getResources(), entry.sMove, entry.move, false);
             if (entry.duckMove != -1) {
                 sMove += "@" + Pos.toString(entry.duckMove);
+                spoken = MoveSpeech.withDuck(context.getResources(), spoken, entry.duckMove);
             }
             HashMap<String, String> item = new HashMap<String, String>();
             item.put(
@@ -68,6 +87,7 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
                             ? gameApi.getMoveNumber(node) + " "
                             : "");
             item.put("move", sMove);
+            item.put("spoken", spoken);
             item.put("turn", gameApi.getCurrentNode() == node ? "yes" : "no");
 
             newMapMoves.add(item);
@@ -117,12 +137,24 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView textViewNumMove;
         TextView textViewMove;
+        private boolean isCurrentMove;
 
         public ViewHolder(View itemView, OnItemClickListener listener) {
             super(itemView);
             textViewNumMove = itemView.findViewById(R.id.TextViewNumMove);
             textViewMove = itemView.findViewById(R.id.TextViewMove);
 
+            // Marked here rather than with setSelected(), which also sends an event on every move.
+            ViewCompat.setAccessibilityDelegate(
+                    itemView,
+                    new AccessibilityDelegateCompat() {
+                        @Override
+                        public void onInitializeAccessibilityNodeInfo(
+                                @NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                            super.onInitializeAccessibilityNodeInfo(host, info);
+                            info.setSelected(isCurrentMove);
+                        }
+                    });
             itemView.setOnClickListener(
                     v -> {
                         int pos = getBindingAdapterPosition();
@@ -146,7 +178,8 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         HashMap<String, String> item = mapMoves.get(position);
 
-        if ("yes".equals(item.get("turn"))) {
+        holder.isCurrentMove = "yes".equals(item.get("turn"));
+        if (holder.isCurrentMove) {
             holder.textViewMove.setPaintFlags(
                     holder.textViewMove.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
             holder.textViewMove.setTextColor(ContextCompat.getColor(context, R.color.primaryColor));
@@ -160,6 +193,7 @@ public class MoveRecyclerAdapter extends RecyclerView.Adapter<MoveRecyclerAdapte
         holder.textViewNumMove.setVisibility(moveNumber.isEmpty() ? View.GONE : View.VISIBLE);
         holder.textViewNumMove.setText(moveNumber);
         holder.textViewMove.setText(item.get("move"));
+        holder.itemView.setContentDescription(moveNumber + item.get("spoken"));
     }
 
     @Override

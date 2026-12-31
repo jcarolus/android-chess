@@ -71,6 +71,15 @@ public class MateRulesTest {
     }
 
     @Test
+    public void containsOnlyPositionsOfTheCollection() {
+        assertTrue(MateRules.contains(0, 5));
+        assertTrue(MateRules.contains(4, 5));
+        assertFalse(MateRules.contains(-1, 5));
+        assertFalse(MateRules.contains(5, 5));
+        assertFalse(MateRules.contains(0, 0));
+    }
+
+    @Test
     public void nextStopsAtTheLastPosition() {
         assertTrue(MateRules.hasNext(3, 5));
         assertFalse(MateRules.hasNext(4, 5));

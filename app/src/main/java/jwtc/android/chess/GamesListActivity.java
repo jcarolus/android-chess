@@ -43,6 +43,7 @@ import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.GameStore;
 import jwtc.android.chess.helpers.Utils;
+import jwtc.android.chess.play.ClockPrefs;
 import jwtc.android.chess.play.MoveItem;
 import jwtc.android.chess.play.MoveItemAdapter;
 import jwtc.android.chess.play.PlayActivity;
@@ -88,7 +89,13 @@ public class GamesListActivity extends ChessBoardActivity {
     private SimpleCursorAdapter adapterGames;
     private SeekBar seekBarGames;
     private Cursor cursor;
+
+    /** The Game to return to when the list is queried again; it may not be in the list. */
     private long currentGameId;
+
+    /** The Game shown in the preview, also when its PGN failed to load, or null when none is. */
+    private Long previewedGameId;
+
     private final ExecutorService queryExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private int queryGeneration = 0;
@@ -520,7 +527,7 @@ public class GamesListActivity extends ChessBoardActivity {
             return;
         }
 
-        int position = findPositionById(cursor, currentGameId);
+        int position = Math.max(0, findPositionById(cursor, currentGameId));
         updatingSelection = true;
         seekBarGames.setMax(count - 1);
         seekBarGames.setProgress(position);
@@ -581,6 +588,7 @@ public class GamesListActivity extends ChessBoardActivity {
         GameRecord record = GameStore.fromCursor(cursor);
         pgnTagsView.setPgn(record.pgn, "White", "Black", "Date", "Event", "Result");
         currentGameId = record.id;
+        previewedGameId = record.id;
         boolean loaded = gameApi.loadGame(record);
         if (!loaded) {
             // Never leave the previous game's board under this record's header.
@@ -631,6 +639,7 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void clearPreview() {
+        previewedGameId = null;
         previewLoaded = false;
         pgnTagsView.removeAllViews();
         scrollViewPgn.scrollTo(0, 0);
@@ -657,22 +666,12 @@ public class GamesListActivity extends ChessBoardActivity {
         checkBoxCurrentGame.setContentDescription(getString(R.string.gameslist_selection_actions));
     }
 
-    private Long selectedGameId() {
-        if (cursor == null
-                || cursor.isClosed()
-                || cursor.getPosition() < 0
-                || cursor.getPosition() >= cursor.getCount()) {
-            return null;
-        }
-        return Utils.getColumnLong(cursor, PGNColumns._ID);
-    }
-
     private boolean selectGame(long id) {
         if (queryPending || bulkEditModel.isRunning() || cursor == null || cursor.isClosed()) {
             return false;
         }
         int position = findPositionById(cursor, id);
-        if (position < 0 || !Long.valueOf(id).equals(selectedGameId())) {
+        if (position < 0) {
             return false;
         }
         updatingSelection = true;
@@ -721,13 +720,16 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void openGame() {
-        Long id = selectedGameId();
+        Long id = previewedGameId;
         if (id == null || bulkEditModel.isRunning()) {
             return;
         }
 
         Log.d(TAG, "openGame " + id);
         SharedPreferences.Editor editor = getPrefs().edit();
+        if (id != getPrefs().getLong("game_id", 0)) {
+            ClockPrefs.clear(editor);
+        }
         editor.putLong("game_id", id);
         editor.putBoolean("opponent", false);
         editor.commit();
@@ -740,7 +742,7 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void analyzeGame() {
-        Long id = selectedGameId();
+        Long id = previewedGameId;
         if (id == null || bulkEditModel.isRunning()) {
             return;
         }
@@ -756,7 +758,7 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void deleteGame() {
-        Long id = selectedGameId();
+        Long id = previewedGameId;
         if (id == null || id < 0 || bulkEditModel.isRunning()) {
             return;
         }
@@ -773,7 +775,7 @@ public class GamesListActivity extends ChessBoardActivity {
     }
 
     private void editGame() {
-        Long id = selectedGameId();
+        Long id = previewedGameId;
         if (id == null || bulkEditModel.isRunning()) {
             return;
         }
@@ -823,6 +825,9 @@ public class GamesListActivity extends ChessBoardActivity {
                 });
     }
 
+    /**
+     * @return the position of the Game with this id, or -1 when the cursor does not have it
+     */
     private int findPositionById(Cursor c, long id) {
         if (!c.moveToFirst()) {
             return -1;
@@ -832,8 +837,7 @@ public class GamesListActivity extends ChessBoardActivity {
                 return c.getPosition();
             }
         } while (c.moveToNext());
-        c.moveToFirst();
-        return 0;
+        return -1;
     }
 
     private long[] checkedIds() {

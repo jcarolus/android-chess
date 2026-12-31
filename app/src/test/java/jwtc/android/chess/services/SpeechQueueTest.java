@@ -49,6 +49,24 @@ public class SpeechQueueTest {
     }
 
     @Test
+    public void idleWaitsForEveryQueuedUtteranceAndHandlesFlushing() {
+        SpeechQueue queue = new SpeechQueue();
+        assertTrue(queue.isIdle());
+        queue.start("move", false);
+        queue.start("outcome", false);
+        queue.finish("move");
+        assertFalse(queue.isIdle());
+        queue.start("replacement", true);
+        queue.finish("outcome");
+        assertFalse(queue.isIdle());
+        queue.finish("replacement");
+        assertTrue(queue.isIdle());
+        queue.start("cancelled", false);
+        queue.clear();
+        assertTrue(queue.isIdle());
+    }
+
+    @Test
     public void cancellationAndShutdownDiscardRequests() {
         SpeechQueue queue = new SpeechQueue();
         queue.request(() -> "cancelled");

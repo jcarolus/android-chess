@@ -1,5 +1,6 @@
 package jwtc.chess;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -116,13 +117,53 @@ public final class MoveResolver {
         return Resolution.of(move);
     }
 
+    /** What a {@code b} at the start of typed or dictated SAN stands for. */
+    public enum LeadingB {
+        BISHOP,
+        PAWN,
+        /** The pawn on the b-file, or the bishop when no such pawn can move there. */
+        PREFER_PAWN,
+        /** Whichever of the two can move there; the text is refused when both can. */
+        EITHER
+    }
+
     /**
      * Resolves typed or dictated SAN, which ignores case and {@code =}, and need not write the
-     * capture or check. {@code "castle"} means either castling when only one is legal. When the
-     * text leaves out the promotion piece, every choice must move the same pawn.
+     * capture or check. As case is ignored, {@code leadingB} tells a bishop from the b-file. {@code
+     * "castle"} means either castling when only one is legal. When the text leaves out the
+     * promotion piece, every choice must move the same pawn.
      */
-    public static Resolution spokenSan(List<LegalMove> moves, String san) {
+    public static Resolution spokenSan(List<LegalMove> moves, String san, LeadingB leadingB) {
         String spoken = san.toLowerCase(Locale.ROOT);
+        if (!spoken.startsWith("b")) {
+            return spokenMatch(moves, spoken);
+        }
+        List<LegalMove> bishopMoves = new ArrayList<>();
+        List<LegalMove> pawnMoves = new ArrayList<>();
+        for (LegalMove move : moves) {
+            if (move.san.startsWith("B")) {
+                bishopMoves.add(move);
+            } else {
+                pawnMoves.add(move);
+            }
+        }
+        Resolution bishop = spokenMatch(bishopMoves, spoken);
+        Resolution pawn = spokenMatch(pawnMoves, spoken);
+        switch (leadingB) {
+            case BISHOP:
+                return bishop;
+            case PAWN:
+                return pawn;
+            case PREFER_PAWN:
+                return pawn.kind == Resolution.Kind.NONE ? bishop : pawn;
+            default:
+                return bishop.kind != Resolution.Kind.NONE && pawn.kind != Resolution.Kind.NONE
+                        ? Resolution.NONE
+                        : spokenMatch(moves, spoken);
+        }
+    }
+
+    private static Resolution spokenMatch(List<LegalMove> moves, String spoken) {
         LegalMove result = null;
         for (LegalMove move : moves) {
             if (spokenMatches(spoken, move.san)) {

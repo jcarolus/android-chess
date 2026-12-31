@@ -257,8 +257,11 @@ public class GameSettingsDialog extends MaterialResultDialog<Bundle> {
                         if (!selectedOption.selectable) {
                             selectedOption = engineOptions.get(0);
                         }
-                        editor.putString("engineBackend", selectedOption.backend);
-                        editor.putString("oexEngineId", selectedOption.oexEngineId);
+                        // The variant, not the user, chose the built-in engine shown here.
+                        if (!requiresBuiltinEngine) {
+                            editor.putString("engineBackend", selectedOption.backend);
+                            editor.putString("oexEngineId", selectedOption.oexEngineId);
+                        }
 
                         editor.putInt(
                                 "levelMode",

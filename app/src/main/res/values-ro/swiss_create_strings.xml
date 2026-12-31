@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">Creează turneu</string>
+    <string name="swiss_create_name">Nume (opțional)</string>
+    <string name="swiss_create_name_help">Lasă gol pentru un nume aleatoriu de mare maestru.</string>
+    <string name="swiss_create_base">Timp inițial (minute)</string>
+    <string name="swiss_create_rounds">Număr de runde</string>
+    <string name="swiss_create_date">Alege data de început</string>
+    <string name="swiss_create_time">Alege ora de început</string>
+    <string name="swiss_create_description">Descriere (opțională)</string>
+    <string name="swiss_create_password">Parolă (opțională)</string>
+    <string name="swiss_create_auto_rounds">Rundele încep automat la intervale alese de Lichess.</string>
+    <string name="swiss_create_creating">Se creează turneul…</string>
+    <string name="swiss_create_start_summary">Începe %1$s (%2$s)</string>
+    <string name="swiss_create_clock_summary">Ritm: %1$s. Doar rapid sau clasic.</string>
+    <string name="swiss_create_clock_invalid">Acest ritm este prea rapid. Mărește timpul inițial sau incrementul pentru rapid sau clasic.</string>
+    <string name="swiss_create_name_invalid">Introdu 2–30 de caractere sau lasă gol.</string>
+    <string name="swiss_create_rounds_invalid">Introdu un număr de la 3 la 100.</string>
+    <string name="swiss_create_start_future">Alege o dată și o oră viitoare.</string>
+    <string name="swiss_create_invalid_local_time">Această oră locală nu există în acest fus orar. Alege altă oră.</string>
+    <string name="swiss_create_failed">Turneul nu a putut fi creat</string>
+    <string name="swiss_create_uncertain">Rezultatul este necunoscut. Verifică turneele viitoare ale echipei pe Lichess înainte de a reîncerca, pentru a evita duplicatele.</string>
+    <string name="swiss_create_discard_prompt">Renunți la ciorna turneului?</string>
+    <string name="swiss_create_discard">Renunță</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

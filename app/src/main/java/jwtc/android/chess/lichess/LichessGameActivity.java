@@ -12,6 +12,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.ViewCompat;
 import com.google.android.flexbox.FlexboxLayout;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
@@ -21,6 +23,7 @@ import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
 import jwtc.android.chess.analyze.AnalyzeActivity;
 import jwtc.android.chess.helpers.ActivityHelper;
+import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.lichess.models.GameFull;
 import jwtc.android.chess.lichess.models.PuzzleAndGame;
 import jwtc.android.chess.lichess.models.PuzzleBatchSolveRound;
@@ -56,6 +59,8 @@ public class LichessGameActivity extends ChessBoardActivity
     public static final String EXTRA_PUZZLE_RATED = "puzzleRated";
 
     private final LichessSession session = new LichessSession(this);
+    private final LichessRetryDialog retryDialog = new LichessRetryDialog();
+    private AlertDialog gameStartDialog;
     private LichessApi lichessApi;
     private LocalClockApi localClockApi;
     private String clockGameId;
@@ -113,13 +118,23 @@ public class LichessGameActivity extends ChessBoardActivity
 
         buttonResign = findViewById(R.id.ButtonResign);
         buttonResign.setOnClickListener(
-                v ->
-                        openConfirmDialog(
-                                getString(R.string.lichess_confirm_resign),
-                                getString(R.string.lichess_play_button_resign),
-                                getString(R.string.button_cancel),
-                                () -> lichessApi.resign(),
-                                null));
+                v -> {
+                    String gameId = lichessApi == null ? null : lichessApi.getOngoingGameId();
+                    if (gameId == null) {
+                        return;
+                    }
+                    openConfirmDialog(
+                            getString(R.string.lichess_confirm_resign),
+                            getString(R.string.lichess_play_button_resign),
+                            getString(R.string.button_cancel),
+                            () -> {
+                                if (canSendGameAction()) {
+                                    lichessApi.resign(gameId);
+                                }
+                            },
+                            null);
+                });
+        buttonResign.setEnabled(false);
 
         buttonCancelMove = findViewById(R.id.ButtonCancelMove);
         buttonCancelMove.setOnClickListener(
@@ -138,6 +153,7 @@ public class LichessGameActivity extends ChessBoardActivity
                     onPremovesCancelled();
                 });
         buttonDraw = findViewById(R.id.ButtonDraw);
+        buttonDraw.setEnabled(false);
         buttonConfirmMove = findViewById(R.id.ButtonConfirmMove);
 
         MaterialButton buttonSaveToFile = findViewById(R.id.ButtonSaveToFile);
@@ -153,6 +169,9 @@ public class LichessGameActivity extends ChessBoardActivity
         findViewById(R.id.ButtonAnalyseGame)
                 .setOnClickListener(
                         v -> {
+                            if (lichessApi == null || lichessApi.isOngoingGameInProgress()) {
+                                return;
+                            }
                             Intent analysisIntent = new Intent(this, AnalyzeActivity.class);
                             analysisIntent.putExtra(
                                     AnalyzeActivity.EXTRA_PGN, gameApi.exportFullPGN());
@@ -201,7 +220,13 @@ public class LichessGameActivity extends ChessBoardActivity
         buttonPuzzleShow = findViewById(R.id.ButtonPuzzleShow);
         buttonPuzzleShow.setOnClickListener(v -> lichessApi.showNextSolutionMove());
         buttonPuzzleNext = findViewById(R.id.ButtonPuzzleNext);
-        buttonPuzzleNext.setOnClickListener(v -> lichessApi.nextPuzzle());
+        buttonPuzzleNext.setOnClickListener(
+                v -> {
+                    if (lichessApi != null) {
+                        lichessApi.nextPuzzle();
+                        updatePuzzleNext();
+                    }
+                });
         buttonPuzzleRetry = findViewById(R.id.ButtonPuzzleRetry);
         buttonPuzzleRetry.setVisibility(View.GONE);
         buttonPuzzleRetry.setOnClickListener(v -> lichessApi.retryPuzzle());
@@ -215,6 +240,11 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewClockMe = findViewById(R.id.TextViewClockMe);
         textViewPlayerMe = findViewById(R.id.TextViewPlayerMe);
         textViewRatingMe = findViewById(R.id.TextViewRatingMe);
+        describeClock(textViewClockOpp, () -> clockDescription(false));
+        describeClock(textViewClockMe, () -> clockDescription(true));
+        // Screen readers read each player as one item.
+        ViewCompat.setScreenReaderFocusable(findViewById(R.id.play_board_top), true);
+        ViewCompat.setScreenReaderFocusable(findViewById(R.id.play_board_bottom), true);
 
         textViewLastMove = findViewById(R.id.TextViewLastMove);
         textViewStatus = findViewById(R.id.TextViewStatus);
@@ -276,10 +306,23 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     @Override
+    public void onAccountUnreachable() {
+        retryDialog.show(
+                this,
+                getString(R.string.lichess_unreachable),
+                () -> {
+                    if (lichessApi != null) {
+                        lichessApi.resume();
+                    }
+                },
+                this::finish);
+    }
+
+    @Override
     public void onLichessApiLost() {
         moveEntry.update(null, null);
         if (lichessApi != null) {
-            lichessApi.setApiListener(null);
+            lichessApi.clearApiListener(this);
         }
     }
 
@@ -353,10 +396,21 @@ public class LichessGameActivity extends ChessBoardActivity
         super.onResume();
         SharedPreferences prefs = getPrefs();
         hideMoveConfirmation();
-        layoutSave.setVisibility(View.GONE);
+        layoutSave.setVisibility(isFinishedGameOnBoard() ? View.VISIBLE : View.GONE);
         boolean puzzleActive = false;
         if (lichessApi != null) {
             lichessApi.setApiListener(this);
+            // The outcome of a request that ended while paused had no screen to report to.
+            if (lichessApi.getUser() == null) {
+                if (!lichessApi.isAuthenticating()) {
+                    lichessApi.resume();
+                }
+            } else if (firstConnect
+                    || (currentGameId == null
+                            && lichessApi.getViewMode() == LichessApi.VIEW_NONE
+                            && !lichessApi.isPuzzleLoading())) {
+                openInitialView();
+            }
             puzzleActive = lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE;
             if (puzzleActive) {
                 restorePuzzleProgress();
@@ -368,6 +422,7 @@ public class LichessGameActivity extends ChessBoardActivity
         }
         reconnectGameOnResume = false;
         updateGameActions();
+        showLostConnection();
         layoutPuzzleControls.setVisibility(puzzleActive ? View.VISIBLE : View.GONE);
         switchConfirmMoves.setChecked(prefs.getBoolean("lichess_confirm_moves", false));
         switchAllowTakebacks.setChecked(prefs.getBoolean(LichessApi.PREF_ALLOW_TAKEBACKS, false));
@@ -376,9 +431,19 @@ public class LichessGameActivity extends ChessBoardActivity
         updateMoveEntry();
     }
 
+    private boolean isFinishedGameOnBoard() {
+        return lichessApi != null
+                && lichessApi.getViewMode() == LichessApi.VIEW_PLAY
+                && currentGameId != null
+                && currentGameId.equals(lichessApi.getOngoingGameId())
+                && lichessApi.isGameFinished(currentGameId);
+    }
+
     @Override
     protected void onPause() {
         moveEntryActive = false;
+        retryDialog.dismiss();
+        closeGameStartDialog();
         cancelMoveConfirmation();
         moveEntry.reset();
         textToSpeech.cancelRequestedSpeech();
@@ -390,7 +455,10 @@ public class LichessGameActivity extends ChessBoardActivity
                     lichessApi.getUser() != null
                             && currentGameId != null
                             && !lichessApi.isGameFinished(currentGameId);
-            lichessApi.setApiListener(null);
+            lichessApi.clearApiListener(this);
+            if (isFinishing()) {
+                lichessApi.leaveBoard();
+            }
         }
         SharedPreferences.Editor editor = getPrefs().edit();
         editor.putBoolean("lichess_confirm_moves", switchConfirmMoves.isChecked());
@@ -423,11 +491,25 @@ public class LichessGameActivity extends ChessBoardActivity
         reconnectGameOnResume = false;
         moveEntry.reset();
         clearPremove();
+        if (!gameId.equals(currentGameId)) {
+            clearClock();
+        }
         currentGameId = gameId;
+        // The first update of the requested game enables these again.
+        buttonDraw.setEnabled(false);
+        buttonResign.setEnabled(false);
         updateGameActions();
         layoutPuzzleControls.setVisibility(View.GONE);
         lichessApi.game(gameId);
         displayPlay();
+    }
+
+    /** Correspondence Games have no Clock, so the times of an earlier Game must not stay. */
+    private void clearClock() {
+        clockGameId = null;
+        localClockApi.stopClock();
+        textViewClockOpp.setText("");
+        textViewClockMe.setText("");
     }
 
     protected void displayPlay() {
@@ -439,6 +521,7 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewClockMe.setVisibility(View.VISIBLE);
         updateGameActions();
         layoutPuzzleControls.setVisibility(View.GONE);
+        showLostConnection();
     }
 
     protected void displayPuzzle() {
@@ -455,6 +538,7 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewPlayerMe.setText(lichessApi.getUser());
         textViewPlayerOpp.setText("");
         textViewRatingOpp.setText(lichessApi.getPuzzleId());
+        textViewRatingOpp.setContentDescription(null);
         textViewClockOpp.setVisibility(View.GONE);
         textViewClockMe.setVisibility(View.GONE);
         updateGameActions();
@@ -470,7 +554,7 @@ public class LichessGameActivity extends ChessBoardActivity
     // --- LichessApiListener (game + puzzle callbacks) ---
 
     @Override
-    public void onGameInit(String gameId, boolean boardCompatible) {
+    public void onGameInit() {
         // A new pairing (e.g. round N+1) while the board is up: switch to it if appropriate.
         openPendingGameStart();
     }
@@ -479,15 +563,73 @@ public class LichessGameActivity extends ChessBoardActivity
         if (lichessApi == null) {
             return;
         }
+        LichessApi.PendingGameStart announced = lichessApi.getPendingGameStart();
+        if (announced != null
+                && announced.canOpen()
+                && lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE) {
+            askToLeavePuzzle(announced);
+            return;
+        }
         LichessApi.PendingGameStart gameStart = lichessApi.consumePendingGameStart();
         if (gameStart == null) {
             return;
         }
-        if (gameStart.boardCompatible) {
+        if (gameStart.canOpen()) {
             openGame(gameStart.gameId);
+        } else if (gameStart.unplayableVariant != null) {
+            Toast.makeText(
+                            this,
+                            getString(
+                                    R.string.lichess_game_variant_not_supported,
+                                    gameStart.unplayableVariant),
+                            Toast.LENGTH_LONG)
+                    .show();
         } else {
             Toast.makeText(this, R.string.lichess_game_not_board_compatible, Toast.LENGTH_LONG)
                     .show();
+        }
+    }
+
+    /** The game stays pending until the user answers, so the question returns with the screen. */
+    private void askToLeavePuzzle(LichessApi.PendingGameStart gameStart) {
+        if (gameStartDialog != null) {
+            return;
+        }
+        gameStartDialog =
+                new ChessAlertDialogBuilder(this)
+                        .setMessage(
+                                gameStart.opponent.isEmpty()
+                                        ? getString(R.string.lichess_game_started)
+                                        : getString(
+                                                R.string.lichess_game_started_against,
+                                                gameStart.opponent))
+                        .setPositiveButton(
+                                R.string.gameslist_open,
+                                (dialog, which) -> {
+                                    gameStartDialog = null;
+                                    if (lichessApi != null
+                                            && lichessApi.consumePendingGameStart() != null) {
+                                        openGame(gameStart.gameId);
+                                    }
+                                })
+                        .setNegativeButton(
+                                R.string.button_cancel, (dialog, which) -> dialog.cancel())
+                        .setOnCancelListener(
+                                dialog -> {
+                                    gameStartDialog = null;
+                                    if (lichessApi != null) {
+                                        lichessApi.dismissPendingGameStart();
+                                    }
+                                })
+                        .create();
+        gameStartDialog.setCanceledOnTouchOutside(false);
+        gameStartDialog.show();
+    }
+
+    private void closeGameStartDialog() {
+        if (gameStartDialog != null) {
+            gameStartDialog.dismiss();
+            gameStartDialog = null;
         }
     }
 
@@ -505,10 +647,8 @@ public class LichessGameActivity extends ChessBoardActivity
         textViewPlayerOpp.setText(playAsWhite ? gameFull.black.name : gameFull.white.name);
         textViewPlayerMe.setText(playAsWhite ? gameFull.white.name : gameFull.black.name);
 
-        textViewRatingOpp.setText(
-                String.valueOf(playAsWhite ? gameFull.black.rating : gameFull.white.rating));
-        textViewRatingMe.setText(
-                String.valueOf(playAsWhite ? gameFull.white.rating : gameFull.black.rating));
+        showRating(textViewRatingOpp, playAsWhite ? gameFull.black.rating : gameFull.white.rating);
+        showRating(textViewRatingMe, playAsWhite ? gameFull.white.rating : gameFull.black.rating);
 
         clockGameId = gameFull.clock == null ? null : gameFull.id;
         if (gameFull.clock != null) {
@@ -521,17 +661,15 @@ public class LichessGameActivity extends ChessBoardActivity
             if (!isStarted) {
                 OnClockTime();
             }
+        } else {
+            clearClock();
         }
         buttonDraw.setEnabled(isStarted);
         buttonResign.setEnabled(isStarted);
 
         layoutSave.setVisibility(isStarted ? View.GONE : View.VISIBLE);
 
-        String stateMessage = gameStateToTranslated(gameFull.state.status);
-        if (gameFull.state.winner != null) {
-            stateMessage += ". " + getString(R.string.lichess_game_winner, gameFull.state.winner);
-        }
-        updateGameStateMessage(stateMessage);
+        updateGameStateMessage(gameResultMessage(gameFull));
 
         boolean isDrawOffer =
                 isStarted && (playAsWhite ? gameFull.state.bdraw : gameFull.state.wdraw);
@@ -547,7 +685,7 @@ public class LichessGameActivity extends ChessBoardActivity
                 sounds.playNotification(() -> textToSpeech.queueSpeech(message));
             }
             pulseAnimation(buttonDraw, 1.05f, 1);
-            buttonDraw.setOnClickListener(v -> lichessApi.draw(true));
+            buttonDraw.setOnClickListener(v -> sendDraw(gameFull.id));
         } else {
             textViewOfferDraw.setText("");
             buttonDraw.setOnClickListener(
@@ -556,11 +694,26 @@ public class LichessGameActivity extends ChessBoardActivity
                                     getString(R.string.lichess_confirm_offer_draw),
                                     getString(R.string.lichess_play_button_draw),
                                     getString(R.string.button_cancel),
-                                    () -> lichessApi.draw(true),
+                                    () -> sendDraw(gameFull.id),
                                     null));
         }
         onPremovesChanged();
         executePremoveIfReady();
+    }
+
+    private void sendDraw(String gameId) {
+        if (canSendGameAction()) {
+            lichessApi.draw(gameId, true);
+        }
+    }
+
+    /** The connection can be lost while the user is still asked to confirm the action. */
+    private boolean canSendGameAction() {
+        if (isReconnecting()) {
+            Toast.makeText(this, R.string.lichess_game_reconnecting, Toast.LENGTH_LONG).show();
+            return false;
+        }
+        return lichessApi != null;
     }
 
     @Override
@@ -574,13 +727,73 @@ public class LichessGameActivity extends ChessBoardActivity
         localClockApi.stopClock();
     }
 
+    /**
+     * The board stays open, but nothing can be sent until the game is updated again. The clock runs
+     * on, as it does on Lichess, and that update corrects it.
+     */
     @Override
-    public void onGameDisconnected() {
+    public void onGameConnectionLost() {
+        if (lichessApi.isMoveSubmissionPending()) {
+            onMoveSubmissionUncertain();
+        } else {
+            cancelMoveConfirmation();
+        }
+        moveEntry.reset();
+        clearPremove();
+        selectPosition(-1);
+        updateGameActions();
+        updateMoveEntry();
+        showLostConnection();
+    }
+
+    @Override
+    public void onGameConnectionRestored() {
+        updateConnectionMessage(R.string.lichess_game_reconnected);
+    }
+
+    @Override
+    public void onGameRefused() {
         cancelMoveConfirmation();
         moveEntry.reset();
         clearPremove();
-        Toast.makeText(this, R.string.lichess_game_disconnected, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.lichess_game_refused, Toast.LENGTH_LONG).show();
         finish();
+    }
+
+    private boolean isReconnecting() {
+        return lichessApi != null && lichessApi.isGameConnectionLost();
+    }
+
+    /** The next update of the game enables the buttons and removes the message. */
+    private void showLostConnection() {
+        if (isReconnecting()) {
+            buttonDraw.setEnabled(false);
+            buttonResign.setEnabled(false);
+            updateConnectionMessage(R.string.lichess_game_reconnecting);
+        }
+    }
+
+    /** Announces the message once, after the speech about the moves. */
+    private void updateConnectionMessage(int messageId) {
+        String message = getString(messageId);
+        if (message.equals(textViewStatus.getText().toString())) {
+            return;
+        }
+        textViewStatus.setAccessibilityLiveRegion(
+                textToSpeech.isEnabled()
+                        ? View.ACCESSIBILITY_LIVE_REGION_NONE
+                        : View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        textViewStatus.setText(message);
+        textToSpeech.queueSpeech(message);
+    }
+
+    @Override
+    protected void updateTextViewOrSpeech(TextView textView, String text) {
+        // The sound that precedes "game ready" can end after the connection has been lost.
+        if (textView == textViewStatus && isReconnecting()) {
+            return;
+        }
+        super.updateTextViewOrSpeech(textView, text);
     }
 
     @Override
@@ -600,11 +813,51 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     @Override
-    public void onPuzzleSolve(
-            PuzzleAndGame nextPuzzle, PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {
-        onPuzzle(nextPuzzle);
+    public void onPuzzleRequestFailed(String error) {
+        String message = error == null ? getString(R.string.ics_error) : error;
+        if (lichessApi.getViewMode() == LichessApi.VIEW_PUZZLE) {
+            updatePuzzleNext();
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+            return;
+        }
+        retryDialog.show(
+                this,
+                message,
+                () -> {
+                    if (lichessApi != null) {
+                        openInitialView();
+                    }
+                },
+                this::finish);
+    }
+
+    @Override
+    public void onPuzzleRating(PuzzleGlicko glicko) {
+        showRating(textViewRatingMe, (int) glicko.rating);
+    }
+
+    private void showRating(TextView view, int rating) {
+        view.setText(String.valueOf(rating));
+        view.setContentDescription(
+                getString(
+                        R.string.lichess_challenge_dialog_message_rating, String.valueOf(rating)));
+    }
+
+    private String clockDescription(boolean mine) {
+        if (lichessApi == null) {
+            return null;
+        }
+        boolean white = (lichessApi.getMyTurn() == BoardConstants.WHITE) == mine;
+        return ClockSpeech.describeRemaining(
+                getResources(),
+                clockGameId == null ? null : localClockApi,
+                white ? BoardConstants.WHITE : BoardConstants.BLACK);
+    }
+
+    @Override
+    public void onPuzzleSolve(PuzzleBatchSolveRound solveRound, PuzzleGlicko glicko) {
         if (glicko != null) {
-            textViewRatingMe.setText(String.valueOf((int) glicko.rating));
+            onPuzzleRating(glicko);
             String diffStr =
                     solveRound.ratingDiff >= 0
                             ? "+" + solveRound.ratingDiff
@@ -629,7 +882,7 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onPuzzleMoveFailed() {
         buttonPuzzleShow.setEnabled(false);
         buttonPuzzleRetry.setVisibility(View.VISIBLE);
-        buttonPuzzleNext.setEnabled(true);
+        updatePuzzleNext();
         updateGameStateMessage(getString(R.string.lichess_puzzle_move_failed));
     }
 
@@ -652,7 +905,14 @@ public class LichessGameActivity extends ChessBoardActivity
     public void onPuzzleCompleted(int toPos) {
         correctPosition = toPos;
         rebuildBoard();
-        buttonPuzzleNext.setEnabled(true);
+        updatePuzzleNext();
+    }
+
+    /** Next is unavailable while the puzzle is unsolved and while its successor is loading. */
+    private void updatePuzzleNext() {
+        buttonPuzzleNext.setEnabled(
+                !lichessApi.isPuzzleLoading()
+                        && (lichessApi.isPuzzleComplete() || lichessApi.hasPuzzleMoveFailed()));
     }
 
     private void restorePuzzleProgress() {
@@ -681,7 +941,7 @@ public class LichessGameActivity extends ChessBoardActivity
             case LichessApi.VIEW_PLAY:
                 return new LichessGameMoveIntake(
                         lichessApi,
-                        lichessApi.isOngoingGameInProgress(),
+                        lichessApi.isOngoingGameInProgress() && !isReconnecting(),
                         confirmMoves,
                         !executingPremove);
             case LichessApi.VIEW_PUZZLE:
@@ -780,6 +1040,7 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     protected boolean canEnterBoardMove() {
         return super.canEnterBoardMove()
+                && !isReconnecting()
                 && (!lichessApi.isMoveSubmissionPending() || lichessApi.isCollectingPremoves());
     }
 
@@ -883,10 +1144,11 @@ public class LichessGameActivity extends ChessBoardActivity
     }
 
     @Override
-    public MoveResolver.Resolution resolveSpokenMoveEntry(String san) {
+    public MoveResolver.Resolution resolveSpokenMoveEntry(
+            String san, MoveResolver.LeadingB leadingB) {
         return isPremoveInput()
-                ? PremoveRules.spokenMove(moveEntryMoves(), san)
-                : super.resolveSpokenMoveEntry(san);
+                ? PremoveRules.spokenMove(moveEntryMoves(), san, leadingB)
+                : super.resolveSpokenMoveEntry(san, leadingB);
     }
 
     @Override
@@ -911,7 +1173,8 @@ public class LichessGameActivity extends ChessBoardActivity
         boolean busy =
                 play
                         && (lichessApi.isTakebackRequestPending()
-                                || lichessApi.isMoveSubmissionPending());
+                                || lichessApi.isMoveSubmissionPending()
+                                || lichessApi.isGameConnectionLost());
         buttonTakeback.setText(
                 state.opponentOffer
                         ? R.string.lichess_accept_takeback
@@ -946,6 +1209,11 @@ public class LichessGameActivity extends ChessBoardActivity
     @Override
     public void onTakebackFailed() {
         Toast.makeText(this, R.string.lichess_takeback_failed, Toast.LENGTH_LONG).show();
+    }
+
+    @Override
+    public void onGameActionFailed(String error) {
+        Toast.makeText(this, error, Toast.LENGTH_LONG).show();
     }
 
     private void updateGameActions() {
@@ -997,6 +1265,7 @@ public class LichessGameActivity extends ChessBoardActivity
         if (!moveEntryActive
                 || lichessApi == null
                 || pendingMove != null
+                || lichessApi.isGameConnectionLost()
                 || (lichessApi.isMoveSubmissionPending() && !lichessApi.isCollectingPremoves())
                 || !getPrefs().getBoolean(MoveEntry.PREF_MOVE_ENTRY, false)) {
             moveEntry.update(null, null);
@@ -1063,17 +1332,8 @@ public class LichessGameActivity extends ChessBoardActivity
         int myTurn = lichessApi.getMyTurn();
         int turn = lichessApi.getTurn();
         boolean isMyTurn = myTurn == turn;
-        imageTurnOpp.setImageResource(
-                isMyTurn
-                        ? R.drawable.turnempty
-                        : turn == BoardConstants.BLACK
-                                ? R.drawable.turnblack
-                                : R.drawable.turnwhite);
-
-        imageTurnMe.setImageResource(
-                isMyTurn
-                        ? turn == BoardConstants.BLACK ? R.drawable.turnblack : R.drawable.turnwhite
-                        : R.drawable.turnempty);
+        showTurn(imageTurnOpp, turn, !isMyTurn);
+        showTurn(imageTurnMe, turn, isMyTurn);
 
         chessBoardView.setRotated(myTurn == BoardConstants.BLACK);
     }
@@ -1129,19 +1389,19 @@ public class LichessGameActivity extends ChessBoardActivity
         feedbackPlayerForfeitedOnTime(color, textViewStatus);
     }
 
-    protected String gameStateToTranslated(String state) {
-        if (state.equals("created")) {
-            return getString(R.string.lichess_game_state_created);
-        } else if (state.equals("started")) {
+    private String gameResultMessage(GameFull gameFull) {
+        LichessGameResult result =
+                LichessGameResult.of(
+                        gameFull.state.status, gameFull.state.winner, lichessApi.getEngineState());
+        if (result.message == 0) {
             return "";
-        } else if (state.equals("aborted")) {
-            return getString(R.string.lichess_game_state_aborted);
-        } else if (state.equals("mate")) {
-            return getString(R.string.lichess_game_state_mate);
-        } else if (state.equals("resign")) {
-            return getString(R.string.lichess_game_state_resigned);
         }
-        return "";
+        String message = getString(result.message);
+        return result.winner == 0
+                ? message
+                : message
+                        + ". "
+                        + getString(R.string.lichess_game_winner, getString(result.winner));
     }
 
     protected void updateGameStateMessage(String message) {

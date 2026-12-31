@@ -4,13 +4,12 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.util.function.BooleanSupplier;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import jwtc.chess.PgnSplitter;
+import jwtc.chess.PgnTextReader;
 
 /** The games of a PGN file, or of every .pgn entry in a zip file. */
 public final class PgnSource implements ImportSource {
@@ -39,7 +38,7 @@ public final class PgnSource implements ImportSource {
     public void forEach(Sink sink) throws IOException {
         try (InputStream stream = in) {
             if (!zip) {
-                readGames(new InputStreamReader(stream, StandardCharsets.UTF_8), null, sink);
+                readGames(new PgnTextReader(stream), null, sink);
                 return;
             }
             ZipInputStream zis = new ZipInputStream(stream);
@@ -51,10 +50,7 @@ public final class PgnSource implements ImportSource {
                 }
                 // the reader is not closed, that would close the zip stream with the entries still
                 // to read
-                if (!readGames(
-                        new InputStreamReader(zis, StandardCharsets.UTF_8),
-                        entry.getName(),
-                        sink)) {
+                if (!readGames(new PgnTextReader(zis), entry.getName(), sink)) {
                     return;
                 }
             }

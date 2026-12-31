@@ -13,8 +13,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import jwtc.android.chess.R;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.android.chess.services.GameApi;
 import jwtc.chess.GameTree.Node;
+import jwtc.chess.Pgn;
 
 public final class LinkSharing {
     private LinkSharing() {}
@@ -31,6 +33,9 @@ public final class LinkSharing {
     }
 
     private static void sharePgn(Context context, String pgn) {
+        if (!WatchAccess.fromTags(Pgn.readHeaderTags(pgn)).canPersist()) {
+            return;
+        }
         try {
             File directory = new File(context.getCacheDir(), "shared-games");
             if (!directory.isDirectory() && !directory.mkdirs()) {
@@ -54,46 +59,70 @@ public final class LinkSharing {
         }
     }
 
+    private enum Choice {
+        GAME,
+        POSITION,
+        PGN
+    }
+
     public static void show(Context context, GameApi game) {
+        ArrayList<Choice> choices = new ArrayList<>();
+        ArrayList<String> labels = new ArrayList<>();
+        boolean fullGame = WatchAccess.fromTags(game.pgnTags).canPersist();
+        if (fullGame) {
+            choices.add(Choice.GAME);
+            labels.add(context.getString(R.string.share_game_link));
+        }
+        choices.add(Choice.POSITION);
+        labels.add(context.getString(R.string.share_position_link));
+        if (fullGame) {
+            choices.add(Choice.PGN);
+            labels.add(context.getString(R.string.share_pgn));
+        }
         new ChessAlertDialogBuilder(context)
                 .setItems(
-                        new String[] {
-                            context.getString(R.string.share_game_link),
-                            context.getString(R.string.share_position_link),
-                            context.getString(R.string.share_pgn)
-                        },
+                        labels.toArray(new String[0]),
                         (dialog, which) -> {
-                            if (which == 2) {
+                            Choice choice = choices.get(which);
+                            if (choice == Choice.POSITION) {
+                                share(context, AppLink.position(game.getFEN(), game.variant()));
+                                return;
+                            }
+                            if (!WatchAccess.fromTags(game.pgnTags).canPersist()) {
+                                return;
+                            }
+                            if (choice == Choice.PGN) {
                                 sharePgn(context, game.exportFullPGN());
                                 return;
                             }
-                            try {
-                                ArrayList<Integer> reversed = new ArrayList<>();
-                                for (Node node = game.getCurrentNode();
-                                        node.getParent() != null;
-                                        node = node.getParent()) {
-                                    reversed.add(
-                                            game.getContinuations(node.getParent()).indexOf(node));
-                                }
-                                int[] path = new int[reversed.size()];
-                                for (int i = 0; i < path.length; i++) {
-                                    path[i] = reversed.get(path.length - i - 1);
-                                }
-                                share(
-                                        context,
-                                        which == 0
-                                                ? AppLink.game(game.exportFullPGN(), path)
-                                                : AppLink.position(game.getFEN()));
-                            } catch (IllegalArgumentException e) {
-                                new ChessAlertDialogBuilder(context)
-                                        .setMessage(R.string.app_link_too_large)
-                                        .setPositiveButton(
-                                                R.string.share_pgn,
-                                                (d, w) -> sharePgn(context, game.exportFullPGN()))
-                                        .setNegativeButton(R.string.button_cancel, null)
-                                        .show();
-                            }
+                            shareGameLink(context, game);
                         })
                 .show();
+    }
+
+    private static void shareGameLink(Context context, GameApi game) {
+        try {
+            ArrayList<Integer> reversed = new ArrayList<>();
+            for (Node node = game.getCurrentNode();
+                    node.getParent() != null;
+                    node = node.getParent()) {
+                reversed.add(game.getContinuations(node.getParent()).indexOf(node));
+            }
+            int[] path = new int[reversed.size()];
+            for (int i = 0; i < path.length; i++) {
+                path[i] = reversed.get(path.length - i - 1);
+            }
+            share(context, AppLink.game(game.exportFullPGN(), path));
+        } catch (IllegalArgumentException e) {
+            if (!WatchAccess.fromTags(game.pgnTags).canPersist()) {
+                return;
+            }
+            new ChessAlertDialogBuilder(context)
+                    .setMessage(R.string.app_link_too_large)
+                    .setPositiveButton(
+                            R.string.share_pgn, (d, w) -> sharePgn(context, game.exportFullPGN()))
+                    .setNegativeButton(R.string.button_cancel, null)
+                    .show();
+        }
     }
 }

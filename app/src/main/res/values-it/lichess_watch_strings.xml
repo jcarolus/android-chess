@@ -1,0 +1,28 @@
+<resources>
+    <string name="watch_games">Guarda partite</string>
+    <string name="watch_loading">Caricamento delle partite…</string>
+    <string name="watch_refresh">Aggiorna</string>
+    <string name="watch_round">Turno trasmesso</string>
+    <string name="watch_live">In diretta</string>
+    <string name="watch_upcoming">In programma</string>
+    <string name="watch_finished">Terminato</string>
+    <string name="watch_empty">Nessuna partita o evento ancora disponibile.</string>
+    <string name="watch_choose_game">Scegli una partita</string>
+    <string name="watch_go_live">Torna alla diretta</string>
+    <string name="watch_following">Segui le ultime mosse</string>
+    <string name="watch_reviewing">Rivedi le mosse precedenti</string>
+    <string name="watch_result">Terminato · %1$s</string>
+    <string name="watch_connecting">Connessione…</string>
+    <string name="watch_waiting_for_start">In attesa che la partita inizi…</string>
+    <string name="watch_reconnecting">Riconnessione…</string>
+    <string name="watch_connection_error">Impossibile caricare le partite. Prova ad aggiornare.</string>
+    <string name="watch_swiss_games">Partite del torneo</string>
+    <string name="watch_swiss_delay">Le mosse degli spettatori sono ritardate di tre mosse</string>
+    <string name="watch_own_game_engine_blocked">La valutazione del motore non è disponibile per la tua partita in corso.</string>
+    <string name="watch_choose_event">Scegli un torneo</string>
+    <string name="watch_variant_unsupported">La visione di questa variante non è supportata.</string>
+    <string name="watch_game_round">Turno %1$s</string>
+    <string name="watch_ongoing">In corso</string>
+    <string name="watch_search_hint">Cerca evento o giocatore</string>
+    <string name="watch_search_empty">Nessuna trasmissione trovata.</string>
+</resources>

@@ -155,6 +155,13 @@ public class ImportService extends Service {
                         }
 
                         @Override
+                        public void OnImportInvalidPgn(int mode) {
+                            for (ImportListener listener : new ArrayList<>(listeners)) {
+                                listener.OnImportInvalidPgn(mode);
+                            }
+                        }
+
+                        @Override
                         public void OnImportRejected(int mode) {
                             for (ImportListener listener : new ArrayList<>(listeners)) {
                                 listener.OnImportRejected(mode);

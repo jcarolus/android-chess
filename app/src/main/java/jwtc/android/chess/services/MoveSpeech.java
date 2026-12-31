@@ -97,7 +97,6 @@ public final class MoveSpeech {
                                         getPieceName(resources, sPromote.substring(1))))
                         .append(" ");
             }
-            // ignore Duck for now
 
             String sSpecial = matchToken.group(9);
             if (sSpecial != null) {
@@ -143,6 +142,16 @@ public final class MoveSpeech {
         Log.d(TAG, "TTS " + sMove + " => " + spoken);
 
         return spoken;
+    }
+
+    /** Adds where the Duck was placed to a described move, e.g. "Knight F 3, Duck at D4". */
+    public static String withDuck(Resources resources, String described, int duckPos) {
+        return described
+                + ", "
+                + resources.getString(
+                        R.string.square_with_duck_description,
+                        resources.getString(R.string.piece_duck),
+                        Pos.toString(duckPos).toUpperCase(Locale.ROOT));
     }
 
     private static String getPieceName(Resources resources, String piece) {

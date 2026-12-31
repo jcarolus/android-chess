@@ -180,6 +180,20 @@ final class AnalysisResults {
         put(position.positionCommand, new Result((PositionMove) null, null));
     }
 
+    /** Evaluation-bar value in pawns, with terminal wins shown at the corresponding end. */
+    static Float displayValue(EngineEvaluation evaluation, int winner) {
+        if (evaluation == null) {
+            return null;
+        }
+        if (!evaluation.mate) {
+            return evaluation.value / 100f;
+        }
+        if (winner != -1) {
+            return winner == BoardConstants.WHITE ? 1000f : -1000f;
+        }
+        return evaluation.value > 0 ? 1000f : -1000f;
+    }
+
     static int terminalWinner(PositionSnapshot position) {
         if (position == null) {
             return -1;

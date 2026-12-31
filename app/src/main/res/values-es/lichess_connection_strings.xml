@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lichess_game_reconnecting">Sin conexión con Lichess. Reconectando…</string>
+    <string name="lichess_game_reconnected">Conexión con Lichess restablecida.</string>
+    <string name="lichess_game_refused">Lichess no da acceso a esta partida.</string>
+    <string name="lichess_game_started">Tu partida ha empezado.</string>
+    <string name="lichess_game_started_against">Tu partida contra %1$s ha empezado.</string>
+    <string name="lichess_login_ended">Tu sesión de Lichess ha terminado. Inicia sesión de nuevo.</string>
+</resources>

@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Sonraki hamle</string>
     <string name="button_next_position">Sonraki konum</string>
     <string name="button_ok">Tamam</string>
+    <string name="button_retry">Tekrar dene</string>
     <string name="button_previous_move_description">Önceki hamle</string>
     <string name="button_previous_position">Önceki konum</string>
     <string name="button_register">Kayıt ol</string>
@@ -84,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Beraberlik teklifi reddedildi.</string>
     <string name="hotspot_status_draw_sent">Beraberlik teklifi gönderildi.</string>
     <string name="hotspot_status_host_ip_required">Önce host IP adresini girin.</string>
+    <string name="hotspot_status_hosting_failed">Sunucu başlatılamadı. Başka bir uygulama 8080 numaralı bağlantı noktasını kullanıyor olabilir.</string>
     <string name="hotspot_status_name_required">Önce adınızı girin.</string>
     <string name="hotspot_status_opponent_connected_client">Rakibiniz bağlandı. Yeni bir oyun başlatmasını bekleyin.</string>
     <string name="hotspot_status_opponent_connected_host">Rakibiniz bağlandı. Yeni bir oyun başlatın.</string>
@@ -152,7 +154,9 @@
     <string name="lichess_challenge_dialog_message_time_control">Zaman kontrolü: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">Derecesiz</string>
     <string name="lichess_challenge_dialog_message_variant">Varyant: %1$s</string>
-    <string name="lichess_challenge_posted">Meydan okuma gönderildi</string>
+    <string name="lichess_challenge_posted">Meydan okuma gönderildi. Yanıt bekleniyor…</string>
+    <string name="lichess_challenge_sending">Meydan okuma gönderiliyor…</string>
+    <string name="lichess_challenge_failed">Meydan okuma isteği başarısız oldu. Lütfen tekrar deneyin.</string>
     <string name="lichess_confirm_offer_draw">Berabere teklif etmek istediğinizi onaylayın.</string>
     <string name="lichess_confirm_resign">Pes etmek istediğinizi onaylayın.</string>
     <string name="lichess_create_challenge_color">Renk</string>
@@ -176,8 +180,9 @@
     <string name="lichess_game_cancel_move">Hamleyi iptal et</string>
     <string name="lichess_game_confirm_move">%1$s onayla</string>
     <string name="lichess_game_confirm_moves">Hamleleri onayla</string>
-    <string name="lichess_game_disconnected">Oyun bağlantısı kesildi. İnternet bağlantınızı kontrol edin ve tekrar deneyin.</string>
+    <string name="lichess_unreachable">Lichess\'e ulaşılamadı. İnternet bağlantınızı kontrol edin ve tekrar deneyin.</string>
     <string name="lichess_game_not_board_compatible">Bu oyun burada oynanamaz. Lichess Board API yalnızca hızlı (rapid), klasik ve yazışmalı zaman kontrollerine izin verir, blitz veya bullet\'e değil. lichess.org üzerinde oyna.</string>
+    <string name="lichess_game_variant_not_supported">Bu oyun burada oynanamaz, çünkü uygulama Lichess\'te %1$s varyantını desteklemiyor. lichess.org üzerinde oyna.</string>
     <string name="lichess_swiss_not_playable">burada oynanamaz</string>
     <string name="lichess_swiss_not_board_compatible">Bu turnuva burada oynanamaz. Board API ile yalnızca standart veya rastgele Fischer / 960 hızlı veya klasik İsviçre turnuvaları çalışır. lichess.org üzerinde katıl ve oyna.</string>
     <string name="lichess_game_state_aborted">Oyun iptal edildi</string>
@@ -185,11 +190,24 @@
     <string name="lichess_game_state_mate">Oyun şah mat ile bitti</string>
     <string name="lichess_game_state_resigned">Oyun pes edilerek bitti</string>
     <string name="lichess_game_winner">Kazanan: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Oyunlarınız alınamadı. 5 saniye içinde yeniden bağlanılıyor.</string>
+    <string name="lichess_games_connection_error_retry">Oyunlarınız alınamadı. Otomatik olarak yeniden deneniyor.</string>
     <string name="lichess_lobby_button_challenge">Meydan okuma</string>
+    <string name="lichess_cancel_challenge">Meydan okumayı iptal et</string>
+    <string name="lichess_cancel_challenges">Meydan okumaları iptal et</string>
+    <string name="lichess_challenge_cancelling">Meydan okuma iptal ediliyor…</string>
+    <string name="lichess_challenge_checking">Meydan okuma kontrol ediliyor…</string>
+    <string name="lichess_challenges_cancelling">Meydan okumalar iptal ediliyor…</string>
+    <string name="lichess_challenges_checking">Meydan okumalar kontrol ediliyor…</string>
+    <string name="lichess_challenges_check">Meydan okumaları kontrol et</string>
+    <string name="lichess_challenge_cancelled">Meydan okuma iptal edildi</string>
+    <string name="lichess_challenges_cancelled">Meydan okumalar iptal edildi</string>
+    <string name="lichess_challenge_cancel_failed">Tüm meydan okumalar iptal edilemedi. Lütfen tekrar deneyin.</string>
+    <string name="lichess_challenge_check_failed">Bekleyen meydan okumalar kontrol edilemedi. Lütfen tekrar deneyin.</string>
+    <string name="lichess_cancel_seek">Aramayı iptal et</string>
+    <string name="lichess_seek_cancelling">Arama iptal ediliyor…</string>
+    <string name="lichess_seek_cancelled">Arama iptal edildi</string>
     <string name="lichess_lobby_button_logout">Çıkış</string>
     <string name="lichess_lobby_button_seek">Arama</string>
-    <string name="lichess_lobby_connected">Lichess\'e bağlandınız</string>
     <string name="lichess_lobby_handle">kullanıcı</string>
     <string name="lichess_lobby_ongoing_games">Devam eden oyunlar</string>
     <string name="lichess_login_intro">Giriş\'i seçtiğinizde, giriş yapmak için Lichess\'e yönlendirileceksiniz.</string>
@@ -198,7 +216,9 @@
     <string name="lichess_opponent_offers_draw">Rakibiniz beraberlik teklif ediyor. Kabul etmek için Berabere\'ye dokunun.</string>
     <string name="lichess_play_button_draw">Beraberlik</string>
     <string name="lichess_play_button_resign">Pes et</string>
-    <string name="lichess_seek_posted">Arama gönderildi</string>
+    <string name="lichess_seek_posted">Rakip aranıyor…</string>
+    <string name="lichess_seek_sending">Arama isteği gönderiliyor…</string>
+    <string name="lichess_seek_failed">Rakip araması tamamlanamadı. Lütfen tekrar deneyin.</string>
     <string name="lichess_save_game_to_file">Dosyaya kaydet</string>
     <string name="lichess_save_game_to_database">Veritabanına kaydet</string>
     <string name="lichess_starting">Başlıyor…</string>
@@ -337,6 +357,7 @@
     <string name="pref_user_long_move_descriptions">Tam hamle açıklamasını kullan</string>
     <string name="tts_locale_not_supported">Metinden konuşmaya özelliği yerel ayarınızı desteklemiyor.</string>
     <string name="tts_language_differs_from_app">Metinden konuşmaya özelliği uygulamadan farklı bir dil kullanıyor.</string>
+    <string name="tts_voice_language_differs_from_app">Seçilen sesin dili uygulamanın diliyle eşleşmiyor. Seslendirilen metin tuhaf gelebilir.</string>
     <string name="tts_not_loaded">Metinden konuşma yüklenemedi.</string>
     <string name="tts_example_move">Fil G7 alır, şah</string>
     <string name="tts_selected">Seçili</string>
@@ -376,6 +397,7 @@
     <string name="gameslist_filter_switch_date_before_description">Tarih öncesi filtresini aç veya kapat</string>
     <string name="gameslist_filter_switch_event_description">Etkinlik filtresini aç veya kapat</string>
     <string name="gameslist_filter_switch_result_description">Sonuç filtresini aç veya kapat</string>
+    <string name="gameslist_filter_switch_topic_description">Konu filtresini aç veya kapat</string>
     <string name="gameslist_result_count">Sonuçlar: %1$d</string>
     <string name="gameslist_game_of_total">Oyun %1$d / %2$d</string>
     <string name="gameslist_filter_switch_white_description">Beyaz filtresini aç veya kapat</string>
@@ -471,11 +493,10 @@
     <string name="lichess_puzzle_title">Bulmaca al</string>
     <string name="lichess_puzzle_difficulty">Zorluk</string>
     <string name="lichess_puzzle_angle">Tema</string>
-    <string name="lichess_team_search">Ara</string>
-    <string name="lichess_team_search_hint">Takım ara…</string>
+    <string name="lichess_team_search_hint">Takım ara</string>
     <string name="lichess_team_search_results">Arama: %1$s</string>
-    <string name="lichess_swiss_title">İsviçre turnuvalarını görmek için bir takım seçin</string>
     <string name="lichess_swiss_my_teams">Takımlarım</string>
+    <string name="lichess_team_create_website_note">Takımlar yalnızca lichess.org web sitesinde oluşturulabilir.</string>
     <string name="lichess_swiss_all_teams">Tüm takımlar</string>
     <string name="lichess_swiss_tournaments">İsviçre turnuvaları</string>
     <string name="lichess_swiss_back">Geri</string>
@@ -489,6 +510,7 @@
     <string name="lichess_team_members">%1$d üye</string>
     <string name="lichess_swiss_players">%1$d oyuncu</string>
     <string name="lichess_swiss_starts_at">Başlangıç: %1$s</string>
+    <string name="lichess_swiss_next_round_at">Sonraki tur başlangıcı: %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · tur %2$d/%3$d · %4$d oyuncu</string>
     <string name="lichess_swiss_no_teams">Henüz hiçbir takımda değilsiniz. Katılacak bir takım bulmak için “Tüm takımlar”a dokunun.</string>
     <string name="lichess_swiss_no_tournaments">Turnuva bulunamadı.</string>
@@ -497,6 +519,7 @@
     <string name="lichess_team_joined">%1$s takımına katıldınız</string>
     <string name="lichess_team_left">%1$s takımından ayrıldınız</string>
     <string name="lichess_swiss_joined">Turnuvaya katıldınız</string>
+    <string name="lichess_swiss_withdrawn">Turnuvadan çekildiniz</string>
     <string name="lichess_swiss_status_created">Yaklaşan</string>
     <string name="lichess_swiss_status_started">Devam ediyor</string>
     <string name="lichess_swiss_status_finished">Tamamlandı</string>
@@ -537,6 +560,9 @@
     <string name="pgn_promote_variation">Tercih edilen devam yolu yap</string>
     <string name="pgn_delete_variation">Varyantı sil</string>
     <string name="menu_truncate_line">Buradan sonraki hamleleri sil</string>
+    <string name="menu_remove_variation">Varyantı kaldır</string>
+    <string name="button_remove">Kaldır</string>
+    <string name="remove_variation_confirm">%1$s ile başlayan varyant ve iç içe varyantlar dahil tüm hamleleri kaldırılsın mı? Hamle: %2$d</string>
     <string name="truncate_line_confirm">%1$s ve sonraki tüm hamleler silinsin mi? Hamle: %2$d</string>
     <string name="truncate_line_confirm_variations">%1$s ve varyantlar dahil sonraki tüm hamleler silinsin mi? Hamle: %2$d</string>
     <string name="engine_evaluation_score">Motor değerlendirmesi: %1$+.1f piyon (pozitif değerler beyazın lehinedir)</string>
@@ -561,7 +587,7 @@
     <string name="share_pgn">PGN paylaş</string>
     <string name="share_chess_link">Paylaş</string>
     <string name="share_invitation">Daveti paylaş</string>
-    <string name="share_lichess_profile">Lichess profilimi paylaş</string>
+    <string name="share_lichess_profile">Profili paylaş</string>
     <string name="app_link_invalid">Bu Chess bağlantısı geçersiz veya desteklenmiyor.</string>
     <string name="app_link_too_large">Bu oyun bağlantı olarak paylaşmak için çok büyük. Oyunun tamamını PGN olarak paylaşın.</string>
     <string name="share_failed">Oyun paylaşılamadı. Lütfen tekrar deneyin.</string>
@@ -624,6 +650,8 @@
     <string name="practice_completed_collection">Tüm problemleri tamamladınız!</string>
     <string name="import_start_failed">İçe aktarma başlatılamadı.</string>
     <string name="import_failed">İçe aktarma başarısız oldu.</string>
+    <string name="pgn_invalid">Bu PGN geçersiz.</string>
+    <string name="import_finished">İçe aktarma tamamlandı.</string>
     <string name="import_duplicates_skipped">Yinelenenler atlandı</string>
     <string name="engine_uninstalled">%1$s motoru kaldırıldı</string>
     <string name="engine_not_installed">Yüklü motor yok</string>
@@ -670,4 +698,10 @@
     <string name="no_captured_white_pieces">Alınan beyaz taş yok</string>
     <string name="no_captured_black_pieces">Alınan siyah taş yok</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">PGN aç</string>
+    <string name="open_pgn_play">İlk oyunu Oyna bölümünde aç</string>
+    <string name="open_pgn_database">Oyun veritabanına aktar</string>
+    <string name="open_pgn_practice">Alıştırma konumları olarak aktar</string>
+    <string name="open_pgn_puzzles">İki hamlede mat bulmacaları olarak aktar</string>
+    <string name="import_invalid_skipped">Geçersiz olarak atlanan</string>
 </resources>

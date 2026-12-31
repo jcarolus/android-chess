@@ -219,6 +219,7 @@ public class TextToSpeechApi {
         }
     }
 
+    /** Returns voices in every language, with those in the languages of the app first. */
     public List<Voice> getSupportedVoices() {
         List<Voice> filteredVoices = new ArrayList<>();
         if (textToSpeech == null) {
@@ -232,14 +233,14 @@ public class TextToSpeechApi {
             if (voice == null || voice.getLocale() == null) {
                 continue;
             }
-            if (isLocaleSupported(voice.getLocale())
-                    && isSupportedByAppLocales(voice.getLocale())) {
+            if (isLocaleSupported(voice.getLocale())) {
                 filteredVoices.add(voice);
             }
         }
 
         filteredVoices.sort(
-                Comparator.comparing((Voice voice) -> voice.getLocale().toLanguageTag())
+                Comparator.comparing((Voice voice) -> !isAppLanguage(voice.getLocale()))
+                        .thenComparing(voice -> voice.getLocale().getDisplayName())
                         .thenComparing(Voice::getName));
         return filteredVoices;
     }
@@ -337,6 +338,13 @@ public class TextToSpeechApi {
         return enabled;
     }
 
+    /** Includes queued utterances, so feedback can finish before the next position appears. */
+    public boolean isSpeaking() {
+        synchronized (speechStateLock) {
+            return enabled && (initializing || !speechQueue.isIdle());
+        }
+    }
+
     public boolean isReady() {
         return ready;
     }
@@ -414,7 +422,7 @@ public class TextToSpeechApi {
                 || status == TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE;
     }
 
-    private boolean isSupportedByAppLocales(Locale locale) {
+    private boolean isAppLanguage(Locale locale) {
         String language = locale.getLanguage();
         if (language == null || language.isEmpty()) {
             return false;

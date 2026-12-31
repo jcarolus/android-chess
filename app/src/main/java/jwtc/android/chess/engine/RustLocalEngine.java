@@ -228,7 +228,8 @@ public final class RustLocalEngine extends EngineApi {
             if (!isCurrentSearch(id) || destroyed) {
                 return;
             }
-            String bestMove = resolvePrincipalVariation(result.bestMove, variant, fen);
+            // Castling stays king-to-rook; its destination could also be an ordinary king move.
+            String bestMove = result.bestMove;
             if (purpose == SearchPurpose.ANALYSIS) {
                 int score = sideToMoveScore(fen, result.score);
                 EngineEvaluation evaluation =
@@ -352,10 +353,8 @@ public final class RustLocalEngine extends EngineApi {
     }
 
     /**
-     * Rewrites Chess 960 king-to-rook results from the position at {@code fen} back to GameApi's
-     * king-to-destination convention; every other move/variant is unchanged. Handles a bare best
-     * move the same way as a space-separated principal variation (a single move is a one-move PV),
-     * with movers alternating from {@code fen}'s side to move.
+     * Rewrites the Chess 960 king-to-rook moves of a space-separated principal variation, starting
+     * at {@code fen}, to the king's destination for display; every other move/variant is unchanged.
      */
     private static String resolvePrincipalVariation(String pv, Variant variant, String fen) {
         if (variant != Variant.CHESS_960 || pv.isEmpty()) {

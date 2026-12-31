@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import jwtc.android.chess.engine.PgnReplay;
 import jwtc.android.chess.engine.RustBoard;
+import jwtc.android.chess.lichess.watch.WatchAccess;
 import jwtc.chess.GameRecord;
 import jwtc.chess.GameTree;
 import jwtc.chess.GameTree.Node;
@@ -107,6 +108,11 @@ public class GameApi {
 
         public int getMyMove() {
             return placement == null ? source.getMyMove() : displayedMove;
+        }
+
+        /** Where the last move placed the Duck, or -1 when it did not place one. */
+        public int getMyDuckPos() {
+            return placement == null ? source.getMyDuckPos() : -1;
         }
 
         public String getMyMoveToString() {
@@ -239,6 +245,10 @@ public class GameApi {
         return gameTree.isMainLine(currentNode);
     }
 
+    public Node getCurrentVariationRoot() {
+        return gameTree.variationRoot(currentNode);
+    }
+
     public boolean isAtLineEnd() {
         return pendingDuckMove == null && currentNode.getNext() == null;
     }
@@ -310,7 +320,17 @@ public class GameApi {
             this.moves = Collections.unmodifiableList(moves);
         }
 
+        /**
+         * Resolves an engine's move. In Chess 960, castling is the king moving onto its own rook,
+         * because its destination can also be an ordinary king move. The destination still means
+         * castling when no other move goes there.
+         */
         public PositionMove findMove(String uci) {
+            for (PositionMove move : moves) {
+                if (move.boardCoordinate.equals(uci)) {
+                    return move;
+                }
+            }
             for (PositionMove move : moves) {
                 if (move.uci.equals(uci)) {
                     return move;
@@ -546,6 +566,22 @@ public class GameApi {
     }
 
     /**
+     * Ends the Game because the player ran out of time, whichever Position is being viewed. A Duck
+     * turn that still misses its placement was not completed, so its piece move is taken back.
+     * Returns false, changing nothing, when the Game already has a result.
+     */
+    public boolean forfeitOnTime(int player) {
+        if (!gameTree.forfeitOnTime(player)) {
+            return false;
+        }
+        takeBackPendingDuckMove();
+        importedResult = null;
+        dispatchPlayerForfeitedOnTime(player);
+        dispatchState();
+        return true;
+    }
+
+    /**
      * The board coordinate of the castling move that takes the king from {@code from} to {@code
      * to}, or null when there is none. Chess 960 castling is written king to rook square.
      */
@@ -694,17 +730,24 @@ public class GameApi {
     }
 
     public boolean stepBack() {
-        if (pendingDuckMove != null) {
-            if (recordedPositions != null) {
-                restoreRecordedPosition(currentNode);
-            } else {
-                board.undo();
-            }
-            pendingDuckMove = null;
+        if (takeBackPendingDuckMove()) {
             dispatchNavigation();
             return true;
         }
         return currentNode.getParent() != null && goTo(currentNode.getParent());
+    }
+
+    private boolean takeBackPendingDuckMove() {
+        if (pendingDuckMove == null) {
+            return false;
+        }
+        if (recordedPositions != null) {
+            restoreRecordedPosition(currentNode);
+        } else {
+            board.undo();
+        }
+        pendingDuckMove = null;
+        return true;
     }
 
     /** Remove a rejected puzzle move. Unlike stepBack, this deliberately discards its subtree. */
@@ -1036,8 +1079,8 @@ public class GameApi {
             }
             pgnTags.put("Setup", "1");
             pgnTags.put("FEN", sFEN);
-            if (variant() == Variant.CHESS_960) {
-                pgnTags.put("Variant", Variant.CHESS_960.pgnTag());
+            if (variant().pgnTag() != null) {
+                pgnTags.put("Variant", variant().pgnTag());
             }
 
             resetPGNHistory(sFEN);
@@ -1230,6 +1273,7 @@ public class GameApi {
         try {
             pgnTags.clear();
             pgnTags.putAll(document.tags);
+            WatchAccess.capture(pgnTags);
             PgnReplay.StartingPosition start = PgnReplay.startingPosition(document);
             if (!board.initFEN(start.fen, start.variant)) {
                 throw new IllegalArgumentException("Invalid FEN");
@@ -1321,6 +1365,10 @@ public class GameApi {
         return true;
     }
 
+    /**
+     * Lets a resigned or forfeited Game continue from the end of the viewed line. A time forfeit is
+     * also withdrawn while an earlier Position is being viewed.
+     */
     public void resetForfeitTime() {
         int finalState = getFinalState();
         if (finalState == BoardConstants.WHITE_FORFEIT_TIME
@@ -1331,6 +1379,9 @@ public class GameApi {
             if (isOnMainLine()) {
                 importedResult = null;
             }
+            dispatchGameResumed();
+            dispatchState();
+        } else if (gameTree.withdrawTimeForfeit()) {
             dispatchGameResumed();
             dispatchState();
         }

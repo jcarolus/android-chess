@@ -87,11 +87,14 @@ final class AnalysisReportDialog {
         AnalysisReport report = analysis.report();
         List<Node> nodes = new ArrayList<>(analysis.reportNodes());
         progress.setVisibility(View.GONE);
+        content.findViewById(R.id.ReportContent).setVisibility(View.VISIBLE);
+        TextView accuracy = content.findViewById(R.id.ReportAccuracy);
+        // Only the outcome is announced; the progress text changes for every position.
+        (report.complete ? accuracy : status)
+                .setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setVisibility(report.complete ? View.GONE : View.VISIBLE);
         status.setText(R.string.analysis_report_partial);
-        content.findViewById(R.id.ReportContent).setVisibility(View.VISIBLE);
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setText(R.string.button_close);
-        TextView accuracy = content.findViewById(R.id.ReportAccuracy);
         accuracy.setText(
                 context.getString(
                         R.string.analysis_report_accuracy,
@@ -118,6 +121,7 @@ final class AnalysisReportDialog {
                                     evaluation(
                                             report.positions.get(index).evaluation,
                                             report.positions.get(index).whiteToMove));
+                    selected.setContentDescription(spoken);
                     ViewCompat.setStateDescription(graph, spoken);
                     goTo.setContentDescription(
                             context.getString(R.string.analysis_report_go_to_move) + ": " + spoken);

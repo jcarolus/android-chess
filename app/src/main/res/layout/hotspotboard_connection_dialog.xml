@@ -32,7 +32,7 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:id="@+id/networkToggleGroup"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/hotspot_mode_local_wifi" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
         <TextView
             android:id="@+id/TextConnectionHelp"
@@ -62,8 +62,6 @@
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/control_gap"
             android:ellipsize="none"
-            android:lines="2"
-            android:maxLines="10"
             android:minLines="2"
             android:scrollHorizontally="false"
             android:text="@string/hotspot_host_help" />

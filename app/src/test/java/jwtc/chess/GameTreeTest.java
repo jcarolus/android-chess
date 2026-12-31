@@ -272,6 +272,79 @@ public class GameTreeTest {
     }
 
     @Test
+    public void mainLinePositionsHaveNoVariationRoot() {
+        Node e4 = add(tree.getRoot(), "e4", 1);
+        Node e5 = add(e4, "e5", 2);
+        add(e4, "c5", 3);
+
+        assertNull(tree.variationRoot(tree.getRoot()));
+        assertNull(tree.variationRoot(e4));
+        assertNull(tree.variationRoot(e5));
+    }
+
+    @Test
+    public void variationRootIncludesItsFirstMoveAndEndpoint() {
+        add(tree.getRoot(), "e4", 1);
+        Node d4 = add(tree.getRoot(), "d4", 2);
+        Node d5 = add(d4, "d5", 3);
+        Node c4 = add(d5, "c4", 4);
+
+        assertSame(d4, tree.variationRoot(d4));
+        assertSame(d4, tree.variationRoot(d5));
+        assertSame(d4, tree.variationRoot(c4));
+    }
+
+    @Test
+    public void removingInnermostVariationPreservesItsParentAndSiblings() {
+        Node e4 = add(tree.getRoot(), "e4", 1);
+        Node e5 = add(e4, "e5", 2);
+        Node c5 = add(e4, "c5", 3);
+        Node c6 = add(e4, "c6", 4);
+        Node nf3 = add(c5, "Nf3", 5);
+        Node nc3 = add(c5, "Nc3", 6);
+        Node d6 = add(nc3, "d6", 7);
+        Node nc6 = add(nc3, "Nc6", 8);
+        Node f4 = add(c5, "f4", 9);
+        tree.setAnnotation(c5, "Sicilian");
+        tree.addNag(nf3, 1);
+
+        Node variation = tree.variationRoot(d6);
+        assertSame(nc3, variation);
+        assertSame(nc3, tree.variationRoot(nc3));
+        assertSame(c5, tree.variationRoot(variation.getParent()));
+        assertEquals(3, tree.countMoves(variation));
+        assertTrue(tree.deleteVariation(variation));
+
+        assertFalse(tree.contains(nc3));
+        assertFalse(tree.contains(d6));
+        assertFalse(tree.contains(nc6));
+        assertTrue(tree.contains(e5));
+        assertTrue(tree.contains(c6));
+        assertTrue(tree.contains(nf3));
+        assertTrue(tree.contains(f4));
+        assertEquals("1. e4 e5 ( c5 {Sicilian} 2. Nf3 $1 ( 2. f4 ) ) ( c6 )", tree.exportMoves());
+
+        assertTrue(tree.deleteVariation(tree.variationRoot(nf3)));
+        assertNull(tree.variationRoot(e4));
+        assertEquals("1. e4 e5 ( c6 )", tree.exportMoves());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsVariationLookupOnDeletedNodes() {
+        add(tree.getRoot(), "e4", 1);
+        Node d4 = add(tree.getRoot(), "d4", 2);
+        Node d5 = add(d4, "d5", 3);
+        tree.deleteVariation(d4);
+        tree.variationRoot(d5);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void rejectsVariationLookupOnForeignNodes() {
+        GameTree other = new GameTree(START, 0, 0);
+        tree.variationRoot(other.getRoot());
+    }
+
+    @Test
     public void deletingTheMainContinuationIsRefused() {
         Node e4 = add(tree.getRoot(), "e4", 1);
         assertFalse(tree.deleteVariation(e4));
@@ -357,6 +430,77 @@ public class GameTreeTest {
     public void anEmptyGameCanHaveATerminalResult() {
         assertTrue(tree.setFinalState(tree.getRoot(), BoardConstants.WHITE_FORFEIT_TIME));
         assertEquals(BoardConstants.WHITE_FORFEIT_TIME, tree.getRoot().getFinalState());
+    }
+
+    private Node addWithState(Node parent, String san, int move, int boardState) {
+        return tree.append(parent, new PGNEntry(san, "", move, -1), boardState, 0, false);
+    }
+
+    @Test
+    public void aTimeForfeitEndsTheMainLineWhateverVariationsExist() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+        Node e5 = addWithState(e4, "e5", 2, BoardConstants.CHECK);
+        Node c5 = addWithState(e4, "c5", 3, BoardConstants.PLAY);
+
+        assertTrue(tree.forfeitOnTime(BoardConstants.WHITE));
+
+        assertEquals(BoardConstants.WHITE_FORFEIT_TIME, e5.getFinalState());
+        assertEquals(-1, e4.getFinalState());
+        assertEquals(-1, c5.getFinalState());
+        assertSame(e5, tree.mainLineEnd());
+    }
+
+    @Test
+    public void aTimeForfeitIsRecordedOnceForThePlayerWhoLost() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+
+        assertTrue(tree.forfeitOnTime(BoardConstants.BLACK));
+        assertFalse(tree.forfeitOnTime(BoardConstants.BLACK));
+        assertFalse(tree.forfeitOnTime(BoardConstants.WHITE));
+
+        assertEquals(BoardConstants.BLACK_FORFEIT_TIME, e4.getFinalState());
+    }
+
+    @Test
+    public void aTimeForfeitDoesNotReplaceAnEarlierResult() {
+        Node mate = addWithState(tree.getRoot(), "Qh7#", 1, BoardConstants.MATE);
+        assertFalse(tree.forfeitOnTime(BoardConstants.WHITE));
+        assertEquals(-1, mate.getFinalState());
+
+        Node resigned = addWithState(mate, "e5", 2, BoardConstants.PLAY);
+        tree.setFinalState(resigned, BoardConstants.BLACK_RESIGNED);
+        assertFalse(tree.forfeitOnTime(BoardConstants.WHITE));
+        assertEquals(BoardConstants.BLACK_RESIGNED, resigned.getFinalState());
+    }
+
+    @Test
+    public void takingMovesBackAfterATimeForfeitResumesTheGame() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+        addWithState(e4, "e5", 2, BoardConstants.PLAY);
+        tree.forfeitOnTime(BoardConstants.WHITE);
+
+        Node c5 =
+                tree.replaceContinuation(e4, new PGNEntry("c5", "", 3, -1), BoardConstants.PLAY, 0);
+
+        assertSame(c5, tree.mainLineEnd());
+        assertEquals(-1, c5.getFinalState());
+        assertTrue(tree.forfeitOnTime(BoardConstants.WHITE));
+    }
+
+    @Test
+    public void withdrawingATimeForfeitKeepsOtherResults() {
+        Node e4 = addWithState(tree.getRoot(), "e4", 1, BoardConstants.PLAY);
+        assertFalse(tree.withdrawTimeForfeit());
+
+        for (int player : new int[] {BoardConstants.WHITE, BoardConstants.BLACK}) {
+            tree.forfeitOnTime(player);
+            assertTrue(tree.withdrawTimeForfeit());
+            assertEquals(-1, e4.getFinalState());
+        }
+
+        tree.setFinalState(e4, BoardConstants.WHITE_RESIGNED);
+        assertFalse(tree.withdrawTimeForfeit());
+        assertEquals(BoardConstants.WHITE_RESIGNED, e4.getFinalState());
     }
 
     @Test(expected = IllegalArgumentException.class)

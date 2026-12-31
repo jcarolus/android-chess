@@ -20,6 +20,7 @@
             android:layout_marginBottom="@dimen/control_gap" />
         <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/ExportProgress"
+            android:importantForAccessibility="no"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:indeterminate="true" />

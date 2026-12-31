@@ -12,13 +12,28 @@
         android:orientation="vertical"
         android:padding="@dimen/panel_padding">
 
-        <TextView
-            android:id="@+id/TextViewFilterInfo"
-            style="@style/MyTitleTextStyle"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:accessibilityLiveRegion="polite" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/SelectionIcon"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/database" />
+
+            <TextView
+                android:id="@+id/TextViewFilterInfo"
+                style="@style/MyTitleTextStyle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite" />
+        </LinearLayout>
 
         <include layout="@layout/gameslist_filters" />
 

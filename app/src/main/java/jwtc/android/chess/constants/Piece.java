@@ -5,7 +5,7 @@ import jwtc.chess.board.BoardConstants;
 
 public class Piece {
 
-    // @TODO localized strings.xml resource based
+    /** English, for logs only; use {@link #toResource} for text the user sees or hears. */
     public static String toString(int piece) {
         switch (piece) {
             case BoardConstants.PAWN:

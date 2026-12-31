@@ -27,4 +27,24 @@ public class LichessVariantTest {
         assertFalse(LichessVariant.isSupported("crazyhouse"));
         assertFalse(LichessVariant.isSupported(null));
     }
+
+    @Test
+    public void playsRunningGamesWithTheRulesTheBoardKnows() {
+        assertTrue(LichessVariant.isPlayable("standard"));
+        assertTrue(LichessVariant.isPlayable("chess960"));
+        assertTrue(LichessVariant.isPlayable("fromPosition"));
+        assertTrue(LichessVariant.isPlayable(null));
+        for (String key :
+                new String[] {
+                    "kingOfTheHill",
+                    "crazyhouse",
+                    "atomic",
+                    "antichess",
+                    "horde",
+                    "racingKings",
+                    "threeCheck"
+                }) {
+            assertFalse(key, LichessVariant.isPlayable(key));
+        }
+    }
 }

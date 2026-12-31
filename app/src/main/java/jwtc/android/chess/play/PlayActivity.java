@@ -19,11 +19,17 @@ import android.widget.ImageView;
 import android.widget.PopupWindow;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import androidx.lifecycle.Lifecycle;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.switchmaterial.SwitchMaterial;
+import java.io.FilterReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import jwtc.android.chess.R;
 import jwtc.android.chess.activities.ChessBoardActivity;
@@ -53,6 +59,9 @@ import jwtc.android.chess.views.ChessPieceView;
 import jwtc.android.chess.views.ChessPiecesStackView;
 import jwtc.chess.GameRecord;
 import jwtc.chess.MoveResolver;
+import jwtc.chess.PgnSplitter;
+import jwtc.chess.PgnSyntaxError;
+import jwtc.chess.PgnTextReader;
 import jwtc.chess.Variant;
 import jwtc.chess.board.BoardConstants;
 import org.json.JSONArray;
@@ -81,6 +90,7 @@ public class PlayActivity extends ChessBoardActivity
     private EngineSession engineSession;
     private boolean enginePausedForHistory;
     private SearchLimit searchLimit = SearchLimit.millis(1000);
+    private List<?> engineTurnSettings;
     private EcoService ecoService;
     private long lGameID;
     private boolean externalImportHandled;
@@ -219,6 +229,8 @@ public class PlayActivity extends ChessBoardActivity
         textViewBlackPlayer = textViewTopPlayer;
         textViewWhiteClockTIme = textViewBottomClockTime;
         textViewBlackClockTime = textViewTopClockTime;
+        describeClock(textViewTopClockTime, () -> clockDescription(textViewTopClockTime));
+        describeClock(textViewBottomClockTime, () -> clockDescription(textViewBottomClockTime));
         capturedBlackPieces = bottomPieces;
         capturedWhitePieces = topPieces;
 
@@ -264,7 +276,6 @@ public class PlayActivity extends ChessBoardActivity
         moveAdapter = new MoveRecyclerAdapter(this, gameApi, this);
         historyRecyclerView.setAdapter(moveAdapter);
         historyRecyclerView.setHorizontalScrollBarEnabled(true);
-        EinkMode.applyTo(historyRecyclerView);
 
         ecoService.load(getAssets());
     }
@@ -304,6 +315,7 @@ public class PlayActivity extends ChessBoardActivity
 
         buttonEco.setEnabled(false);
 
+        boolean imported = false;
         if (!externalImportHandled
                 && ((Intent.ACTION_SEND.equals(action) && type != null) || uri != null)) {
             externalImportHandled = true;
@@ -323,13 +335,26 @@ public class PlayActivity extends ChessBoardActivity
             if ("application/octet-stream".equals(type) && !isFen && !fileName.endsWith(".pgn")) {
                 doToast(getString(R.string.gameslist_load_failed));
             } else {
+                boolean invalidPgn = false;
                 if (contents == null && uri != null) {
-                    contents = readInputStream(uri, GameApi.MAX_PGN_SIZE);
+                    try {
+                        contents =
+                                isFen
+                                        ? readInputStream(uri, GameApi.MAX_PGN_SIZE)
+                                        : readFirstGame(uri);
+                    } catch (PgnSyntaxError error) {
+                        Log.w(TAG, "Cannot read first game", error);
+                        invalidPgn = true;
+                    }
                 }
-                if (contents != null) {
-                    sFEN = isFen ? contents.trim() : null;
-                    sPGN = isFen ? null : contents.trim();
+                imported = loadImport(gameApi, contents, isFen);
+                if (imported) {
                     lGameID = 0;
+                    clearClock();
+                } else if (invalidPgn) {
+                    doToast(getString(R.string.pgn_invalid));
+                } else {
+                    showImportFailed(contents, isFen);
                 }
             }
         }
@@ -340,12 +365,14 @@ public class PlayActivity extends ChessBoardActivity
                         + " "
                         + (sPGN != null ? "PGN " : " ")
                         + (sFEN != null ? "FEN" : ""));
-        if (lGameID > 0 && loadGame()) {
+        if (imported) {
+            Log.d(TAG, "Loaded import");
+        } else if (lGameID > 0 && loadGame()) {
             Log.d(TAG, "Loaded game " + lGameID);
-        } else if (sPGN != null) {
-            gameApi.loadPGN(sPGN);
-        } else if (sFEN != null) {
-            gameApi.initFEN(sFEN, true);
+        } else if (sPGN != null && gameApi.loadPGN(sPGN)) {
+            Log.d(TAG, "Loaded stored PGN");
+        } else if (sFEN != null && gameApi.initFEN(sFEN, true)) {
+            Log.d(TAG, "Loaded stored FEN");
         } else {
             gameApi.newGame();
         }
@@ -358,6 +385,75 @@ public class PlayActivity extends ChessBoardActivity
     protected void onSaveInstanceState(Bundle outState) {
         outState.putBoolean(STATE_EXTERNAL_IMPORT_HANDLED, externalImportHandled);
         super.onSaveInstanceState(outState);
+    }
+
+    /**
+     * Loads a PGN or FEN from outside the app. Returns false, leaving the Game in {@code target} as
+     * it was, when the contents are missing or invalid. Blank text parses as a PGN without moves,
+     * but is not a Game to open.
+     */
+    private static boolean loadImport(GameApi target, String contents, boolean isFen) {
+        String text = contents == null ? "" : contents.trim();
+        if (text.isEmpty()) {
+            return false;
+        }
+        return isFen ? target.initFEN(text, true) : target.loadPGN(text);
+    }
+
+    /** Says that a PGN is invalid, unless it is a FEN or there was nothing to read. */
+    private void showImportFailed(String contents, boolean isFen) {
+        boolean invalidPgn = !isFen && contents != null && !contents.trim().isEmpty();
+        doToast(getString(invalidPgn ? R.string.pgn_invalid : R.string.gameslist_load_failed));
+    }
+
+    /**
+     * Makes a PGN or FEN the stored Game, which {@link #onResume} loads. Invalid contents are
+     * reported and leave the stored Game in place.
+     */
+    private void storeImport(String contents, boolean isFen) {
+        if (!loadImport(new GameApi(), contents, isFen)) {
+            showImportFailed(contents, isFen);
+            return;
+        }
+        SharedPreferences.Editor editor = this.getPrefs().edit();
+        editor.putLong("game_id", 0);
+        ClockPrefs.clear(editor);
+        editor.putInt("boardNum", 0);
+        editor.putString("FEN", isFen ? contents : null);
+        editor.putString("game_pgn", isFen ? null : contents);
+        editor.commit();
+    }
+
+    /** Returns null when the file cannot be read; throws when its PGN is not well formed. */
+    private String readFirstGame(Uri uri) throws PgnSyntaxError {
+        try (InputStream input = getContentResolver().openInputStream(uri)) {
+            if (input != null) {
+                // Bound the first game and splitter lookahead without reading the whole file.
+                FilterReader reader =
+                        new FilterReader(new PgnTextReader(input)) {
+                            private int remaining = GameApi.MAX_PGN_SIZE + 8192;
+
+                            @Override
+                            public int read(char[] buffer, int offset, int length)
+                                    throws IOException {
+                                if (remaining <= 0) {
+                                    throw new IOException("First PGN game exceeds the size limit");
+                                }
+                                int count = super.read(buffer, offset, Math.min(length, remaining));
+                                if (count > 0) {
+                                    remaining -= count;
+                                }
+                                return count;
+                            }
+                        };
+                return new PgnSplitter(reader).next();
+            }
+        } catch (PgnSyntaxError e) {
+            throw e;
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot read first game", e);
+        }
+        return null;
     }
 
     private String getIncomingFileName(Uri uri) {
@@ -396,6 +492,8 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     protected void onPause() {
+        // A flag that fell since the last clock tick has to be part of the stored Game.
+        forfeitFallenFlag();
         moveEntry.reset();
         super.onPause();
 
@@ -460,12 +558,7 @@ public class PlayActivity extends ChessBoardActivity
                     String contents = data.getStringExtra("SCAN_RESULT");
                     // String format = data.getStringExtra("SCAN_RESULT_FORMAT");
 
-                    SharedPreferences.Editor editor = this.getPrefs().edit();
-                    editor.putLong("game_id", 0);
-                    editor.putInt("boardNum", 0);
-                    editor.putString("FEN", contents);
-                    editor.putString("game_pgn", null);
-                    editor.commit();
+                    storeImport(contents, true);
                 }
             } else if (requestCode == REQUEST_SAVE_POSITION_TO_FILE) {
                 if (uri != null) {
@@ -476,24 +569,14 @@ public class PlayActivity extends ChessBoardActivity
                     String sFEN = readInputStream(uri, 1000);
                     Log.d(TAG, "got FEN " + sFEN);
 
-                    SharedPreferences.Editor editor = this.getPrefs().edit();
-                    editor.putLong("game_id", 0);
-                    editor.putInt("boardNum", 0);
-                    editor.putString("FEN", sFEN);
-                    editor.putString("game_pgn", null);
-                    editor.commit();
+                    storeImport(sFEN, true);
                 }
             } else if (requestCode == REQUEST_OPEN_GAME_FILE) {
                 if (uri != null) {
                     String sPGN = readInputStream(uri, GameApi.MAX_PGN_SIZE);
                     Log.d(TAG, "got PGN " + sPGN);
 
-                    SharedPreferences.Editor editor = this.getPrefs().edit();
-                    editor.putLong("game_id", 0);
-                    editor.putInt("boardNum", 0);
-                    editor.putString("FEN", null);
-                    editor.putString("game_pgn", sPGN);
-                    editor.commit();
+                    storeImport(sPGN, false);
                 }
             }
         }
@@ -509,8 +592,7 @@ public class PlayActivity extends ChessBoardActivity
         updateGUI();
         updateLastMove();
 
-        // The engine may still be finishing its move callback before it can search again.
-        new Handler(Looper.getMainLooper()).post(this::playIfEngineMove);
+        restartEngine();
     }
 
     @Override
@@ -518,8 +600,9 @@ public class PlayActivity extends ChessBoardActivity
         super.onDuckMoveApplied(duckMove);
 
         updateGUI();
+        updateLastMove();
 
-        playIfEngineMove();
+        restartEngine();
     }
 
     @Override
@@ -537,12 +620,16 @@ public class PlayActivity extends ChessBoardActivity
         textToSpeech.cancelRequestedSpeech();
 
         updateLastMove();
+        restartEngine();
     }
 
     @Override
     public void OnEngineMove(int move, int duckMove, int value) {
         toggleEngineProgress(false);
         hideInfoBalloon();
+        if (gameApi.isEnded()) {
+            return;
+        }
 
         gameApi.move(move, duckMove);
         highlightedPositions.clear();
@@ -595,9 +682,10 @@ public class PlayActivity extends ChessBoardActivity
         enginePausedForHistory = false;
         super.onNewGameStarted(variant);
 
-        feedbackNewGameStarted(myTurn, textViewLastMove);
-
+        // Updating for the new Game clears the last move, so the message comes after it.
         updateForNewGame();
+        feedbackNewGameStarted(myTurn, textViewLastMove);
+        restartEngine();
     }
 
     @Override
@@ -617,7 +705,21 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     public void onPlayerForfeitedOnTime(int color) {
         Log.d(TAG, "onPlayerForfeitedOnTime " + color);
+        stopEngine(null);
+        if (!gameApi.isEnded()) {
+            // An earlier Position is shown. An Engine move there would replace the end of the Game
+            // and its result, so the Engine only plays on when the user asks for it.
+            enginePausedForHistory = true;
+        }
+        selectedPosition = -1;
         feedbackPlayerForfeitedOnTime(color, textViewLastMove);
+    }
+
+    @Override
+    public void onGameResumed() {
+        super.onGameResumed();
+        updateLastMove();
+        restartEngine();
     }
 
     @Override
@@ -630,14 +732,29 @@ public class PlayActivity extends ChessBoardActivity
 
     private void navigateHistory(Runnable navigation) {
         enginePausedForHistory = true;
+        stopEngine(null);
+        navigation.run();
+        updateTurnSwitchers();
+    }
+
+    /** Cancels the search; onDone may be null and runs once a new search may start. */
+    private void stopEngine(Runnable onDone) {
         // Abort also invalidates results already queued for delivery on the main thread.
         if (engineSession != null) {
-            engineSession.abort(null);
+            engineSession.abort(onDone);
         }
         toggleEngineProgress(false);
         hideInfoBalloon();
-        navigation.run();
-        updateTurnSwitchers();
+    }
+
+    /**
+     * Cancels a search that no longer fits the Position or the settings, then lets the Engine move
+     * if it is its turn. A new search cannot start before the cancelled one has finished.
+     */
+    private void restartEngine() {
+        // While the Game is being restored, onResume starts the Engine itself after a short delay.
+        boolean resumed = getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.RESUMED);
+        stopEngine(resumed ? this::playIfEngineMove : null);
     }
 
     private void requestEngineMove() {
@@ -705,13 +822,16 @@ public class PlayActivity extends ChessBoardActivity
     }
 
     protected void updatePlayers() {
-        updatePlayerView(textViewWhitePlayer, gameApi.getWhite());
-        updatePlayerView(textViewBlackPlayer, gameApi.getBlack());
+        updatePlayerView(
+                textViewWhitePlayer, gameApi.getWhite(), R.string.gameslist_white_description);
+        updatePlayerView(
+                textViewBlackPlayer, gameApi.getBlack(), R.string.gameslist_black_description);
     }
 
-    private void updatePlayerView(TextView view, String name) {
+    private void updatePlayerView(TextView view, String name, int description) {
         String player = name == null ? "" : name.trim();
         view.setText(player);
+        view.setContentDescription(getString(description, player));
         view.setVisibility(
                 player.isEmpty() || "?".equals(player) || "unknown".equalsIgnoreCase(player)
                         ? View.INVISIBLE
@@ -919,12 +1039,11 @@ public class PlayActivity extends ChessBoardActivity
                     menuDialog.show();
                 } else if (item.equals(getString(R.string.menu_fromclip))) {
                     String s = Clipboard.getStringFromClipboard(this);
-                    if (gameApi.loadPGN(s)) {
+                    if (loadImport(gameApi, s, false) || loadImport(gameApi, s, true)) {
                         lGameID = 0;
+                        clearClock();
                     } else {
-                        if (gameApi.initFEN(s, true)) {
-                            lGameID = 0;
-                        }
+                        showImportFailed(s, false);
                     }
                 } else if (item.equals(getString(R.string.menu_clip_pgn))) {
                     copyGameToClipboard();
@@ -971,14 +1090,19 @@ public class PlayActivity extends ChessBoardActivity
                                     : BoardConstants.BLACK;
                     lGameID = 0;
                     gameApi.newGame(variant);
-                    playIfEngineMove();
                 }
                 break;
 
             case REQUEST_GAME_SETTINGS:
+                List<?> previousSettings = engineTurnSettings;
                 updateGameSettingsByPrefs();
                 updateGUI();
-                playIfEngineMove();
+                if (engineTurnSettings.equals(previousSettings)) {
+                    // A search that is running stays valid and is left alone.
+                    playIfEngineMove();
+                } else {
+                    restartEngine();
+                }
                 break;
 
             case REQUEST_ECO:
@@ -994,19 +1118,25 @@ public class PlayActivity extends ChessBoardActivity
     @Override
     public void OnClockTime() {
         updateClockViews();
+        forfeitFallenFlag();
+    }
 
-        if (localClock.isClockConfigured() && !gameApi.isEnded()) {
-            long white = localClock.getWhiteRemaining();
-            long black = localClock.getBlackRemaining();
-            if (white <= 0 || black <= 0) {
-                localClock.stopClock();
-                if (white <= 0) {
-                    gameApi.setFinalState(BoardConstants.WHITE_FORFEIT_TIME);
-                } else {
-                    gameApi.setFinalState(BoardConstants.BLACK_FORFEIT_TIME);
-                }
-            }
+    private void forfeitFallenFlag() {
+        int player = localClock.getFallenFlag();
+        if (player != -1) {
+            localClock.stopClock();
+            gameApi.forfeitOnTime(player);
         }
+    }
+
+    private String clockDescription(TextView clock) {
+        boolean white = clock == textViewWhiteClockTIme;
+        return getString(
+                white ? R.string.gameslist_white_description : R.string.gameslist_black_description,
+                ClockSpeech.describeRemaining(
+                        getResources(),
+                        localClock,
+                        white ? BoardConstants.WHITE : BoardConstants.BLACK));
     }
 
     private void updateClockViews() {
@@ -1068,6 +1198,12 @@ public class PlayActivity extends ChessBoardActivity
         updateClockViews();
     }
 
+    /** Leaves the Game just opened without a Clock; {@link #onPause} stores that. */
+    private void clearClock() {
+        localClock.startClock(0, 0, 0, gameApi.getTurn(), 0);
+        updateClockViews();
+    }
+
     protected void updateForNewGame() {
         Log.d(TAG, "updateForNewGame");
 
@@ -1124,7 +1260,9 @@ public class PlayActivity extends ChessBoardActivity
         // (stretchColumns="0"), so removing it collapses the row and drags the
         // menu button in from the right edge. It costs no height either way, the
         // row is already as tall as the buttons.
-        textViewLastMove.setVisibility(minimal ? View.INVISIBLE : View.VISIBLE);
+        // Screen readers announce the moves from this view, and skip it while it is invisible.
+        textViewLastMove.setVisibility(
+                minimal && !isScreenReaderOn() ? View.INVISIBLE : View.VISIBLE);
         requestBoardLayoutSizingUpdate();
     }
 
@@ -1139,10 +1277,11 @@ public class PlayActivity extends ChessBoardActivity
         int mode = prefs.getInt("levelMode", EngineApi.LEVEL_TIME);
         String engineId = prefs.getString("oexEngineId", "");
         String eloKey = "oexElo:" + engineId;
-        engineSession.setTargetElo(
+        Integer targetElo =
                 prefs.getBoolean("oexEloEnabled:" + engineId, false) && prefs.contains(eloKey)
                         ? prefs.getInt(eloKey, 1500)
-                        : null);
+                        : null;
+        engineSession.setTargetElo(targetElo);
 
         int levelTime = prefs.getInt("level", 2);
         int levelPly = prefs.getInt("levelPly", 2);
@@ -1159,6 +1298,16 @@ public class PlayActivity extends ChessBoardActivity
                         ? SearchLimit.millis(secs[levelTime - 1] * 1000)
                         : SearchLimit.ply(levelPly);
 
+        // Only what the active Engine uses: who plays, which Engine, and how it searches.
+        engineTurnSettings =
+                engineSession.isBuiltin()
+                        ? Arrays.asList(
+                                vsCPU,
+                                myTurn,
+                                searchLimit,
+                                prefs.getBoolean("quiescentSearchOn", true))
+                        : Arrays.asList(vsCPU, myTurn, searchLimit, engineId, targetElo);
+
         updateBoardRotation();
         updateLastMove();
     }
@@ -1169,9 +1318,11 @@ public class PlayActivity extends ChessBoardActivity
 
     @Override
     protected void saveGameFromDialog(SaveGameDialog.SaveGameResult result) {
-        super.saveGameFromDialog(result);
+        long savedId = saveGame(result.getRecord(), result.createCopy, result.lGameID);
         if (!result.createCopy) {
-            loadGame();
+            // Saving again must update this Game instead of inserting another one.
+            lGameID = savedId;
+            updatePlayers();
         }
     }
 

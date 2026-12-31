@@ -19,6 +19,7 @@ import jwtc.android.chess.constants.PieceSets;
 import jwtc.android.chess.helpers.ActivityHelper;
 import jwtc.android.chess.helpers.ChessAlertDialogBuilder;
 import jwtc.android.chess.helpers.EinkMode;
+import jwtc.android.chess.services.DisplayedPosition;
 import jwtc.android.chess.services.GameApi;
 import jwtc.android.chess.views.FixedDropdownView;
 
@@ -65,6 +66,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
         checkBoxEinkTheme = findViewById(R.id.CheckBoxEinkTheme);
         checkBoxReduceAnimations = findViewById(R.id.CheckBoxReduceAnimations);
         sliderSaturation = findViewById(R.id.SliderSaturation);
+        sliderSaturation.setLabelFormatter(value -> Math.round(value * 100) + "%");
         customColorControls = findViewById(R.id.CustomColorControls);
         buttonCustomDarkColor = findViewById(R.id.ButtonCustomDarkColor);
         buttonCustomLightColor = findViewById(R.id.ButtonCustomLightColor);
@@ -81,7 +83,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
                 (parent, view, position, id) -> {
                     ColorSchemes.selectedColorScheme = position;
                     updateCustomColorControls();
-                    chessBoardView.invalidateSquares();
+                    refreshBoardColors();
                 });
 
         buttonCustomDarkColor.setOnClickListener(
@@ -139,7 +141,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
         sliderSaturation.addOnChangeListener(
                 (s, value, fromUser) -> {
                     ColorSchemes.saturationFactor = value;
-                    chessBoardView.invalidateSquares();
+                    refreshBoardColors();
                 });
 
         gameApi = new GameApi();
@@ -172,10 +174,10 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
 
     private void loadControls(SharedPreferences prefs) {
         checkBoxCoordinates.setChecked(prefs.getBoolean("showCoords", false));
-        checkBoxShowMoves.setChecked(prefs.getBoolean("showMoves", true));
+        checkBoxShowMoves.setChecked(prefs.getBoolean("showMoves", false));
         checkBoxUsePieceAnimation.setChecked(prefs.getBoolean(PREF_USE_PIECE_ANIMATION, true));
         checkBoxShowCapturedPieces.setChecked(prefs.getBoolean("showCapturedPieces", true));
-        checkBoxWakeLock.setChecked(prefs.getBoolean("wakeLock", false));
+        checkBoxWakeLock.setChecked(prefs.getBoolean("wakeLock", true));
         checkBoxFullscreen.setChecked(prefs.getBoolean("fullScreen", false));
         checkBoxSound.setChecked(prefs.getBoolean("moveSounds", false));
         checkBoxHapticFeedback.setChecked(prefs.getBoolean("useHapticFeedback", false));
@@ -242,6 +244,13 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
                 ColorUtils.calculateLuminance(color) > 0.179 ? Color.BLACK : Color.WHITE);
     }
 
+    private void refreshBoardColors() {
+        chessBoardView.invalidateSquares();
+        if (gameApi != null) {
+            DisplayedPosition.publish(gameApi);
+        }
+    }
+
     private void showColorPicker(int titleResource, int initialColor, boolean darkColor) {
         View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_color_picker, null);
         View colorPreview = dialogView.findViewById(R.id.ColorPreview);
@@ -293,7 +302,7 @@ public class BoardPreferencesActivity extends ChessBoardActivity {
                                             : selectedColor[0];
                             ColorSchemes.setCustomColors(customDarkColor, customLightColor);
                             updateCustomColorControls();
-                            chessBoardView.invalidateSquares();
+                            refreshBoardColors();
                         })
                 .show();
     }

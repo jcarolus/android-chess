@@ -9,10 +9,10 @@
     app:justifyContent="flex_start"
     app:alignItems="center">
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
+    <jwtc.android.chess.views.WrappingButtonToggleGroup
         android:id="@+id/ButtonToggleGroupView"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/image_button_size"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:layout_gravity="center"
         app:singleSelection="true"
         app:selectionRequired="true">
@@ -20,24 +20,27 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ButtonToggleBoard"
             style="?attr/chessToggleButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/image_button_size"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:text="@string/gameslist_view_board" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ButtonTogglePgn"
             style="?attr/chessToggleButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/image_button_size"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:text="@string/gameslist_view_pgn" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/ButtonToggleList"
             style="?attr/chessToggleButtonStyle"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/image_button_size"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:text="@string/gameslist_view_list" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+    </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
     <LinearLayout
         android:layout_width="wrap_content"

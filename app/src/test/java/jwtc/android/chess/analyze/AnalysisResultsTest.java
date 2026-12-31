@@ -5,11 +5,27 @@ import static org.junit.Assert.*;
 import java.util.HashSet;
 import java.util.Set;
 import jwtc.android.chess.engine.EngineEvaluation;
+import jwtc.chess.board.BoardConstants;
 import org.junit.Test;
 
 public class AnalysisResultsTest {
     private static AnalysisResults.Result score(int value) {
         return new AnalysisResults.Result("e2e4", new EngineEvaluation(false, value, 8));
+    }
+
+    @Test
+    public void displayEvaluationUsesWhitePawnsAndKnownTerminalWinner() {
+        assertNull(AnalysisResults.displayValue(null, -1));
+        assertEquals(
+                2.5f, AnalysisResults.displayValue(new EngineEvaluation(false, 250, 8), -1), 0);
+        assertEquals(
+                -0.75f, AnalysisResults.displayValue(new EngineEvaluation(false, -75, 8), -1), 0);
+        assertEquals(1000f, AnalysisResults.displayValue(new EngineEvaluation(true, 3, 8), -1), 0);
+        assertEquals(
+                -1000f, AnalysisResults.displayValue(new EngineEvaluation(true, -3, 8), -1), 0);
+        EngineEvaluation terminalMate = new EngineEvaluation(true, 0, 0);
+        assertEquals(1000f, AnalysisResults.displayValue(terminalMate, BoardConstants.WHITE), 0);
+        assertEquals(-1000f, AnalysisResults.displayValue(terminalMate, BoardConstants.BLACK), 0);
     }
 
     @Test

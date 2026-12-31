@@ -13,6 +13,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import jwtc.chess.LegalMove;
 import jwtc.chess.Move;
 import jwtc.chess.MoveResolver;
+import jwtc.chess.MoveResolver.LeadingB;
 import jwtc.chess.Pos;
 import jwtc.chess.board.BoardConstants;
 import org.junit.Test;
@@ -224,11 +225,56 @@ public class DictatedMoveTest {
                     "zh-TW"
                 }) {
             DictatedMove.Vocabulary vocabulary = vocabulary(language);
-            assertTrue(matchesSan(DictatedMove.parse("Nf3", vocabulary), "Nf3+"));
+            assertTrue(matchesSan(DictatedMove.parse("Nf3", vocabulary, false), "Nf3+"));
         }
         assertTrue(matchesSan(parse("paard slaat f3", "nl"), "Nxf3"));
         assertTrue(matchesSan(parse("pion e8 dame", "nl"), "e8=Q"));
         assertTrue(matchesSan(parse("Springer schlägt f3", "de"), "Nxf3"));
+    }
+
+    @Test
+    public void aNamedPieceIsNotTheLetterOfAFile() {
+        assertEquals(LeadingB.BISHOP, parse("bishop takes c3", "en").leadingB);
+        assertEquals(LeadingB.BISHOP, parse("Bishop c3", "en").leadingB);
+        assertEquals(LeadingB.BISHOP, parse("bishop takes pawn c3", "en").leadingB);
+        assertEquals(LeadingB.PAWN, parse("pawn b takes c3", "en").leadingB);
+        assertEquals(LeadingB.PAWN, parse("B pawn takes c3", "en").leadingB);
+        assertEquals("the pawn is taken", LeadingB.EITHER, parse("b takes pawn c3", "en").leadingB);
+        for (String[] words :
+                new String[][] {
+                    {"en", "bishop", "pawn"},
+                    {"nl", "loper", "pion"},
+                    {"de", "Läufer", "Bauer"},
+                    {"fr", "fou", "pion"},
+                    {"es", "alfil", "peón"},
+                    {"it", "alfiere", "pedone"},
+                    {"pt", "bispo", "peão"},
+                    {"ro", "nebun", "pion"},
+                    {"ru", "слон", "пешка"},
+                    {"tr", "fil", "piyon"},
+                    {"ar", "فيل", "بيدق"},
+                    {"fa", "فیل", "پیاده"},
+                    {"zh", "象", "兵"},
+                    {"zh-TW", "主教", "士兵"}
+                }) {
+            DictatedMove bishop = parse(words[1] + " c3", words[0]);
+            assertEquals(words[0], "bc3", bishop.san);
+            assertEquals(words[0], LeadingB.BISHOP, bishop.leadingB);
+            DictatedMove pawn = parse(words[2] + " b x c3", words[0]);
+            assertEquals(words[0], "bxc3", pawn.san);
+            assertEquals(words[0], LeadingB.PAWN, pawn.leadingB);
+        }
+    }
+
+    @Test
+    public void onlyTypedTextTellsABishopByItsCapital() {
+        DictatedMove.Vocabulary english = vocabulary("en");
+        assertEquals(LeadingB.BISHOP, DictatedMove.parse("Bxc3", english, true).leadingB);
+        assertEquals(LeadingB.BISHOP, DictatedMove.parse(" Ｂxc3", english, true).leadingB);
+        assertEquals(LeadingB.PREFER_PAWN, DictatedMove.parse("bxc3", english, true).leadingB);
+        assertEquals(LeadingB.PAWN, DictatedMove.parse("B pawn takes c3", english, true).leadingB);
+        assertEquals(LeadingB.EITHER, DictatedMove.parse("Bxc3", english, false).leadingB);
+        assertEquals(LeadingB.EITHER, DictatedMove.parse("B takes c3", english, false).leadingB);
     }
 
     @Test
@@ -260,7 +306,8 @@ public class DictatedMoveTest {
                                         vocabulary("nl"),
                                         vocabulary("fr"),
                                         vocabulary("de"))
-                                .iterator());
+                                .iterator(),
+                        false);
         assertEquals("b7 b8", move.describe());
         assertEquals(BoardConstants.QUEEN, move.promotion);
     }
@@ -278,7 +325,9 @@ public class DictatedMoveTest {
                         new String[] {"castle", "castle short", "castle long"});
         assertNull(
                 DictatedMove.parseUnambiguous(
-                        "e two e four", Arrays.asList(vocabulary("en"), alternate).iterator()));
+                        "e two e four",
+                        Arrays.asList(vocabulary("en"), alternate).iterator(),
+                        false));
     }
 
     @Test
@@ -399,19 +448,26 @@ public class DictatedMoveTest {
                         BoardConstants.QUEEN,
                         false);
         return move.san != null
-                && MoveResolver.spokenSan(List.of(new LegalMove(promotion, "", legalSan)), move.san)
+                && MoveResolver.spokenSan(
+                                        List.of(new LegalMove(promotion, "", legalSan)),
+                                        move.san,
+                                        move.leadingB)
                                 .kind
                         == MoveResolver.Resolution.Kind.NEEDS_PROMOTION;
     }
 
     private static boolean matchesSan(DictatedMove move, String legalSan) {
         return move.san != null
-                && MoveResolver.spokenSan(List.of(new LegalMove(0, "", legalSan)), move.san).kind
+                && MoveResolver.spokenSan(
+                                        List.of(new LegalMove(0, "", legalSan)),
+                                        move.san,
+                                        move.leadingB)
+                                .kind
                         == MoveResolver.Resolution.Kind.MOVE;
     }
 
     private static DictatedMove parse(String text, String languageTag) {
-        return DictatedMove.parse(text, vocabulary(languageTag));
+        return DictatedMove.parse(text, vocabulary(languageTag), false);
     }
 
     private static DictatedMove.Vocabulary vocabulary(String languageTag) {

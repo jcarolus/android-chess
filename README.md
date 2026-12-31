@@ -63,6 +63,48 @@ If you enjoy the app, consider buying me a coffee!
 [https://paypal.me/jcaroluschess](https://paypal.me/jcaroluschess)
 
 
+## Cast receiver development
+
+The ordinary `playStoreDebug` and `playStoreRelease` variants use production receiver
+`05EB93C6`. Select `playStoreCastDevelopment` only while working on Cast features; it
+uses receiver `36692F77`, configured for `https://development.jwtc.nl/cast/`.
+The start screen displays a **CAST DEVELOPMENT · 36692F77** banner, and the version
+name ends with `-cast-development`.
+
+```sh
+# Work on the development receiver.
+./gradlew installPlayStoreCastDevelopment
+
+# Return to the production receiver for everyday development.
+./gradlew installPlayStoreDebug
+```
+
+In Android Studio, choose the same variants in **Build Variants**. There is no runtime
+switch or persistent preference to reset. Both debug variants use the existing package
+name and debug signing key, so installing one replaces the other and retains app data.
+FOSS builds do not include Cast and have no `castDevelopment` variant.
+
+The sender transmits a complete JSON display snapshot every time its serialized content
+changes: `FEN`, `pieceSet`, `colorScheme`, `lastMove` (`from`, `to`, `text`, or null), and `gameState`
+(`status`, with `winner` or `side` when required). It captures the Position actually
+rendered on Android, including history navigation and previews. Move text comes from
+that Position's notation. A new game clears the last move; resignation, clock results,
+and piece-set changes are sent even when FEN is unchanged. All 14 receiver piece sets
+follow Android's selection; unknown set values fall back to Merida.
+`colorScheme` includes the resolved light, dark, and last-move highlight colors, so
+custom, desaturated, and e-ink palettes match without duplicating presets in the receiver.
+Colors use CSS hex notation with alpha last. Changes in Board preferences are published
+without requiring another move or rebuilding the board.
+The existing production receiver already accepts JSON with `FEN` and `pieceSet` and
+ignores the extra fields; the development receiver also renders the move and state badges.
+
+Release builds check the final merged receiver configuration before building and fail
+unless it uses `05EB93C6`. To run these guards without creating a signed release:
+
+```sh
+./gradlew :app:verifyPlayStoreReleaseCastReceiver :app:verifyFossReleaseCastReceiver
+```
+
 ## Linting and formatting
 
 Run from the repository root:

@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Volgende zet</string>
     <string name="button_next_position">Volgende stelling</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Opnieuw proberen</string>
     <string name="button_previous_move_description">Vorige zet</string>
     <string name="button_previous_position">Vorige stelling</string>
     <string name="button_register">Registreren</string>
@@ -92,6 +93,7 @@
     <string name="hotspot_status_draw_declined">Remiseaanbod afgewezen.</string>
     <string name="hotspot_status_draw_sent">Remiseaanbod verstuurd.</string>
     <string name="hotspot_status_host_ip_required">Voer eerst het IP-adres van de host in.</string>
+    <string name="hotspot_status_hosting_failed">Hosten starten is niet gelukt. Mogelijk gebruikt een andere app poort 8080.</string>
     <string name="hotspot_status_name_required">Voer eerst je naam in.</string>
     <string name="hotspot_status_observer_connected_host">Er is een toeschouwer verbonden.</string>
     <string name="hotspot_status_observing">Aan het kijken</string>
@@ -165,7 +167,9 @@
     <string name="lichess_challenge_dialog_message_time_control">Speeltempo: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">Zonder rating</string>
     <string name="lichess_challenge_dialog_message_variant">Variant: %1$s</string>
-    <string name="lichess_challenge_posted">Uitdaging geplaatst</string>
+    <string name="lichess_challenge_posted">Uitdaging verstuurd. Wachten op een reactie…</string>
+    <string name="lichess_challenge_sending">Uitdaging versturen…</string>
+    <string name="lichess_challenge_failed">De uitdaging is mislukt. Probeer het opnieuw.</string>
     <string name="lichess_confirm_offer_draw">Wil je remise aanbieden?</string>
     <string name="lichess_confirm_resign">Wil je opgeven?</string>
     <string name="lichess_create_challenge_color">Kleur</string>
@@ -190,8 +194,9 @@
     <string name="lichess_game_cancel_move">Zet annuleren</string>
     <string name="lichess_game_confirm_move">%1$s bevestigen</string>
     <string name="lichess_game_confirm_moves">Zetten bevestigen</string>
-    <string name="lichess_game_disconnected">De verbinding met de partij is verbroken. Controleer je internetverbinding en probeer het opnieuw.</string>
+    <string name="lichess_unreachable">Lichess is niet bereikbaar. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="lichess_game_not_board_compatible">Je kunt deze partij hier niet spelen. De Lichess Board API ondersteunt alleen rapid, klassiek en correspondentie. Speel blitz- en bulletpartijen op lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">Je kunt deze partij hier niet spelen, omdat de app de variant %1$s op Lichess niet ondersteunt. Speel de partij op lichess.org.</string>
     <string name="lichess_swiss_not_playable">hier niet speelbaar</string>
     <string name="lichess_swiss_not_board_compatible">Je kunt dit toernooi hier niet spelen. De Board API ondersteunt alleen Zwitserse toernooien in standaard of Fischer random / 960 met een rapid- of klassiek speeltempo. Meld je aan en speel op lichess.org.</string>
     <string name="lichess_game_state_aborted">Partij afgebroken</string>
@@ -199,11 +204,24 @@
     <string name="lichess_game_state_mate">Partij geëindigd in schaakmat</string>
     <string name="lichess_game_state_resigned">Partij geëindigd doordat een speler opgaf</string>
     <string name="lichess_game_winner">Winnaar: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Je partijen konden niet worden opgehaald. Over 5 seconden volgt een nieuwe verbindingspoging.</string>
+    <string name="lichess_games_connection_error_retry">Je partijen konden niet worden opgehaald. Er wordt automatisch opnieuw geprobeerd.</string>
     <string name="lichess_lobby_button_challenge">Uitdagen</string>
+    <string name="lichess_cancel_challenge">Uitdaging annuleren</string>
+    <string name="lichess_cancel_challenges">Uitdagingen annuleren</string>
+    <string name="lichess_challenge_cancelling">Uitdaging wordt geannuleerd…</string>
+    <string name="lichess_challenge_checking">Uitdaging wordt gecontroleerd…</string>
+    <string name="lichess_challenges_cancelling">Uitdagingen worden geannuleerd…</string>
+    <string name="lichess_challenges_checking">Uitdagingen worden gecontroleerd…</string>
+    <string name="lichess_challenges_check">Uitdagingen controleren</string>
+    <string name="lichess_challenge_cancelled">Uitdaging geannuleerd</string>
+    <string name="lichess_challenges_cancelled">Uitdagingen geannuleerd</string>
+    <string name="lichess_challenge_cancel_failed">Niet alle uitdagingen konden worden geannuleerd. Probeer het opnieuw.</string>
+    <string name="lichess_challenge_check_failed">Openstaande uitdagingen konden niet worden gecontroleerd. Probeer het opnieuw.</string>
+    <string name="lichess_cancel_seek">Zoekopdracht annuleren</string>
+    <string name="lichess_seek_cancelling">Zoekopdracht wordt geannuleerd…</string>
+    <string name="lichess_seek_cancelled">Zoekopdracht geannuleerd</string>
     <string name="lichess_lobby_button_logout">Uitloggen</string>
     <string name="lichess_lobby_button_seek">Zoeken</string>
-    <string name="lichess_lobby_connected">Je bent verbonden met Lichess</string>
     <string name="lichess_lobby_handle">gebruikersnaam</string>
     <string name="lichess_lobby_ongoing_games">Lopende partijen</string>
     <string name="lichess_login_intro">Als je op Inloggen tikt, ga je naar Lichess om in te loggen.</string>
@@ -212,7 +230,9 @@
     <string name="lichess_opponent_offers_draw">Je tegenstander biedt remise aan. Tik op Remise om te accepteren.</string>
     <string name="lichess_play_button_draw">Remise</string>
     <string name="lichess_play_button_resign">Opgeven</string>
-    <string name="lichess_seek_posted">Zoekopdracht geplaatst</string>
+    <string name="lichess_seek_posted">Zoeken naar een tegenstander…</string>
+    <string name="lichess_seek_sending">Zoekopdracht versturen…</string>
+    <string name="lichess_seek_failed">Het zoeken naar een tegenstander kon niet worden voltooid. Probeer het opnieuw.</string>
     <string name="lichess_save_game_to_file">Opslaan als bestand</string>
     <string name="lichess_save_game_to_database">Opslaan in database</string>
     <string name="lichess_starting">Bezig met starten…</string>
@@ -382,6 +402,7 @@
     <string name="pref_add_turn_in_move_description">Vermelden wie aan zet is in zetbeschrijvingen</string>
     <string name="tts_locale_not_supported">Tekst-naar-spraak ondersteunt je taalinstelling niet.</string>
     <string name="tts_language_differs_from_app">Tekst-naar-spraak gebruikt een andere taal dan de app.</string>
+    <string name="tts_voice_language_differs_from_app">De taal van de gekozen stem komt niet overeen met de taal van de app. Gesproken tekst kan vreemd klinken.</string>
     <string name="tts_not_loaded">Tekst-naar-spraak kon niet worden geladen.</string>
     <string name="tts_example_move">Loper slaat G7, schaak</string>
     <string name="tts_selected">Geselecteerd</string>
@@ -425,6 +446,7 @@
     <string name="gameslist_filter_switch_date_before_description">Filter op einddatum in- of uitschakelen</string>
     <string name="gameslist_filter_switch_event_description">Filter op evenement in- of uitschakelen</string>
     <string name="gameslist_filter_switch_result_description">Filter op resultaat in- of uitschakelen</string>
+    <string name="gameslist_filter_switch_topic_description">Filter op onderwerp in- of uitschakelen</string>
     <string name="gameslist_open">Openen</string>
     <string name="gameslist_analyze">Analyseren</string>
     <string name="gameslist_filters_description">Filters</string>
@@ -511,11 +533,10 @@
     <string name="lichess_puzzle_solved_rated">Puzzel opgelost! Rating %1$s</string>
     <string name="lichess_puzzle_solved_hint_rated">Opgelost met fouten. Rating %1$s</string>
     <string name="lichess_lobby_button_teams">Teams</string>
-    <string name="lichess_swiss_title">Kies een team om de Zwitserse toernooien te bekijken</string>
     <string name="lichess_swiss_my_teams">Mijn teams</string>
+    <string name="lichess_team_create_website_note">Teams kunnen alleen op de website lichess.org worden aangemaakt.</string>
     <string name="lichess_swiss_all_teams">Alle teams</string>
-    <string name="lichess_team_search">Zoeken</string>
-    <string name="lichess_team_search_hint">Teams zoeken…</string>
+    <string name="lichess_team_search_hint">Teams zoeken</string>
     <string name="lichess_team_search_results">Zoeken: %1$s</string>
     <string name="lichess_swiss_tournaments">Zwitserse toernooien</string>
     <string name="lichess_swiss_back">Terug</string>
@@ -529,6 +550,7 @@
     <string name="lichess_team_members">%1$d leden</string>
     <string name="lichess_swiss_players">%1$d spelers</string>
     <string name="lichess_swiss_starts_at">begint %1$s</string>
+    <string name="lichess_swiss_next_round_at">volgende ronde begint %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · ronde %2$d/%3$d · %4$d spelers</string>
     <string name="lichess_swiss_no_teams">Je bent nog geen lid van een team. Tik op \"Alle teams\" om een team te zoeken.</string>
     <string name="lichess_swiss_no_tournaments">Geen toernooien gevonden.</string>
@@ -537,6 +559,7 @@
     <string name="lichess_team_joined">Lid geworden van %1$s</string>
     <string name="lichess_team_left">%1$s verlaten</string>
     <string name="lichess_swiss_joined">Aangemeld voor het toernooi</string>
+    <string name="lichess_swiss_withdrawn">Afgemeld voor het toernooi</string>
     <string name="lichess_swiss_status_created">Binnenkort</string>
     <string name="lichess_swiss_status_started">Bezig</string>
     <string name="lichess_swiss_status_finished">Afgelopen</string>
@@ -564,6 +587,9 @@
     <string name="pgn_promote_variation">Als voorkeursvervolg instellen</string>
     <string name="pgn_delete_variation">Variant verwijderen</string>
     <string name="menu_truncate_line">Zetten vanaf hier verwijderen</string>
+    <string name="menu_remove_variation">Variant verwijderen</string>
+    <string name="button_remove">Verwijderen</string>
+    <string name="remove_variation_confirm">De variant die begint met %1$s en alle bijbehorende zetten, inclusief geneste varianten, verwijderen? Zetten: %2$d</string>
     <string name="truncate_line_confirm">%1$s en alle volgende zetten verwijderen? Zetten: %2$d</string>
     <string name="truncate_line_confirm_variations">%1$s en alle volgende zetten, inclusief varianten, verwijderen? Zetten: %2$d</string>
     <string name="engine_evaluation_score">Enginebeoordeling: %1$+.1f pionnen (positief betekent voordeel voor wit)</string>
@@ -593,7 +619,7 @@
     <string name="share_pgn">PGN delen</string>
     <string name="share_chess_link">Delen</string>
     <string name="share_invitation">Uitnodiging delen</string>
-    <string name="share_lichess_profile">Mijn Lichess-profiel delen</string>
+    <string name="share_lichess_profile">Profiel delen</string>
     <string name="app_link_invalid">Deze schaaklink is ongeldig of wordt niet ondersteund.</string>
     <string name="app_link_too_large">Deze partij is te groot om als link te delen. Deel de volledige partij als PGN.</string>
     <string name="share_failed">Delen is mislukt. Probeer het opnieuw.</string>
@@ -619,6 +645,8 @@
     <string name="practice_completed_collection">Je hebt alle puzzels opgelost!</string>
     <string name="import_start_failed">De import kon niet worden gestart.</string>
     <string name="import_failed">De import is mislukt.</string>
+    <string name="pgn_invalid">Deze PGN is ongeldig.</string>
+    <string name="import_finished">De import is voltooid.</string>
     <string name="engine_uninstalled">Engine %1$s is verwijderd</string>
     <string name="engine_not_installed">Er is geen engine geïnstalleerd</string>
     <string name="opening_database_uninstalled">Database %1$s is verwijderd</string>
@@ -718,4 +746,10 @@
     <string name="no_captured_white_pieces">Geen geslagen witte stukken</string>
     <string name="no_captured_black_pieces">Geen geslagen zwarte stukken</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">PGN openen</string>
+    <string name="open_pgn_play">Eerste partij openen in Spelen</string>
+    <string name="open_pgn_database">Importeren in partijdatabase</string>
+    <string name="open_pgn_practice">Importeren als oefenstellingen</string>
+    <string name="open_pgn_puzzles">Importeren als mat-in-tweepuzzels</string>
+    <string name="import_invalid_skipped">Overgeslagen als ongeldig</string>
 </resources>

@@ -17,12 +17,12 @@
 
         <TextView
             android:id="@+id/TextViewEngineBackendHint"
+            style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingTop="@dimen/control_padding"
-            android:textSize="12sp"
             android:visibility="gone" />
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <jwtc.android.chess.views.WrappingButtonToggleGroup
             android:id="@+id/ToggleLevelModeGroup"
             android:orientation="vertical"
             android:layout_width="match_parent"
@@ -47,7 +47,7 @@
                 android:insetTop="0dp"
                 style="?attr/chessToggleButtonStyle"
             />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        </jwtc.android.chess.views.WrappingButtonToggleGroup>
 
         <jwtc.android.chess.views.FixedDropdownView
             android:id="@+id/SpinnerOptionsLevelTime"
@@ -70,6 +70,7 @@
 
         <TextView
             android:id="@+id/TextViewEloHint"
+            style="@style/MyPaneTextStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone"

@@ -30,6 +30,10 @@ public class HotspotBoardApi extends GameApi {
         this.myName = myName;
     }
 
+    public void forgetOpponent() {
+        opponentName = "";
+    }
+
     public String getOpponentName() {
         return opponentName;
     }
@@ -38,18 +42,13 @@ public class HotspotBoardApi extends GameApi {
         return this.myName;
     }
 
-    public void onGameUpdate(GameMessage message) {
+    public void onGameUpdate(GameMessage message, boolean isHost) {
         if (myName.isEmpty()) {
             Log.d(TAG, "GameUpdate without myName");
         }
 
-        if (message.white.equals(myName) || message.white.isEmpty()) {
-            isPlayingAsWhite = true;
-            opponentName = message.black;
-        } else {
-            isPlayingAsWhite = false;
-            opponentName = message.white;
-        }
+        isPlayingAsWhite = message.isPlayingAsWhite(isHost, myName);
+        opponentName = isPlayingAsWhite ? message.black : message.white;
 
         if (message.FEN.isEmpty()) {
             Log.d(TAG, "GameUpdate without FEN");
@@ -65,6 +64,10 @@ public class HotspotBoardApi extends GameApi {
                         || message.FEN.equals(getFEN()) && variant == variant())) {
             return;
         }
+        if (loadHistory(message.pgn, message.FEN, variant)) {
+            return;
+        }
+        // The other app sends only positions, and no variant in a Standard Game.
         if (message.variant != null && message.lastMove != 0 && variant == variant()) {
             // Replay complete turns when possible so both players retain repetition history.
             int duck = variant == Variant.DUCK ? new BoardPosition(message.FEN).duck() : -1;
@@ -76,8 +79,18 @@ public class HotspotBoardApi extends GameApi {
         initFEN(message.FEN, true, variant);
     }
 
-    public void restorePosition(String fen, Variant variant) {
-        initFEN(fen, true, variant);
+    public void restorePosition(String fen, Variant variant, String pgn) {
+        if (!loadHistory(pgn, fen, variant)) {
+            initFEN(fen, true, variant);
+        }
+    }
+
+    /**
+     * Loads the whole Game, which draws by repetition depend on. Returns false when the PGN does
+     * not lead to the given position.
+     */
+    private boolean loadHistory(String pgn, String fen, Variant variant) {
+        return pgn != null && loadPGN(pgn) && fen.equals(getFEN()) && variant == variant();
     }
 
     public boolean isMyTurn() {

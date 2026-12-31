@@ -1,6 +1,7 @@
 package jwtc.android.chess.lichess;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -12,13 +13,14 @@ import net.openid.appauth.AuthorizationServiceConfiguration;
 import net.openid.appauth.TokenResponse;
 
 public class OAuth2AuthCodePKCE {
+    private final Context context;
     private final String authorizationUrl;
     private final String tokenUrl;
     private final String clientId;
     private final String redirectUri;
     private final String[] scopes;
 
-    private final AuthorizationService authService;
+    private AuthorizationService authService;
     private AuthorizationServiceConfiguration serviceConfig;
     private TokenResponse tokenResponse;
 
@@ -29,6 +31,7 @@ public class OAuth2AuthCodePKCE {
             String clientId,
             String redirectUri,
             String[] scopes) {
+        this.context = context;
         this.authorizationUrl = authorizationUrl;
         this.tokenUrl = tokenUrl;
         this.clientId = clientId;
@@ -37,7 +40,17 @@ public class OAuth2AuthCodePKCE {
         this.authService = new AuthorizationService(context);
     }
 
-    public void startAuth(Activity activity) {
+    /**
+     * Opens the login page in a browser.
+     *
+     * @throws ActivityNotFoundException when the device has no enabled browser
+     */
+    public void startAuth(Activity activity) throws ActivityNotFoundException {
+        // The service selects its browser when it is created, so a new one finds a browser that was
+        // installed or enabled since the previous attempt.
+        authService.dispose();
+        authService = new AuthorizationService(context);
+
         serviceConfig =
                 new AuthorizationServiceConfiguration(
                         Uri.parse(authorizationUrl), Uri.parse(tokenUrl));

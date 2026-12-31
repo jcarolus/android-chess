@@ -20,6 +20,7 @@
     <string name="button_next_move_description">Nächster Zug</string>
     <string name="button_next_position">Nächste Stellung</string>
     <string name="button_ok">OK</string>
+    <string name="button_retry">Wiederholen</string>
     <string name="button_previous_move_description">Vorheriger Zug</string>
     <string name="button_previous_position">Vorherige Stellung</string>
     <string name="button_register">Registrieren</string>
@@ -84,6 +85,7 @@
     <string name="hotspot_status_draw_declined">Remisangebot abgelehnt.</string>
     <string name="hotspot_status_draw_sent">Remisangebot gesendet.</string>
     <string name="hotspot_status_host_ip_required">Gib zuerst die IP-Adresse des Hosts ein.</string>
+    <string name="hotspot_status_hosting_failed">Hosting konnte nicht gestartet werden. Möglicherweise verwendet eine andere App Port 8080.</string>
     <string name="hotspot_status_name_required">Gib zuerst deinen Namen ein.</string>
     <string name="hotspot_status_opponent_connected_client">Dein Gegner ist verbunden. Warte, bis dein Gegner eine neue Partie startet.</string>
     <string name="hotspot_status_opponent_connected_host">Dein Gegner ist verbunden. Starte eine neue Partie.</string>
@@ -152,7 +154,9 @@
     <string name="lichess_challenge_dialog_message_time_control">Zeitkontrolle: %1$s</string>
     <string name="lichess_challenge_dialog_message_unrated">Ungewertet</string>
     <string name="lichess_challenge_dialog_message_variant">Variante: %1$s</string>
-    <string name="lichess_challenge_posted">Herausforderung erstellt</string>
+    <string name="lichess_challenge_posted">Herausforderung gesendet. Warten auf eine Antwort…</string>
+    <string name="lichess_challenge_sending">Herausforderung wird gesendet…</string>
+    <string name="lichess_challenge_failed">Die Herausforderung ist fehlgeschlagen. Bitte erneut versuchen.</string>
     <string name="lichess_confirm_offer_draw">Bestätige, dass du Remis anbieten möchtest.</string>
     <string name="lichess_confirm_resign">Bestätige, dass du aufgeben möchtest.</string>
     <string name="lichess_create_challenge_color">Farbe</string>
@@ -176,8 +180,9 @@
     <string name="lichess_game_cancel_move">Zug abbrechen</string>
     <string name="lichess_game_confirm_move">%1$s bestätigen</string>
     <string name="lichess_game_confirm_moves">Züge bestätigen</string>
-    <string name="lichess_game_disconnected">Verbindung zur Partie getrennt. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="lichess_unreachable">Lichess konnte nicht erreicht werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="lichess_game_not_board_compatible">Diese Partie kann hier nicht gespielt werden. Die Lichess Board API erlaubt nur die Zeitkontrollen Schnellschach, Klassisch und Fernschach, nicht Blitz oder Bullet. Spiele sie auf lichess.org.</string>
+    <string name="lichess_game_variant_not_supported">Diese Partie kann hier nicht gespielt werden, weil die App die Variante %1$s auf Lichess nicht unterstützt. Spiele sie auf lichess.org.</string>
     <string name="lichess_swiss_not_playable">hier nicht spielbar</string>
     <string name="lichess_swiss_not_board_compatible">Dieses Turnier kann hier nicht gespielt werden. Nur Schweizer Turniere mit Schnellschach oder Klassisch in Standard oder Fischer-Zufallsschach / 960 funktionieren mit der Board API. Tritt bei und spiele auf lichess.org.</string>
     <string name="lichess_game_state_aborted">Partie abgebrochen</string>
@@ -185,11 +190,24 @@
     <string name="lichess_game_state_mate">Partie endete mit Schachmatt</string>
     <string name="lichess_game_state_resigned">Partie endete durch Aufgabe</string>
     <string name="lichess_game_winner">Sieger: %1$s</string>
-    <string name="lichess_games_connection_error_retry">Deine Partien konnten nicht abgerufen werden. In 5 Sekunden wird erneut versucht, eine Verbindung herzustellen.</string>
+    <string name="lichess_games_connection_error_retry">Deine Partien konnten nicht abgerufen werden. Es wird automatisch erneut versucht.</string>
     <string name="lichess_lobby_button_challenge">Herausforderung</string>
+    <string name="lichess_cancel_challenge">Herausforderung abbrechen</string>
+    <string name="lichess_cancel_challenges">Herausforderungen abbrechen</string>
+    <string name="lichess_challenge_cancelling">Herausforderung wird abgebrochen…</string>
+    <string name="lichess_challenge_checking">Herausforderung wird geprüft…</string>
+    <string name="lichess_challenges_cancelling">Herausforderungen werden abgebrochen…</string>
+    <string name="lichess_challenges_checking">Herausforderungen werden geprüft…</string>
+    <string name="lichess_challenges_check">Herausforderungen prüfen</string>
+    <string name="lichess_challenge_cancelled">Herausforderung abgebrochen</string>
+    <string name="lichess_challenges_cancelled">Herausforderungen abgebrochen</string>
+    <string name="lichess_challenge_cancel_failed">Nicht alle Herausforderungen konnten abgebrochen werden. Bitte erneut versuchen.</string>
+    <string name="lichess_challenge_check_failed">Ausstehende Herausforderungen konnten nicht geprüft werden. Bitte erneut versuchen.</string>
+    <string name="lichess_cancel_seek">Suche abbrechen</string>
+    <string name="lichess_seek_cancelling">Suche wird abgebrochen…</string>
+    <string name="lichess_seek_cancelled">Suche abgebrochen</string>
     <string name="lichess_lobby_button_logout">Abmelden</string>
     <string name="lichess_lobby_button_seek">Suche</string>
-    <string name="lichess_lobby_connected">Du bist mit Lichess verbunden</string>
     <string name="lichess_lobby_handle">Benutzername</string>
     <string name="lichess_lobby_ongoing_games">Laufende Partien</string>
     <string name="lichess_login_intro">Wenn du Anmelden wählst, wirst du zu Lichess zum Anmelden weitergeleitet.</string>
@@ -198,7 +216,9 @@
     <string name="lichess_opponent_offers_draw">Dein Gegner bietet Remis. Tippe auf Remis, um anzunehmen.</string>
     <string name="lichess_play_button_draw">Remis</string>
     <string name="lichess_play_button_resign">Aufgeben</string>
-    <string name="lichess_seek_posted">Suche erstellt</string>
+    <string name="lichess_seek_posted">Suche nach einem Gegner…</string>
+    <string name="lichess_seek_sending">Suchanfrage wird gesendet…</string>
+    <string name="lichess_seek_failed">Die Suche nach einem Gegner konnte nicht abgeschlossen werden. Bitte erneut versuchen.</string>
     <string name="lichess_save_game_to_file">In Datei speichern</string>
     <string name="lichess_save_game_to_database">In Datenbank speichern</string>
     <string name="lichess_starting">Startet…</string>
@@ -344,6 +364,7 @@
     <string name="pref_user_long_move_descriptions">Vollständige Zugbeschreibung verwenden</string>
     <string name="tts_locale_not_supported">Die Sprachausgabe unterstützt deine Sprache nicht.</string>
     <string name="tts_language_differs_from_app">Die Sprachausgabe verwendet eine andere Sprache als die App.</string>
+    <string name="tts_voice_language_differs_from_app">Die Sprache der ausgewählten Stimme stimmt nicht mit der Sprache der App überein. Gesprochener Text kann seltsam klingen.</string>
     <string name="tts_not_loaded">Sprachausgabe konnte nicht geladen werden.</string>
     <string name="tts_example_move">Läufer schlägt G7, Schach</string>
     <string name="tts_selected">Ausgewählt</string>
@@ -383,6 +404,7 @@
     <string name="gameslist_filter_switch_date_before_description">Filter „Datum vor“ aktivieren oder deaktivieren</string>
     <string name="gameslist_filter_switch_event_description">Ereignis-Filter aktivieren oder deaktivieren</string>
     <string name="gameslist_filter_switch_result_description">Ergebnis-Filter aktivieren oder deaktivieren</string>
+    <string name="gameslist_filter_switch_topic_description">Themen-Filter aktivieren oder deaktivieren</string>
     <string name="gameslist_result_count">Ergebnisse: %1$d</string>
     <string name="gameslist_game_of_total">Partie %1$d von %2$d</string>
     <string name="gameslist_filter_switch_white_description">Weiß-Filter aktivieren oder deaktivieren</string>
@@ -478,11 +500,10 @@
     <string name="lichess_puzzle_title">Aufgabe abrufen</string>
     <string name="lichess_puzzle_difficulty">Schwierigkeit</string>
     <string name="lichess_puzzle_angle">Thema</string>
-    <string name="lichess_team_search">Suchen</string>
-    <string name="lichess_team_search_hint">Teams suchen…</string>
+    <string name="lichess_team_search_hint">Teams suchen</string>
     <string name="lichess_team_search_results">Suche: %1$s</string>
-    <string name="lichess_swiss_title">Wähle ein Team, um dessen Schweizer Turniere zu sehen</string>
     <string name="lichess_swiss_my_teams">Meine Teams</string>
+    <string name="lichess_team_create_website_note">Teams können nur auf der Website lichess.org erstellt werden.</string>
     <string name="lichess_swiss_all_teams">Alle Teams</string>
     <string name="lichess_swiss_tournaments">Schweizer Turniere</string>
     <string name="lichess_swiss_back">Zurück</string>
@@ -496,6 +517,7 @@
     <string name="lichess_team_members">%1$d Mitglieder</string>
     <string name="lichess_swiss_players">%1$d Spieler</string>
     <string name="lichess_swiss_starts_at">Beginnt %1$s</string>
+    <string name="lichess_swiss_next_round_at">Nächste Runde beginnt %1$s</string>
     <string name="lichess_swiss_detail_info">%1$s · Runde %2$d/%3$d · %4$d Spieler</string>
     <string name="lichess_swiss_no_teams">Du bist noch in keinem Team. Tippe auf „Alle Teams“, um einem beizutreten.</string>
     <string name="lichess_swiss_no_tournaments">Keine Turniere gefunden.</string>
@@ -504,6 +526,7 @@
     <string name="lichess_team_joined">%1$s beigetreten</string>
     <string name="lichess_team_left">%1$s verlassen</string>
     <string name="lichess_swiss_joined">Turnier beigetreten</string>
+    <string name="lichess_swiss_withdrawn">Vom Turnier abgemeldet</string>
     <string name="lichess_swiss_status_created">Bevorstehend</string>
     <string name="lichess_swiss_status_started">Läuft</string>
     <string name="lichess_swiss_status_finished">Beendet</string>
@@ -544,6 +567,9 @@
     <string name="pgn_promote_variation">Als bevorzugte Fortsetzung festlegen</string>
     <string name="pgn_delete_variation">Variante löschen</string>
     <string name="menu_truncate_line">Züge ab hier löschen</string>
+    <string name="menu_remove_variation">Variante entfernen</string>
+    <string name="button_remove">Entfernen</string>
+    <string name="remove_variation_confirm">Die mit %1$s beginnende Variante und alle ihre Züge einschließlich untergeordneter Varianten entfernen? Züge: %2$d</string>
     <string name="truncate_line_confirm">%1$s und alle folgenden Züge löschen? Züge: %2$d</string>
     <string name="truncate_line_confirm_variations">%1$s und alle folgenden Züge einschließlich Varianten löschen? Züge: %2$d</string>
     <string name="engine_evaluation_score">Engine-Bewertung: %1$+.1f Bauern (positive Werte bedeuten Vorteil für Weiß)</string>
@@ -568,7 +594,7 @@
     <string name="share_pgn">PGN teilen</string>
     <string name="share_chess_link">Teilen</string>
     <string name="share_invitation">Einladung teilen</string>
-    <string name="share_lichess_profile">Mein Lichess-Profil teilen</string>
+    <string name="share_lichess_profile">Profil teilen</string>
     <string name="app_link_invalid">Dieser Chess-Link ist ungültig oder wird nicht unterstützt.</string>
     <string name="app_link_too_large">Diese Partie ist zu groß für einen Link. Teile die vollständige Partie stattdessen als PGN.</string>
     <string name="share_failed">Die Partie konnte nicht geteilt werden. Bitte versuche es erneut.</string>
@@ -631,6 +657,8 @@
     <string name="practice_completed_collection">Du hast alle Rätsel abgeschlossen!</string>
     <string name="import_start_failed">Import konnte nicht gestartet werden.</string>
     <string name="import_failed">Import fehlgeschlagen.</string>
+    <string name="pgn_invalid">Diese PGN ist ungültig.</string>
+    <string name="import_finished">Import abgeschlossen.</string>
     <string name="import_duplicates_skipped">Duplikate übersprungen</string>
     <string name="engine_uninstalled">Engine %1$s deinstalliert</string>
     <string name="engine_not_installed">Keine Engine installiert</string>
@@ -677,4 +705,10 @@
     <string name="no_captured_white_pieces">Keine geschlagenen weißen Figuren</string>
     <string name="no_captured_black_pieces">Keine geschlagenen schwarzen Figuren</string>
     <string name="captured_piece_count">%1$s: %2$d</string>
+    <string name="open_pgn_title">PGN öffnen</string>
+    <string name="open_pgn_play">Erste Partie in Spielen öffnen</string>
+    <string name="open_pgn_database">In die Partiedatenbank importieren</string>
+    <string name="open_pgn_practice">Als Übungsstellungen importieren</string>
+    <string name="open_pgn_puzzles">Als Matt-in-zwei-Aufgaben importieren</string>
+    <string name="import_invalid_skipped">Als ungültig übersprungen</string>
 </resources>

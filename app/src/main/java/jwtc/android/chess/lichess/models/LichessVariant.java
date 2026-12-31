@@ -33,4 +33,13 @@ public class LichessVariant {
         Variant variant = toVariant(key);
         return variant != null && variant.supportsLichess();
     }
+
+    /**
+     * Whether the board can show and play a running game of this Lichess variant key. From Position
+     * games follow the standard rules from another Starting Position. A missing key counts as
+     * playable, because Lichess names the variant of every game that has special rules.
+     */
+    public static boolean isPlayable(String key) {
+        return key == null || "fromPosition".equals(key) || isSupported(key);
+    }
 }

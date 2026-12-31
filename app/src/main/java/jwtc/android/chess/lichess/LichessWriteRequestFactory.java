@@ -20,6 +20,11 @@ final class LichessWriteRequestFactory {
         return formPost(host, "/team/" + teamId + "/quit", accessToken, null);
     }
 
+    static Request swissCreate(
+            String host, String accessToken, String teamId, Map<String, Object> fields) {
+        return formPost(host, "/api/swiss/new/" + teamId, accessToken, fields);
+    }
+
     static Request swissJoin(
             String host, String accessToken, String swissId, Map<String, Object> fields) {
         return formPost(host, "/api/swiss/" + swissId + "/join", accessToken, fields);

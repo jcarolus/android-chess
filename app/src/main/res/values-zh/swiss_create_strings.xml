@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swiss_create_title">创建锦标赛</string>
+    <string name="swiss_create_name">名称（可选）</string>
+    <string name="swiss_create_name_help">留空以随机使用一位特级大师的名字。</string>
+    <string name="swiss_create_base">初始时间（分钟）</string>
+    <string name="swiss_create_rounds">轮数</string>
+    <string name="swiss_create_date">选择开始日期</string>
+    <string name="swiss_create_time">选择开始时间</string>
+    <string name="swiss_create_description">描述（可选）</string>
+    <string name="swiss_create_password">密码（可选）</string>
+    <string name="swiss_create_auto_rounds">各轮按 Lichess 选择的间隔自动开始。</string>
+    <string name="swiss_create_creating">正在创建锦标赛…</string>
+    <string name="swiss_create_start_summary">开始于 %1$s（%2$s）</string>
+    <string name="swiss_create_clock_summary">用时：%1$s。仅限慢棋或古典棋。</string>
+    <string name="swiss_create_clock_invalid">此用时过快。请增加初始时间或每步加秒，以使用慢棋或古典棋。</string>
+    <string name="swiss_create_name_invalid">请输入 2–30 个字符，或留空。</string>
+    <string name="swiss_create_rounds_invalid">请输入 3 到 100 之间的数字。</string>
+    <string name="swiss_create_start_future">请选择未来的开始日期和时间。</string>
+    <string name="swiss_create_invalid_local_time">此时区不存在这个本地时间。请选择其他时间。</string>
+    <string name="swiss_create_failed">无法创建锦标赛</string>
+    <string name="swiss_create_uncertain">创建结果未知。重试前请在 Lichess 查看团队即将开始的锦标赛，以免重复创建。</string>
+    <string name="swiss_create_discard_prompt">放弃锦标赛草稿？</string>
+    <string name="swiss_create_discard">放弃</string>
+    <string name="swiss_create_chess960">Chess 960</string>
+</resources>

@@ -21,7 +21,7 @@ public class ClockDialog extends MaterialResultDialog<Bundle> {
         setContentView(R.layout.clock_dialog);
 
         int increment = (int) (prefs.getLong("clockIncrement", 0) / 1000);
-        int totalMinutes = (int) (prefs.getLong("clockTotalMillies", 0) / 60000);
+        int totalMinutes = (int) (prefs.getLong("clockInitialMillies", 0) / 60000);
 
         final EditText editMinutes = findViewById(R.id.EditMinutes);
         final EditText editIncrement = findViewById(R.id.EditIncrement);

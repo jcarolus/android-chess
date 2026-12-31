@@ -1,102 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root_layout"
-    android:orientation="vertical"
-    android:layout_width="fill_parent"
-    android:layout_height="fill_parent"
-    android:gravity="center"
-    android:padding="@dimen/screen_padding">
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
 
-    <FrameLayout
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:orientation="vertical"
+        android:layout_width="fill_parent"
         android:layout_height="wrap_content"
-        android:padding="@dimen/panel_padding">
+        android:gravity="center"
+        android:padding="@dimen/screen_padding">
 
-        <LinearLayout
-            android:orientation="vertical"
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:padding="@dimen/panel_padding">
+
+            <LinearLayout
+                android:orientation="vertical"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/TextViewDoImport"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="@dimen/control_gap"
+                    android:accessibilityLiveRegion="polite" />
+
+                <LinearLayout
+                    android:orientation="vertical"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_margin="@dimen/control_gap">
+
+                        <TextView
+                            android:text="@string/import_added"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="@dimen/control_gap" />
+
+                        <TextView
+                            android:id="@+id/TextViewDoImportCnt"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="40dip"
+                            android:layout_margin="@dimen/control_gap" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_margin="@dimen/control_gap">
+
+                        <TextView
+                            android:id="@+id/ImportFailedLabel"
+                            android:text="@string/import_ignored"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="@dimen/control_gap" />
+
+                        <TextView
+                            android:id="@+id/TextViewDoImportCntFail"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="40dip"
+                            android:layout_margin="@dimen/control_gap" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:id="@+id/ImportDuplicatesRow"
+                        android:layout_margin="@dimen/control_gap">
+
+                        <TextView
+                            android:text="@string/import_duplicates_skipped"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:layout_height="wrap_content"
+                            android:layout_margin="@dimen/control_gap" />
+
+                        <TextView
+                            android:id="@+id/TextViewDoImportCntDuplicates"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minWidth="40dip"
+                            android:layout_margin="@dimen/control_gap" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/ProgressDoImport"
+                    android:importantForAccessibility="no"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dip"
+                    app:trackColor="@color/primaryColor"
+                    android:indeterminate="true"
+                    android:visibility="invisible" />
+
+            </LinearLayout>
+        </FrameLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/ButtonClose"
+            style="?attr/chessButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center">
+            android:text="@string/button_close"
+            android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/TextViewDoImport"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_margin="@dimen/control_gap"/>
-
-            <TableLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content">
-
-                <TableRow android:layout_margin="@dimen/control_gap">
-
-                    <TextView
-                        android:text="@string/import_added"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/control_gap" />
-
-                    <TextView
-                        android:id="@+id/TextViewDoImportCnt"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minWidth="40dip"
-                        android:layout_margin="@dimen/control_gap" />
-                </TableRow>
-
-                <TableRow android:layout_margin="@dimen/control_gap">
-
-                    <TextView
-                        android:text="@string/import_ignored"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/control_gap" />
-
-                    <TextView
-                        android:id="@+id/TextViewDoImportCntFail"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minWidth="40dip"
-                        android:layout_margin="@dimen/control_gap" />
-                </TableRow>
-
-                <TableRow
-                    android:id="@+id/ImportDuplicatesRow"
-                    android:layout_margin="@dimen/control_gap">
-
-                    <TextView
-                        android:text="@string/import_duplicates_skipped"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="@dimen/control_gap" />
-
-                    <TextView
-                        android:id="@+id/TextViewDoImportCntDuplicates"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minWidth="40dip"
-                        android:layout_margin="@dimen/control_gap" />
-                </TableRow>
-            </TableLayout>
-
-            <com.google.android.material.progressindicator.LinearProgressIndicator
-                android:id="@+id/ProgressDoImport"
-                android:layout_width="match_parent"
-                android:layout_height="4dip"
-                app:trackColor="@color/primaryColor"
-                android:indeterminate="true"
-                android:visibility="invisible" />
-
-        </LinearLayout>
-    </FrameLayout>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/ButtonClose"
-        style="?attr/chessButtonStyle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/button_close"
-        android:visibility="gone" />
-
-</LinearLayout>
+    </LinearLayout>
+</ScrollView>

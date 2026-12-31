@@ -5,6 +5,10 @@ import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import jwtc.android.chess.lichess.watch.WatchAccess;
+import jwtc.chess.Pgn;
+import jwtc.chess.Variant;
+import jwtc.chess.board.BoardPosition;
 
 /** Versioned, self-contained links. Fragments keep shared content out of server requests. */
 public final class AppLink {
@@ -25,11 +29,26 @@ public final class AppLink {
         return name != null && name.matches("[A-Za-z0-9_-]{2,30}");
     }
 
-    public static String position(String fen) {
-        return build("position", "fen", fen, "");
+    /**
+     * A Position whose variant does not follow from the FEN becomes a Game without moves, because
+     * only a PGN can name the variant.
+     */
+    public static String position(String fen, Variant variant) {
+        if (variant.pgnTag() == null || variant == Variant.infer(new BoardPosition(fen))) {
+            return build("position", "fen", fen, "");
+        }
+        Map<String, String> tags = new LinkedHashMap<>();
+        tags.put("Variant", variant.pgnTag());
+        tags.put("SetUp", "1");
+        tags.put("FEN", fen);
+        tags.put("Result", "*");
+        return game(Pgn.writeTags(tags) + "\n*", new int[0]);
     }
 
     public static String game(String pgn, int[] path) {
+        if (!WatchAccess.fromTags(Pgn.readHeaderTags(pgn)).canPersist()) {
+            throw new IllegalArgumentException("An ongoing watched Game cannot be shared");
+        }
         StringBuilder selected = new StringBuilder();
         for (int index : path) {
             if (index < 0) {

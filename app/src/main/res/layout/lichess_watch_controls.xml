@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="@dimen/control_gap">
+        <TextView android:id="@+id/WatchPlayers" style="@style/MyHeaderTextStyle"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/WatchStatus" style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/watch_connecting"
+            android:accessibilityLiveRegion="polite" />
+        <TextView android:id="@+id/TextViewLastMove" style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <com.google.android.flexbox.FlexboxLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" app:flexWrap="wrap" app:alignItems="center">
+            <com.google.android.material.button.MaterialButton android:id="@+id/ButtonPrevious"
+                style="?attr/chessImageButtonStyle" app:icon="@drawable/ic_chevron_left"
+                android:contentDescription="@string/button_previous_move_description" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/ButtonNext"
+                style="?attr/chessImageButtonStyle" app:icon="@drawable/ic_chevron_right"
+                android:contentDescription="@string/button_next_move_description" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/WatchGoLive"
+                style="?attr/chessButtonStyle" android:layout_width="wrap_content"
+                android:text="@string/watch_go_live" />
+        </com.google.android.flexbox.FlexboxLayout>
+        <com.google.android.flexbox.FlexboxLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" app:flexWrap="wrap" app:alignItems="center">
+            <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/SwitchEngine"
+                style="@style/ChessFlexItem" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:saveEnabled="false"
+                android:text="@string/analysis_engine" />
+            <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/SwitchSound"
+                style="@style/ChessFlexItem" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/pref_sound" />
+            <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/SwitchSpeech"
+                style="@style/ChessFlexItem" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/pref_speech" />
+            <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/SwitchAccessibilityDrag"
+                style="@style/ChessFlexItem" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/pref_accessibility_drag" />
+        </com.google.android.flexbox.FlexboxLayout>
+        <com.google.android.flexbox.FlexboxLayout android:layout_width="match_parent"
+            android:layout_height="wrap_content" app:flexWrap="wrap" app:alignItems="center">
+            <com.google.android.material.button.MaterialButton android:id="@+id/ButtonSaveToDatabase"
+                style="?attr/chessButtonStyle" android:layout_width="wrap_content"
+                app:icon="@drawable/database" android:text="@string/lichess_save_game_to_database" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/ButtonAnalyseGame"
+                style="?attr/chessButtonStyle" android:layout_width="wrap_content"
+                app:icon="@drawable/ic_search" android:text="@string/menu_analyse_game" />
+        </com.google.android.flexbox.FlexboxLayout>
+        <TextView android:id="@+id/TextViewWhitePieces" style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@+id/TextViewBlackPieces" style="@style/MyPaneTextStyle"
+            android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+</ScrollView>

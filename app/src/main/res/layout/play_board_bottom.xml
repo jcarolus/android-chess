@@ -36,10 +36,10 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/compact_row_padding"
         android:layout_marginBottom="@dimen/compact_row_padding"
-        android:layout_width="52dp"
+        android:layout_width="wrap_content"
+        android:minWidth="52dp"
         android:paddingStart="0dp"
         android:text="@string/placeholder_clock_time"
-        android:importantForAccessibility="no"
         style="@style/MyHeaderTextStyle" />
 
     <FrameLayout
@@ -53,11 +53,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/compact_row_padding"
             android:layout_marginBottom="@dimen/compact_row_padding"
-            android:maxLines="1"
-            android:ellipsize="end"
             style="@style/MyHeaderTextStyle"
-            android:text="Title..."
-            android:importantForAccessibility="no" />
+            android:text="Title..." />
     </FrameLayout>
 
     <jwtc.android.chess.views.ChessPiecesStackView
