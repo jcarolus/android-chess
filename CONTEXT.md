@@ -131,7 +131,7 @@ _Avoid_: session alone
 ### Storage
 
 **Game Database**:
-The on-device store of saved Games, searchable and exportable as PGN. It shares the SQLite database with the puzzle and practice collections but uses a separate namespace and never shows them.
+The on-device store of saved Games, searchable and exportable as PGN. It has its own SQLite database, separate from the one with the puzzle and practice collections, and never shows them.
 
 **Import**:
 Loading Games from a PGN file into the Game Database.
