@@ -50,7 +50,7 @@ final class LichessGameStateSnapshot {
         boolean statusChanged = !Objects.equals(status, previous.status);
 
         int resignedColor = -1;
-        if (statusChanged && "resign".equals(status)) {
+        if (statusChanged && isResignation()) {
             if ("white".equals(winner)) {
                 resignedColor = BoardConstants.BLACK;
             } else if ("black".equals(winner)) {
@@ -70,19 +70,23 @@ final class LichessGameStateSnapshot {
         return "created".equals(status) || "started".equals(status);
     }
 
+    private boolean isResignation() {
+        return "resign".equals(status) || "cheat".equals(status) || "noStart".equals(status);
+    }
+
     int finalState() {
         if ("draw".equals(status) || ("outoftime".equals(status) && winner == null)) {
             return BoardConstants.DRAW_AGREEMENT;
         }
         if ("white".equals(winner)) {
-            if ("resign".equals(status)) {
+            if (isResignation()) {
                 return BoardConstants.BLACK_RESIGNED;
             }
             if ("outoftime".equals(status) || "timeout".equals(status)) {
                 return BoardConstants.BLACK_FORFEIT_TIME;
             }
         } else if ("black".equals(winner)) {
-            if ("resign".equals(status)) {
+            if (isResignation()) {
                 return BoardConstants.WHITE_RESIGNED;
             }
             if ("outoftime".equals(status) || "timeout".equals(status)) {

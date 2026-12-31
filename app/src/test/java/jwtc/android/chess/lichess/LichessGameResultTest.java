@@ -49,8 +49,10 @@ public class LichessGameResultTest {
 
     @Test
     public void lossesNameTheLoser() {
-        assertResult("resign", "white", R.string.black_player_resigned, 0);
-        assertResult("resign", "black", R.string.white_player_resigned, 0);
+        for (String status : new String[] {"resign", "cheat", "noStart"}) {
+            assertResult(status, "white", R.string.black_player_resigned, 0);
+            assertResult(status, "black", R.string.white_player_resigned, 0);
+        }
         for (String status : new String[] {"timeout", "outoftime"}) {
             assertResult(status, "white", R.string.black_player_forfeits_on_time, 0);
             assertResult(status, "black", R.string.white_player_forfeits_on_time, 0);
@@ -63,7 +65,15 @@ public class LichessGameResultTest {
         int black = R.string.lichess_create_challenge_color_black;
         assertResult("mate", "white", R.string.lichess_game_state_mate, white);
         assertResult("mate", "black", R.string.lichess_game_state_mate, black);
-        assertResult("cheat", "black", R.string.hotspot_result_game_over, black);
+        assertResult("unknownFinish", "white", R.string.hotspot_result_game_over, white);
+        assertResult("unknownFinish", "black", R.string.hotspot_result_game_over, black);
+    }
+
+    @Test
+    public void forfeitsWithoutAKnownWinnerUseAGenericResignationMessage() {
+        for (String status : new String[] {"cheat", "noStart"}) {
+            assertResult(status, null, R.string.lichess_game_state_resigned, 0);
+        }
     }
 
     @Test

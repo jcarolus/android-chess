@@ -38,6 +38,8 @@ final class LichessGameResult {
             case "mate":
                 return new LichessGameResult(R.string.lichess_game_state_mate, winningColor);
             case "resign":
+            case "cheat":
+            case "noStart":
                 // Naming the loser is enough, and is what the board announces as well.
                 return whiteWon || blackWon
                         ? new LichessGameResult(
@@ -62,7 +64,7 @@ final class LichessGameResult {
             case "draw":
                 return new LichessGameResult(draw(boardState), 0);
             default:
-                // Includes cheat, noStart, unknownFinish and variantEnd.
+                // Includes unknownFinish and variantEnd.
                 return new LichessGameResult(R.string.hotspot_result_game_over, winningColor);
         }
     }
